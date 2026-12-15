@@ -60,9 +60,14 @@ private val games = listOf(
 @Composable
 fun PartyXApp() {
     val context = LocalContext.current
+    var authenticated by remember { mutableStateOf(PartyXApi.token(context).isNotBlank()) }
     var activeGame by remember { mutableStateOf("مافیا") }
     var page by remember { mutableStateOf("خانه") }
     var selectedGame by remember { mutableStateOf<String?>(null) }
+    if (!authenticated) {
+        PartyXAuthPage { authenticated = true }
+        return
+    }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF4A2608), Deep, Color(0xFF080503))))) {
             Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
@@ -71,7 +76,7 @@ fun PartyXApp() {
                         Text("👦🏻", Modifier.padding(9.dp), fontSize = 25.sp)
                     }
                     Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
-                        Text("Artin", color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp)
+                        Text(PartyXApi.username(context), color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp)
                         Text("Lv.1", color = Gold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                         Box(Modifier.fillMaxWidth(.78f).height(6.dp).background(Color(0xFF49331B), CircleShape)) {
                             Box(Modifier.fillMaxWidth(.55f).fillMaxHeight().background(Brush.horizontalGradient(listOf(Gold, Gold2)), CircleShape))
