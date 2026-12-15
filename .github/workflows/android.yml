@@ -1,5 +1,5 @@
 name: Android Build
-# Trigger builds for every main-branch account security update
+# Trigger release validation for account recovery and session security updates
 on:
   push:
     branches: [ "main" ]
