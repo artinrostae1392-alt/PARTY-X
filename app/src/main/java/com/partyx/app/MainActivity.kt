@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.LayoutDirection
 
 private val Gold = Color(0xFFFFC400)
@@ -58,6 +59,8 @@ private val games = listOf(
 
 @Composable
 fun PartyXApp() {
+    val context = LocalContext.current
+    var activeGame by remember { mutableStateOf("مافیا") }
     var page by remember { mutableStateOf("خانه") }
     var selectedGame by remember { mutableStateOf<String?>(null) }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -69,14 +72,14 @@ fun PartyXApp() {
                     }
                     Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
                         Text("Artin", color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp)
-                        Text("Lv.15", color = Gold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                        Text("Lv.1", color = Gold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                         Box(Modifier.fillMaxWidth(.78f).height(6.dp).background(Color(0xFF49331B), CircleShape)) {
                             Box(Modifier.fillMaxWidth(.55f).fillMaxHeight().background(Brush.horizontalGradient(listOf(Gold, Gold2)), CircleShape))
                         }
                     }
                     Surface(color = Color(0xFF402708), shape = RoundedCornerShape(22.dp), border = BorderStroke(1.dp, Gold)) {
                         Row(Modifier.padding(horizontal = 9.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("🪙", fontSize = 17.sp); Text(" 12,750", color = Cream, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text("🪙", fontSize = 17.sp); Text(" 0", color = Cream, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             Text("  ＋", color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Black)
                         }
                     }
@@ -125,11 +128,8 @@ fun PartyXApp() {
                 } else if (page == "آپدیت") {
                     UpdatePage()
                 } else {
-                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(page, color = Gold, fontSize = 25.sp, fontWeight = FontWeight.Black)
-                        Spacer(Modifier.height(18.dp))
-                        Text(when(page) { "فروشگاه" -> "استیکرها  •  پوسته‌ها  •  آیتم‌ها"; "کلن" -> "ساخت کلن  •  جست‌وجوی کلن"; "اتاق خصوصی" -> "ساخت اتاق  •  ورود با کد"; "کد جایزه" -> "کد جایزه را وارد کنید"; "چت" -> "دوستان  •  گفت‌وگوهای کلن"; else -> "تنظیمات حساب  •  زبان  •  اعلان‌ها" }, color = Cream, fontSize = 16.sp)
-                        if (page == "فروشگاه") Text("خریدهای درون‌برنامه‌ای در این نسخه فقط نمایشی هستند.", color = Muted, modifier = Modifier.padding(16.dp), textAlign = TextAlign.Center)
+                    Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 22.dp)) {
+                        PartyXOnlinePage(page, context, activeGame)
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(vertical = 7.dp).background(Color(0xE8170E08), RoundedCornerShape(17.dp)).padding(vertical = 7.dp), horizontalArrangement = Arrangement.SpaceAround) {
@@ -141,7 +141,7 @@ fun PartyXApp() {
                     }
                 }
             }
-            if (selectedGame != null) AlertDialog(onDismissRequest = { selectedGame = null }, title = { Text(selectedGame ?: "", color = Gold) }, text = { Text("برای ورود به بازی، اتاق عمومی یا خصوصی را انتخاب کن.", color = Cream) }, confirmButton = { TextButton(onClick = { selectedGame = null }) { Text("متوجه شدم", color = Gold) } }, containerColor = Panel)
+            if (selectedGame != null) AlertDialog(onDismissRequest = { selectedGame = null }, title = { Text(selectedGame ?: "", color = Gold) }, text = { Text("نوع بازی را انتخاب کن.", color = Cream) }, confirmButton = { TextButton(onClick = { activeGame = selectedGame ?: "مافیا"; selectedGame = null; page = "بازی عمومی" }) { Text("بازی عمومی", color = Gold) } }, dismissButton = { TextButton(onClick = { activeGame = selectedGame ?: "مافیا"; selectedGame = null; page = "اتاق خصوصی" }) { Text("اتاق خصوصی", color = Gold) } }, containerColor = Panel)
         }
     }
 }
