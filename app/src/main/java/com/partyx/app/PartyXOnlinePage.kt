@@ -26,7 +26,9 @@ private val OnlineMuted = Color(0xFFBDA987)
 @Composable
 fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "") {
     val scope = rememberCoroutineScope()
-    var username by remember { mutableStateOf(PartyXApi.username(context)) }
+    val username = PartyXApi.username(context)
+    var currentPassword by remember { mutableStateOf("") }
+    var newPassword by remember { mutableStateOf("") }
     var serverUrl by remember { mutableStateOf(PartyXApi.server(context)) }
     var code by remember { mutableStateOf("") }
     var game by remember { mutableStateOf(selectedGame.ifBlank { "مافیا" }) }
@@ -63,7 +65,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "") 
             val array = result.optJSONArray("items")
             shop = if (array == null) emptyList() else (0 until array.length()).map { array.getJSONObject(it) }
         }
-        if (page == "پروفایل") runRequest("/api/profile?username=${username}") { profile = it }
+        if (page == "پروفایل") runRequest("/api/profile") { profile = it }
     }
 
     Column(Modifier.fillMaxWidth().padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -106,8 +108,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "") 
                 Text("🎁 کد جایزه", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black)
                 OutlinedTextField(value=code,onValueChange={code=it},label={Text("کد جایزه")},singleLine=true,modifier=Modifier.fillMaxWidth())
                 Button(onClick={
-                    PartyXApi.saveUsername(context, username)
-                    runRequest("/api/redeem", JSONObject().put("username", username).put("code", code)) { result ->
+                    runRequest("/api/redeem", JSONObject().put("code", code)) { result ->
                         response = "${result.optInt("coinsAwarded")} سکه به حسابت اضافه شد."
                         code = ""
                     }
@@ -117,26 +118,36 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "") 
                 Text("اتاق خصوصی", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black)
                 Text("ساخت اتاق یا ورود با کد شش‌رقمی", color=OnlineMuted, fontSize=11.sp)
                 OutlinedTextField(value=game,onValueChange={game=it},label={Text("نام بازی")},singleLine=true,modifier=Modifier.fillMaxWidth())
-                Button(onClick=runRequest("/api/rooms/create", JSONObject().put("username", username).put("game", game)) { result ->
+                Button(onClick=runRequest("/api/rooms/create", JSONObject().put("game", game)) { result ->
                     code = result.optString("code")
                     response = "اتاق ساخته شد. کد ورود: $code"
                 }, enabled=!busy, modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Text("＋ ساخت اتاق خصوصی") }
                 Divider(Modifier.padding(vertical=12.dp), color=OnlineMuted.copy(alpha=.35f))
                 OutlinedTextField(value=code,onValueChange={code=it.filter(Char::isDigit).take(6)},label={Text("کد اتاق")},singleLine=true,modifier=Modifier.fillMaxWidth())
-                Button(onClick=runRequest("/api/rooms/join", JSONObject().put("username", username).put("code", code)) { result ->
+                Button(onClick=runRequest("/api/rooms/join", JSONObject().put("code", code)) { result ->
                     response = "وارد اتاق ${result.optString("code")} شدی. بازی: ${result.optString("game")}"
                 }, enabled=!busy && code.length==6, modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Text("ورود به اتاق") }
                 Text("بازی خصوصی هیچ سکه یا جامی اضافه یا کم نمی‌کند.", color=OnlineMuted, fontSize=10.sp, modifier=Modifier.padding(top=10.dp))
             }
             "تنظیمات" -> {
                 Text("اتصال و حساب", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black)
-                OutlinedTextField(value=username,onValueChange={username=it},label={Text("نام بازیکن")},singleLine=true,modifier=Modifier.fillMaxWidth())
+                Text("حساب: $username", color=OnlineCream, modifier=Modifier.fillMaxWidth())
                 OutlinedTextField(value=serverUrl,onValueChange={serverUrl=it},label={Text("آدرس سرور")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=8.dp))
                 Button(onClick={
-                    PartyXApi.saveUsername(context, username)
                     PartyXApi.saveServer(context, serverUrl)
-                    runRequest("/api/profile?username=${username}") { profile=it; response="تنظیمات ذخیره شد و اتصال برقرار است." }
+                    runRequest("/api/profile") { profile=it; response="اتصال برقرار شد." }
                 }, modifier=Modifier.fillMaxWidth().padding(top=10.dp)) { Text("ذخیره و آزمایش اتصال") }
+                Divider(Modifier.padding(vertical=12.dp), color=OnlineMuted.copy(alpha=.35f))
+                Text("امنیت حساب", color=OnlineGold, fontWeight=FontWeight.Bold)
+                OutlinedTextField(value=currentPassword,onValueChange={currentPassword=it},label={Text("رمز فعلی (اگر فعال است)")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=6.dp))
+                OutlinedTextField(value=newPassword,onValueChange={newPassword=it},label={Text("رمز جدید؛ خالی = غیرفعال‌کردن رمز")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=6.dp))
+                Button(onClick={
+                    runRequest("/api/auth/password",JSONObject().put("currentPassword",currentPassword).put("newPassword",newPassword)) {
+                        response=if(it.optBoolean("passwordEnabled")) "رمز عبور فعال شد." else "رمز عبور غیرفعال شد."
+                        currentPassword=""; newPassword=""
+                    }
+                },enabled=!busy && (newPassword.isEmpty() || newPassword.length>=8),modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Text("ذخیره تنظیم امنیتی") }
+                Button(onClick={ PartyXApi.clearSession(context); response="از حساب خارج شدی؛ برنامه را دوباره باز کن." },modifier=Modifier.fillMaxWidth().padding(top=8.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF8A2828))) { Text("خروج از حساب") }
                 profile?.let {
                     Text("لول ${it.optInt("level")}  •  ${it.optInt("coins")} سکه  •  ${it.optInt("trophies")} جام", color=OnlineCream, modifier=Modifier.padding(10.dp))
                 }
