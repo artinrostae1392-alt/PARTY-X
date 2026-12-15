@@ -24,7 +24,7 @@ private val OnlineCream = Color(0xFFFFF3D8)
 private val OnlineMuted = Color(0xFFBDA987)
 
 @Composable
-fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "") {
+fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}) {
     val scope = rememberCoroutineScope()
     val username = PartyXApi.username(context)
     var currentPassword by remember { mutableStateOf("") }
@@ -147,7 +147,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "") 
                         currentPassword=""; newPassword=""
                     }
                 },enabled=!busy && (newPassword.isEmpty() || newPassword.length>=8),modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Text("ذخیره تنظیم امنیتی") }
-                Button(onClick={ PartyXApi.clearSession(context); response="از حساب خارج شدی؛ برنامه را دوباره باز کن." },modifier=Modifier.fillMaxWidth().padding(top=8.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF8A2828))) { Text("خروج از حساب") }
+                Button(onClick={ PartyXApi.clearSession(context); onLogout() },modifier=Modifier.fillMaxWidth().padding(top=8.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF8A2828))) { Text("خروج از حساب") }
                 profile?.let {
                     Text("لول ${it.optInt("level")}  •  ${it.optInt("coins")} سکه  •  ${it.optInt("trophies")} جام", color=OnlineCream, modifier=Modifier.padding(10.dp))
                 }
