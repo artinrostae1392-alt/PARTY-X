@@ -26,6 +26,9 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit) {
     var displayName by remember { mutableStateOf("") }
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var recoveryCode by remember { mutableStateOf("") }
+    var needsTwoFactor by remember { mutableStateOf(false) }
+    var createdRecoveryCode by remember { mutableStateOf("") }
     var usePassword by remember { mutableStateOf(false) }
     var server by remember { mutableStateOf(PartyXApi.server(context)) }
     var message by remember { mutableStateOf("") }
@@ -51,19 +54,23 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit) {
                 Text("فعال‌کردن رمز عبور (اختیاری)",color=cream,fontSize=12.sp)
             }
         }
-        if(mode=="ورود" || usePassword) OutlinedTextField(password,{password=it},label={Text("رمز عبور"+if(mode=="ساخت اکانت") " (حداقل ۸ کاراکتر)" else "")},singleLine=true,visualTransformation=PasswordVisualTransformation(),modifier=Modifier.fillMaxWidth().padding(top=5.dp))
+        if(mode=="ورود") OutlinedTextField(recoveryCode,{recoveryCode=it},label={Text("کد بازیابی")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=5.dp))
+        if((mode=="ورود" && needsTwoFactor) || (mode=="ساخت اکانت" && usePassword)) OutlinedTextField(password,{password=it},label={Text(if(mode=="ورود") "رمز دو مرحله‌ای" else "رمز عبور (حداقل ۸ کاراکتر)")},singleLine=true,visualTransformation=PasswordVisualTransformation(),modifier=Modifier.fillMaxWidth().padding(top=5.dp))
         OutlinedTextField(server,{server=it},label={Text("آدرس سرور")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=8.dp))
         Button(onClick={
             PartyXApi.saveServer(context,server)
             scope.launch {
                 busy=true; message=""
                 try {
-                    val body=JSONObject().put("username",username.trim()).put("password",if(mode=="ساخت اکانت" && !usePassword) "" else password)
-                    if(mode=="ساخت اکانت") body.put("displayName",displayName.trim())
+                    val body=JSONObject().put("username",username.trim()).put("password",if(mode=="ساخت اکانت" && !usePassword) "" else if(mode=="ورود" && !needsTwoFactor) "" else password)
+                    if(mode=="ساخت اکانت") body.put("displayName",displayName.trim()) else body.put("recoveryCode",recoveryCode.trim())
                     val result=PartyXApi.authenticate(context,if(mode=="ساخت اکانت") "/api/auth/register" else "/api/auth/login",body)
                     if(result.optBoolean("success")) {
                         PartyXApi.saveSession(context,result.optString("username"),result.optString("token"))
-                        onAuthenticated()
+                        if(mode=="ساخت اکانت") createdRecoveryCode=result.optString("recoveryCode") else onAuthenticated()
+                    } else if(result.optString("error")=="two_factor_required") {
+                        needsTwoFactor=true
+                        message="کد بازیابی تأیید شد؛ حالا رمز دو مرحله‌ای را وارد کن."
                     } else message=when(result.optString("error")) {
                         "username_taken" -> "این نام کاربری قبلاً انتخاب شده است."
                         "username_invalid" -> "نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد یا _ باشد."
@@ -71,16 +78,26 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit) {
                         "password_too_short" -> "رمز عبور باید حداقل ۸ کاراکتر باشد."
                         "password_required" -> "این حساب رمز دارد؛ رمز را وارد کن."
                         "wrong_password" -> "رمز عبور اشتباه است."
+                        "wrong_recovery_code" -> "کد بازیابی اشتباه است."
+                        "wrong_two_factor" -> "رمز دو مرحله‌ای اشتباه است."
                         "account_not_found" -> "حسابی با این نام کاربری پیدا نشد."
                         else -> "خطا: ${result.optString("error")}"
                     }
                 } catch(e:Exception) { message="اتصال به سرور برقرار نشد؛ آدرس سرور و روشن بودن آن را بررسی کن." }
                 finally { busy=false }
             }
-        },enabled=!busy && username.isNotBlank() && (mode=="ورود" || displayName.isNotBlank()) && (mode=="ورود" || !usePassword || password.length>=8),modifier=Modifier.fillMaxWidth().padding(top=14.dp),colors=ButtonDefaults.buttonColors(containerColor=gold,contentColor=Color.Black)) {
+        },enabled=!busy && username.isNotBlank() && (mode=="ورود" || displayName.isNotBlank()) && (mode=="ورود" || !usePassword || password.length>=8) && (mode!="ورود" || recoveryCode.isNotBlank()),modifier=Modifier.fillMaxWidth().padding(top=14.dp),colors=ButtonDefaults.buttonColors(containerColor=gold,contentColor=Color.Black)) {
             Text(if(busy) "در حال اتصال..." else mode,fontWeight=FontWeight.Black)
         }
         if(message.isNotBlank()) Text(message,color=cream,fontSize=12.sp,modifier=Modifier.padding(top=12.dp))
-        Text("رمز عبور اختیاری است؛ حساب بدون رمز فقط با نام کاربری وارد می‌شود و امنیت کمتری دارد.",color=Color(0xFFBDA987),fontSize=10.sp,modifier=Modifier.padding(top=18.dp))
+        Text("برای ورود، نام کاربری و کد بازیابی لازم است. اگر رمز دو مرحله‌ای فعال باشد، رمز آن هم پرسیده می‌شود.",color=Color(0xFFBDA987),fontSize=10.sp,modifier=Modifier.padding(top=18.dp))
+    }
+    if(createdRecoveryCode.isNotBlank()) {
+        AlertDialog(
+            onDismissRequest={},
+            title={Text("کد بازیابی حساب")},
+            text={Column { Text("این کد را در جای امن نگه دار. می‌توانی بعداً آن را در تنظیمات ببینی یا تغییر بدهی."); Spacer(Modifier.height(10.dp)); Text(createdRecoveryCode,fontWeight=FontWeight.Black,color=gold) }},
+            confirmButton={ TextButton(onClick={createdRecoveryCode="";onAuthenticated()}) { Text("کد را یادداشت کردم") } }
+        )
     }
 }
