@@ -96,13 +96,14 @@ fun PartyXApp() {
                     "کلن" -> SimplePage("کلن‌ها", "ساخت کلن  •  جست‌وجوی کلن", "کلن‌ها، اعضا و گفت‌وگوی گروهی")
                     "اتاق خصوصی" -> SimplePage("اتاق خصوصی", "ساخت اتاق     ورود با کد", "برای بازی با دوستانت اتاق بساز.")
                     "کد جایزه" -> SimplePage("کد جایزه", "کد جایزه را وارد کن", "پس از اتصال به سرور، کدها بررسی می‌شوند.")
+                    "آپدیت" -> UpdatePage()
                     "چت" -> SimplePage("چت", "دوستان     کلن‌ها", "گفت‌وگوها")
                     else -> SimplePage(page, "تنظیمات حساب     زبان     صدا", "مدیریت تنظیمات PARTY X")
                 }
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceAround) {
-                    listOf("خانه", "چت", "رتبه‌بندی", "فروشگاه", "تنظیمات").forEach { item ->
+                    listOf("خانه", "چت", "رتبه‌بندی", "فروشگاه", "آپدیت", "تنظیمات").forEach { item ->
                         Column(Modifier.clickable { page = item }, horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(when(item) { "خانه" -> "⌂"; "چت" -> "▤"; "رتبه‌بندی" -> "🏆"; "فروشگاه" -> "🛍"; else -> "⚙" }, color = if(page==item) Gold else Cream, fontSize = 20.sp)
+                            Text(when(item) { "خانه" -> "⌂"; "چت" -> "▤"; "رتبه‌بندی" -> "🏆"; "فروشگاه" -> "🛍"; "آپدیت" -> "↻"; else -> "⚙" }, color = if(page==item) Gold else Cream, fontSize = 20.sp)
                             Text(item, color = if(page==item) Gold else Cream, fontSize = 10.sp)
                         }
                     }
