@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -23,6 +24,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -155,17 +158,73 @@ fun PartyXApp() {
 }
 
 @Composable private fun GameSymbol(name: String, tint: Color) {
-    val image = when(name) {
-        "mafia" -> Icons.Default.Groups
-        "tic" -> Icons.Default.GridView
-        "ludo" -> Icons.Default.Extension
-        "words" -> Icons.Default.HelpOutline
-        "connect" -> Icons.Default.Circle
-        "uno" -> Icons.Default.Style
-        "name" -> Icons.Default.TextFields
-        else -> Icons.Default.Palette
+    Canvas(Modifier.size(42.dp)) {
+        val w = size.width
+        val h = size.height
+        val stroke = (w * .075f).coerceAtLeast(2.dp.toPx())
+        val soft = tint.copy(alpha = .22f)
+        when (name) {
+            "mafia" -> {
+                drawCircle(soft, radius=w*.43f)
+                drawCircle(tint, radius=w*.29f, center=Offset(w*.5f,h*.43f), style=Stroke(stroke))
+                drawCircle(tint, radius=w*.075f, center=Offset(w*.5f,h*.35f))
+                drawArc(tint, 205f, 130f, false, Offset(w*.25f,h*.49f), Size(w*.5f,h*.34f), style=Stroke(stroke, cap=StrokeCap.Round))
+                drawLine(tint, Offset(w*.19f,h*.17f), Offset(w*.81f,h*.17f), stroke, cap=StrokeCap.Round)
+            }
+            "tic" -> {
+                drawRoundRect(soft, Offset(w*.08f,h*.08f), Size(w*.84f,h*.84f), androidx.compose.ui.geometry.CornerRadius(w*.15f))
+                for (i in 1..2) {
+                    val p=w*(.08f+i*.28f)
+                    drawLine(tint, Offset(p,h*.12f), Offset(p,h*.88f), stroke, cap=StrokeCap.Round)
+                    drawLine(tint, Offset(w*.12f,p), Offset(w*.88f,p), stroke, cap=StrokeCap.Round)
+                }
+                drawLine(Color.White, Offset(w*.2f,h*.2f), Offset(w*.42f,h*.42f), stroke*1.5f, cap=StrokeCap.Round)
+                drawLine(Color.White, Offset(w*.42f,h*.2f), Offset(w*.2f,h*.42f), stroke*1.5f, cap=StrokeCap.Round)
+                drawCircle(tint, w*.105f, Offset(w*.7f,h*.7f), style=Stroke(stroke*1.3f))
+            }
+            "ludo" -> {
+                drawCircle(soft,w*.43f)
+                val dots=listOf(Offset(w*.28f,h*.28f),Offset(w*.72f,h*.28f),Offset(w*.28f,h*.72f),Offset(w*.72f,h*.72f))
+                dots.forEachIndexed { i,p -> drawCircle(if(i%2==0) tint else Color.White,w*.13f,p) }
+                drawCircle(Color(0xFFFFE6A0),w*.105f,Offset(w*.5f,h*.5f))
+            }
+            "words" -> {
+                drawRoundRect(soft,Offset(w*.12f,h*.13f),Size(w*.76f,h*.68f),androidx.compose.ui.geometry.CornerRadius(w*.14f))
+                drawRoundRect(tint,Offset(w*.12f,h*.13f),Size(w*.76f,h*.68f),androidx.compose.ui.geometry.CornerRadius(w*.14f),style=Stroke(stroke))
+                listOf(.32f,.5f,.68f).forEach { x -> drawCircle(Color.White,w*.045f,Offset(w*x,h*.39f)) }
+                drawLine(tint,Offset(w*.35f,h*.83f),Offset(w*.5f,h*.7f),stroke,cap=StrokeCap.Round)
+                drawLine(tint,Offset(w*.5f,h*.7f),Offset(w*.65f,h*.83f),stroke,cap=StrokeCap.Round)
+            }
+            "connect" -> {
+                for (r in 0..2) for (c in 0..2) drawCircle(if((r+c)%2==0) tint else Color.White,w*.105f,Offset(w*(.25f+c*.25f),h*(.22f+r*.25f)))
+                drawRoundRect(soft,Offset(w*.08f,h*.08f),Size(w*.84f,h*.84f),androidx.compose.ui.geometry.CornerRadius(w*.16f),style=Stroke(stroke))
+            }
+            "uno" -> {
+                drawCircle(soft,w*.43f)
+                rotate( -18f, pivot=Offset(w*.5f,h*.5f)) {
+                    drawRoundRect(Color(0xFFE8483F),Offset(w*.16f,h*.24f),Size(w*.68f,h*.52f),androidx.compose.ui.geometry.CornerRadius(w*.2f))
+                    drawRoundRect(Color.White,Offset(w*.23f,h*.29f),Size(w*.54f,h*.42f),androidx.compose.ui.geometry.CornerRadius(w*.17f),style=Stroke(stroke))
+                    drawCircle(Color(0xFFFFD34D),w*.095f,Offset(w*.5f,h*.5f))
+                }
+            }
+            "name" -> {
+                drawRoundRect(soft,Offset(w*.12f,h*.1f),Size(w*.76f,h*.8f),androidx.compose.ui.geometry.CornerRadius(w*.13f))
+                drawLine(tint,Offset(w*.27f,h*.29f),Offset(w*.73f,h*.29f),stroke*1.3f,cap=StrokeCap.Round)
+                drawLine(Color.White,Offset(w*.27f,h*.48f),Offset(w*.73f,h*.48f),stroke,cap=StrokeCap.Round)
+                drawLine(Color.White,Offset(w*.27f,h*.66f),Offset(w*.58f,h*.66f),stroke,cap=StrokeCap.Round)
+                drawCircle(tint,w*.055f,Offset(w*.2f,h*.29f))
+            }
+            else -> {
+                drawCircle(soft,w*.43f)
+                drawCircle(tint,w*.28f,style=Stroke(stroke))
+                drawCircle(Color.White,w*.12f)
+                drawLine(tint,Offset(w*.5f,h*.04f),Offset(w*.5f,h*.22f),stroke,cap=StrokeCap.Round)
+                drawLine(tint,Offset(w*.5f,h*.78f),Offset(w*.5f,h*.96f),stroke,cap=StrokeCap.Round)
+                drawLine(tint,Offset(w*.04f,h*.5f),Offset(w*.22f,h*.5f),stroke,cap=StrokeCap.Round)
+                drawLine(tint,Offset(w*.78f,h*.5f),Offset(w*.96f,h*.5f),stroke,cap=StrokeCap.Round)
+            }
+        }
     }
-    Icon(image, null, tint=tint, modifier=Modifier.size(29.dp))
 }
 @Composable private fun NavSymbol(name: String, tint: Color) {
     val image = when(name) {
