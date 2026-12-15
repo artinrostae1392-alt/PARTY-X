@@ -42,7 +42,7 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit) {
         Spacer(Modifier.height(24.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             listOf("ورود","ساخت اکانت").forEach { item ->
-                Button(onClick={mode=item;message=""}, modifier=Modifier.weight(1f), colors=ButtonDefaults.buttonColors(containerColor=if(mode==item) gold else Color(0xFF382313),contentColor=if(mode==item) Color.Black else cream)) { Text(item,fontWeight=FontWeight.Bold) }
+                Button(onClick={mode=item;message="";needsTwoFactor=false;password=""}, modifier=Modifier.weight(1f), colors=ButtonDefaults.buttonColors(containerColor=if(mode==item) gold else Color(0xFF382313),contentColor=if(mode==item) Color.Black else cream)) { Text(item,fontWeight=FontWeight.Bold) }
             }
         }
         Spacer(Modifier.height(12.dp))
