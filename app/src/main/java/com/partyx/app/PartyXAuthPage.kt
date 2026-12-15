@@ -68,7 +68,7 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit) {
                     if(result.optBoolean("success")) {
                         PartyXApi.saveSession(context,result.optString("username"),result.optString("token"))
                         if(result.has("recoveryCode")) createdRecoveryCode=result.optString("recoveryCode") else onAuthenticated()
-                    } else if(result.optString("error")=="two_factor_required") {
+                    } else if(result.optString("error")=="two_factor_required" || result.optString("error")=="password_required") {
                         needsTwoFactor=true
                         message="کد بازیابی تأیید شد؛ حالا رمز دو مرحله‌ای را وارد کن."
                     } else message=when(result.optString("error")) {
