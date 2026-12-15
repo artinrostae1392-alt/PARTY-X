@@ -8,6 +8,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -101,7 +103,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     Column(Modifier.fillMaxWidth().padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         when (page) {
             "رتبه‌بندی" -> {
-                Text("🏆 لیدربورد جام‌ها", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black)
+                Row(verticalAlignment=Alignment.CenterVertically) { Icon(Icons.Default.EmojiEvents, null, tint=OnlineGold, modifier=Modifier.size(25.dp)); Spacer(Modifier.width(7.dp)); Text("لیدربورد جام‌ها", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black) }
                 Text("بازیکن دارای جام بیشتر در رتبه بالاتر قرار می‌گیرد.", color=OnlineMuted, fontSize=11.sp)
                 Spacer(Modifier.height(12.dp))
                 if (rows.isEmpty()) Text("هنوز بازیکنی در جدول ثبت نشده یا سرور در دسترس نیست.", color=OnlineCream)
@@ -113,7 +115,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 Text(item.optString("username"), color=OnlineCream, fontWeight=FontWeight.Bold)
                                 Text("لول ${item.optInt("level")}  •  ${item.optInt("wins")} برد", color=OnlineMuted, fontSize=10.sp)
                             }
-                            Text("🏆 ${item.optInt("trophies")}", color=OnlineGold, fontWeight=FontWeight.Bold)
+                            Row(verticalAlignment=Alignment.CenterVertically) { Icon(Icons.Default.EmojiEvents, null, tint=OnlineGold, modifier=Modifier.size(17.dp)); Text(" ${item.optInt("trophies")}", color=OnlineGold, fontWeight=FontWeight.Bold) }
                         }
                     }
                 }
@@ -124,18 +126,18 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 Spacer(Modifier.height(10.dp))
                 shop.forEach { item ->
                     Row(Modifier.fillMaxWidth().padding(vertical=4.dp).background(OnlinePanel, RoundedCornerShape(14.dp)).padding(12.dp), verticalAlignment=Alignment.CenterVertically) {
-                        Text("✨", fontSize=26.sp)
+                        Icon(Icons.Default.AutoAwesome, null, tint=OnlineGold, modifier=Modifier.size(27.dp))
                         Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
                             Text(item.optString("name"), color=OnlineCream, fontWeight=FontWeight.Bold)
                             Text("استیکر متحرک اختصاصی", color=OnlineMuted, fontSize=10.sp)
                         }
-                        Text("🪙 ${item.optInt("price")}", color=OnlineGold, fontWeight=FontWeight.Bold)
+                        Row(verticalAlignment=Alignment.CenterVertically) { Icon(Icons.Default.MonetizationOn, null, tint=OnlineGold, modifier=Modifier.size(18.dp)); Text(" ${item.optInt("price")}", color=OnlineGold, fontWeight=FontWeight.Bold) }
                     }
                 }
                 Text("خرید و نمایش فایل‌های استیکر هنوز به مرحله بعدی اتصال نیاز دارد.", color=OnlineMuted, fontSize=10.sp)
             }
             "کد جایزه" -> {
-                Text("🎁 کد جایزه", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black)
+                Row(verticalAlignment=Alignment.CenterVertically) { Icon(Icons.Default.CardGiftcard, null, tint=OnlineGold, modifier=Modifier.size(25.dp)); Spacer(Modifier.width(7.dp)); Text("کد جایزه", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black) }
                 OutlinedTextField(value=code,onValueChange={code=it},label={Text("کد جایزه")},singleLine=true,modifier=Modifier.fillMaxWidth())
                 Button(onClick={
                     runRequest("/api/redeem", JSONObject().put("code", code)) { result ->
