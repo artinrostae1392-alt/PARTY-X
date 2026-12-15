@@ -67,7 +67,7 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit) {
                     val result=PartyXApi.authenticate(context,if(mode=="ساخت اکانت") "/api/auth/register" else "/api/auth/login",body)
                     if(result.optBoolean("success")) {
                         PartyXApi.saveSession(context,result.optString("username"),result.optString("token"))
-                        if(mode=="ساخت اکانت") createdRecoveryCode=result.optString("recoveryCode") else onAuthenticated()
+                        if(result.has("recoveryCode")) createdRecoveryCode=result.optString("recoveryCode") else onAuthenticated()
                     } else if(result.optString("error")=="two_factor_required") {
                         needsTwoFactor=true
                         message="کد بازیابی تأیید شد؛ حالا رمز دو مرحله‌ای را وارد کن."
