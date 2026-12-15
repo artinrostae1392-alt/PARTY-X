@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,7 +38,7 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit) {
     val gold = Color(0xFFFFC400)
     val cream = Color(0xFFFFF3D8)
     Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF4A2608), Color(0xFF100904), Color(0xFF080503)))).padding(22.dp), horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.Center) {
-        Text("♛", color=gold, fontSize=58.sp)
+        Icon(Icons.Default.EmojiEvents, contentDescription=null, tint=gold, modifier=Modifier.size(58.dp))
         Text("PARTY X", color=Color.White, fontSize=34.sp, fontWeight=FontWeight.Black)
         Text("ساخت حساب یا ورود به بازی", color=cream, fontSize=13.sp)
         Spacer(Modifier.height(24.dp))
