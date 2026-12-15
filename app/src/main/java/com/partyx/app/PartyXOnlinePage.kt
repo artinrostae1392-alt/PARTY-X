@@ -13,6 +13,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
@@ -26,6 +28,7 @@ private val OnlineMuted = Color(0xFFBDA987)
 @Composable
 fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}) {
     val scope = rememberCoroutineScope()
+    val clipboard = LocalClipboardManager.current
     val username = PartyXApi.username(context)
     var currentPassword by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
@@ -37,6 +40,12 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     var rows by remember { mutableStateOf(listOf<JSONObject>()) }
     var shop by remember { mutableStateOf(listOf<JSONObject>()) }
     var profile by remember { mutableStateOf<JSONObject?>(null) }
+    var recoveryCode by remember { mutableStateOf("") }
+    var showRecoveryCode by remember { mutableStateOf(false) }
+    var twoFactorEnabled by remember { mutableStateOf(false) }
+    var passwordEnabled by remember { mutableStateOf(false) }
+    var activeSessionCount by remember { mutableIntStateOf(0) }
+    var confirmRecoveryChange by remember { mutableStateOf(false) }
 
     fun runRequest(path: String, body: JSONObject? = null, onSuccess: (JSONObject) -> Unit = { response = it.toString() }) {
         scope.launch {
@@ -48,6 +57,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     "invalid_code" -> "کد جایزه معتبر نیست."
                     "already_used" -> "این کد قبلاً برای این حساب استفاده شده است."
                     "room_not_found" -> "اتاقی با این کد پیدا نشد."
+                    "password_setup_required" -> "ابتدا یک رمز حداقل ۸ کاراکتری تنظیم کن."
                     else -> "خطا: ${result.optString("error")}"
                 } else onSuccess(result)
             } catch (e: Exception) {
@@ -66,8 +76,28 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             shop = if (array == null) emptyList() else (0 until array.length()).map { array.getJSONObject(it) }
         }
         if (page == "پروفایل") runRequest("/api/profile") { profile = it }
+        if (page == "تنظیمات") runRequest("/api/auth/security") { security ->
+            recoveryCode = security.optString("recoveryCode")
+            twoFactorEnabled = security.optBoolean("twoFactorEnabled")
+            passwordEnabled = security.optBoolean("passwordEnabled")
+            activeSessionCount = security.optJSONArray("sessions")?.length() ?: 0
+        }
     }
 
+    if(confirmRecoveryChange) AlertDialog(
+        onDismissRequest={confirmRecoveryChange=false},
+        title={Text("تغییر کد بازیابی؟")},
+        text={Text("کد قبلی فوراً باطل می‌شود و کد جدید جایگزین آن خواهد شد.")},
+        confirmButton={ TextButton(onClick={
+            confirmRecoveryChange=false
+            runRequest("/api/auth/recovery/change",JSONObject()) { result ->
+                recoveryCode=result.optString("recoveryCode")
+                showRecoveryCode=true
+                response="کد بازیابی جدید ساخته شد؛ آن را کپی و نگهداری کن."
+            }
+        }) { Text("تغییر کد") } },
+        dismissButton={ TextButton(onClick={confirmRecoveryChange=false}) { Text("انصراف") } }
+    )
     Column(Modifier.fillMaxWidth().padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         when (page) {
             "رتبه‌بندی" -> {
@@ -139,14 +169,56 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }, modifier=Modifier.fillMaxWidth().padding(top=10.dp)) { Text("ذخیره و آزمایش اتصال") }
                 Divider(Modifier.padding(vertical=12.dp), color=OnlineMuted.copy(alpha=.35f))
                 Text("امنیت حساب", color=OnlineGold, fontWeight=FontWeight.Bold)
-                OutlinedTextField(value=currentPassword,onValueChange={currentPassword=it},label={Text("رمز فعلی (اگر فعال است)")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=6.dp))
-                OutlinedTextField(value=newPassword,onValueChange={newPassword=it},label={Text("رمز جدید؛ خالی = غیرفعال‌کردن رمز")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=6.dp))
+                Text("کد بازیابی اختصاصی", color=OnlineCream, fontSize=12.sp, modifier=Modifier.padding(top=8.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+                    OutlinedTextField(
+                        value=if(showRecoveryCode) recoveryCode else if(recoveryCode.isNotBlank()) "•••••-•••••-•••••-•••••" else "",
+                        onValueChange={},
+                        readOnly=true,
+                        label={Text("کد بازیابی")},
+                        singleLine=true,
+                        modifier=Modifier.weight(1f)
+                    )
+                    TextButton(onClick={showRecoveryCode=!showRecoveryCode}) { Text(if(showRecoveryCode) "◉" else "⊙", color=OnlineGold, fontSize=22.sp) }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick={if(recoveryCode.isNotBlank()) { clipboard.setText(AnnotatedString(recoveryCode)); response="کد بازیابی کپی شد." }}, enabled=recoveryCode.isNotBlank(), modifier=Modifier.weight(1f)) { Text("کپی کد") }
+                    OutlinedButton(onClick={confirmRecoveryChange=true}, enabled=!busy, modifier=Modifier.weight(1f)) { Text("تغییر کد") }
+                }
+                Text("کد بازیابی برای این حساب یکتا است؛ با تغییر آن، کد قبلی فوراً باطل می‌شود.", color=OnlineMuted, fontSize=10.sp)
+                Divider(Modifier.padding(vertical=10.dp), color=OnlineMuted.copy(alpha=.35f))
+                Text("رمز دومرحله‌ای", color=OnlineCream, fontWeight=FontWeight.Bold)
+                Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(if(twoFactorEnabled) "فعال است" else "غیرفعال است", color=OnlineCream)
+                        Text("پس از کد بازیابی، رمز دومرحله‌ای هم لازم می‌شود.", color=OnlineMuted, fontSize=10.sp)
+                    }
+                    Switch(checked=twoFactorEnabled, onCheckedChange={enabled ->
+                        runRequest("/api/auth/two-factor",JSONObject().put("enabled",enabled)) { result ->
+                            twoFactorEnabled=result.optBoolean("twoFactorEnabled")
+                            response=if(twoFactorEnabled) "رمز دومرحله‌ای فعال شد." else "رمز دومرحله‌ای غیرفعال شد."
+                        }
+                    })
+                }
+                OutlinedTextField(value=currentPassword,onValueChange={currentPassword=it},label={Text("رمز فعلی (در صورت وجود)")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=6.dp))
+                OutlinedTextField(value=newPassword,onValueChange={newPassword=it},label={Text("رمز جدید دومرحله‌ای؛ خالی = حذف رمز")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=6.dp))
                 Button(onClick={
                     runRequest("/api/auth/password",JSONObject().put("currentPassword",currentPassword).put("newPassword",newPassword)) {
-                        response=if(it.optBoolean("passwordEnabled")) "رمز عبور فعال شد." else "رمز عبور غیرفعال شد."
+                        passwordEnabled=it.optBoolean("passwordEnabled")
+                        response=if(passwordEnabled) "رمز ذخیره شد؛ حالا می‌توانی تأیید دومرحله‌ای را فعال کنی." else "رمز حذف شد و تأیید دومرحله‌ای نیز خاموش شد."
+                        if(!passwordEnabled) twoFactorEnabled=false
                         currentPassword=""; newPassword=""
                     }
-                },enabled=!busy && (newPassword.isEmpty() || newPassword.length>=8),modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Text("ذخیره تنظیم امنیتی") }
+                },enabled=!busy && (newPassword.isEmpty() || newPassword.length>=8),modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Text("ذخیره رمز") }
+                Divider(Modifier.padding(vertical=10.dp), color=OnlineMuted.copy(alpha=.35f))
+                Text("نشست‌های فعال: $activeSessionCount", color=OnlineCream, modifier=Modifier.fillMaxWidth())
+                Text("با این گزینه تمام دستگاه‌ها، از جمله همین دستگاه، از حساب خارج می‌شوند.", color=OnlineMuted, fontSize=10.sp)
+                Button(onClick={
+                    runRequest("/api/auth/sessions/revoke-all",JSONObject()) {
+                        PartyXApi.clearSession(context)
+                        onLogout()
+                    }
+                },enabled=!busy,modifier=Modifier.fillMaxWidth().padding(top=6.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF8A2828))) { Text("بیرون انداختن تمام نشست‌ها") }
                 Button(onClick={ scope.launch { try { PartyXApi.request(context,"/api/auth/logout",JSONObject()) } catch (_:Exception) { }; PartyXApi.clearSession(context); onLogout() } },modifier=Modifier.fillMaxWidth().padding(top=8.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF8A2828))) { Text("خروج از حساب") }
                 profile?.let {
                     Text("لول ${it.optInt("level")}  •  ${it.optInt("coins")} سکه  •  ${it.optInt("trophies")} جام", color=OnlineCream, modifier=Modifier.padding(10.dp))
