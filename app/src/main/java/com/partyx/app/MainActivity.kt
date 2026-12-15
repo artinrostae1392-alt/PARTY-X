@@ -134,7 +134,7 @@ fun PartyXApp() {
                     UpdatePage()
                 } else {
                     Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 22.dp)) {
-                        PartyXOnlinePage(page, context, activeGame)
+                        PartyXOnlinePage(page, context, activeGame) { authenticated = false }
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(vertical = 7.dp).background(Color(0xE8170E08), RoundedCornerShape(17.dp)).padding(vertical = 7.dp), horizontalArrangement = Arrangement.SpaceAround) {
