@@ -182,7 +182,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     TextButton(onClick={showRecoveryCode=!showRecoveryCode}) { Text(if(showRecoveryCode) "◉" else "⊙", color=OnlineGold, fontSize=22.sp) }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick={if(recoveryCode.isNotBlank()) { clipboard.setText(AnnotatedString(recoveryCode)); response="کد بازیابی کپی شد." }}, enabled=recoveryCode.isNotBlank(), modifier=Modifier.weight(1f)) { Text("کپی کد") }
+                    OutlinedButton(onClick={if(recoveryCode.isNotBlank()) { clipboard.setText(AnnotatedString(recoveryCode)); response="کد بازیابی کپی شد." }}, enabled=showRecoveryCode && recoveryCode.isNotBlank(), modifier=Modifier.weight(1f)) { Text("کپی کد") }
                     OutlinedButton(onClick={confirmRecoveryChange=true}, enabled=!busy, modifier=Modifier.weight(1f)) { Text("تغییر کد") }
                 }
                 Text("کد بازیابی برای این حساب یکتا است؛ با تغییر آن، کد قبلی فوراً باطل می‌شود.", color=OnlineMuted, fontSize=10.sp)
