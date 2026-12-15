@@ -51,7 +51,7 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit) {
         if(mode=="ساخت اکانت") {
             Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
                 Checkbox(checked=usePassword,onCheckedChange={usePassword=it})
-                Text("فعال‌کردن رمز عبور (اختیاری)",color=cream,fontSize=12.sp)
+                Text("تنظیم رمز دومرحله‌ای (اختیاری)",color=cream,fontSize=12.sp)
             }
         }
         if(mode=="ورود") OutlinedTextField(recoveryCode,{recoveryCode=it},label={Text("کد بازیابی")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=5.dp))
