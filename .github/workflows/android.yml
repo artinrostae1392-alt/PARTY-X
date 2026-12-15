@@ -61,3 +61,4 @@ jobs:
           name: party-x-apk
           path: dist/party-x-apk.zip
           if-no-files-found: error
+          retention-days: 1
