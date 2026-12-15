@@ -115,15 +115,15 @@ fun PartyXApp() {
                             Text("بازی‌ها", color = Cream, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.weight(1f)); Text("همه بازی‌ها", color = Gold, fontSize = 11.sp)
                         }
-                        LazyVerticalGrid(columns = GridCells.Fixed(4), modifier = Modifier.fillMaxWidth().height(238.dp), userScrollEnabled = false, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = Modifier.fillMaxWidth().height(650.dp), userScrollEnabled = false, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             items(games) { game ->
-                                Surface(color = Color(0xFF19171D), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().height(115.dp).clickable { selectedGame = game.name }, border = BorderStroke(1.dp, game.color.copy(alpha=.55f)), shadowElevation = 10.dp) {
+                                Surface(color = Color(0xFF19171D), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().height(155.dp).clickable { selectedGame = game.name }, border = BorderStroke(1.dp, game.color.copy(alpha=.55f)), shadowElevation = 10.dp) {
                                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(game.color.copy(alpha=.38f), Color(0xFF19171D))))) {
-                                        Column(Modifier.fillMaxSize().padding(horizontal = 3.dp, vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                                        Column(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                             GameSymbol(game.icon, game.color)
                                             Spacer(Modifier.height(5.dp))
-                                            Text(game.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 12.sp)
-                                            Text(game.players, color = Cream.copy(alpha=.78f), fontSize = 9.sp)
+                                            Text(game.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 12.sp)
+                                            Text(game.players, color = Cream.copy(alpha=.78f), fontSize = 11.sp)
                                         }
                                     }
                                 }
@@ -160,7 +160,7 @@ fun PartyXApp() {
 }
 
 @Composable private fun GameSymbol(name: String, tint: Color) {
-    Canvas(Modifier.size(42.dp)) {
+    Canvas(Modifier.size(54.dp)) {
         val w = size.width
         val h = size.height
         val stroke = (w * .075f).coerceAtLeast(2.dp.toPx())
