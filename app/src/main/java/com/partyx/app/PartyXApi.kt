@@ -9,33 +9,31 @@ import kotlinx.coroutines.withContext
 
 object PartyXApi {
     private const val PREFS = "partyx_settings"
-    fun server(context: Context): String = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        .getString("server_url", "http://127.0.0.1:8787")!!.trimEnd('/')
-    fun saveServer(context: Context, value: String) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("server_url", value.trim().trimEnd('/')).apply()
+    fun server(context: Context): String = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("server_url", "http://127.0.0.1:8787")!!.trimEnd('/')
+    fun saveServer(context: Context, value: String) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("server_url", value.trim().trimEnd('/')).apply() }
+    fun username(context: Context): String = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("username", "") ?: ""
+    fun token(context: Context): String = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("session_token", "") ?: ""
+    fun saveSession(context: Context, username: String, token: String) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("username", username).putString("session_token", token).apply()
     }
-    fun username(context: Context): String = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        .getString("username", "Artin") ?: "Artin"
-    fun saveUsername(context: Context, value: String) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("username", value.trim().take(24)).apply()
-    }
-
-    suspend fun request(context: Context, path: String, data: JSONObject? = null): JSONObject = withContext(Dispatchers.IO) {
+    fun clearSession(context: Context) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove("username").remove("session_token").apply() }
+    suspend fun authenticate(context: Context, path: String, data: JSONObject): JSONObject = requestInternal(context, path, data, false)
+    suspend fun request(context: Context, path: String, data: JSONObject? = null): JSONObject = requestInternal(context, path, data, true)
+    private suspend fun requestInternal(context: Context, path: String, data: JSONObject?, authenticated: Boolean): JSONObject = withContext(Dispatchers.IO) {
         val connection = (URL(server(context) + path).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 6000
-            readTimeout = 6000
+            connectTimeout = 8000; readTimeout = 8000
             requestMethod = if (data == null) "GET" else "POST"
             setRequestProperty("Accept", "application/json")
+            if (authenticated && token(context).isNotBlank()) setRequestProperty("Authorization", "Bearer " + token(context))
             if (data != null) {
-                doOutput = true
-                setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                doOutput = true; setRequestProperty("Content-Type", "application/json; charset=utf-8")
                 outputStream.use { it.write(data.toString().toByteArray(Charsets.UTF_8)) }
             }
         }
         try {
             val stream = if (connection.responseCode in 200..299) connection.inputStream else connection.errorStream
-            val text = stream?.bufferedReader()?.use { it.readText() } ?: "{}"
-            JSONObject(text)
+            val result = stream?.bufferedReader()?.use { it.readText() } ?: "{}"
+            JSONObject(result)
         } finally { connection.disconnect() }
     }
 }
