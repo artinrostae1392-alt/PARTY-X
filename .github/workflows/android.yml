@@ -1,4 +1,5 @@
 name: Android Build
+# Trigger builds for every main-branch account security update
 on:
   push:
     branches: [ "main" ]
