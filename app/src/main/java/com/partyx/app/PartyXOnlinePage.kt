@@ -48,6 +48,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     var passwordEnabled by remember { mutableStateOf(false) }
     var activeSessionCount by remember { mutableIntStateOf(0) }
     var confirmRecoveryChange by remember { mutableStateOf(false) }
+    var serverConnected by remember { mutableStateOf(false) }
 
     fun runRequest(path: String, body: JSONObject? = null, onSuccess: (JSONObject) -> Unit = { response = it.toString() }) {
         scope.launch {
@@ -166,13 +167,30 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 Text("بازی خصوصی هیچ سکه یا جامی اضافه یا کم نمی‌کند.", color=OnlineMuted, fontSize=10.sp, modifier=Modifier.padding(top=10.dp))
             }
             "تنظیمات" -> {
-                Text("اتصال و حساب", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black)
-                Text("حساب: $username", color=OnlineCream, modifier=Modifier.fillMaxWidth())
-                OutlinedTextField(value=serverUrl,onValueChange={serverUrl=it},label={Text("آدرس سرور")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=8.dp))
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    Icon(Icons.Default.Dns,null,tint=OnlineGold,modifier=Modifier.size(25.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("اتصال به سرور و حساب", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black)
+                }
+                Text("حساب: $username", color=OnlineCream, modifier=Modifier.fillMaxWidth().padding(top=5.dp))
+                Surface(color=if(serverConnected) Color(0xFF173B2D) else OnlinePanel,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,if(serverConnected) Color(0xFF55D99A) else OnlineMuted.copy(alpha=.35f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
+                    Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
+                        Icon(if(serverConnected) Icons.Default.CloudDone else Icons.Default.CloudOff,null,tint=if(serverConnected) Color(0xFF55D99A) else OnlineMuted)
+                        Column(Modifier.weight(1f).padding(start=9.dp)) {
+                            Text(if(serverConnected) "اتصال برقرار است" else "سرور هنوز آزمایش نشده",color=OnlineCream,fontWeight=FontWeight.Bold)
+                            Text(if(serverConnected) "بازی به API برنامه PARTY X SERVER وصل است." else "برای بازی آنلاین، سرور را روشن و اتصال را آزمایش کن.",color=OnlineMuted,fontSize=10.sp)
+                        }
+                    }
+                }
+                OutlinedTextField(value=serverUrl,onValueChange={serverUrl=it},label={Text("آدرس سرور")},placeholder={Text("http://127.0.0.1:8787")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=8.dp))
+                Text("اگر هر دو برنامه روی یک گوشی هستند، آدرس 127.0.0.1 را نگه دار. برای گوشی دیگر، آدرس Wi-Fi نمایش‌داده‌شده در برنامه سرور را وارد کن.",color=OnlineMuted,fontSize=10.sp,modifier=Modifier.padding(top=5.dp))
                 Button(onClick={
                     PartyXApi.saveServer(context, serverUrl)
-                    runRequest("/api/profile") { profile=it; response="اتصال برقرار شد." }
-                }, modifier=Modifier.fillMaxWidth().padding(top=10.dp)) { Text("ذخیره و آزمایش اتصال") }
+                    runRequest("/api/profile") { profile=it; serverConnected=true; response="اتصال برقرار شد؛ بازی به سرور متصل است." }
+                }, modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
+                    Icon(Icons.Default.WifiTethering,null,modifier=Modifier.size(18.dp))
+                    Text("  ذخیره و آزمایش اتصال")
+                }
                 Divider(Modifier.padding(vertical=12.dp), color=OnlineMuted.copy(alpha=.35f))
                 Text("امنیت حساب", color=OnlineGold, fontWeight=FontWeight.Bold)
                 Text("کد بازیابی اختصاصی", color=OnlineCream, fontSize=12.sp, modifier=Modifier.padding(top=8.dp))
