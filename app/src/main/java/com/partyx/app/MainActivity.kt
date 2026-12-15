@@ -6,6 +6,8 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -112,5 +114,5 @@ fun PartyXApp() {
 }
 
 @Composable private fun GoldPill(text: String) { Surface(color = Color(0xFF5B390A), shape = RoundedCornerShape(24.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Gold)) { Text(text, Modifier.padding(horizontal=12.dp, vertical=9.dp), color=Gold, fontWeight=FontWeight.Bold, fontSize=12.sp) } }
-@Composable private fun ActionTile(icon: String, title: String, color: Color, onClick: () -> Unit) { Surface(color=color, shape=RoundedCornerShape(15.dp), modifier=Modifier.weight(1f).height(66.dp).clickable(onClick=onClick), border=androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha=.5f))) { Column(Modifier.fillMaxSize(), horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.Center) { Text(icon, fontSize=20.sp); Text(title, color=Color.White, fontWeight=FontWeight.Bold, fontSize=12.sp) } } }
-@Composable private fun SimplePage(title: String, subtitle: String, description: String) { Column(Modifier.fillMaxWidth().weight(1f).padding(top=30.dp), horizontalAlignment=Alignment.CenterHorizontally) { Text(title, color=Gold, fontSize=26.sp, fontWeight=FontWeight.Bold); Spacer(Modifier.height(20.dp)); Text(subtitle, color=Cream, fontSize=17.sp); Spacer(Modifier.height(16.dp)); Text(description, color=Cream.copy(alpha=.7f)) } }
+@Composable private fun RowScope.ActionTile(icon: String, title: String, color: Color, onClick: () -> Unit) { Surface(color=color, shape=RoundedCornerShape(15.dp), modifier=Modifier.weight(1f).height(66.dp).clickable(onClick=onClick), border=androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha=.5f))) { Column(Modifier.fillMaxSize(), horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.Center) { Text(icon, fontSize=20.sp); Text(title, color=Color.White, fontWeight=FontWeight.Bold, fontSize=12.sp) } } }
+@Composable private fun ColumnScope.SimplePage(title: String, subtitle: String, description: String) { Column(Modifier.fillMaxWidth().weight(1f).padding(top=30.dp), horizontalAlignment=Alignment.CenterHorizontally) { Text(title, color=Gold, fontSize=26.sp, fontWeight=FontWeight.Bold); Spacer(Modifier.height(20.dp)); Text(subtitle, color=Cream, fontSize=17.sp); Spacer(Modifier.height(16.dp)); Text(description, color=Cream.copy(alpha=.7f)) } }
