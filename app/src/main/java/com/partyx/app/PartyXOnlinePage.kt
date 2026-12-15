@@ -148,14 +148,18 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 Text("اتاق خصوصی", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black)
                 Text("ساخت اتاق یا ورود با کد شش‌رقمی", color=OnlineMuted, fontSize=11.sp)
                 OutlinedTextField(value=game,onValueChange={game=it},label={Text("نام بازی")},singleLine=true,modifier=Modifier.fillMaxWidth())
-                Button(onClick=runRequest("/api/rooms/create", JSONObject().put("game", game)) { result ->
-                    code = result.optString("code")
-                    response = "اتاق ساخته شد. کد ورود: $code"
+                Button(onClick={
+                    runRequest("/api/rooms/create", JSONObject().put("game", game)) { result ->
+                        code = result.optString("code")
+                        response = "اتاق ساخته شد. کد ورود: $code"
+                    }
                 }, enabled=!busy, modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Text("＋ ساخت اتاق خصوصی") }
                 Divider(Modifier.padding(vertical=12.dp), color=OnlineMuted.copy(alpha=.35f))
                 OutlinedTextField(value=code,onValueChange={code=it.filter(Char::isDigit).take(6)},label={Text("کد اتاق")},singleLine=true,modifier=Modifier.fillMaxWidth())
-                Button(onClick=runRequest("/api/rooms/join", JSONObject().put("code", code)) { result ->
-                    response = "وارد اتاق ${result.optString("code")} شدی. بازی: ${result.optString("game")}"
+                Button(onClick={
+                    runRequest("/api/rooms/join", JSONObject().put("code", code)) { result ->
+                        response = "وارد اتاق ${result.optString("code")} شدی. بازی: ${result.optString("game")}"
+                    }
                 }, enabled=!busy && code.length==6, modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Text("ورود به اتاق") }
                 Text("بازی خصوصی هیچ سکه یا جامی اضافه یا کم نمی‌کند.", color=OnlineMuted, fontSize=10.sp, modifier=Modifier.padding(top=10.dp))
             }
