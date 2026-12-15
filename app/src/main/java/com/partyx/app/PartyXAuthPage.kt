@@ -1,0 +1,86 @@
+package com.partyx.app
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+import org.json.JSONObject
+
+@Composable
+fun PartyXAuthPage(onAuthenticated: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var mode by remember { mutableStateOf("ورود") }
+    var displayName by remember { mutableStateOf("") }
+    var username by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var usePassword by remember { mutableStateOf(false) }
+    var server by remember { mutableStateOf(PartyXApi.server(context)) }
+    var message by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    val gold = Color(0xFFFFC400)
+    val cream = Color(0xFFFFF3D8)
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF4A2608), Color(0xFF100904), Color(0xFF080503)))).padding(22.dp), horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.Center) {
+        Text("♛", color=gold, fontSize=58.sp)
+        Text("PARTY X", color=Color.White, fontSize=34.sp, fontWeight=FontWeight.Black)
+        Text("ساخت حساب یا ورود به بازی", color=cream, fontSize=13.sp)
+        Spacer(Modifier.height(24.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            listOf("ورود","ساخت اکانت").forEach { item ->
+                Button(onClick={mode=item;message=""}, modifier=Modifier.weight(1f), colors=ButtonDefaults.buttonColors(containerColor=if(mode==item) gold else Color(0xFF382313),contentColor=if(mode==item) Color.Black else cream)) { Text(item,fontWeight=FontWeight.Bold) }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        if(mode=="ساخت اکانت") OutlinedTextField(displayName,{displayName=it},label={Text("نام نمایشی")},singleLine=true,modifier=Modifier.fillMaxWidth())
+        OutlinedTextField(username,{username=it},label={Text("نام کاربری یکتا (انگلیسی)")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=8.dp))
+        if(mode=="ساخت اکانت") {
+            Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+                Checkbox(checked=usePassword,onCheckedChange={usePassword=it})
+                Text("فعال‌کردن رمز عبور (اختیاری)",color=cream,fontSize=12.sp)
+            }
+        }
+        if(mode=="ورود" || usePassword) OutlinedTextField(password,{password=it},label={Text("رمز عبور"+if(mode=="ساخت اکانت") " (حداقل ۸ کاراکتر)" else "")},singleLine=true,visualTransformation=PasswordVisualTransformation(),modifier=Modifier.fillMaxWidth().padding(top=5.dp))
+        OutlinedTextField(server,{server=it},label={Text("آدرس سرور")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=8.dp))
+        Button(onClick={
+            PartyXApi.saveServer(context,server)
+            scope.launch {
+                busy=true; message=""
+                try {
+                    val body=JSONObject().put("username",username.trim()).put("password",if(mode=="ساخت اکانت" && !usePassword) "" else password)
+                    if(mode=="ساخت اکانت") body.put("displayName",displayName.trim())
+                    val result=PartyXApi.authenticate(context,if(mode=="ساخت اکانت") "/api/auth/register" else "/api/auth/login",body)
+                    if(result.optBoolean("success")) {
+                        PartyXApi.saveSession(context,result.optString("username"),result.optString("token"))
+                        onAuthenticated()
+                    } else message=when(result.optString("error")) {
+                        "username_taken" -> "این نام کاربری قبلاً انتخاب شده است."
+                        "username_invalid" -> "نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد یا _ باشد."
+                        "display_name_invalid" -> "نام نمایشی باید حداقل ۲ حرف باشد."
+                        "password_too_short" -> "رمز عبور باید حداقل ۸ کاراکتر باشد."
+                        "password_required" -> "این حساب رمز دارد؛ رمز را وارد کن."
+                        "wrong_password" -> "رمز عبور اشتباه است."
+                        "account_not_found" -> "حسابی با این نام کاربری پیدا نشد."
+                        else -> "خطا: ${result.optString("error")}"
+                    }
+                } catch(e:Exception) { message="اتصال به سرور برقرار نشد؛ آدرس سرور و روشن بودن آن را بررسی کن." }
+                finally { busy=false }
+            }
+        },enabled=!busy && username.isNotBlank() && (mode=="ورود" || displayName.isNotBlank()) && (mode=="ورود" || !usePassword || password.length>=8),modifier=Modifier.fillMaxWidth().padding(top=14.dp),colors=ButtonDefaults.buttonColors(containerColor=gold,contentColor=Color.Black)) {
+            Text(if(busy) "در حال اتصال..." else mode,fontWeight=FontWeight.Black)
+        }
+        if(message.isNotBlank()) Text(message,color=cream,fontSize=12.sp,modifier=Modifier.padding(top=12.dp))
+        Text("رمز عبور اختیاری است؛ حساب بدون رمز فقط با نام کاربری وارد می‌شود و امنیت کمتری دارد.",color=Color(0xFFBDA987),fontSize=10.sp,modifier=Modifier.padding(top=18.dp))
+    }
+}
