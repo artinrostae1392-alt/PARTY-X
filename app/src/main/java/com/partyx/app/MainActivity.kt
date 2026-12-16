@@ -39,6 +39,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.LayoutDirection
 import org.json.JSONObject
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.net.HttpURLConnection
+import java.net.URL
 
 private val Gold = Color(0xFFFFC400)
 private val Gold2 = Color(0xFFFF9D00)
@@ -98,6 +102,25 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
     var page by remember { mutableStateOf("خانه") }
     var selectedGame by remember { mutableStateOf<String?>(null) }
     var playerProfile by remember { mutableStateOf<JSONObject?>(null) }
+    var mandatoryUpdate by remember { mutableStateOf(false) }
+    var mandatoryManifest by remember { mutableStateOf<JSONObject?>(null) }
+    LaunchedEffect(Unit) {
+        val manifest = withContext(Dispatchers.IO) {
+            try {
+                val base = PartyXApi.server(context).trim().removeSuffix("/")
+                if(base.length < 9) null else {
+                    val connection = (URL(base + "/update/latest.json").openConnection() as HttpURLConnection).apply { connectTimeout=2500; readTimeout=2500 }
+                    val result = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+                    connection.disconnect()
+                    result
+                }
+            } catch (_: Exception) { null }
+        }
+        if(manifest != null && manifest.optBoolean("forceUpdate", false) && manifest.optInt("versionCode", 0) > BuildConfig.VERSION_CODE) {
+            mandatoryManifest = manifest
+            mandatoryUpdate = true
+        }
+    }
     LaunchedEffect(authenticated) {
         if (authenticated) {
             try { playerProfile = PartyXApi.request(context, "/api/profile") }
@@ -107,6 +130,10 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                 delay(30_000)
             }
         }
+    }
+    if(mandatoryUpdate) {
+        UpdatePage(onBack = {}, mandatory = true, initialInfo = mandatoryManifest)
+        return
     }
     if (!authenticated) {
         PartyXAuthPage { authenticated = true }
