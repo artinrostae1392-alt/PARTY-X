@@ -100,6 +100,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
     var authenticated by remember { mutableStateOf(PartyXApi.token(context).isNotBlank()) }
     var activeGame by remember { mutableStateOf("مافیا") }
     var matchedGameName by remember { mutableStateOf("مافیا") }
+    var matchedGameId by remember { mutableStateOf("") }
     var page by remember { mutableStateOf("خانه") }
     var selectedGame by remember { mutableStateOf<String?>(null) }
     var playerProfile by remember { mutableStateOf<JSONObject?>(null) }
@@ -292,12 +293,12 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
 
                     }
                 } else if (page == "اتاق بازی") {
-                    PartyXGameSessionPage(game = matchedGameName, onBack = { page = "خانه" })
+                    PartyXGameSessionPage(game = matchedGameName, matchId = matchedGameId, onBack = { page = "خانه" })
                 } else if (page == "آپدیت") {
                     UpdatePage(onBack = { page = "تنظیمات" })
                 } else {
                     Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 22.dp)) {
-                        PartyXOnlinePage(page, context, activeGame, onLogout = { authenticated = false }, onProfileUpdated = { playerProfile = it }, lightTheme = lightTheme, onThemeChanged = onThemeChanged, musicEnabled = musicEnabled, onMusicChanged = onMusicChanged, musicVolume = musicVolume, onMusicVolumeChanged = onMusicVolumeChanged, onOpenUpdates = { page = "آپدیت" }, onGameMatched = { matchedGame -> matchedGameName = matchedGame; activeGame = matchedGame; page = "اتاق بازی" })
+                        PartyXOnlinePage(page, context, activeGame, onLogout = { authenticated = false }, onProfileUpdated = { playerProfile = it }, lightTheme = lightTheme, onThemeChanged = onThemeChanged, musicEnabled = musicEnabled, onMusicChanged = onMusicChanged, musicVolume = musicVolume, onMusicVolumeChanged = onMusicVolumeChanged, onOpenUpdates = { page = "آپدیت" }, onGameMatched = { matchedGame, matchId -> matchedGameName = matchedGame; matchedGameId = matchId; activeGame = matchedGame; page = "اتاق بازی" })
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(vertical = 7.dp).background(if (lightTheme) Color(0xF5FFFFFF) else Color(0xE8170E08), RoundedCornerShape(17.dp)).padding(vertical = 7.dp), horizontalArrangement = Arrangement.SpaceAround) {
