@@ -337,6 +337,7 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                 val canAnswerChallenge = pendingDrawFour?.optString("target") == me
                 val topCard = onlineState?.optString("topCard", "") ?: ""
                 val topParts = topCard.split("|", limit = 2)
+                val topFace = topParts.getOrElse(1) { "" }
                 val currentColor = onlineState?.optString("currentColor", "") ?: ""
                 val result = onlineState?.optString("result", "") ?: ""
                 var wildColor by remember(matchId) { mutableStateOf("قرمز") }
@@ -412,7 +413,7 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                             Text("رنگ فعال: $currentColor", color = colorValues[currentColor] ?: SessionCream, fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 7.dp))
                         }
-                        if (haveDrawn) Text("کارت کشیده‌شده را بازی کن یا نوبت را رد کن.", color = SessionGold,
+                        if (haveDrawn) Text(if (drawnCard.split("|", limit = 2).let { it.size == 2 && (it[0] == "وحشی" || it[0] == currentColor || it[1] == topFace) }) "کارت کشیده‌شده قابل بازی است؛ می‌توانی آن را بازی کنی یا نوبت را رد کنی." else "کارت کشیده‌شده قابل بازی نیست؛ نوبت را رد کن.", color = SessionGold,
                             fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
                         if (hand?.length() == 1) Text("UNO! فقط یک کارت باقی مانده است.", color = SessionGold,
                             fontWeight = FontWeight.Black, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
@@ -425,8 +426,10 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                                 val cardColor = parts.firstOrNull() ?: ""
                                 val face = parts.getOrElse(1) { "" }
                                 val playableByDraw = !haveDrawn || card == drawnCard
+                                val matchesDiscard = cardColor == "وحشی" || cardColor == currentColor || face == topFace
+                                val canPlayThisCard = myTurn && result.isEmpty() && !actionBusy && playableByDraw && matchesDiscard
                                 Surface(Modifier.width(76.dp).height(108.dp).clickable(
-                                    enabled = myTurn && result.isEmpty() && !actionBusy && playableByDraw) {
+                                    enabled = canPlayThisCard) {
                                     if (cardColor == "وحشی") {
                                         pendingWildCard = card
                                     } else {
@@ -438,9 +441,9 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                                             finally { actionBusy = false }
                                         }
                                     }
-                                }, color = colorValues[cardColor] ?: Color(0xFF7048C8), shape = RoundedCornerShape(14.dp),
+                                }, color = (colorValues[cardColor] ?: Color(0xFF7048C8)).copy(alpha = if (canPlayThisCard) 1f else .58f), shape = RoundedCornerShape(14.dp),
                                     border = BorderStroke(if (card == drawnCard && haveDrawn) 3.dp else 1.5.dp,
-                                        if (card == drawnCard && haveDrawn) SessionGold else Color.White.copy(alpha = .8f)), shadowElevation = 3.dp) {
+                                        if (card == drawnCard && haveDrawn) SessionGold else if (canPlayThisCard) Color.White.copy(alpha = .8f) else Color.White.copy(alpha = .25f)), shadowElevation = if (canPlayThisCard) 3.dp else 0.dp) {
                                     Box(Modifier.fillMaxSize().padding(6.dp)) {
                                         Text(if (cardColor == "وحشی") "وحشی" else cardColor, color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold)
                                         Surface(Modifier.align(Alignment.Center), shape = RoundedCornerShape(50), color = Color.White.copy(alpha = .18f)) {
