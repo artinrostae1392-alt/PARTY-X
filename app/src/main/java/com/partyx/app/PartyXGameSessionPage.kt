@@ -4,6 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -85,11 +87,33 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
     val isCooperativeWin = game == "دار کلمات" && resultCode == "won"
     val isFinished = resultCode in setOf("X", "O", "draw", "won", "lost", "round_complete")
     val didWin = isCooperativeWin || (resolvedWinner.isNotBlank() && resolvedWinner == myName)
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF2A1A0B), Color(0xFF100904), Color(0xFF080D18)))).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null, tint = SessionGold) }
-            Text(game, color = SessionGold, fontSize = 22.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
-            IconButton(onClick = { showGuide = !showGuide }) { Icon(Icons.Default.MenuBook, null, tint = SessionGold) }
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF34200F), Color(0xFF171018), Color(0xFF080D18))))
+        .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Surface(color = Color(0xFF21170F), shape = RoundedCornerShape(22.dp),
+            border = BorderStroke(1.dp, SessionGold.copy(alpha = .55f)), shadowElevation = 12.dp,
+            modifier = Modifier.fillMaxWidth()) {
+            Row(Modifier.padding(horizontal = 8.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null, tint = SessionGold) }
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("PARTY X • مسابقه", color = SessionMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    Text(game, color = SessionGold, fontSize = 21.sp, fontWeight = FontWeight.Black)
+                }
+                IconButton(onClick = { showGuide = !showGuide }) { Icon(Icons.Default.MenuBook, null, tint = SessionGold) }
+            }
+        }
+        Surface(color = Color(0xFF1A202B), shape = RoundedCornerShape(17.dp),
+            border = BorderStroke(1.dp, Color(0xFF7AB8FF).copy(alpha = .30f)),
+            modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
+            Row(Modifier.padding(horizontal = 13.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Surface(color = if (connectionError.isBlank()) Color(0xFF1B5038) else Color(0xFF633126), shape = RoundedCornerShape(50)) {
+                    Box(Modifier.size(9.dp))
+                }
+                Text(if (connectionError.isBlank()) "اتصال مسابقه فعال" else "در حال بازیابی اتصال",
+                    color = SessionCream, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(start = 8.dp).weight(1f))
+                Text("${onlineState?.optJSONArray("players")?.length() ?: 0} بازیکن",
+                    color = SessionGold, fontSize = 11.sp, fontWeight = FontWeight.Black)
+            }
         }
         if (showGuide) {
             Card(Modifier.fillMaxWidth().padding(top = 8.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF24180E)), border = BorderStroke(1.dp, SessionGold.copy(alpha = .55f))) {
@@ -447,7 +471,6 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                 }
             }
         }
-        Spacer(Modifier.weight(1f))
-        OutlinedButton(onClick = onBack, Modifier.fillMaxWidth()) { Text("بازگشت به بازی‌ها") }
+        OutlinedButton(onClick = onBack, Modifier.fillMaxWidth().padding(top = 14.dp)) { Text("بازگشت به بازی‌ها") }
     }
 }
