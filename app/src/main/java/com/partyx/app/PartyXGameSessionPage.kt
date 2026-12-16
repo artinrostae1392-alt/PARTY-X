@@ -13,7 +13,6 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.activity.compose.BackHandler
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.window.Dialog
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -421,7 +420,6 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                                 val playableByDraw = !haveDrawn || card == drawnCard
                                 Surface(Modifier.width(76.dp).height(108.dp).clickable(
                                     enabled = myTurn && result.isEmpty() && !actionBusy && playableByDraw) {
-                                    actionBusy = true
                                     if (cardColor == "وحشی") {
                                         pendingWildCard = card
                                     } else {
