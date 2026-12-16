@@ -46,10 +46,10 @@ import java.net.URL
 
 private val Gold = Color(0xFFFFC400)
 private val Gold2 = Color(0xFFFF9D00)
-private val Deep = Color(0xFF100904)
-private val Panel = Color(0xFF21140B)
-private val Cream = Color(0xFFFFF3D8)
-private val Muted = Color(0xFFBDA987)
+private val Deep = Color(0xFF101216)
+private val Panel = Color(0xFF1B1F27)
+private val Cream = Color(0xFFF3F4F6)
+private val Muted = Color(0xFF9AA3B2)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -200,66 +200,53 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
         Box(Modifier.fillMaxSize().background(if (lightTheme) Brush.verticalGradient(listOf(Color(0xFFFFF8E8), Color(0xFFE9E2D6), Color(0xFFF7F4EE))) else Brush.verticalGradient(listOf(Color(0xFF4A2608), Deep, Color(0xFF080503))))) {
             Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
                 Surface(
-                    color = if (lightTheme) Color(0xF7FFFFFF) else Color(0xD91B1511),
-                    shape = RoundedCornerShape(22.dp),
-                    border = BorderStroke(1.dp, Gold.copy(alpha = .42f)),
-                    shadowElevation = 12.dp,
-                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 9.dp)
+                    color = if (lightTheme) Color.White else Color(0xFF1A1D24),
+                    shape = RoundedCornerShape(20.dp),
+                    border = BorderStroke(1.dp, if (lightTheme) Color(0xFFE7E8EC) else Color(0xFF303641)),
+                    shadowElevation = 3.dp,
+                    modifier = Modifier.fillMaxWidth().padding(top = 9.dp, bottom = 10.dp)
                 ) {
                     Row(
-                        Modifier.background(if (lightTheme) Brush.horizontalGradient(listOf(Color(0xFFFFF2D8), Color(0xFFFFFFFF), Color(0xFFE8EDF5))) else Brush.horizontalGradient(listOf(Color(0xFF342012), Color(0xFF19151A), Color(0xFF24202A)))).padding(horizontal = 11.dp, vertical = 10.dp),
+                        Modifier.padding(horizontal = 13.dp, vertical = 11.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Surface(shape = CircleShape, color = Color(0xFF30251C), border = BorderStroke(1.5.dp, Gold), shadowElevation = 5.dp) {
-                            Icon(Icons.Default.Person, null, tint = Gold, modifier = Modifier.padding(10.dp).size(25.dp))
+                        Surface(shape = CircleShape, color = if (lightTheme) Color(0xFFF2F3F6) else Color(0xFF292E38)) {
+                            Icon(Icons.Default.Person, null, tint = Gold, modifier = Modifier.padding(10.dp).size(23.dp))
                         }
                         Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                            Text(PartyXApi.username(context), color = if (lightTheme) Color(0xFF29231C) else Color.White, fontWeight = FontWeight.Black, fontSize = 15.sp, maxLines = 1)
-                            Text(
-                                playerProfile?.let { "لول ${it.optInt("level", 1)}  •  ${it.optInt("xp")} / ${((it.optInt("xp") / 100) + 1) * 100} XP" } ?: "در حال دریافت اطلاعات حساب...",
-                                color = if (lightTheme) Color(0xFF805000) else Gold, fontWeight = FontWeight.Bold, fontSize = 10.sp
-                            )
-                            val xp = playerProfile?.optInt("xp", 0) ?: 0
-                            Box(Modifier.fillMaxWidth(.94f).padding(top = 6.dp).height(6.dp).background(if (lightTheme) Color(0xFFE2D6C2) else Color(0xFF49331B), CircleShape)) {
-                                Box(Modifier.fillMaxWidth((xp % 100) / 100f).fillMaxHeight().background(Brush.horizontalGradient(listOf(Gold, Gold2)), CircleShape))
-                            }
+                            Text(PartyXApi.username(context), color = if (lightTheme) Color(0xFF20232A) else Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
+                            Text(playerProfile?.let { "لول ${it.optInt("level", 1)}  •  ${it.optInt("xp")} XP" } ?: "در حال دریافت حساب...", color = if (lightTheme) Color(0xFF777E8B) else Muted, fontSize = 10.sp)
                         }
-                        Surface(color = if (lightTheme) Color(0xFFFFE7B5) else Color(0xFF402708), shape = RoundedCornerShape(15.dp), border = BorderStroke(1.dp, Gold.copy(alpha = .8f))) {
-                            Row(Modifier.padding(horizontal = 9.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.MonetizationOn, null, tint = Gold, modifier = Modifier.size(19.dp))
-                                Text(" ${playerProfile?.optInt("coins")?.toString() ?: "—"}", color = if (lightTheme) Color(0xFF382A17) else Cream, fontWeight = FontWeight.Black, fontSize = 13.sp)
-                                Icon(Icons.Default.AddCircle, null, tint = Gold, modifier = Modifier.padding(start = 4.dp).size(17.dp))
-                            }
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.background(if (lightTheme) Color(0xFFFFF4D9) else Color(0xFF302819), RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 8.dp)) {
+                            Icon(Icons.Default.MonetizationOn, null, tint = Gold, modifier = Modifier.size(18.dp))
+                            Text(" ${playerProfile?.optInt("coins")?.toString() ?: "—"}", color = if (lightTheme) Color(0xFF302719) else Cream, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         }
-                        IconButton(onClick = { page = "تنظیمات" }) { Icon(Icons.Default.Settings, null, tint = if (lightTheme) Color(0xFF4A3A25) else Cream) }
+                        IconButton(onClick = { page = "تنظیمات" }) { Icon(Icons.Default.Settings, null, tint = if (lightTheme) Color(0xFF626A78) else Cream) }
                     }
                 }
                 if (page == "خانه") {
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                         Surface(
-                            color = if (lightTheme) Color(0xF9FFFFFF) else Color(0xCC21150D),
-                            shape = RoundedCornerShape(26.dp),
-                            border = BorderStroke(1.dp, Gold.copy(alpha = .38f)),
-                            shadowElevation = 12.dp,
-                            modifier = Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 12.dp)
+                            color = if (lightTheme) Color.White else Color(0xFF1A1D24),
+                            shape = RoundedCornerShape(24.dp),
+                            border = BorderStroke(1.dp, if (lightTheme) Color(0xFFE8E9ED) else Color(0xFF303641)),
+                            shadowElevation = 4.dp,
+                            modifier = Modifier.fillMaxWidth().padding(top = 3.dp, bottom = 13.dp)
                         ) {
-                            Box(Modifier.background(if (lightTheme) Brush.horizontalGradient(listOf(Color(0xFFFFF0D4), Color(0xFFFFFFFF), Color(0xFFEAF0F8))) else Brush.horizontalGradient(listOf(Color(0xFF422710), Color(0xFF21151A), Color(0xFF171B25))))) {
-                                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 17.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Column(Modifier.weight(1f)) {
-                                        Text("دنیای رقابت‌های گروهی", color = if (lightTheme) Color(0xFF8A5700) else Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Text("PARTY", color = if (lightTheme) Color(0xFF30271C) else Color.White, fontSize = 34.sp, fontWeight = FontWeight.Black)
-                                            Text(" X", color = Gold, fontSize = 39.sp, fontWeight = FontWeight.Black)
-                                        }
-                                        Text("بازی کن، رقابت کن، قهرمان شو", color = if (lightTheme) Color(0xFF665A49) else Cream.copy(alpha = .86f), fontSize = 11.sp)
-                                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 11.dp)) {
-                                            Icon(Icons.Default.EmojiEvents, null, tint = Gold, modifier = Modifier.size(16.dp))
-                                            Text("  امتیاز و جام‌هایت را جمع کن", color = if (lightTheme) Color(0xFF766B5B) else Muted, fontSize = 10.sp)
-                                        }
+                            Row(
+                                Modifier.fillMaxWidth().background(if (lightTheme) Color(0xFFFFFBF2) else Color(0xFF20242D)).padding(horizontal = 18.dp, vertical = 19.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("خوش اومدی به", color = if (lightTheme) Color(0xFF777E8B) else Muted, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text("PARTY", color = if (lightTheme) Color(0xFF20232A) else Color.White, fontSize = 31.sp, fontWeight = FontWeight.Black)
+                                        Text(" X", color = Gold, fontSize = 34.sp, fontWeight = FontWeight.Black)
                                     }
-                                    Surface(shape = RoundedCornerShape(23.dp), color = Color(0xFF4A321B), border = BorderStroke(1.dp, Gold.copy(alpha = .7f))) {
-                                        Icon(Icons.Default.SportsEsports, null, tint = Gold, modifier = Modifier.padding(17.dp).size(43.dp))
-                                    }
+                                    Text("بازی گروهی، رقابت واقعی", color = if (lightTheme) Color(0xFF656D7A) else Cream.copy(alpha = .8f), fontSize = 11.sp)
+                                }
+                                Surface(shape = RoundedCornerShape(18.dp), color = Gold.copy(alpha = .13f)) {
+                                    Icon(Icons.Default.SportsEsports, null, tint = Gold, modifier = Modifier.padding(15.dp).size(37.dp))
                                 }
                             }
                         }
@@ -273,12 +260,12 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                         }
                         LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = Modifier.fillMaxWidth().height(740.dp), userScrollEnabled = false, horizontalArrangement = Arrangement.spacedBy(11.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                             items(games) { game ->
-                                Surface(color = if (lightTheme) Color.White else Color(0xFF19171D), shape = RoundedCornerShape(22.dp),
-                                    modifier = Modifier.fillMaxWidth().height(174.dp).clickable { activeGame = game.name; page = "بازی عمومی" },
-                                    border = BorderStroke(1.3.dp, game.color.copy(alpha=.68f)), shadowElevation = 13.dp) {
+                                Surface(color = if (lightTheme) Color.White else Color(0xFF19171D), shape = RoundedCornerShape(19.dp),
+                                    modifier = Modifier.fillMaxWidth().height(154.dp).clickable { activeGame = game.name; page = "بازی عمومی" },
+                                    border = BorderStroke(1.dp, if (lightTheme) Color(0xFFE8E9ED) else Color(0xFF303641)), shadowElevation = 3.dp) {
                                     Box(Modifier.fillMaxSize().background(if (lightTheme)
-                                        Brush.verticalGradient(listOf(game.color.copy(alpha=.25f), Color.White, Color(0xFFF9F5ED)))
-                                        else Brush.verticalGradient(listOf(game.color.copy(alpha=.42f), Color(0xFF211B25), Color(0xFF151219))))) {
+                                        Brush.verticalGradient(listOf(Color.White, Color(0xFFF8F8FA)))
+                                        else Brush.verticalGradient(listOf(Color(0xFF242933), Color(0xFF191D25))))) {
                                         Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 10.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
                                             Surface(shape = CircleShape, color = game.color.copy(alpha = .19f),
@@ -317,7 +304,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                         PartyXOnlinePage(page, context, activeGame, onLogout = { authenticated = false }, onProfileUpdated = { playerProfile = it }, lightTheme = lightTheme, onThemeChanged = onThemeChanged, musicEnabled = musicEnabled, onMusicChanged = onMusicChanged, musicVolume = musicVolume, onMusicVolumeChanged = onMusicVolumeChanged, onOpenUpdates = { page = "آپدیت" }, onGameMatched = { matchedGame, matchId -> if (matchedGame.isBlank()) { page = "خانه" } else { matchedGameName = matchedGame; matchedGameId = matchId; activeGame = matchedGame; page = "اتاق بازی" } }, onOpenGuide = { guideGame -> if (guideGame.isBlank()) page = "خانه" else { activeGame = guideGame; page = "راهنمای بازی" } })
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(vertical = 7.dp).background(if (lightTheme) Color(0xF5FFFFFF) else Color(0xE8170E08), RoundedCornerShape(17.dp)).padding(vertical = 7.dp), horizontalArrangement = Arrangement.SpaceAround) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 7.dp).background(if (lightTheme) Color.White else Color(0xFF1A1D24), RoundedCornerShape(18.dp)).padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceAround) {
                     listOf("خانه", "حساب کاربری", "پیام‌ها", "رتبه‌بندی", "فروشگاه", "تنظیمات").forEach { item ->
                         val targetPage = when(item) {
                             "حساب کاربری" -> "پروفایل"
@@ -327,11 +314,11 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                         val selected = page == targetPage
                         Surface(
                             color = if (selected) Gold.copy(alpha = if (lightTheme) .24f else .18f) else Color.Transparent,
-                            shape = RoundedCornerShape(14.dp),
-                            border = if(selected) BorderStroke(1.dp, Gold.copy(alpha=.55f)) else null
+                            shape = RoundedCornerShape(12.dp),
+                            border = null
                         ) {
                             Column(
-                                Modifier.clickable { page = targetPage }.padding(horizontal = 7.dp, vertical = 7.dp),
+                                Modifier.clickable { page = targetPage }.padding(horizontal = 7.dp, vertical = 6.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 NavSymbol(targetPage, if(selected) Gold else if (lightTheme) Color(0xFF766B5B) else Muted)
