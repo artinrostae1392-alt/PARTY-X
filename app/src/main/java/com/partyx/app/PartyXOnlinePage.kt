@@ -103,6 +103,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     var groupMessages by remember { mutableStateOf(listOf<JSONObject>()) }
     var pendingGroupRequests by remember { mutableStateOf(listOf<String>()) }
     var groupMessageDraft by remember { mutableStateOf("") }
+    var reportReason by remember { mutableStateOf("") }
+    var reportTarget by remember { mutableStateOf("") }
 
     fun runRequest(path: String, body: JSONObject? = null, onSuccess: (JSONObject) -> Unit = { response = it.toString() }) {
         scope.launch {
@@ -588,6 +590,19 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 }
                             }
                         }) { Icon(Icons.Default.Send, null, tint = OnlineGold) }
+                    }
+                    Surface(color=panelColor,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,Color(0xFFD66A55).copy(alpha=.35f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
+                        Column(Modifier.padding(10.dp)) {
+                            Text("گزارش این کاربر",color=Color(0xFFE58A78),fontWeight=FontWeight.Bold,fontSize=12.sp)
+                            OutlinedTextField(value=reportReason,onValueChange={reportReason=it.take(500)},label={Text("دلیل گزارش را بنویس")},modifier=Modifier.fillMaxWidth().padding(top=5.dp),minLines=2,maxLines=3)
+                            TextButton(enabled=!busy && reportReason.trim().length>=5,onClick={
+                                reportTarget=selectedChatUser
+                                runRequest("/api/users/report",JSONObject().put("username",reportTarget).put("reason",reportReason)) { result ->
+                                    response="گزارش شما ثبت شد و برای بررسی به مدیریت ارسال شد."
+                                    reportReason=""
+                                }
+                            },modifier=Modifier.align(Alignment.End)) { Text("ارسال گزارش",color=Color(0xFFE58A78)) }
+                        }
                     }
                     TextButton(onClick = {
                         runRequest("/api/chat/messages", JSONObject().put("username", selectedChatUser)) { fresh ->
