@@ -271,7 +271,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                             Text("بازی‌ها", color = if (lightTheme) Color(0xFF30271D) else Cream, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.weight(1f)); Text("همه بازی‌ها", color = Gold, fontSize = 11.sp)
                         }
-                        LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = Modifier.fillMaxWidth().height(710.dp), userScrollEnabled = false, horizontalArrangement = Arrangement.spacedBy(11.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                        LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = Modifier.fillMaxWidth().height(740.dp), userScrollEnabled = false, horizontalArrangement = Arrangement.spacedBy(11.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                             items(games) { game ->
                                 Surface(color = if (lightTheme) Color.White else Color(0xFF19171D), shape = RoundedCornerShape(22.dp),
                                     modifier = Modifier.fillMaxWidth().height(174.dp).clickable { activeGame = game.name; page = "بازی عمومی" },
