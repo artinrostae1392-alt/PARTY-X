@@ -33,7 +33,7 @@ private val OnlineCream = Color(0xFFFFF3D8)
 private val OnlineMuted = Color(0xFFBDA987)
 
 @Composable
-fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}, onProfileUpdated: (JSONObject) -> Unit = {}, lightTheme: Boolean = false, onThemeChanged: (Boolean) -> Unit = {}, musicEnabled: Boolean = true, onMusicChanged: (Boolean) -> Unit = {}, musicVolume: Float = 0.28f, onMusicVolumeChanged: (Float) -> Unit = {}, onOpenUpdates: () -> Unit = {}, onGameMatched: (String, String) -> Unit = { _, _ -> }) {
+fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}, onProfileUpdated: (JSONObject) -> Unit = {}, lightTheme: Boolean = false, onThemeChanged: (Boolean) -> Unit = {}, musicEnabled: Boolean = true, onMusicChanged: (Boolean) -> Unit = {}, musicVolume: Float = 0.28f, onMusicVolumeChanged: (Float) -> Unit = {}, onOpenUpdates: () -> Unit = {}, onGameMatched: (String, String) -> Unit = { _, _ -> }, onOpenGuide: (String) -> Unit = {}) {
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
     val username = PartyXApi.username(context)
@@ -404,72 +404,123 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
             }
             "بازی عمومی" -> {
+                val requiredPlayers = when(game) {
+                    "دوز","چهار در یک خط" -> 2
+                    "منچ" -> 4
+                    "مافیا","اونو" -> 10
+                    "دار کلمات","اسم و فامیل","نقاشی و حدس" -> 8
+                    else -> 2
+                }
+                var queueSeconds by remember(game) { mutableIntStateOf(20) }
+                var queueCount by remember(game) { mutableIntStateOf(1) }
+                var countdown by remember(game) { mutableIntStateOf(0) }
+                var queueFinished by remember(game) { mutableStateOf(false) }
+                LaunchedEffect(page, game) {
+                    if(page=="بازی عمومی") {
+                        busy=true
+                        queueFinished=false
+                        countdown=0
+                        response="در حال اتصال به صف..."
+                        try {
+                            val config=PartyXApi.request(context,"/api/config")
+                            val waitSeconds=config.optInt("matchWaitSeconds",20).coerceIn(5,60)
+                            queueSeconds=waitSeconds
+                            var remaining=waitSeconds
+                            var wasCounting=false
+                            while(remaining>0 && !queueFinished) {
+                                val result=PartyXApi.request(context,"/api/matchmaking/join",
+                                    JSONObject().put("game",game).put("requiredPlayers",requiredPlayers))
+                                serverConnected=true
+                                queueCount=result.optInt("playerCount",1)
+                                if(result.optBoolean("matched")) {
+                                    queueFinished=true
+                                    countdown=0
+                                    response="بازیکنان آماده‌اند؛ بازی شروع می‌شود."
+                                    onGameMatched(game,result.optString("matchId"))
+                                    break
+                                }
+                                if(result.optBoolean("countdown")) {
+                                    wasCounting=true
+                                    countdown=result.optInt("countdownRemaining",2).coerceIn(1,2)
+                                    response="بازیکنان پیدا شدند؛ شروع بازی تا $countdown..."
+                                } else {
+                                    if(wasCounting) {
+                                        remaining=waitSeconds
+                                        queueSeconds=waitSeconds
+                                        wasCounting=false
+                                    } else {
+                                        remaining--
+                                        queueSeconds=remaining
+                                    }
+                                    countdown=0
+                                    response="در صف $queueCount از $requiredPlayers بازیکن • $remaining ثانیه"
+                                }
+                                delay(1000)
+                            }
+                            if(!queueFinished) {
+                                response="بازیکنی پیدا نشد؛ به صفحهٔ خانه برمی‌گردی."
+                                delay(1200)
+                                onGameMatched("", "")
+                            }
+                        } catch(_:Exception) {
+                            serverConnected=false
+                            response="اتصال به سرور برقرار نشد؛ سرور را روشن و آدرس را بررسی کن."
+                        } finally { busy=false }
+                    }
+                }
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Icon(Icons.Default.Public,null,tint=OnlineGold,modifier=Modifier.size(25.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("صف بازی",color=OnlineGold,fontSize=22.sp,fontWeight=FontWeight.Black)
                 }
                 Text("بازی انتخاب‌شده: $game",color=textColor,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=8.dp))
-                val guideSummary = when(game) {
-                    "مافیا" -> "هدف: شناسایی مافیا با گفت‌وگو و رأی‌گیری؛ نقش‌ها در شب و روز توانایی‌های خود را اجرا می‌کنند."
-                    "دوز" -> "هدف: ساختن ردیف سه‌تایی افقی، عمودی یا مورب؛ بازیکنان به نوبت خانهٔ خالی را انتخاب می‌کنند."
-                    "منچ" -> "هدف: رساندن مهره‌ها به مقصد؛ با تاس حرکت کن و برای ورود مهره به مسیر معمولاً باید ۶ بیاوری."
-                    "دار کلمات" -> "هدف: حدس کلمهٔ مخفی؛ حروف را یکی‌یکی پیشنهاد بده و پیش از تمام شدن فرصت کلمه را کامل کن."
-                    "چهار در یک خط" -> "هدف: قرار دادن چهار مهرهٔ هم‌رنگ در یک ردیف؛ مهره در پایین‌ترین خانهٔ خالی ستون قرار می‌گیرد."
-                    "اونو" -> "هدف: تمام کردن کارت‌ها؛ کارت هم‌رنگ یا هم‌شماره بازی کن و هنگام داشتن یک کارت، اونو را اعلام کن."
-                    "اسم و فامیل" -> "هدف: نوشتن پاسخ معتبر برای موضوع‌ها با حرف مشخص؛ پاسخ‌های متفاوت امتیاز بیشتری می‌گیرند."
-                    "نقاشی و حدس" -> "هدف: نقاشی کردن سرنخ بدون نوشتن کلمه؛ بقیه باید کلمه را حدس بزنند."
-                    else -> "قوانین بازی را بخوان و برای شروع مسابقه وارد صف شو."
-                }
-                Surface(color=panelColor,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.28f)),modifier=Modifier.fillMaxWidth().padding(top=8.dp)) {
-                    Column(Modifier.padding(12.dp)) {
-                        Row(verticalAlignment=Alignment.CenterVertically) {
-                            Icon(Icons.Default.MenuBook,null,tint=OnlineGold,modifier=Modifier.size(18.dp))
-                            Text("راهنمای سریع",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.padding(start=7.dp))
+                Surface(color=panelColor,shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.30f)),modifier=Modifier.fillMaxWidth().padding(top=12.dp)) {
+                    Column(Modifier.padding(16.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                        if(countdown>0) {
+                            Text("شروع بازی",color=mutedColor,fontSize=12.sp)
+                            Text(countdown.toString(),color=OnlineGold,fontSize=54.sp,fontWeight=FontWeight.Black)
+                        } else {
+                            Text("زمان باقی‌مانده",color=mutedColor,fontSize=12.sp)
+                            Text(queueSeconds.toString(),color=OnlineGold,fontSize=48.sp,fontWeight=FontWeight.Black)
                         }
-                        Text(guideSummary,color=textColor,fontSize=11.sp,modifier=Modifier.padding(top=6.dp))
-                        Text("راهنمای کامل پس از ورود به صفحهٔ بازی هم در دسترس است.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=5.dp))
+                        Text("$queueCount از $requiredPlayers بازیکن",color=textColor,fontWeight=FontWeight.Bold)
+                        Text(response.ifBlank { "در حال پیدا کردن بازیکنان..." },color=mutedColor,fontSize=11.sp)
+                        if(busy) LinearProgressIndicator(modifier=Modifier.fillMaxWidth().padding(top=12.dp),color=OnlineGold)
                     }
                 }
-                Text("با شروع، وارد صف همان بازی می‌شوی. بازی فقط وقتی شروع می‌شود که ظرفیت بازیکنان کامل شود؛ زمان انتظار از تنظیمات سرور خوانده می‌شود.",color=mutedColor,fontSize=11.sp,modifier=Modifier.fillMaxWidth().padding(top=8.dp))
-                Button(onClick={
-                    scope.launch {
-                        busy=true; response="در حال اتصال به سرور..."
-                        try {
-                            val config=PartyXApi.request(context,"/api/config")
-                            val waitSeconds=config.optInt("matchWaitSeconds",20).coerceIn(5,60)
-                            val requiredPlayers=when(game) {
-                                "دوز","چهار در یک خط" -> 2
-                                "منچ" -> 4
-                                "مافیا","اونو" -> 10
-                                "دار کلمات","اسم و فامیل","نقاشی و حدس" -> 8
-                                else -> 2
-                            }
-                            var matched=false
-                            for(attempt in 1..waitSeconds) {
-                                val result=PartyXApi.request(context,"/api/matchmaking/join",
-                                    JSONObject().put("game",game).put("requiredPlayers",requiredPlayers))
-                                serverConnected=true
-                                if(result.optBoolean("matched")) {
-                                    matched=true
-                                    response="ظرفیت بازی تکمیل شد؛ ${result.optJSONArray("players")?.length() ?: requiredPlayers} بازیکن آماده‌اند."
-                                    onGameMatched(game, result.optString("matchId"))
-                                    break
-                                }
-                                response="در صف ${result.optInt("playerCount",1)} از $requiredPlayers بازیکن • $attempt از $waitSeconds ثانیه"
-                                if(attempt<waitSeconds) delay(1000)
-                            }
-                            if(!matched) response="در مهلت $waitSeconds ثانیه ظرفیت بازی تکمیل نشد؛ صف پایان یافت."
-                        } catch(_:Exception) {
-                            serverConnected=false
-                            response="اتصال به سرور برقرار نشد؛ سرور را روشن و آدرس را بررسی کن."
-                        } finally { busy=false }
-                    }
-                },enabled=!busy,modifier=Modifier.fillMaxWidth().padding(top=14.dp)) {
-                    Icon(Icons.Default.Search,null,modifier=Modifier.size(18.dp))
-                    Text(if(busy) "در حال جستجو..." else "ورود به صف بازی")
+                OutlinedButton(onClick={onOpenGuide(game)},modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
+                    Icon(Icons.Default.MenuBook,null)
+                    Text(" راهنمای کامل $game")
                 }
-                OutlinedButton(onClick={runRequest("/api/profile") { profile=it; serverConnected=true; response="اتصال به سرور برقرار است." }},enabled=!busy,modifier=Modifier.fillMaxWidth().padding(top=7.dp)) { Text("آزمایش اتصال") }
+                Text("اگر تا پایان زمان بازیکنان کافی پیدا نشوند، به خانه برمی‌گردی. با کامل شدن ظرفیت، شمارش معکوس ۲ ثانیه‌ای آغاز می‌شود.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=8.dp))
+            }
+            "راهنمای بازی" -> {
+                val guideTitle = game
+                val guide = when(game) {
+                    "دوز" -> listOf("هدف بازی: سه مهرهٔ خودت را در یک خط افقی، عمودی یا مورب قرار بده.","بازیکنان یکی‌درمیان خانه‌های خالی صفحهٔ ۳×۳ را انتخاب می‌کنند.","هر خانه فقط یک‌بار قابل انتخاب است؛ خانهٔ اشغال‌شده را نمی‌توان تغییر داد.","اگر هیچ‌کدام سه‌تایی نسازند و صفحه پر شود، بازی مساوی است.","نکته: هم‌زمان برای ساختن ردیف خودت و جلوگیری از ردیف حریف برنامه‌ریزی کن.")
+                    "چهار در یک خط" -> listOf("هدف: چهار مهرهٔ هم‌رنگ را افقی، عمودی یا مورب کنار هم قرار بده.","در نوبت خود یک ستون را انتخاب کن؛ مهره در پایین‌ترین خانهٔ خالی آن ستون می‌نشیند.","ستون پرشده قابل انتخاب نیست.","اولین بازیکنی که چهار مهرهٔ پیوسته بسازد برنده است.","اگر صفحه پر شود و چهار مهره‌ای ساخته نشود، بازی مساوی است.")
+                    "دار کلمات" -> listOf("یک کلمهٔ مخفی به شکل خانه‌های خالی نمایش داده می‌شود.","هر نوبت فقط یک حرف فارسی حدس بزن.","حروف درست در جای مناسب آشکار می‌شوند و حروف اشتباه از فرصت‌ها کم می‌کنند.","حرف تکراری قابل ثبت نیست.","با کامل کردن کلمه برنده می‌شوی؛ تمام شدن فرصت‌ها یعنی پایان دور.")
+                    "اونو" -> listOf("هدف: زودتر از بقیه کارت‌های دستت را تمام کن.","در نوبت خود کارتی با رنگ یا عدد/نماد مشابه کارت روی زمین بازی کن.","کارت تغییر رنگ اجازه می‌دهد رنگ بعدی را انتخاب کنی.","کارت‌های ویژه می‌توانند نوبت نفر بعد را رد کنند، جهت را عوض کنند یا کارت اضافه بدهند.","وقتی با دو کارت در دست، یکی را بازی می‌کنی، اعلام اونو به‌صورت خودکار انجام می‌شود.","قوانین انباشتن کارت‌های +۲ و +۴ و چالش کارت +۴ در این نسخه پیاده‌سازی نشده‌اند.")
+                    "اسم و فامیل" -> listOf("در هر دور یک حرف برای همهٔ بازیکنان تعیین می‌شود.","برای هر موضوع پاسخ بنویس که با همان حرف شروع شود.","موضوع‌های این نسخه: نام، نام خانوادگی، شهر، کشور، غذا و حیوان.","هر بازیکن فقط یک‌بار پاسخ‌های دور را ثبت می‌کند.","پاسخ غیرخالی باید با حرف دور شروع شود؛ پاسخ یکتا ۱۰ و پاسخ تکراری ۵ امتیاز دارد.","پس از ثبت همهٔ بازیکنان، امتیازها محاسبه و برنده مشخص می‌شود.")
+                    "منچ" -> listOf("هدف کلی منچ رساندن مهره‌ها به خانهٔ پایانی خودت است.","از تاس برای تعیین تعداد خانه‌های حرکت استفاده می‌شود.","در قوانین رایج، برای خارج کردن مهره از خانهٔ شروع معمولاً باید ۶ بیاوری.","مهره‌ها طبق مسیر صفحه حرکت می‌کنند و برخورد با مهرهٔ حریف ممکن است آن را به خانهٔ شروع برگرداند.","توجه: منطق آنلاین کامل منچ هنوز در این نسخه آماده نشده است.")
+                    "مافیا" -> listOf("بازیکنان به دو گروه اصلی شهروندان و مافیا تقسیم می‌شوند.","در شب، نقش‌های دارای توانایی مخفیانه عمل می‌کنند؛ در روز همه گفت‌وگو می‌کنند.","شهروندان با تحلیل رفتار و اطلاعات به دنبال شناسایی مافیا هستند.","با رأی‌گیری بازیکنان دربارهٔ حذف یک نفر تصمیم می‌گیرند.","توجه: نقش‌دهی، فازهای شب و روز و رأی‌گیری آنلاین کامل هنوز در این نسخه پیاده‌سازی نشده‌اند.")
+                    "نقاشی و حدس" -> listOf("یک بازیکن باید مفهوم انتخاب‌شده را با نقاشی نشان دهد.","نوشتن خود کلمه یا گفتن مستقیم پاسخ، راهنمایی محسوب نمی‌شود.","بقیهٔ بازیکنان حدس خود را ارسال می‌کنند.","نقاش و حدس‌زننده‌ها طبق قوانین دور امتیاز می‌گیرند.","توجه: ابزار نقاشی و همگام‌سازی حدس‌ها هنوز در نسخهٔ آنلاین کامل نشده است.")
+                    else -> listOf("هدف و قوانین بازی در این صفحه نمایش داده می‌شود.","برای شروع، به صفحهٔ خانه برگرد و بازی موردنظر را انتخاب کن.")
+                }
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    Icon(Icons.Default.MenuBook,null,tint=OnlineGold,modifier=Modifier.size(25.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("راهنمای کامل $guideTitle",color=OnlineGold,fontSize=20.sp,fontWeight=FontWeight.Black)
+                }
+                guide.forEachIndexed { index, item ->
+                    Surface(color=panelColor,shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.20f)),modifier=Modifier.fillMaxWidth().padding(top=8.dp)) {
+                        Row(Modifier.padding(12.dp),verticalAlignment=Alignment.Top) {
+                            Text((index+1).toString()+".",color=OnlineGold,fontWeight=FontWeight.Black)
+                            Text(item,color=textColor,fontSize=12.sp,modifier=Modifier.padding(start=8.dp))
+                        }
+                    }
+                }
+                OutlinedButton(onClick={onOpenGuide("")},modifier=Modifier.fillMaxWidth().padding(top=12.dp)) { Text("بازگشت به خانه") }
             }
             "کد جایزه" -> {
                 Row(verticalAlignment=Alignment.CenterVertically) { Icon(Icons.Default.CardGiftcard, null, tint=OnlineGold, modifier=Modifier.size(25.dp)); Spacer(Modifier.width(7.dp)); Text("کد جایزه", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black) }
