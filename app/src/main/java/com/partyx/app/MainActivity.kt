@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -147,24 +148,24 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, onThemeChanged: (Boole
                 if (page == "خانه") {
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                         Surface(
-                            color = Color(0xCC21150D),
+                            color = if (lightTheme) Color(0xF9FFFFFF) else Color(0xCC21150D),
                             shape = RoundedCornerShape(26.dp),
                             border = BorderStroke(1.dp, Gold.copy(alpha = .38f)),
                             shadowElevation = 12.dp,
                             modifier = Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 12.dp)
                         ) {
-                            Box(Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF422710), Color(0xFF21151A), Color(0xFF171B25))))) {
+                            Box(Modifier.background(if (lightTheme) Brush.horizontalGradient(listOf(Color(0xFFFFF0D4), Color(0xFFFFFFFF), Color(0xFFEAF0F8))) else Brush.horizontalGradient(listOf(Color(0xFF422710), Color(0xFF21151A), Color(0xFF171B25))))) {
                                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 17.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
-                                        Text("دنیای رقابت‌های گروهی", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        Text("دنیای رقابت‌های گروهی", color = if (lightTheme) Color(0xFF8A5700) else Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Text("PARTY", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Black)
+                                            Text("PARTY", color = if (lightTheme) Color(0xFF30271C) else Color.White, fontSize = 34.sp, fontWeight = FontWeight.Black)
                                             Text(" X", color = Gold, fontSize = 39.sp, fontWeight = FontWeight.Black)
                                         }
-                                        Text("بازی کن، رقابت کن، قهرمان شو", color = Cream.copy(alpha = .86f), fontSize = 11.sp)
+                                        Text("بازی کن، رقابت کن، قهرمان شو", color = if (lightTheme) Color(0xFF665A49) else Cream.copy(alpha = .86f), fontSize = 11.sp)
                                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 11.dp)) {
                                             Icon(Icons.Default.EmojiEvents, null, tint = Gold, modifier = Modifier.size(16.dp))
-                                            Text("  امتیاز و جام‌هایت را جمع کن", color = Muted, fontSize = 10.sp)
+                                            Text("  امتیاز و جام‌هایت را جمع کن", color = if (lightTheme) Color(0xFF766B5B) else Muted, fontSize = 10.sp)
                                         }
                                     }
                                     Surface(shape = RoundedCornerShape(23.dp), color = Color(0xFF4A321B), border = BorderStroke(1.dp, Gold.copy(alpha = .7f))) {
@@ -179,19 +180,19 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, onThemeChanged: (Boole
                             ActionTile(Icons.Default.Bolt, "بازی سریع", Color(0xFF3B7655), Modifier.weight(1f)) { activeGame = "بازی سریع"; page = "بازی عمومی" }
                         }
                         Row(Modifier.fillMaxWidth().padding(top = 13.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("بازی‌ها", color = Cream, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            Text("بازی‌ها", color = if (lightTheme) Color(0xFF30271D) else Cream, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.weight(1f)); Text("همه بازی‌ها", color = Gold, fontSize = 11.sp)
                         }
                         LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = Modifier.fillMaxWidth().height(650.dp), userScrollEnabled = false, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             items(games) { game ->
-                                Surface(color = Color(0xFF19171D), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().height(166.dp).clickable { activeGame = game.name; page = "بازی عمومی" }, border = BorderStroke(1.dp, game.color.copy(alpha=.55f)), shadowElevation = 10.dp) {
-                                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(game.color.copy(alpha=.38f), Color(0xFF19171D))))) {
+                                Surface(color = if (lightTheme) Color.White else Color(0xFF19171D), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().height(166.dp).clickable { activeGame = game.name; page = "بازی عمومی" }, border = BorderStroke(1.dp, game.color.copy(alpha=.55f)), shadowElevation = 10.dp) {
+                                    Box(Modifier.fillMaxSize().background(if (lightTheme) Brush.verticalGradient(listOf(game.color.copy(alpha=.20f), Color.White)) else Brush.verticalGradient(listOf(game.color.copy(alpha=.38f), Color(0xFF19171D))))) {
                                         Column(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                             Surface(shape = CircleShape, color = game.color.copy(alpha = .16f), border = BorderStroke(1.dp, game.color.copy(alpha = .48f))) {
                                                 GameSymbol(game.icon, game.color)
                                             }
                                             Spacer(Modifier.height(8.dp))
-                                            Text(game.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 12.sp)
+                                            Text(game.name, color = if (lightTheme) Color(0xFF30271D) else Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 12.sp)
                                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 3.dp)) {
                                                 Icon(Icons.Default.Groups, null, tint = game.color.copy(alpha = .95f), modifier = Modifier.size(13.dp))
                                                 Text("  ${game.players} نفر", color = Cream.copy(alpha=.78f), fontSize = 10.sp)
@@ -316,10 +317,10 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, onThemeChanged: (Boole
     }
 }
 @Composable private fun InfoPanel(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Surface(color=Color(0xFF1B171D), shape=RoundedCornerShape(17.dp), modifier=modifier.height(82.dp).clickable(onClick=onClick), border=BorderStroke(1.dp,Gold.copy(alpha=.35f)), shadowElevation=6.dp) {
+    Surface(color=MaterialTheme.colorScheme.surface, shape=RoundedCornerShape(17.dp), modifier=modifier.height(82.dp).clickable(onClick=onClick), border=BorderStroke(1.dp,Gold.copy(alpha=.35f)), shadowElevation=6.dp) {
         Row(Modifier.fillMaxSize().padding(9.dp), verticalAlignment=Alignment.CenterVertically) {
-            Surface(color=Color(0xFF3A2B20),shape=RoundedCornerShape(12.dp)) { Icon(icon,null,tint=Gold,modifier=Modifier.padding(8.dp).size(23.dp)) }
-            Column(Modifier.weight(1f).padding(horizontal=7.dp)) { Text(title,color=Cream,fontWeight=FontWeight.Bold,fontSize=13.sp); Text(subtitle,color=Muted,fontSize=9.sp,maxLines=2) }
+            Surface(color=if(MaterialTheme.colorScheme.background.luminance() > .5f) Color(0xFFFFF0D2) else Color(0xFF3A2B20),shape=RoundedCornerShape(12.dp)) { Icon(icon,null,tint=Gold,modifier=Modifier.padding(8.dp).size(23.dp)) }
+            Column(Modifier.weight(1f).padding(horizontal=7.dp)) { Text(title,color=MaterialTheme.colorScheme.onSurface,fontWeight=FontWeight.Bold,fontSize=13.sp); Text(subtitle,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.65f),fontSize=9.sp,maxLines=2) }
             Icon(Icons.Default.ChevronLeft,null,tint=Gold,modifier=Modifier.size(19.dp))
         }
     }
