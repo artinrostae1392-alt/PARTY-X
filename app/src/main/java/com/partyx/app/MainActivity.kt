@@ -216,7 +216,8 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
             pageBg, if (lightTheme) Color(0xFFEAE5DB) else Color(0xFF090B0F)
         )))) {
             Column(Modifier.fillMaxSize().padding(horizontal = 15.dp)) {
-                if (page != "خانه") {\n                Surface(
+                if (page != "خانه") {
+                Surface(
                     color = cardBg.copy(alpha = .96f),
                     shape = RoundedCornerShape(22.dp),
                     border = BorderStroke(1.dp, if (lightTheme) Color(0xFFE7DFD0) else Color(0xFF303846)),
@@ -245,7 +246,15 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                         }
                     }
                 }
-                }\n                if (page == "خانه") {\n                    PartyXReferenceHome(\n                        username = PartyXApi.username(context),\n                        profile = playerProfile,\n                        onSelectGame = { selected -> activeGame = selected; page = "بازی عمومی" },\n                        onOpenPage = { target -> page = target }\n                    )\n                } else if (page == "اتاق بازی") {
+                }
+                if (page == "خانه") {
+                    PartyXReferenceHome(
+                        username = PartyXApi.username(context),
+                        profile = playerProfile,
+                        onSelectGame = { selected -> activeGame = selected; page = "بازی عمومی" },
+                        onOpenPage = { target -> page = target }
+                    )
+                } else if (page == "اتاق بازی") {
                     PartyXGameSessionPage(game = matchedGameName, matchId = matchedGameId, onBack = { page = "خانه" })
                 } else if (page == "آپدیت") {
                     UpdatePage(onBack = { page = "تنظیمات" })
