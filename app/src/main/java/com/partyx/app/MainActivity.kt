@@ -122,13 +122,32 @@ fun PartyXApp() {
                 }
                 if (page == "خانه") {
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                        Column(Modifier.fillMaxWidth().padding(top = 3.dp, bottom = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.Default.EmojiEvents, null, tint=Gold, modifier=Modifier.size(42.dp))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("PARTY", color = Color.White, fontSize = 37.sp, fontWeight = FontWeight.Black)
-                                Text(" X", color = Gold, fontSize = 43.sp, fontWeight = FontWeight.Black)
+                        Surface(
+                            color = Color(0xCC21150D),
+                            shape = RoundedCornerShape(26.dp),
+                            border = BorderStroke(1.dp, Gold.copy(alpha = .38f)),
+                            shadowElevation = 12.dp,
+                            modifier = Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 12.dp)
+                        ) {
+                            Box(Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF422710), Color(0xFF21151A), Color(0xFF171B25))))) {
+                                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 17.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text("دنیای رقابت‌های گروهی", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text("PARTY", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Black)
+                                            Text(" X", color = Gold, fontSize = 39.sp, fontWeight = FontWeight.Black)
+                                        }
+                                        Text("بازی کن، رقابت کن، قهرمان شو", color = Cream.copy(alpha = .86f), fontSize = 11.sp)
+                                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 11.dp)) {
+                                            Icon(Icons.Default.EmojiEvents, null, tint = Gold, modifier = Modifier.size(16.dp))
+                                            Text("  امتیاز و جام‌هایت را جمع کن", color = Muted, fontSize = 10.sp)
+                                        }
+                                    }
+                                    Surface(shape = RoundedCornerShape(23.dp), color = Color(0xFF4A321B), border = BorderStroke(1.dp, Gold.copy(alpha = .7f))) {
+                                        Icon(Icons.Default.SportsEsports, null, tint = Gold, modifier = Modifier.padding(17.dp).size(43.dp))
+                                    }
+                                }
                             }
-                            Text("Play  •  Chat  •  Enjoy", color = Cream, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                             ActionTile(Icons.Default.Groups, "کلن", Color(0xFF543A79), Modifier.weight(1f)) { page = "کلن" }
@@ -141,13 +160,18 @@ fun PartyXApp() {
                         }
                         LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = Modifier.fillMaxWidth().height(650.dp), userScrollEnabled = false, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             items(games) { game ->
-                                Surface(color = Color(0xFF19171D), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().height(155.dp).clickable { activeGame = game.name; page = "بازی عمومی" }, border = BorderStroke(1.dp, game.color.copy(alpha=.55f)), shadowElevation = 10.dp) {
+                                Surface(color = Color(0xFF19171D), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().height(166.dp).clickable { activeGame = game.name; page = "بازی عمومی" }, border = BorderStroke(1.dp, game.color.copy(alpha=.55f)), shadowElevation = 10.dp) {
                                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(game.color.copy(alpha=.38f), Color(0xFF19171D))))) {
                                         Column(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                                            GameSymbol(game.icon, game.color)
-                                            Spacer(Modifier.height(5.dp))
+                                            Surface(shape = CircleShape, color = game.color.copy(alpha = .16f), border = BorderStroke(1.dp, game.color.copy(alpha = .48f))) {
+                                                GameSymbol(game.icon, game.color)
+                                            }
+                                            Spacer(Modifier.height(8.dp))
                                             Text(game.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 12.sp)
-                                            Text(game.players, color = Cream.copy(alpha=.78f), fontSize = 11.sp)
+                                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 3.dp)) {
+                                                Icon(Icons.Default.Groups, null, tint = game.color.copy(alpha = .95f), modifier = Modifier.size(13.dp))
+                                                Text("  ${game.players} نفر", color = Cream.copy(alpha=.78f), fontSize = 10.sp)
+                                            }
                                         }
                                     }
                                 }
