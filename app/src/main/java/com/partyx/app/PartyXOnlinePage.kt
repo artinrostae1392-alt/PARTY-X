@@ -1145,7 +1145,28 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
             }
             "پروفایل" -> {
-                Text("پروفایل بازیکن", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black)
+                Surface(
+                    color=panelColor,
+                    shape=RoundedCornerShape(22.dp),
+                    border=BorderStroke(1.dp,OnlineGold.copy(alpha=.42f)),
+                    shadowElevation=8.dp,
+                    modifier=Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        Modifier.background(Brush.linearGradient(listOf(Color(0xFF173B5A),Color(0xFF17243B),Color(0xFF282044))))
+                            .padding(horizontal=15.dp,vertical=17.dp),
+                        verticalAlignment=Alignment.CenterVertically
+                    ) {
+                        Surface(color=OnlineGold.copy(alpha=.16f),shape=RoundedCornerShape(16.dp)) {
+                            Icon(Icons.Default.AccountCircle,null,tint=OnlineGold,modifier=Modifier.padding(13.dp).size(32.dp))
+                        }
+                        Column(Modifier.weight(1f).padding(start=12.dp)) {
+                            Text("کارت بازیکن",color=Color(0xFFEAF4FF),fontSize=19.sp,fontWeight=FontWeight.Black)
+                            Text("پیشرفت، آمار و شخصی‌سازی حساب",color=Color(0xFFB5C9DD),fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
+                        }
+                        Icon(Icons.Default.AutoAwesome,null,tint=OnlineGold,modifier=Modifier.size(24.dp))
+                    }
+                }
                 profile?.let { p ->
                     val xp = p.optInt("xp")
                     val level = p.optInt("level",1)
