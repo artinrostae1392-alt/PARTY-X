@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -31,6 +32,31 @@ private val OnlineGold = Color(0xFFFFC400)
 private val OnlinePanel = Color(0xFF21140B)
 private val OnlineCream = Color(0xFFFFF3D8)
 private val OnlineMuted = Color(0xFFBDA987)
+
+@Composable
+private fun ProfileFrameAvatar(frameId: String, avatar: String, modifier: Modifier = Modifier) {
+    val neon = frameId == "frame_neon"
+    val gold = frameId == "frame_gold"
+    val colors = when {
+        neon -> listOf(Color(0xFF00E5FF), Color(0xFF7C4DFF), Color(0xFFFF2BD6), Color(0xFF00E5FF))
+        gold -> listOf(Color(0xFFFFF1A8), Color(0xFFFFB300), Color(0xFFFFE082), Color(0xFF9A5A00))
+        else -> listOf(OnlineGold.copy(alpha = .45f), OnlineGold.copy(alpha = .16f))
+    }
+    val shape = RoundedCornerShape(if (neon || gold) 23.dp else 18.dp)
+    Box(
+        modifier = modifier
+            .shadow(if (neon) 15.dp else 7.dp, shape)
+            .background(Brush.linearGradient(colors), shape)
+            .padding(if (neon || gold) 3.dp else 2.dp)
+            .background(Color(0xFF21140B), RoundedCornerShape(20.dp))
+            .border(1.dp, if (neon) Color(0xFFB7F7FF) else if (gold) Color(0xFFFFE8A3) else OnlineGold.copy(alpha = .35f), RoundedCornerShape(19.dp))
+            .padding(5.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(avatar, fontSize = 31.sp)
+    }
+}
+
 
 @Composable
 fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}, onProfileUpdated: (JSONObject) -> Unit = {}, lightTheme: Boolean = false, onThemeChanged: (Boolean) -> Unit = {}, musicEnabled: Boolean = true, onMusicChanged: (Boolean) -> Unit = {}, musicVolume: Float = 0.28f, onMusicVolumeChanged: (Float) -> Unit = {}, onOpenUpdates: () -> Unit = {}, onGameMatched: (String, String) -> Unit = { _, _ -> }, onOpenGuide: (String) -> Unit = {}) {
@@ -239,21 +265,33 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 shop.forEach { item ->
                     val inventory = profile?.optJSONArray("inventory")
                     val owned = inventory?.let { a -> (0 until a.length()).any { a.optString(it) == item.optString("id") } } ?: false
-                    Row(Modifier.fillMaxWidth().padding(vertical=4.dp).shadow(7.dp, RoundedCornerShape(14.dp)).background(panelColor, RoundedCornerShape(14.dp)).border(1.dp, OnlineGold.copy(alpha=.24f), RoundedCornerShape(14.dp)).padding(12.dp), verticalAlignment=Alignment.CenterVertically) {
-                        Icon(if(item.optString("type")=="profile_frame") Icons.Default.CropSquare else if(item.optString("type")=="profile_badge") Icons.Default.Verified else Icons.Default.AutoAwesome, null, tint=OnlineGold, modifier=Modifier.size(27.dp))
-                        Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
-                            Text(item.optString("name"), color=textColor, fontWeight=FontWeight.Bold)
-                            Text(if(item.optString("type")=="profile_frame") "قاب نمایشی پروفایل" else if(item.optString("type")=="profile_badge") "نشان اختصاصی پروفایل" else "آیتم تزئینی", color=mutedColor, fontSize=10.sp)
+                    Column(Modifier.fillMaxWidth().padding(vertical=5.dp).shadow(8.dp, RoundedCornerShape(17.dp)).background(panelColor, RoundedCornerShape(17.dp)).border(1.dp, OnlineGold.copy(alpha=.28f), RoundedCornerShape(17.dp)).padding(11.dp)) {
+                        Row(verticalAlignment=Alignment.CenterVertically) {
+                            Icon(if(item.optString("type")=="profile_frame") Icons.Default.CropSquare else if(item.optString("type")=="profile_badge") Icons.Default.Verified else Icons.Default.AutoAwesome, null, tint=OnlineGold, modifier=Modifier.size(27.dp))
+                            Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
+                                Text(item.optString("name"), color=textColor, fontWeight=FontWeight.Bold)
+                                Text(if(item.optString("type")=="profile_frame") "قاب نمایشی پروفایل" else if(item.optString("type")=="profile_badge") "نشان اختصاصی پروفایل" else "آیتم تزئینی", color=mutedColor, fontSize=10.sp)
+                            }
+                            Column(horizontalAlignment=Alignment.End) {
+                                Text("${item.optInt("price")} سکه", color=OnlineGold, fontWeight=FontWeight.Bold, fontSize=11.sp)
+                                OutlinedButton(onClick={
+                                    runRequest("/api/shop/buy", JSONObject().put("itemId",item.optString("id"))) { result ->
+                                        profile = result.optJSONObject("profile") ?: profile
+                                        profile?.let(onProfileUpdated)
+                                        response = "خرید ${item.optString("name")} انجام شد."
+                                    }
+                                }, enabled=!busy && !owned, contentPadding=PaddingValues(horizontal=10.dp,vertical=2.dp)) { Text(if(owned) "خریداری‌شده" else "خرید", fontSize=10.sp) }
+                            }
                         }
-                        Column(horizontalAlignment=Alignment.End) {
-                            Text("${item.optInt("price")} سکه", color=OnlineGold, fontWeight=FontWeight.Bold, fontSize=11.sp)
-                            OutlinedButton(onClick={
-                                runRequest("/api/shop/buy", JSONObject().put("itemId",item.optString("id"))) { result ->
-                                    profile = result.optJSONObject("profile") ?: profile
-                                    profile?.let(onProfileUpdated)
-                                    response = "خرید ${item.optString("name")} انجام شد."
+                        if(item.optString("type")=="profile_frame") {
+                            Row(Modifier.fillMaxWidth().padding(top=10.dp).background(Color(0xFF17131A),RoundedCornerShape(13.dp)).padding(10.dp),verticalAlignment=Alignment.CenterVertically) {
+                                ProfileFrameAvatar(item.optString("id"), selectedAvatar, Modifier.size(58.dp))
+                                Column(Modifier.weight(1f).padding(start=11.dp)) {
+                                    Text("پیش‌نمایش قاب",color=OnlineGold,fontWeight=FontWeight.Bold,fontSize=11.sp)
+                                    Text("این ظاهر پس از فعال‌سازی روی آواتار پروفایلت نمایش داده می‌شود.",color=mutedColor,fontSize=9.sp)
                                 }
-                            }, enabled=!busy && !owned, contentPadding=PaddingValues(horizontal=10.dp,vertical=2.dp)) { Text(if(owned) "خریداری‌شده" else "خرید", fontSize=10.sp) }
+                                Text("نمونه",color=mutedColor,fontSize=9.sp)
+                            }
                         }
                     }
                 }
@@ -847,7 +885,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Surface(color=panelColor,shape=RoundedCornerShape(22.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.45f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
                         Column(Modifier.padding(16.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
-                                Surface(color=OnlineGold.copy(alpha=.18f),shape=RoundedCornerShape(18.dp),border=BorderStroke(2.dp,OnlineGold)) { Text(selectedAvatar,fontSize=34.sp,modifier=Modifier.padding(12.dp)) }
+                                ProfileFrameAvatar(p.optString("equippedFrame"), selectedAvatar, Modifier.size(76.dp))
                                 Column(Modifier.weight(1f).padding(start=12.dp)) {
                                     Text(p.optString("displayName",p.optString("username")),color=textColor,fontWeight=FontWeight.Black,fontSize=18.sp)
                                     Text("@${p.optString("username")}",color=mutedColor,fontSize=11.sp)
@@ -906,7 +944,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         val isBadge = itemId.startsWith("badge_")
                         val equipped = if(isFrame) p.optString("equippedFrame") == itemId else if(isBadge) p.optString("equippedBadge") == itemId else false
                         Row(Modifier.fillMaxWidth().padding(vertical=4.dp).shadow(6.dp,RoundedCornerShape(12.dp)).background(panelColor,RoundedCornerShape(12.dp)).border(1.dp,OnlineGold.copy(alpha=.20f),RoundedCornerShape(12.dp)).padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
-                            Text("✦  $itemId",color=textColor,modifier=Modifier.weight(1f),fontSize=11.sp)
+                            Text("✦  " + when(itemId) { "frame_gold" -> "قاب طلایی"; "frame_neon" -> "قاب نئون"; "badge_champion" -> "نشان قهرمان"; "badge_veteran" -> "نشان بازیکن باسابقه"; else -> itemId },color=textColor,modifier=Modifier.weight(1f),fontSize=11.sp)
                             if(isFrame || isBadge) OutlinedButton(onClick={
                                 runRequest("/api/profile/equip",JSONObject().put("itemId",itemId)) { result ->
                                     profile=result.optJSONObject("profile") ?: profile
