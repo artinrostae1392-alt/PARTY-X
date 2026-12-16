@@ -29,7 +29,7 @@ private val OnlineCream = Color(0xFFFFF3D8)
 private val OnlineMuted = Color(0xFFBDA987)
 
 @Composable
-fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}, onProfileUpdated: (JSONObject) -> Unit = {}) {
+fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}, onProfileUpdated: (JSONObject) -> Unit = {}, lightTheme: Boolean = false, onThemeChanged: (Boolean) -> Unit = {}, musicEnabled: Boolean = true, onMusicChanged: (Boolean) -> Unit = {}) {
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
     val username = PartyXApi.username(context)
@@ -50,6 +50,16 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     var activeSessionCount by remember { mutableIntStateOf(0) }
     var confirmRecoveryChange by remember { mutableStateOf(false) }
     var serverConnected by remember { mutableStateOf(false) }
+    var clans by remember { mutableStateOf(listOf<JSONObject>()) }
+    var selectedClan by remember { mutableStateOf<JSONObject?>(null) }
+    var clanMessages by remember { mutableStateOf(listOf<JSONObject>()) }
+    var clanName by remember { mutableStateOf("") }
+    var clanInviteCode by remember { mutableStateOf("") }
+    var messageDraft by remember { mutableStateOf("") }
+    var chatThreads by remember { mutableStateOf(listOf<JSONObject>()) }
+    var selectedChatUser by remember { mutableStateOf("") }
+    var chatTarget by remember { mutableStateOf("") }
+    var directMessages by remember { mutableStateOf(listOf<JSONObject>()) }
 
     fun runRequest(path: String, body: JSONObject? = null, onSuccess: (JSONObject) -> Unit = { response = it.toString() }) {
         scope.launch {
@@ -61,6 +71,14 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     "invalid_code", "inactive_code" -> "کد نا معتبر است."
                     "already_used" -> "این کد قبلاً برای این حساب استفاده شده است."
                     "room_not_found" -> "اتاقی با این کد پیدا نشد."
+                    "clan_name_invalid" -> "نام کلن باید حداقل ۳ حرف داشته باشد."
+                    "clan_name_taken" -> "این نام کلن قبلاً انتخاب شده است."
+                    "clan_not_found" -> "کلنی با این کد پیدا نشد."
+                    "clan_full" -> "ظرفیت کلن تکمیل شده است."
+                    "not_clan_member" -> "عضو این کلن نیستی."
+                    "user_not_found" -> "این نام کاربری پیدا نشد."
+                    "message_empty" -> "متن پیام خالی است."
+                    "cannot_message_self" -> "نمی‌توانی به خودت پیام بدهی."
                     "password_setup_required" -> "ابتدا یک رمز حداقل ۸ کاراکتری تنظیم کن."
                     else -> "خطا: ${result.optString("error")}"
                 } else onSuccess(result)
@@ -81,6 +99,14 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             shop = if (array == null) emptyList() else (0 until array.length()).map { array.getJSONObject(it) }
         }
         if (page == "پروفایل") runRequest("/api/profile") { profile = it }
+        if (page == "کلن") runRequest("/api/clans/list") { result ->
+            val array = result.optJSONArray("clans")
+            clans = if (array == null) emptyList() else (0 until array.length()).map { array.getJSONObject(it) }
+        }
+        if (page == "چت") runRequest("/api/chat/threads") { result ->
+            val array = result.optJSONArray("threads")
+            chatThreads = if (array == null) emptyList() else (0 until array.length()).map { array.getJSONObject(it) }
+        }
         if (page == "تنظیمات") runRequest("/api/auth/security") { security ->
             recoveryCode = security.optString("recoveryCode")
             twoFactorEnabled = security.optBoolean("twoFactorEnabled")
@@ -103,20 +129,23 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         }) { Text("تغییر کد") } },
         dismissButton={ TextButton(onClick={confirmRecoveryChange=false}) { Text("انصراف") } }
     )
+    val panelColor = if (lightTheme) Color(0xFFFFFFFF) else OnlinePanel
+    val textColor = if (lightTheme) Color(0xFF29251F) else OnlineCream
+    val mutedColor = if (lightTheme) Color(0xFF756B5D) else OnlineMuted
     Column(Modifier.fillMaxWidth().padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         when (page) {
             "رتبه‌بندی" -> {
                 Row(verticalAlignment=Alignment.CenterVertically) { Icon(Icons.Default.EmojiEvents, null, tint=OnlineGold, modifier=Modifier.size(25.dp)); Spacer(Modifier.width(7.dp)); Text("لیدربورد جام‌ها", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black) }
-                Text("بازیکن دارای جام بیشتر در رتبه بالاتر قرار می‌گیرد.", color=OnlineMuted, fontSize=11.sp)
+                Text("بازیکن دارای جام بیشتر در رتبه بالاتر قرار می‌گیرد.", color=mutedColor, fontSize=11.sp)
                 Spacer(Modifier.height(12.dp))
-                if (rows.isEmpty()) Text("هنوز بازیکنی در جدول ثبت نشده یا سرور در دسترس نیست.", color=OnlineCream)
+                if (rows.isEmpty()) Text("هنوز بازیکنی در جدول ثبت نشده یا سرور در دسترس نیست.", color=textColor)
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max=480.dp)) {
                     items(rows) { item ->
-                        Row(Modifier.fillMaxWidth().padding(vertical=4.dp).background(OnlinePanel, RoundedCornerShape(13.dp)).padding(12.dp), verticalAlignment=Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxWidth().padding(vertical=4.dp).background(panelColor, RoundedCornerShape(13.dp)).padding(12.dp), verticalAlignment=Alignment.CenterVertically) {
                             Text("#${item.optInt("rank")}", color=OnlineGold, fontWeight=FontWeight.Black, modifier=Modifier.width(42.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(item.optString("username"), color=OnlineCream, fontWeight=FontWeight.Bold)
-                                Text("لول ${item.optInt("level")}  •  ${item.optInt("wins")} برد", color=OnlineMuted, fontSize=10.sp)
+                                Text(item.optString("username"), color=textColor, fontWeight=FontWeight.Bold)
+                                Text("لول ${item.optInt("level")}  •  ${item.optInt("wins")} برد", color=mutedColor, fontSize=10.sp)
                             }
                             Row(verticalAlignment=Alignment.CenterVertically) { Icon(Icons.Default.EmojiEvents, null, tint=OnlineGold, modifier=Modifier.size(17.dp)); Text(" ${item.optInt("trophies")}", color=OnlineGold, fontWeight=FontWeight.Bold) }
                         }
@@ -125,19 +154,173 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             }
             "فروشگاه" -> {
                 Text("فروشگاه PARTY X", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black)
-                Text("استیکرهای ویژه با سکه خریداری می‌شوند.", color=OnlineMuted, fontSize=11.sp)
+                Text("استیکرهای ویژه با سکه خریداری می‌شوند.", color=mutedColor, fontSize=11.sp)
                 Spacer(Modifier.height(10.dp))
                 shop.forEach { item ->
-                    Row(Modifier.fillMaxWidth().padding(vertical=4.dp).background(OnlinePanel, RoundedCornerShape(14.dp)).padding(12.dp), verticalAlignment=Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().padding(vertical=4.dp).background(panelColor, RoundedCornerShape(14.dp)).padding(12.dp), verticalAlignment=Alignment.CenterVertically) {
                         Icon(Icons.Default.AutoAwesome, null, tint=OnlineGold, modifier=Modifier.size(27.dp))
                         Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
-                            Text(item.optString("name"), color=OnlineCream, fontWeight=FontWeight.Bold)
-                            Text("استیکر متحرک اختصاصی", color=OnlineMuted, fontSize=10.sp)
+                            Text(item.optString("name"), color=textColor, fontWeight=FontWeight.Bold)
+                            Text("استیکر متحرک اختصاصی", color=mutedColor, fontSize=10.sp)
                         }
                         Row(verticalAlignment=Alignment.CenterVertically) { Icon(Icons.Default.MonetizationOn, null, tint=OnlineGold, modifier=Modifier.size(18.dp)); Text(" ${item.optInt("price")}", color=OnlineGold, fontWeight=FontWeight.Bold) }
                     }
                 }
-                Text("خرید و نمایش فایل‌های استیکر هنوز به مرحله بعدی اتصال نیاز دارد.", color=OnlineMuted, fontSize=10.sp)
+                Text("خرید و نمایش فایل‌های استیکر هنوز به مرحله بعدی اتصال نیاز دارد.", color=mutedColor, fontSize=10.sp)
+            }
+            "کلن" -> {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Groups, null, tint = OnlineGold, modifier = Modifier.size(26.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("کلن‌های من", color = OnlineGold, fontSize = 22.sp, fontWeight = FontWeight.Black)
+                }
+                if (selectedClan != null) {
+                    val clan = selectedClan!!
+                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { selectedClan = null; clanMessages = emptyList() }) { Text("بازگشت") }
+                        Text(clan.optString("name"), color = textColor, fontWeight = FontWeight.Bold)
+                    }
+                    Text("کد دعوت: ${clan.optString("inviteCode", clan.optString("id"))}", color = OnlineGold, fontSize = 12.sp)
+                    LazyColumn(Modifier.fillMaxWidth().heightIn(max = 300.dp).padding(top = 8.dp)) {
+                        items(clanMessages) { item ->
+                            Column(Modifier.fillMaxWidth().padding(vertical = 3.dp).background(panelColor, RoundedCornerShape(12.dp)).padding(10.dp)) {
+                                Text(item.optString("sender"), color = OnlineGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                Text(item.optString("text"), color = textColor, fontSize = 13.sp)
+                            }
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedTextField(value = messageDraft, onValueChange = { messageDraft = it.take(1000) }, label = { Text("پیام کلن") }, modifier = Modifier.weight(1f), maxLines = 3)
+                        IconButton(enabled = !busy && messageDraft.isNotBlank(), onClick = {
+                            val id = clan.optString("id")
+                            runRequest("/api/clans/messages", JSONObject().put("clanId", id).put("text", messageDraft)) {
+                                messageDraft = ""
+                                runRequest("/api/clans/messages", JSONObject().put("clanId", id)) { fresh ->
+                                    val arr = fresh.optJSONArray("messages")
+                                    clanMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                                }
+                            }
+                        }) { Icon(Icons.Default.Send, null, tint = OnlineGold) }
+                    }
+                    TextButton(onClick = {
+                        runRequest("/api/clans/messages", JSONObject().put("clanId", clan.optString("id"))) { fresh ->
+                            val arr = fresh.optJSONArray("messages")
+                            clanMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                        }
+                    }) { Text("تازه‌سازی پیام‌ها") }
+                } else {
+                    Text("کلن بساز یا با کد دعوت وارد کلن دوستانت شو.", color = mutedColor, fontSize = 11.sp, modifier = Modifier.padding(top = 5.dp))
+                    OutlinedTextField(value = clanName, onValueChange = { clanName = it.take(24) }, label = { Text("نام کلن جدید") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                    Button(onClick = {
+                        runRequest("/api/clans/create", JSONObject().put("name", clanName)) { result ->
+                            selectedClan = result
+                            clanInviteCode = result.optString("inviteCode")
+                            clanName = ""
+                            clans = clans + result
+                        }
+                    }, enabled = !busy && clanName.trim().length >= 3, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
+                        Icon(Icons.Default.Add, null); Text("  ساخت کلن")
+                    }
+                    Divider(Modifier.padding(vertical = 12.dp), color = mutedColor.copy(alpha = .35f))
+                    OutlinedTextField(value = clanInviteCode, onValueChange = { clanInviteCode = it.filter(Char::isDigit).take(6) }, label = { Text("کد دعوت ۶ رقمی") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedButton(onClick = {
+                        runRequest("/api/clans/join", JSONObject().put("code", clanInviteCode)) { result ->
+                            selectedClan = result
+                            runRequest("/api/clans/list") { fresh ->
+                                val arr = fresh.optJSONArray("clans")
+                                clans = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                            }
+                        }
+                    }, enabled = !busy && clanInviteCode.length == 6, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) { Text("ورود به کلن") }
+                    Text("کلن‌های عضو‌شده", color = OnlineGold, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().padding(top = 14.dp))
+                    if (clans.isEmpty()) Text("هنوز عضو هیچ کلنی نیستی.", color = mutedColor, modifier = Modifier.padding(8.dp))
+                    clans.forEach { clan ->
+                        Surface(color = panelColor, shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, OnlineGold.copy(alpha = .25f)), modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
+                            Row(Modifier.clickable {
+                                selectedClan = clan
+                                runRequest("/api/clans/messages", JSONObject().put("clanId", clan.optString("id"))) { fresh ->
+                                    val arr = fresh.optJSONArray("messages")
+                                    clanMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                                }
+                            }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Shield, null, tint = OnlineGold)
+                                Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
+                                    Text(clan.optString("name"), color = textColor, fontWeight = FontWeight.Bold)
+                                    Text("${clan.optJSONArray("members")?.length() ?: 1} عضو", color = mutedColor, fontSize = 10.sp)
+                                }
+                                Icon(Icons.Default.ChevronLeft, null, tint = OnlineGold)
+                            }
+                        }
+                    }
+                }
+            }
+            "چت" -> {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.ChatBubbleOutline, null, tint = OnlineGold, modifier = Modifier.size(25.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(if (selectedChatUser.isBlank()) "گفت‌وگوها" else selectedChatUser, color = OnlineGold, fontSize = 22.sp, fontWeight = FontWeight.Black)
+                }
+                if (selectedChatUser.isNotBlank()) {
+                    TextButton(onClick = { selectedChatUser = ""; directMessages = emptyList() }) { Text("بازگشت به گفت‌وگوها") }
+                    LazyColumn(Modifier.fillMaxWidth().heightIn(max = 330.dp)) {
+                        items(directMessages) { item ->
+                            val mine = item.optString("sender").equals(username, true)
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
+                                Column(Modifier.widthIn(max = 270.dp).padding(vertical = 3.dp).background(if (mine) Color(0xFFFFE7B0) else panelColor, RoundedCornerShape(13.dp)).padding(10.dp)) {
+                                    Text(item.optString("text"), color = if (mine) Color(0xFF382A17) else textColor, fontSize = 13.sp)
+                                    Text(if (mine) "شما" else item.optString("sender"), color = if (mine) Color(0xFF80602B) else mutedColor, fontSize = 9.sp)
+                                }
+                            }
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedTextField(value = messageDraft, onValueChange = { messageDraft = it.take(1000) }, label = { Text("پیام خصوصی") }, modifier = Modifier.weight(1f), maxLines = 3)
+                        IconButton(enabled = !busy && messageDraft.isNotBlank(), onClick = {
+                            runRequest("/api/chat/messages", JSONObject().put("username", selectedChatUser).put("text", messageDraft)) {
+                                messageDraft = ""
+                                runRequest("/api/chat/messages", JSONObject().put("username", selectedChatUser)) { fresh ->
+                                    val arr = fresh.optJSONArray("messages")
+                                    directMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                                }
+                            }
+                        }) { Icon(Icons.Default.Send, null, tint = OnlineGold) }
+                    }
+                    TextButton(onClick = {
+                        runRequest("/api/chat/messages", JSONObject().put("username", selectedChatUser)) { fresh ->
+                            val arr = fresh.optJSONArray("messages")
+                            directMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                        }
+                    }) { Text("تازه‌سازی پیام‌ها") }
+                } else {
+                    Text("برای شروع گفت‌وگو، نام کاربری دقیق طرف مقابل را وارد کن.", color = mutedColor, fontSize = 11.sp, modifier = Modifier.padding(top = 5.dp))
+                    OutlinedTextField(value = chatTarget, onValueChange = { chatTarget = it.take(20) }, label = { Text("نام کاربری") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                    Button(onClick = {
+                        selectedChatUser = chatTarget.trim()
+                        runRequest("/api/chat/messages", JSONObject().put("username", selectedChatUser)) { fresh ->
+                            val arr = fresh.optJSONArray("messages")
+                            directMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                        }
+                    }, enabled = !busy && chatTarget.trim().isNotBlank(), modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) { Text("باز کردن گفت‌وگو") }
+                    Text("گفت‌وگوهای اخیر", color = OnlineGold, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().padding(top = 14.dp))
+                    if (chatThreads.isEmpty()) Text("هنوز گفت‌وگویی نداری.", color = mutedColor, modifier = Modifier.padding(8.dp))
+                    chatThreads.forEach { thread ->
+                        Surface(color = panelColor, shape = RoundedCornerShape(13.dp), modifier = Modifier.fillMaxWidth().padding(top = 5.dp)) {
+                            Row(Modifier.clickable {
+                                selectedChatUser = thread.optString("username")
+                                runRequest("/api/chat/messages", JSONObject().put("username", selectedChatUser)) { fresh ->
+                                    val arr = fresh.optJSONArray("messages")
+                                    directMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                                }
+                            }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.AccountCircle, null, tint = OnlineGold)
+                                Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
+                                    Text(thread.optString("username"), color = textColor, fontWeight = FontWeight.Bold)
+                                    Text(thread.optString("lastMessage"), color = mutedColor, maxLines = 1, fontSize = 10.sp)
+                                }
+                            }
+                        }
+                    }
+                }
             }
             "بازی عمومی" -> {
                 Row(verticalAlignment=Alignment.CenterVertically) {
@@ -145,8 +328,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Spacer(Modifier.width(8.dp))
                     Text("بازی عمومی",color=OnlineGold,fontSize=22.sp,fontWeight=FontWeight.Black)
                 }
-                Text("بازی انتخاب‌شده: $game",color=OnlineCream,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=8.dp))
-                Text("با شروع جستجو، بازی به سرور وصل می‌شود و حداکثر ۲۰ ثانیه برای پیدا کردن بازیکن منتظر می‌ماند.",color=OnlineMuted,fontSize=11.sp,modifier=Modifier.fillMaxWidth().padding(top=5.dp))
+                Text("بازی انتخاب‌شده: $game",color=textColor,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=8.dp))
+                Text("با شروع جستجو، بازی به سرور وصل می‌شود و حداکثر ۲۰ ثانیه برای پیدا کردن بازیکن منتظر می‌ماند.",color=mutedColor,fontSize=11.sp,modifier=Modifier.fillMaxWidth().padding(top=5.dp))
                 Button(onClick={
                     scope.launch {
                         busy=true; response="در حال اتصال به سرور..."
@@ -194,7 +377,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             }
             "اتاق خصوصی" -> {
                 Text("اتاق خصوصی", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black)
-                Text("ساخت اتاق یا ورود با کد شش‌رقمی", color=OnlineMuted, fontSize=11.sp)
+                Text("ساخت اتاق یا ورود با کد شش‌رقمی", color=mutedColor, fontSize=11.sp)
                 OutlinedTextField(value=game,onValueChange={game=it},label={Text("نام بازی")},singleLine=true,modifier=Modifier.fillMaxWidth())
                 Button(onClick={
                     runRequest("/api/rooms/create", JSONObject().put("game", game)) { result ->
@@ -202,14 +385,14 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         response = "اتاق ساخته شد. کد ورود: $code"
                     }
                 }, enabled=!busy, modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Text("＋ ساخت اتاق خصوصی") }
-                Divider(Modifier.padding(vertical=12.dp), color=OnlineMuted.copy(alpha=.35f))
+                Divider(Modifier.padding(vertical=12.dp), color=mutedColor.copy(alpha=.35f))
                 OutlinedTextField(value=code,onValueChange={code=it.filter(Char::isDigit).take(6)},label={Text("کد اتاق")},singleLine=true,modifier=Modifier.fillMaxWidth())
                 Button(onClick={
                     runRequest("/api/rooms/join", JSONObject().put("code", code)) { result ->
                         response = "وارد اتاق ${result.optString("code")} شدی. بازی: ${result.optString("game")}"
                     }
                 }, enabled=!busy && code.length==6, modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Text("ورود به اتاق") }
-                Text("بازی خصوصی هیچ سکه یا جامی اضافه یا کم نمی‌کند.", color=OnlineMuted, fontSize=10.sp, modifier=Modifier.padding(top=10.dp))
+                Text("بازی خصوصی هیچ سکه یا جامی اضافه یا کم نمی‌کند.", color=mutedColor, fontSize=10.sp, modifier=Modifier.padding(top=10.dp))
             }
             "تنظیمات" -> {
                 Row(verticalAlignment=Alignment.CenterVertically) {
@@ -217,18 +400,18 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Spacer(Modifier.width(8.dp))
                     Text("اتصال به سرور و حساب", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black)
                 }
-                Text("حساب: $username", color=OnlineCream, modifier=Modifier.fillMaxWidth().padding(top=5.dp))
-                Surface(color=if(serverConnected) Color(0xFF173B2D) else OnlinePanel,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,if(serverConnected) Color(0xFF55D99A) else OnlineMuted.copy(alpha=.35f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
+                Text("حساب: $username", color=textColor, modifier=Modifier.fillMaxWidth().padding(top=5.dp))
+                Surface(color=if(serverConnected) Color(0xFF173B2D) else panelColor,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,if(serverConnected) Color(0xFF55D99A) else mutedColor.copy(alpha=.35f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
                     Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
-                        Icon(if(serverConnected) Icons.Default.CloudDone else Icons.Default.CloudOff,null,tint=if(serverConnected) Color(0xFF55D99A) else OnlineMuted)
+                        Icon(if(serverConnected) Icons.Default.CloudDone else Icons.Default.CloudOff,null,tint=if(serverConnected) Color(0xFF55D99A) else mutedColor)
                         Column(Modifier.weight(1f).padding(start=9.dp)) {
-                            Text(if(serverConnected) "اتصال برقرار است" else "سرور هنوز آزمایش نشده",color=OnlineCream,fontWeight=FontWeight.Bold)
-                            Text(if(serverConnected) "بازی به API برنامه PARTY X SERVER وصل است." else "برای بازی آنلاین، سرور را روشن و اتصال را آزمایش کن.",color=OnlineMuted,fontSize=10.sp)
+                            Text(if(serverConnected) "اتصال برقرار است" else "سرور هنوز آزمایش نشده",color=textColor,fontWeight=FontWeight.Bold)
+                            Text(if(serverConnected) "بازی به API برنامه PARTY X SERVER وصل است." else "برای بازی آنلاین، سرور را روشن و اتصال را آزمایش کن.",color=mutedColor,fontSize=10.sp)
                         }
                     }
                 }
                 OutlinedTextField(value=serverUrl,onValueChange={serverUrl=it},label={Text("آدرس سرور")},placeholder={Text("http://127.0.0.1:8787")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=8.dp))
-                Text("اگر هر دو برنامه روی یک گوشی هستند، آدرس 127.0.0.1 را نگه دار. برای گوشی دیگر، آدرس Wi-Fi نمایش‌داده‌شده در برنامه سرور را وارد کن.",color=OnlineMuted,fontSize=10.sp,modifier=Modifier.padding(top=5.dp))
+                Text("اگر هر دو برنامه روی یک گوشی هستند، آدرس 127.0.0.1 را نگه دار. برای گوشی دیگر، آدرس Wi-Fi نمایش‌داده‌شده در برنامه سرور را وارد کن.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=5.dp))
                 Button(onClick={
                     PartyXApi.saveServer(context, serverUrl)
                     runRequest("/api/profile") { profile=it; serverConnected=true; response="اتصال برقرار شد؛ بازی به سرور متصل است." }
@@ -236,9 +419,25 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Icon(Icons.Default.WifiTethering,null,modifier=Modifier.size(18.dp))
                     Text("  ذخیره و آزمایش اتصال")
                 }
-                Divider(Modifier.padding(vertical=12.dp), color=OnlineMuted.copy(alpha=.35f))
+                Divider(Modifier.padding(vertical=12.dp), color=mutedColor.copy(alpha=.35f))
+                Text("ظاهر و صدا", color=OnlineGold, fontWeight=FontWeight.Bold)
+                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(if (lightTheme) "حالت روشن" else "حالت تاریک", color = textColor, fontWeight = FontWeight.Bold)
+                        Text("ظاهر برنامه را تغییر بده؛ انتخابت ذخیره می‌شود.", color = mutedColor, fontSize = 10.sp)
+                    }
+                    Switch(checked = lightTheme, onCheckedChange = onThemeChanged)
+                }
+                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("موسیقی پس‌زمینه", color = textColor, fontWeight = FontWeight.Bold)
+                        Text("موسیقی اختصاصی PARTY X در صفحه‌های برنامه.", color = mutedColor, fontSize = 10.sp)
+                    }
+                    Switch(checked = musicEnabled, onCheckedChange = onMusicChanged)
+                }
+                Divider(Modifier.padding(vertical = 12.dp), color = mutedColor.copy(alpha=.35f))
                 Text("امنیت حساب", color=OnlineGold, fontWeight=FontWeight.Bold)
-                Text("کد بازیابی اختصاصی", color=OnlineCream, fontSize=12.sp, modifier=Modifier.padding(top=8.dp))
+                Text("کد بازیابی اختصاصی", color=textColor, fontSize=12.sp, modifier=Modifier.padding(top=8.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
                     OutlinedTextField(
                         value=if(showRecoveryCode) recoveryCode else if(recoveryCode.isNotBlank()) "•••••-•••••-•••••-•••••" else "",
@@ -254,13 +453,13 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     OutlinedButton(onClick={if(recoveryCode.isNotBlank()) { clipboard.setText(AnnotatedString(recoveryCode)); response="کد بازیابی کپی شد." }}, enabled=showRecoveryCode && recoveryCode.isNotBlank(), modifier=Modifier.weight(1f)) { Text("کپی کد") }
                     OutlinedButton(onClick={confirmRecoveryChange=true}, enabled=!busy, modifier=Modifier.weight(1f)) { Text("تغییر کد") }
                 }
-                Text("کد بازیابی برای این حساب یکتا است؛ با تغییر آن، کد قبلی فوراً باطل می‌شود.", color=OnlineMuted, fontSize=10.sp)
-                Divider(Modifier.padding(vertical=10.dp), color=OnlineMuted.copy(alpha=.35f))
-                Text("رمز دومرحله‌ای", color=OnlineCream, fontWeight=FontWeight.Bold)
+                Text("کد بازیابی برای این حساب یکتا است؛ با تغییر آن، کد قبلی فوراً باطل می‌شود.", color=mutedColor, fontSize=10.sp)
+                Divider(Modifier.padding(vertical=10.dp), color=mutedColor.copy(alpha=.35f))
+                Text("رمز دومرحله‌ای", color=textColor, fontWeight=FontWeight.Bold)
                 Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(if(twoFactorEnabled) "فعال است" else "غیرفعال است", color=OnlineCream)
-                        Text("پس از کد بازیابی، رمز دومرحله‌ای هم لازم می‌شود.", color=OnlineMuted, fontSize=10.sp)
+                        Text(if(twoFactorEnabled) "فعال است" else "غیرفعال است", color=textColor)
+                        Text("پس از کد بازیابی، رمز دومرحله‌ای هم لازم می‌شود.", color=mutedColor, fontSize=10.sp)
                     }
                     Switch(checked=twoFactorEnabled, onCheckedChange={enabled ->
                         runRequest("/api/auth/two-factor",JSONObject().put("enabled",enabled)) { result ->
@@ -279,9 +478,9 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         currentPassword=""; newPassword=""
                     }
                 },enabled=!busy && (newPassword.isEmpty() || newPassword.length>=8),modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Text("ذخیره رمز") }
-                Divider(Modifier.padding(vertical=10.dp), color=OnlineMuted.copy(alpha=.35f))
-                Text("نشست‌های فعال: $activeSessionCount", color=OnlineCream, modifier=Modifier.fillMaxWidth())
-                Text("با این گزینه تمام دستگاه‌ها، از جمله همین دستگاه، از حساب خارج می‌شوند.", color=OnlineMuted, fontSize=10.sp)
+                Divider(Modifier.padding(vertical=10.dp), color=mutedColor.copy(alpha=.35f))
+                Text("نشست‌های فعال: $activeSessionCount", color=textColor, modifier=Modifier.fillMaxWidth())
+                Text("با این گزینه تمام دستگاه‌ها، از جمله همین دستگاه، از حساب خارج می‌شوند.", color=mutedColor, fontSize=10.sp)
                 Button(onClick={
                     runRequest("/api/auth/sessions/revoke-all",JSONObject()) {
                         PartyXApi.clearSession(context)
@@ -290,19 +489,19 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 },enabled=!busy,modifier=Modifier.fillMaxWidth().padding(top=6.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF8A2828))) { Text("بیرون انداختن تمام نشست‌ها") }
                 Button(onClick={ scope.launch { try { PartyXApi.request(context,"/api/auth/logout",JSONObject()) } catch (_:Exception) { }; PartyXApi.clearSession(context); onLogout() } },modifier=Modifier.fillMaxWidth().padding(top=8.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF8A2828))) { Text("خروج از حساب") }
                 profile?.let {
-                    Text("لول ${it.optInt("level")}  •  ${it.optInt("coins")} سکه  •  ${it.optInt("trophies")} جام", color=OnlineCream, modifier=Modifier.padding(10.dp))
+                    Text("لول ${it.optInt("level")}  •  ${it.optInt("coins")} سکه  •  ${it.optInt("trophies")} جام", color=textColor, modifier=Modifier.padding(10.dp))
                 }
             }
             "پروفایل" -> {
                 Text("پروفایل بازیکن", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black)
-                profile?.let { Text("${it.optString("username")}  •  لول ${it.optInt("level")}  •  ${it.optInt("coins")} سکه  •  ${it.optInt("trophies")} جام", color=OnlineCream) }
-                    ?: Text("برای دریافت اطلاعات، سرور را در تنظیمات متصل کن.", color=OnlineMuted)
+                profile?.let { Text("${it.optString("username")}  •  لول ${it.optInt("level")}  •  ${it.optInt("coins")} سکه  •  ${it.optInt("trophies")} جام", color=textColor) }
+                    ?: Text("برای دریافت اطلاعات، سرور را در تنظیمات متصل کن.", color=mutedColor)
             }
             else -> {
                 Text(page, color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black)
-                Text("برای استفاده از امکانات آنلاین، اتصال سرور را از تنظیمات انجام بده.", color=OnlineCream)
+                Text("برای استفاده از امکانات آنلاین، اتصال سرور را از تنظیمات انجام بده.", color=textColor)
             }
         }
-        if (response.isNotBlank()) Text(response, color=if(response.contains("برقرار شد") || response.contains("ساخته شد") || response.contains("اضافه شد")) Color(0xFF65D88A) else OnlineCream, fontSize=12.sp, modifier=Modifier.padding(top=12.dp))
+        if (response.isNotBlank()) Text(response, color=if(response.contains("برقرار شد") || response.contains("ساخته شد") || response.contains("اضافه شد")) Color(0xFF65D88A) else textColor, fontSize=12.sp, modifier=Modifier.padding(top=12.dp))
     }
 }
