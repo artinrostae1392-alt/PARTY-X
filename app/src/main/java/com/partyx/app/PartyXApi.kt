@@ -1,6 +1,8 @@
 package com.partyx.app
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -17,6 +19,19 @@ object PartyXApi {
     fun saveMusicEnabled(context: Context, enabled: Boolean) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("music_enabled", enabled).apply() }
     fun musicVolume(context: Context): Float = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getFloat("music_volume", 0.28f)
     fun saveMusicVolume(context: Context, value: Float) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putFloat("music_volume", value.coerceIn(0f, 1f)).apply() }
+    fun connectionHint(context: Context): String {
+        return try {
+            val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            val network = manager.activeNetwork
+            val caps = network?.let { manager.getNetworkCapabilities(it) }
+            val connected = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+            val validated = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+            if (!connected || !validated) "اینترنت ضعیف یا خاموش است؛ اتصال اینترنت را بررسی کن."
+            else "ارتباط با سرور برقرار نبود؛ ممکن است سرور خاموش یا در دسترس نباشد."
+        } catch (_: Exception) {
+            "ارتباط با سرور برقرار نبود؛ اتصال اینترنت و روشن بودن سرور را بررسی کن."
+        }
+    }
     fun username(context: Context): String = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("username", "") ?: ""
     fun token(context: Context): String = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("session_token", "") ?: ""
     fun saveSession(context: Context, username: String, token: String) {
