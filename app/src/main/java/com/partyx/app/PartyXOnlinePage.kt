@@ -311,7 +311,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                     }
                 }
-                Column(Modifier.fillMaxWidth().padding(top=10.dp).background(Color(0xFF211D2D),RoundedCornerShape(18.dp)).border(1.dp,Color(0xFFFFC400).copy(alpha=.42f),RoundedCornerShape(18.dp)).padding(12.dp)) {
+                Column(Modifier.fillMaxWidth().padding(top=10.dp).background(Brush.linearGradient(listOf(Color(0xFF302719),Color(0xFF17191E))),RoundedCornerShape(18.dp)).border(1.dp,Color(0xFFFFC400).copy(alpha=.42f),RoundedCornerShape(18.dp)).padding(12.dp)) {
                     Text("تبدیل جم به سکه", color=Color(0xFFFFD95A), fontWeight=FontWeight.Black, fontSize=15.sp)
                     Text("۱ جم = ۱۰۰ سکه  •  ۵ جم = ۶۰۰ سکه  •  ۱۰ جم = ۱۳۰۰ سکه", color=mutedColor, fontSize=10.sp, modifier=Modifier.padding(top=4.dp))
                     Row(Modifier.fillMaxWidth().padding(top=8.dp), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
