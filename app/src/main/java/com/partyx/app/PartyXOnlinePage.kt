@@ -66,6 +66,15 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     var selectedChatUser by remember { mutableStateOf("") }
     var chatTarget by remember { mutableStateOf("") }
     var directMessages by remember { mutableStateOf(listOf<JSONObject>()) }
+    var editDisplayName by remember { mutableStateOf("") }
+    var editUsername by remember { mutableStateOf("") }
+    var groupName by remember { mutableStateOf("") }
+    var groupCode by remember { mutableStateOf("") }
+    var groupPublic by remember { mutableStateOf(true) }
+    var groups by remember { mutableStateOf(listOf<JSONObject>()) }
+    var selectedGroupCode by remember { mutableStateOf("") }
+    var groupMessages by remember { mutableStateOf(listOf<JSONObject>()) }
+    var groupMessageDraft by remember { mutableStateOf("") }
 
     fun runRequest(path: String, body: JSONObject? = null, onSuccess: (JSONObject) -> Unit = { response = it.toString() }) {
         scope.launch {
@@ -112,14 +121,20 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             }
             runRequest("/api/profile") { profile = it }
         }
-        if (page == "پروفایل") runRequest("/api/profile") { profile = it }
+        if (page == "پروفایل") runRequest("/api/profile") { profile = it; editDisplayName = it.optString("displayName"); editUsername = it.optString("username") }
         if (page == "کلن") runRequest("/api/clans/list") { result ->
             val array = result.optJSONArray("clans")
             clans = if (array == null) emptyList() else (0 until array.length()).map { array.getJSONObject(it) }
         }
-        if (page == "چت") runRequest("/api/chat/threads") { result ->
-            val array = result.optJSONArray("threads")
-            chatThreads = if (array == null) emptyList() else (0 until array.length()).map { array.getJSONObject(it) }
+        if (page == "چت") {
+            runRequest("/api/chat/threads") { result ->
+                val array = result.optJSONArray("threads")
+                chatThreads = if (array == null) emptyList() else (0 until array.length()).map { array.getJSONObject(it) }
+            }
+            runRequest("/api/groups/list") { result ->
+                val array = result.optJSONArray("groups")
+                groups = if (array == null) emptyList() else (0 until array.length()).map { array.getJSONObject(it) }
+            }
         }
         if (page == "تنظیمات") runRequest("/api/auth/security") { security ->
             recoveryCode = security.optString("recoveryCode")
@@ -341,7 +356,38 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Spacer(Modifier.width(8.dp))
                     Text(if (selectedChatUser.isBlank()) "گفت‌وگوها" else selectedChatUser, color = OnlineGold, fontSize = 22.sp, fontWeight = FontWeight.Black)
                 }
-                if (selectedChatUser.isNotBlank()) {
+                if (selectedGroupCode.isNotBlank()) {
+                    TextButton(onClick={selectedGroupCode="";groupMessages=emptyList()}) { Text("بازگشت به فهرست گفت‌وگوها") }
+                    Text("کد گروه: $selectedGroupCode",color=OnlineGold,fontSize=11.sp)
+                    LazyColumn(Modifier.fillMaxWidth().heightIn(max=330.dp)) {
+                        items(groupMessages) { item ->
+                            Row(Modifier.fillMaxWidth(),horizontalArrangement=if(item.optString("sender").equals(username,true)) Arrangement.End else Arrangement.Start) {
+                                Column(Modifier.widthIn(max=270.dp).padding(vertical=3.dp).background(panelColor,RoundedCornerShape(13.dp)).padding(10.dp)) {
+                                    Text(item.optString("text"),color=textColor,fontSize=13.sp)
+                                    Text("@${item.optString("sender")}",color=mutedColor,fontSize=9.sp)
+                                }
+                            }
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth().padding(top=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                        OutlinedTextField(value=groupMessageDraft,onValueChange={groupMessageDraft=it.take(1000)},label={Text("پیام گروه")},modifier=Modifier.weight(1f),maxLines=3)
+                        IconButton(enabled=!busy && groupMessageDraft.isNotBlank(),onClick={
+                            runRequest("/api/groups/messages",JSONObject().put("code",selectedGroupCode).put("text",groupMessageDraft)) {
+                                groupMessageDraft=""
+                                runRequest("/api/groups/messages",JSONObject().put("code",selectedGroupCode)) { fresh ->
+                                    val arr=fresh.optJSONArray("messages")
+                                    groupMessages=if(arr==null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                                }
+                            }
+                        }) { Icon(Icons.Default.Send,null,tint=OnlineGold) }
+                    }
+                    TextButton(onClick={
+                        runRequest("/api/groups/messages",JSONObject().put("code",selectedGroupCode)) { fresh ->
+                            val arr=fresh.optJSONArray("messages")
+                            groupMessages=if(arr==null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                        }
+                    }) { Text("تازه‌سازی پیام‌های گروه") }
+                } else if (selectedChatUser.isNotBlank()) {
                     TextButton(onClick = { selectedChatUser = ""; directMessages = emptyList() }) { Text("بازگشت به گفت‌وگوها") }
                     LazyColumn(Modifier.fillMaxWidth().heightIn(max = 330.dp)) {
                         items(directMessages) { item ->
@@ -349,7 +395,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
                                 Column(Modifier.widthIn(max = 270.dp).padding(vertical = 3.dp).background(if (mine) Color(0xFFFFE7B0) else panelColor, RoundedCornerShape(13.dp)).padding(10.dp)) {
                                     Text(item.optString("text"), color = if (mine) Color(0xFF382A17) else textColor, fontSize = 13.sp)
-                                    Text(if (mine) "شما" else item.optString("sender"), color = if (mine) Color(0xFF80602B) else mutedColor, fontSize = 9.sp)
+                                    Text(if (mine) "شما" else if(item.optBoolean("senderVerified")) "پشتیبانی رسمی  ✓" else "@"+item.optString("sender"), color = if (mine) Color(0xFF80602B) else if(item.optBoolean("senderVerified")) Color(0xFF3287E8) else mutedColor, fontSize = 9.sp)
                                 }
                             }
                         }
@@ -373,15 +419,67 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                     }) { Text("تازه‌سازی پیام‌ها") }
                 } else {
-                    Text("برای شروع گفت‌وگو، نام کاربری دقیق طرف مقابل را وارد کن.", color = mutedColor, fontSize = 11.sp, modifier = Modifier.padding(top = 5.dp))
-                    OutlinedTextField(value = chatTarget, onValueChange = { chatTarget = it.take(20) }, label = { Text("نام کاربری") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                    Text("در جست‌وجو می‌توانی @نام‌کاربری یا کد ۶ رقمی گروه را وارد کنی.", color = mutedColor, fontSize = 11.sp, modifier = Modifier.padding(top = 5.dp))
+                    OutlinedTextField(value = chatTarget, onValueChange = { chatTarget = it.take(20) }, label = { Text("@نام‌کاربری یا کد گروه") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
                     Button(onClick = {
-                        selectedChatUser = chatTarget.trim()
-                        runRequest("/api/chat/messages", JSONObject().put("username", selectedChatUser)) { fresh ->
-                            val arr = fresh.optJSONArray("messages")
-                            directMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                        val query=chatTarget.trim()
+                        if(query.matches(Regex("[0-9]{6}"))) {
+                            runRequest("/api/groups/join",JSONObject().put("code",query)) { result ->
+                                groupCode=query
+                                if(result.optBoolean("requestPending")) response="درخواست عضویت ارسال شد؛ پس از تأیید مدیر گروه می‌توانی وارد شوی."
+                                else response="عضویت گروه انجام شد."
+                                runRequest("/api/groups/list") { fresh ->
+                                    val arr=fresh.optJSONArray("groups")
+                                    groups=if(arr==null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                                }
+                            }
+                        } else {
+                            selectedChatUser=query.removePrefix("@")
+                            runRequest("/api/chat/messages", JSONObject().put("username", selectedChatUser)) { fresh ->
+                                val arr = fresh.optJSONArray("messages")
+                                directMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                            }
                         }
-                    }, enabled = !busy && chatTarget.trim().isNotBlank(), modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) { Text("باز کردن گفت‌وگو") }
+                    }, enabled = !busy && chatTarget.trim().isNotBlank(), modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) { Text("جست‌وجو و باز کردن") }
+                    Text("ساخت گروه",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=16.dp))
+                    OutlinedTextField(value=groupName,onValueChange={groupName=it.take(32)},label={Text("نام گروه")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=6.dp))
+                    Row(Modifier.fillMaxWidth().padding(top=6.dp),verticalAlignment=Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(if(groupPublic) "گروه عمومی" else "گروه خصوصی",color=textColor,fontWeight=FontWeight.Bold)
+                            Text(if(groupPublic) "هرکس کد گروه را داشته باشد مستقیم عضو می‌شود." else "درخواست عضویت با کد ارسال می‌شود و مدیر باید تأیید کند.",color=mutedColor,fontSize=10.sp)
+                        }
+                        Switch(checked=groupPublic,onCheckedChange={groupPublic=it})
+                    }
+                    Button(onClick={
+                        runRequest("/api/groups/create",JSONObject().put("name",groupName).put("public",groupPublic)) { result ->
+                            groupName=""
+                            response="گروه ساخته شد؛ کد عضویت: ${result.optString("code")}"
+                            runRequest("/api/groups/list") { fresh ->
+                                val arr=fresh.optJSONArray("groups")
+                                groups=if(arr==null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                            }
+                        }
+                    },enabled=!busy && groupName.trim().length>=3,modifier=Modifier.fillMaxWidth().padding(top=7.dp)) { Text("ساخت گروه") }
+                    Text("گروه‌های من (${groups.size})",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=15.dp))
+                    if(groups.isEmpty()) Text("هنوز عضو گروهی نیستی.",color=mutedColor,fontSize=11.sp)
+                    groups.forEach { group ->
+                        Surface(color=panelColor,shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.22f)),modifier=Modifier.fillMaxWidth().padding(top=5.dp).clickable {
+                            selectedGroupCode=group.optString("code")
+                            runRequest("/api/groups/messages",JSONObject().put("code",selectedGroupCode)) { fresh ->
+                                val arr=fresh.optJSONArray("messages")
+                                groupMessages=if(arr==null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                            }
+                        }) {
+                            Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
+                                Icon(Icons.Default.Groups,null,tint=OnlineGold)
+                                Column(Modifier.weight(1f).padding(horizontal=8.dp)) {
+                                    Text(group.optString("name"),color=textColor,fontWeight=FontWeight.Bold)
+                                    Text("کد: ${group.optString("code")} • ${if(group.optBoolean("public")) "عمومی" else "خصوصی"} • ${group.optInt("memberCount")} عضو",color=mutedColor,fontSize=10.sp)
+                                }
+                                Icon(Icons.Default.ChevronLeft,null,tint=OnlineGold)
+                            }
+                        }
+                    }
                     Text("گفت‌وگوهای اخیر", color = OnlineGold, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().padding(top = 14.dp))
                     if (chatThreads.isEmpty()) Text("هنوز گفت‌وگویی نداری.", color = mutedColor, modifier = Modifier.padding(8.dp))
                     chatThreads.forEach { thread ->
@@ -395,7 +493,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Default.AccountCircle, null, tint = OnlineGold)
                                 Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
-                                    Text(thread.optString("username"), color = textColor, fontWeight = FontWeight.Bold)
+                                    Row(verticalAlignment=Alignment.CenterVertically) { Text(thread.optString("displayName",thread.optString("username")), color = textColor, fontWeight = FontWeight.Bold); if(thread.optBoolean("verified")) Text("  ✓",color=Color(0xFF3287E8),fontWeight=FontWeight.Black,fontSize=12.sp) }
+                                    Text("@"+thread.optString("username"),color=mutedColor,fontSize=9.sp)
                                     Text(thread.optString("lastMessage"), color = mutedColor, maxLines = 1, fontSize = 10.sp)
                                 }
                             }
@@ -698,6 +797,20 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             }
                         }
                     }
+                    Text("ویرایش حساب کاربری",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=16.dp,bottom=6.dp))
+                    OutlinedTextField(value=editDisplayName,onValueChange={editDisplayName=it.take(30)},label={Text("نام نمایشی")},singleLine=true,modifier=Modifier.fillMaxWidth())
+                    OutlinedTextField(value=editUsername,onValueChange={editUsername=it.filter { ch -> ch.isLetterOrDigit() || ch=='_' }.take(20)},label={Text("نام کاربری یکتا (بدون @)")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=7.dp))
+                    Text("نام کاربری باید ۳ تا ۲۰ نویسه و فقط شامل حروف انگلیسی، عدد یا _ باشد؛ نام نمایشی می‌تواند تکراری باشد.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=4.dp))
+                    Button(onClick={
+                        runRequest("/api/profile/update",JSONObject().put("displayName",editDisplayName).put("username",editUsername)) { result ->
+                            profile=result
+                            onProfileUpdated(result)
+                            PartyXApi.saveSession(context,result.optString("username"),PartyXApi.token(context))
+                            editUsername=result.optString("username")
+                            editDisplayName=result.optString("displayName")
+                            response="اطلاعات حساب ذخیره شد."
+                        }
+                    },enabled=!busy && editDisplayName.trim().length>=2 && editUsername.trim().length>=3,modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Text("ذخیره تغییرات حساب") }
                     Text("آواتار پروفایل",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=16.dp,bottom=6.dp))
                     Text("یکی از ۲۰ تصویر نمایه را انتخاب کن؛ انتخاب روی همین دستگاه ذخیره می‌شود.",color=mutedColor,fontSize=10.sp,modifier=Modifier.fillMaxWidth().padding(bottom=7.dp))
                     avatarOptions.chunked(5).forEach { avatarRow ->
