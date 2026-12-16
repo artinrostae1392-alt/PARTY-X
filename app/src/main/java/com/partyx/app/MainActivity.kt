@@ -48,7 +48,27 @@ private val Muted = Color(0xFFBDA987)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MaterialTheme(colorScheme = darkColorScheme(primary = Gold, background = Deep, surface = Panel)) { PartyXApp() } }
+        setContent {
+            val context = LocalContext.current
+            var lightTheme by remember { mutableStateOf(PartyXApi.isLightTheme(context)) }
+            var musicEnabled by remember { mutableStateOf(PartyXApi.isMusicEnabled(context)) }
+            val music = remember { PartyXMusic() }
+            LaunchedEffect(musicEnabled) {
+                if (musicEnabled) music.start() else music.stop()
+            }
+            DisposableEffect(Unit) { onDispose { music.release() } }
+            MaterialTheme(
+                colorScheme = if (lightTheme) lightColorScheme(primary = Color(0xFF9A5A00), background = Color(0xFFF5F1E9), surface = Color.White)
+                    else darkColorScheme(primary = Gold, background = Deep, surface = Panel)
+            ) {
+                PartyXApp(
+                    lightTheme = lightTheme,
+                    musicEnabled = musicEnabled,
+                    onThemeChanged = { lightTheme = it; PartyXApi.saveLightTheme(context, it) },
+                    onMusicChanged = { musicEnabled = it; PartyXApi.saveMusicEnabled(context, it) }
+                )
+            }
+        }
     }
 }
 
@@ -65,7 +85,7 @@ private val games = listOf(
 )
 
 @Composable
-fun PartyXApp() {
+fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, onThemeChanged: (Boolean) -> Unit, onMusicChanged: (Boolean) -> Unit) {
     val context = LocalContext.current
     var authenticated by remember { mutableStateOf(PartyXApi.token(context).isNotBlank()) }
     var activeGame by remember { mutableStateOf("مافیا") }
@@ -83,41 +103,41 @@ fun PartyXApp() {
         return
     }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF4A2608), Deep, Color(0xFF080503))))) {
+        Box(Modifier.fillMaxSize().background(if (lightTheme) Brush.verticalGradient(listOf(Color(0xFFFFF8E8), Color(0xFFE9E2D6), Color(0xFFF7F4EE))) else Brush.verticalGradient(listOf(Color(0xFF4A2608), Deep, Color(0xFF080503))))) {
             Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
                 Surface(
-                    color = Color(0xD91B1511),
+                    color = if (lightTheme) Color(0xF7FFFFFF) else Color(0xD91B1511),
                     shape = RoundedCornerShape(22.dp),
                     border = BorderStroke(1.dp, Gold.copy(alpha = .42f)),
                     shadowElevation = 12.dp,
                     modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 9.dp)
                 ) {
                     Row(
-                        Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF342012), Color(0xFF19151A), Color(0xFF24202A)))).padding(horizontal = 11.dp, vertical = 10.dp),
+                        Modifier.background(if (lightTheme) Brush.horizontalGradient(listOf(Color(0xFFFFF2D8), Color(0xFFFFFFFF), Color(0xFFE8EDF5))) else Brush.horizontalGradient(listOf(Color(0xFF342012), Color(0xFF19151A), Color(0xFF24202A)))).padding(horizontal = 11.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(shape = CircleShape, color = Color(0xFF30251C), border = BorderStroke(1.5.dp, Gold), shadowElevation = 5.dp) {
                             Icon(Icons.Default.Person, null, tint = Gold, modifier = Modifier.padding(10.dp).size(25.dp))
                         }
                         Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                            Text(PartyXApi.username(context), color = Color.White, fontWeight = FontWeight.Black, fontSize = 15.sp, maxLines = 1)
+                            Text(PartyXApi.username(context), color = if (lightTheme) Color(0xFF29231C) else Color.White, fontWeight = FontWeight.Black, fontSize = 15.sp, maxLines = 1)
                             Text(
                                 playerProfile?.let { "لول ${it.optInt("level", 1)}  •  ${it.optInt("xp")} / ${((it.optInt("xp") / 100) + 1) * 100} XP" } ?: "در حال دریافت اطلاعات حساب...",
-                                color = Gold, fontWeight = FontWeight.Bold, fontSize = 10.sp
+                                color = if (lightTheme) Color(0xFF805000) else Gold, fontWeight = FontWeight.Bold, fontSize = 10.sp
                             )
                             val xp = playerProfile?.optInt("xp", 0) ?: 0
-                            Box(Modifier.fillMaxWidth(.94f).padding(top = 6.dp).height(6.dp).background(Color(0xFF49331B), CircleShape)) {
+                            Box(Modifier.fillMaxWidth(.94f).padding(top = 6.dp).height(6.dp).background(if (lightTheme) Color(0xFFE2D6C2) else Color(0xFF49331B), CircleShape)) {
                                 Box(Modifier.fillMaxWidth((xp % 100) / 100f).fillMaxHeight().background(Brush.horizontalGradient(listOf(Gold, Gold2)), CircleShape))
                             }
                         }
                         Surface(color = Color(0xFF402708), shape = RoundedCornerShape(15.dp), border = BorderStroke(1.dp, Gold.copy(alpha = .8f))) {
                             Row(Modifier.padding(horizontal = 9.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Default.MonetizationOn, null, tint = Gold, modifier = Modifier.size(19.dp))
-                                Text(" ${playerProfile?.optInt("coins")?.toString() ?: "—"}", color = Cream, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                                Text(" ${playerProfile?.optInt("coins")?.toString() ?: "—"}", color = if (lightTheme) Color(0xFF382A17) else Cream, fontWeight = FontWeight.Black, fontSize = 13.sp)
                                 Icon(Icons.Default.AddCircle, null, tint = Gold, modifier = Modifier.padding(start = 4.dp).size(17.dp))
                             }
                         }
-                        IconButton(onClick = { page = "تنظیمات" }) { Icon(Icons.Default.Settings, null, tint = Cream) }
+                        IconButton(onClick = { page = "تنظیمات" }) { Icon(Icons.Default.Settings, null, tint = if (lightTheme) Color(0xFF4A3A25) else Cream) }
                     }
                 }
                 if (page == "خانه") {
@@ -190,14 +210,14 @@ fun PartyXApp() {
                     UpdatePage()
                 } else {
                     Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 22.dp)) {
-                        PartyXOnlinePage(page, context, activeGame, onLogout = { authenticated = false }, onProfileUpdated = { playerProfile = it })
+                        PartyXOnlinePage(page, context, activeGame, onLogout = { authenticated = false }, onProfileUpdated = { playerProfile = it }, lightTheme = lightTheme, onThemeChanged = onThemeChanged, musicEnabled = musicEnabled, onMusicChanged = onMusicChanged)
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(vertical = 7.dp).background(Color(0xE8170E08), RoundedCornerShape(17.dp)).padding(vertical = 7.dp), horizontalArrangement = Arrangement.SpaceAround) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 7.dp).background(if (lightTheme) Color(0xF5FFFFFF) else Color(0xE8170E08), RoundedCornerShape(17.dp)).padding(vertical = 7.dp), horizontalArrangement = Arrangement.SpaceAround) {
                     listOf("خانه", "چت", "رتبه‌بندی", "فروشگاه", "تنظیمات").forEach { item ->
                         Column(Modifier.clickable { page = item }, horizontalAlignment = Alignment.CenterHorizontally) {
-                            NavSymbol(item, if(page==item) Gold else Muted)
-                            Text(item, color = if(page==item) Gold else Cream, fontSize = 10.sp, fontWeight = if(page==item) FontWeight.Bold else FontWeight.Normal)
+                            NavSymbol(item, if(page==item) Gold else if (lightTheme) Color(0xFF766B5B) else Muted)
+                            Text(item, color = if(page==item) Gold else if (lightTheme) Color(0xFF443B30) else Cream, fontSize = 10.sp, fontWeight = if(page==item) FontWeight.Bold else FontWeight.Normal)
                         }
                     }
                 }
