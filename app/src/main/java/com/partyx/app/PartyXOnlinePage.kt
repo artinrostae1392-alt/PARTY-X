@@ -61,6 +61,21 @@ private fun ProfileFrameAvatar(frameId: String, avatar: String, modifier: Modifi
 
 
 @Composable
+private fun ProfileStatCard(label: String, value: String, accent: Color, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier,
+        color = Color(0xFF1A1D23),
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, accent.copy(alpha = .32f))
+    ) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)) {
+            Text(label, color = OnlineMuted, fontSize = 10.sp)
+            Text(value, color = accent, fontWeight = FontWeight.Black, fontSize = 19.sp)
+        }
+    }
+}
+
+@Composable
 fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}, onProfileUpdated: (JSONObject) -> Unit = {}, lightTheme: Boolean = false, onThemeChanged: (Boolean) -> Unit = {}, musicEnabled: Boolean = true, onMusicChanged: (Boolean) -> Unit = {}, musicVolume: Float = 0.28f, onMusicVolumeChanged: (Float) -> Unit = {}, onOpenUpdates: () -> Unit = {}, onGameMatched: (String, String) -> Unit = { _, _ -> }, onOpenGuide: (String) -> Unit = {}) {
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
@@ -983,8 +998,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     val xp = p.optInt("xp")
                     val level = p.optInt("level",1)
                     val progress = (xp % 100) / 100f
-                    Surface(color=panelColor,shape=RoundedCornerShape(22.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.45f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
-                        Column(Modifier.padding(16.dp)) {
+                    Surface(color=panelColor,shape=RoundedCornerShape(22.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.58f)),shadowElevation=8.dp,modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
+                        Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF342719),Color(0xFF1A1D23),Color(0xFF111318))),RoundedCornerShape(22.dp)).padding(16.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
                                 ProfileFrameAvatar(p.optString("equippedFrame"), selectedAvatar, Modifier.size(76.dp))
                                 Column(Modifier.weight(1f).padding(start=12.dp)) {
@@ -996,11 +1011,15 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             }
                             Text("$xp XP  •  ${100-(xp%100)} XP تا سطح بعدی",color=mutedColor,fontSize=11.sp,modifier=Modifier.padding(top=12.dp))
                             LinearProgressIndicator(progress={progress},modifier=Modifier.fillMaxWidth().padding(top=5.dp),color=OnlineGold,trackColor=mutedColor.copy(alpha=.2f))
-                            Row(Modifier.fillMaxWidth().padding(top=14.dp),horizontalArrangement=Arrangement.SpaceBetween) {
-                                Column { Text("بردها",color=mutedColor,fontSize=10.sp); Text(p.optInt("wins").toString(),color=textColor,fontWeight=FontWeight.Black,fontSize=18.sp) }
-                                Column { Text("باخت‌ها",color=mutedColor,fontSize=10.sp); Text(p.optInt("losses").toString(),color=textColor,fontWeight=FontWeight.Black,fontSize=18.sp) }
-                                Column { Text("جام‌ها",color=mutedColor,fontSize=10.sp); Text(p.optInt("trophies").toString(),color=OnlineGold,fontWeight=FontWeight.Black,fontSize=18.sp) }
-                                Column { Text("سکه",color=mutedColor,fontSize=10.sp); Text(p.optInt("coins").toString(),color=OnlineGold,fontWeight=FontWeight.Black,fontSize=18.sp) }
+                            Column(Modifier.fillMaxWidth().padding(top=14.dp), verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                    ProfileStatCard("بردها",p.optInt("wins").toString(),OnlineCream,Modifier.weight(1f))
+                                    ProfileStatCard("باخت‌ها",p.optInt("losses").toString(),OnlineMuted,Modifier.weight(1f))
+                                }
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                    ProfileStatCard("جام‌ها",p.optInt("trophies").toString(),OnlineGold,Modifier.weight(1f))
+                                    ProfileStatCard("سکه‌ها",p.optInt("coins").toString(),OnlineGold,Modifier.weight(1f))
+                                }
                             }
                         }
                     }
