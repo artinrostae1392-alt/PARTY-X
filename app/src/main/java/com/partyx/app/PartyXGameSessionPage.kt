@@ -111,8 +111,25 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                 Text(if (connectionError.isBlank()) "اتصال مسابقه فعال" else "در حال بازیابی اتصال",
                     color = SessionCream, fontSize = 11.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(start = 8.dp).weight(1f))
-                Text("${onlineState?.optJSONArray("players")?.length() ?: 0} بازیکن",
+                Text("${onlineState?.optJSONArray("onlinePlayers")?.length() ?: 0}/${onlineState?.optJSONArray("players")?.length() ?: 0} آنلاین",
                     color = SessionGold, fontSize = 11.sp, fontWeight = FontWeight.Black)
+            }
+        }
+        onlineState?.optJSONArray("players")?.let { playerList ->
+            Row(Modifier.fillMaxWidth().padding(top = 7.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                val onlineNames = onlineState?.optJSONArray("onlinePlayers")
+                for (i in 0 until playerList.length()) {
+                    val playerName = playerList.optString(i)
+                    val isOnline = onlineNames?.let { names -> (0 until names.length()).any { names.optString(it) == playerName } } ?: false
+                    Surface(color = if (isOnline) Color(0xFF173B2D) else Color(0xFF34251D),
+                        shape = RoundedCornerShape(50),
+                        border = BorderStroke(1.dp, if (isOnline) Color(0xFF36C78B).copy(alpha = .55f) else SessionMuted.copy(alpha = .35f))) {
+                        Row(Modifier.padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(6.dp).background(if (isOnline) Color(0xFF36C78B) else SessionMuted, RoundedCornerShape(50)))
+                            Text(playerName, color = SessionCream, fontSize = 10.sp, modifier = Modifier.padding(start = 6.dp))
+                        }
+                    }
+                }
             }
         }
         if (showGuide) {
