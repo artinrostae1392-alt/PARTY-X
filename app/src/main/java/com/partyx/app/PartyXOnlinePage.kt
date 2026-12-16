@@ -33,7 +33,7 @@ private val OnlineCream = Color(0xFFFFF3D8)
 private val OnlineMuted = Color(0xFFBDA987)
 
 @Composable
-fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}, onProfileUpdated: (JSONObject) -> Unit = {}, lightTheme: Boolean = false, onThemeChanged: (Boolean) -> Unit = {}, musicEnabled: Boolean = true, onMusicChanged: (Boolean) -> Unit = {}, musicVolume: Float = 0.28f, onMusicVolumeChanged: (Float) -> Unit = {}, onOpenUpdates: () -> Unit = {}, onGameMatched: (String) -> Unit = {}) {
+fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}, onProfileUpdated: (JSONObject) -> Unit = {}, lightTheme: Boolean = false, onThemeChanged: (Boolean) -> Unit = {}, musicEnabled: Boolean = true, onMusicChanged: (Boolean) -> Unit = {}, musicVolume: Float = 0.28f, onMusicVolumeChanged: (Float) -> Unit = {}, onOpenUpdates: () -> Unit = {}, onGameMatched: (String, String) -> Unit = {}) {
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
     val username = PartyXApi.username(context)
@@ -453,7 +453,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 if(result.optBoolean("matched")) {
                                     matched=true
                                     response="ظرفیت بازی تکمیل شد؛ ${result.optJSONArray("players")?.length() ?: requiredPlayers} بازیکن آماده‌اند."
-                                    onGameMatched(game)
+                                    onGameMatched(game, result.optString("matchId"))
                                     break
                                 }
                                 response="در صف ${result.optInt("playerCount",1)} از $requiredPlayers بازیکن • $attempt از $waitSeconds ثانیه"
