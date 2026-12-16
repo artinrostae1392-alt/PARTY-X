@@ -656,12 +656,17 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             }
             "بازی عمومی" -> {
                 val requiredPlayers = when(game) {
-                    "دوز","چهار در یک خط","منچ" -> 2
-                    "مافیا","اونو" -> 10
-                    "دار کلمات","اسم و فامیل","نقاشی و حدس" -> 8
+                    "مافیا" -> 5
+                    "دوز","چهار در یک خط","منچ","اونو","دار کلمات","اسم و فامیل","نقاشی و حدس" -> 2
                     else -> 2
                 }
-                val maxPlayers = if (game == "منچ") 4 else requiredPlayers
+                val maxPlayers = when(game) {
+                    "منچ","اونو" -> 4
+                    "مافیا" -> 10
+                    "دار کلمات" -> 6
+                    "اسم و فامیل","نقاشی و حدس" -> 8
+                    else -> 2
+                }
                 val startCountdownSeconds = if (game == "منچ") 6 else 2
                 var queueSeconds by remember(game) { mutableIntStateOf(20) }
                 var queueCount by remember(game) { mutableIntStateOf(1) }
@@ -705,7 +710,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                         queueSeconds=remaining
                                     }
                                     countdown=0
-                                    response=if(game=="منچ") "در صف $queueCount از ۴ جایگاه • شروع با ۲ نفر • $remaining ثانیه" else "در صف $queueCount از $requiredPlayers بازیکن • $remaining ثانیه"
+                                    response="در صف $queueCount از $maxPlayers جایگاه • شروع با $requiredPlayers نفر • $remaining ثانیه"
                                 }
                                 delay(1000)
                             }
@@ -735,7 +740,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             Text("زمان باقی‌مانده",color=mutedColor,fontSize=12.sp)
                             Text(queueSeconds.toString(),color=OnlineGold,fontSize=48.sp,fontWeight=FontWeight.Black)
                         }
-                        Text(if (game == "منچ") "$queueCount از ۴ جایگاه • شروع با ۲ نفر" else "$queueCount از $requiredPlayers بازیکن",color=textColor,fontWeight=FontWeight.Bold)
+                        Text("$queueCount از $maxPlayers جایگاه • حداقل $requiredPlayers نفر",color=textColor,fontWeight=FontWeight.Bold)
                         Text(response.ifBlank { "در حال پیدا کردن بازیکنان..." },color=mutedColor,fontSize=11.sp)
                         if(busy) LinearProgressIndicator(modifier=Modifier.fillMaxWidth().padding(top=12.dp),color=OnlineGold)
                     }
@@ -744,7 +749,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Icon(Icons.Default.MenuBook,null)
                     Text(" راهنمای کامل $game")
                 }
-                Text(if (game == "منچ") "منچ چهار جایگاه دارد؛ با رسیدن نفر دوم شمارش معکوس ۶ ثانیه‌ای شروع می‌شود تا بازیکنان دیگر هم فرصت پیوستن داشته باشند." else "اگر تا پایان زمان بازیکنان کافی پیدا نشوند، به خانه برمی‌گردی. با کامل شدن ظرفیت، شمارش معکوس ۲ ثانیه‌ای آغاز می‌شود.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=8.dp))
+                Text(if (game == "منچ") "با رسیدن نفر دوم، شمارش معکوس ۶ ثانیه‌ای آغاز می‌شود و تا ۴ نفر می‌توانند وارد شوند." else "با رسیدن به حداقل نفرات، شمارش معکوس ۲ ثانیه‌ای آغاز می‌شود؛ ظرفیت این بازی $maxPlayers نفر است.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=8.dp))
             }
             "راهنمای بازی" -> {
                 val guideTitle = game
