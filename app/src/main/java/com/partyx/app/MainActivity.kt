@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.LayoutDirection
 import org.json.JSONObject
+import kotlinx.coroutines.delay
 
 private val Gold = Color(0xFFFFC400)
 private val Gold2 = Color(0xFFFF9D00)
@@ -101,6 +102,10 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
         if (authenticated) {
             try { playerProfile = PartyXApi.request(context, "/api/profile") }
             catch (_: Exception) { playerProfile = null }
+            while (authenticated) {
+                try { PartyXApi.request(context, "/api/presence/heartbeat", JSONObject()) } catch (_: Exception) { }
+                delay(30_000)
+            }
         }
     }
     if (!authenticated) {
@@ -202,14 +207,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                                 }
                             }
                         }
-                        Row(Modifier.fillMaxWidth().padding(top = 11.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            ActionTile(Icons.Default.Storefront, "فروشگاه", Color(0xFF74502C), Modifier.weight(1f)) { page = "فروشگاه" }
-                            ActionTile(Icons.Default.CardGiftcard, "کد جایزه", Color(0xFF74502C), Modifier.weight(1f)) { page = "کد جایزه" }
-                        }
-                        Row(Modifier.fillMaxWidth().padding(top = 9.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            InfoPanel(Icons.Default.Store, "فروشگاه", "استیکر، پوسته و آیتم‌ها", Modifier.weight(1f)) { page = "فروشگاه" }
-                            InfoPanel(Icons.Default.Redeem, "کد جایزه", "کد خود را وارد کنید", Modifier.weight(1f)) { page = "کد جایزه" }
-                        }
+
                     }
                 } else if (page == "آپدیت") {
                     UpdatePage()
@@ -219,7 +217,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(vertical = 7.dp).background(if (lightTheme) Color(0xF5FFFFFF) else Color(0xE8170E08), RoundedCornerShape(17.dp)).padding(vertical = 7.dp), horizontalArrangement = Arrangement.SpaceAround) {
-                    listOf("خانه", "چت", "رتبه‌بندی", "فروشگاه", "تنظیمات").forEach { item ->
+                    listOf("خانه", "پروفایل", "چت", "رتبه‌بندی", "فروشگاه", "تنظیمات").forEach { item ->
                         Column(Modifier.clickable { page = item }, horizontalAlignment = Alignment.CenterHorizontally) {
                             NavSymbol(item, if(page==item) Gold else if (lightTheme) Color(0xFF766B5B) else Muted)
                             Text(item, color = if(page==item) Gold else if (lightTheme) Color(0xFF443B30) else Cream, fontSize = 10.sp, fontWeight = if(page==item) FontWeight.Bold else FontWeight.Normal)
