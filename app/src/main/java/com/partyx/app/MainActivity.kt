@@ -191,7 +191,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
         return
     }
     if (!authenticated) {
-        PartyXAuthPage(onAuthenticated = { authenticated = true }, connectionMessage = serverUnavailable)
+        PartyXAuthPage(onAuthenticated = { serverUnavailable=""; serverCheckComplete=true; authenticated = true }, connectionMessage = serverUnavailable)
         return
     }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
