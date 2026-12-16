@@ -553,12 +553,36 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
             }
             "چت" -> {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.ChatBubbleOutline, null, tint = OnlineGold, modifier = Modifier.size(25.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(if (selectedGroupCode.isNotBlank()) "گفت‌وگوی گروه" else if (selectedChatUser.isBlank()) "گفت‌وگوها" else selectedChatUser, color = OnlineGold, fontSize = 22.sp, fontWeight = FontWeight.Black)
-                    Spacer(Modifier.weight(1f))
-                    Text("${chatThreads.size + groups.size} گفت‌وگو", color = mutedColor, fontSize = 10.sp)
+                Surface(
+                    color = panelColor,
+                    shape = RoundedCornerShape(22.dp),
+                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .42f)),
+                    shadowElevation = 7.dp,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        Modifier.background(Brush.linearGradient(listOf(Color(0xFF173B5A), Color(0xFF17243B), Color(0xFF292044))))
+                            .padding(horizontal = 15.dp, vertical = 17.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Surface(color = OnlineGold.copy(alpha = .16f), shape = RoundedCornerShape(15.dp)) {
+                            Icon(Icons.Default.Forum, null, tint = OnlineGold, modifier = Modifier.padding(12.dp).size(29.dp))
+                        }
+                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                            Text(
+                                if (selectedGroupCode.isNotBlank()) "گفت‌وگوی گروه"
+                                else if (selectedChatUser.isBlank()) "مرکز پیام‌ها" else selectedChatUser,
+                                color = OnlineCream, fontSize = 18.sp, fontWeight = FontWeight.Black
+                            )
+                            Text("پیام خصوصی و گروه‌های دوستانه", color = OnlineMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 3.dp))
+                        }
+                        Surface(color = OnlineGold.copy(alpha = .13f), shape = RoundedCornerShape(12.dp)) {
+                            Column(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("${chatThreads.size + groups.size}", color = OnlineGold, fontWeight = FontWeight.Black, fontSize = 17.sp)
+                                Text("گفت‌وگو", color = OnlineMuted, fontSize = 9.sp)
+                            }
+                        }
+                    }
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(value = chatTarget, onValueChange = { chatTarget = it.take(20) },
