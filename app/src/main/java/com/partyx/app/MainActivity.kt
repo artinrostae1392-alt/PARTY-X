@@ -230,6 +230,11 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                             Icon(Icons.Default.MonetizationOn, null, tint = Gold, modifier = Modifier.size(18.dp))
                             Text(" ${playerProfile?.optInt("coins")?.toString() ?: "—"}", color = if (lightTheme) Color(0xFF302719) else Cream, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         }
+                        Spacer(Modifier.width(5.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.background(if (lightTheme) Color(0xFFF0EAFE) else Color(0xFF28223A), RoundedCornerShape(12.dp)).padding(horizontal = 9.dp, vertical = 8.dp)) {
+                            Text("💎", fontSize = 13.sp)
+                            Text(" ${playerProfile?.optInt("gems")?.toString() ?: "—"}", color = if (lightTheme) Color(0xFF5C438C) else Color(0xFFD4C2FF), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        }
                         IconButton(onClick = { page = "تنظیمات" }) { Icon(Icons.Default.Settings, null, tint = if (lightTheme) Color(0xFF626A78) else Cream) }
                     }
                 }
