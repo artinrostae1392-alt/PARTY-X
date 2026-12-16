@@ -19,9 +19,9 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 @Composable
-fun UpdatePage() {
+fun UpdatePage(onBack: () -> Unit = {}) {
     val context = LocalContext.current
-    var serverAddress by remember { mutableStateOf("http://") }
+    var serverAddress by remember { mutableStateOf(PartyXApi.server(context)) }
     var status by remember { mutableStateOf("نشانی سرور PARTY X را وارد کن.") }
     var updateInfo by remember { mutableStateOf<JSONObject?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -86,9 +86,11 @@ fun UpdatePage() {
 
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Text("به‌روزرسانی PARTY X", color=gold, fontSize=23.sp, fontWeight=FontWeight.Bold)
+        Text("نسخه نصب‌شده: ${BuildConfig.VERSION_NAME}  •  کد ${BuildConfig.VERSION_CODE}",color=cream,fontSize=11.sp)
+        OutlinedButton(onClick=onBack,modifier=Modifier.fillMaxWidth()) { Text("بازگشت به تنظیمات") }
         Text("نشانی سرور منتشرکننده نسخه را وارد کن. گوشی و سرور باید از طریق شبکه به هم دسترسی داشته باشند.", color=cream, fontSize=12.sp)
         OutlinedTextField(value=serverAddress,onValueChange={serverAddress=it},label={Text("نشانی سرور، مثلاً http://192.168.1.5:8787")},modifier=Modifier.fillMaxWidth(),singleLine=true)
-        Button(onClick={checkForUpdate()},enabled=!busy,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(16.dp)) { Text("بررسی نسخه جدید") }
+        Button(onClick={ PartyXApi.saveServer(context,serverAddress); checkForUpdate() },enabled=!busy,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(16.dp)) { Text("بررسی نسخه جدید") }
         updateInfo?.let { info ->
             Text("نسخه: ${info.optString("versionName")}  •  کد: ${info.optInt("versionCode")}",color=gold)
             Text(info.optString("notes"),color=cream,fontSize=13.sp)
