@@ -559,6 +559,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 Text("بازی خصوصی هیچ سکه یا جامی اضافه یا کم نمی‌کند.", color=mutedColor, fontSize=10.sp, modifier=Modifier.padding(top=10.dp))
             }
             "تنظیمات" -> {
+                Surface(color=panelColor, shape=RoundedCornerShape(26.dp), border=BorderStroke(1.dp,OnlineGold.copy(alpha=.42f)), shadowElevation=12.dp, modifier=Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth().padding(16.dp)) {
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Icon(Icons.Default.Dns,null,tint=OnlineGold,modifier=Modifier.size(25.dp))
                     Spacer(Modifier.width(8.dp))
@@ -665,6 +667,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 Button(onClick={ scope.launch { try { PartyXApi.request(context,"/api/auth/logout",JSONObject()) } catch (_:Exception) { }; PartyXApi.clearSession(context); onLogout() } },modifier=Modifier.fillMaxWidth().padding(top=8.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF8A2828))) { Text("خروج از حساب") }
                 profile?.let {
                     Text("لول ${it.optInt("level")}  •  ${it.optInt("coins")} سکه  •  ${it.optInt("trophies")} جام", color=textColor, modifier=Modifier.padding(10.dp))
+                }
+                }
                 }
             }
             "پروفایل" -> {
