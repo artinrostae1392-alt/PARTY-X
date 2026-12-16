@@ -110,7 +110,7 @@ fun PartyXApp() {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                             ActionTile(Icons.Default.Groups, "کلن", Color(0xFF543A79), Modifier.weight(1f)) { page = "کلن" }
                             ActionTile(Icons.Default.MeetingRoom, "اتاق خصوصی", Color(0xFF315D85), Modifier.weight(1f)) { page = "اتاق خصوصی" }
-                            ActionTile(Icons.Default.Bolt, "بازی سریع", Color(0xFF3B7655), Modifier.weight(1f)) { selectedGame = "بازی سریع" }
+                            ActionTile(Icons.Default.Bolt, "بازی سریع", Color(0xFF3B7655), Modifier.weight(1f)) { activeGame = "بازی سریع"; page = "بازی عمومی" }
                         }
                         Row(Modifier.fillMaxWidth().padding(top = 13.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("بازی‌ها", color = Cream, fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -118,7 +118,7 @@ fun PartyXApp() {
                         }
                         LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = Modifier.fillMaxWidth().height(650.dp), userScrollEnabled = false, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             items(games) { game ->
-                                Surface(color = Color(0xFF19171D), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().height(155.dp).clickable { selectedGame = game.name }, border = BorderStroke(1.dp, game.color.copy(alpha=.55f)), shadowElevation = 10.dp) {
+                                Surface(color = Color(0xFF19171D), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().height(155.dp).clickable { activeGame = game.name; page = "بازی عمومی" }, border = BorderStroke(1.dp, game.color.copy(alpha=.55f)), shadowElevation = 10.dp) {
                                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(game.color.copy(alpha=.38f), Color(0xFF19171D))))) {
                                         Column(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                             GameSymbol(game.icon, game.color)
@@ -155,7 +155,7 @@ fun PartyXApp() {
                     }
                 }
             }
-            if (selectedGame != null) AlertDialog(onDismissRequest = { selectedGame = null }, title = { Text(selectedGame ?: "", color = Gold) }, text = { Text("نوع بازی را انتخاب کن.", color = Cream) }, confirmButton = { TextButton(onClick = { activeGame = selectedGame ?: "مافیا"; selectedGame = null; page = "بازی عمومی" }) { Text("بازی عمومی", color = Gold) } }, dismissButton = { TextButton(onClick = { activeGame = selectedGame ?: "مافیا"; selectedGame = null; page = "اتاق خصوصی" }) { Text("اتاق خصوصی", color = Gold) } }, containerColor = Panel)
+
         }
     }
 }
