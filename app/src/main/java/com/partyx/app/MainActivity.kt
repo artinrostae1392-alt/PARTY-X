@@ -135,7 +135,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                                 Box(Modifier.fillMaxWidth((xp % 100) / 100f).fillMaxHeight().background(Brush.horizontalGradient(listOf(Gold, Gold2)), CircleShape))
                             }
                         }
-                        Surface(color = Color(0xFF402708), shape = RoundedCornerShape(15.dp), border = BorderStroke(1.dp, Gold.copy(alpha = .8f))) {
+                        Surface(color = if (lightTheme) Color(0xFFFFE7B5) else Color(0xFF402708), shape = RoundedCornerShape(15.dp), border = BorderStroke(1.dp, Gold.copy(alpha = .8f))) {
                             Row(Modifier.padding(horizontal = 9.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Default.MonetizationOn, null, tint = Gold, modifier = Modifier.size(19.dp))
                                 Text(" ${playerProfile?.optInt("coins")?.toString() ?: "—"}", color = if (lightTheme) Color(0xFF382A17) else Cream, fontWeight = FontWeight.Black, fontSize = 13.sp)
@@ -195,7 +195,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                                             Text(game.name, color = if (lightTheme) Color(0xFF30271D) else Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 12.sp)
                                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 3.dp)) {
                                                 Icon(Icons.Default.Groups, null, tint = game.color.copy(alpha = .95f), modifier = Modifier.size(13.dp))
-                                                Text("  ${game.players} نفر", color = Cream.copy(alpha=.78f), fontSize = 10.sp)
+                                                Text("  ${game.players} نفر", color = if (lightTheme) Color(0xFF6D604D) else Cream.copy(alpha=.78f), fontSize = 10.sp)
                                             }
                                         }
                                     }
