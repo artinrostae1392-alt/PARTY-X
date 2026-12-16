@@ -271,19 +271,35 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                             Text("بازی‌ها", color = if (lightTheme) Color(0xFF30271D) else Cream, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.weight(1f)); Text("همه بازی‌ها", color = Gold, fontSize = 11.sp)
                         }
-                        LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = Modifier.fillMaxWidth().height(650.dp), userScrollEnabled = false, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = Modifier.fillMaxWidth().height(710.dp), userScrollEnabled = false, horizontalArrangement = Arrangement.spacedBy(11.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                             items(games) { game ->
-                                Surface(color = if (lightTheme) Color.White else Color(0xFF19171D), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().height(166.dp).clickable { activeGame = game.name; page = "بازی عمومی" }, border = BorderStroke(1.dp, game.color.copy(alpha=.55f)), shadowElevation = 10.dp) {
-                                    Box(Modifier.fillMaxSize().background(if (lightTheme) Brush.verticalGradient(listOf(game.color.copy(alpha=.20f), Color.White)) else Brush.verticalGradient(listOf(game.color.copy(alpha=.38f), Color(0xFF19171D))))) {
-                                        Column(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                                            Surface(shape = CircleShape, color = game.color.copy(alpha = .16f), border = BorderStroke(1.dp, game.color.copy(alpha = .48f))) {
+                                Surface(color = if (lightTheme) Color.White else Color(0xFF19171D), shape = RoundedCornerShape(22.dp),
+                                    modifier = Modifier.fillMaxWidth().height(174.dp).clickable { activeGame = game.name; page = "بازی عمومی" },
+                                    border = BorderStroke(1.3.dp, game.color.copy(alpha=.68f)), shadowElevation = 13.dp) {
+                                    Box(Modifier.fillMaxSize().background(if (lightTheme)
+                                        Brush.verticalGradient(listOf(game.color.copy(alpha=.25f), Color.White, Color(0xFFF9F5ED)))
+                                        else Brush.verticalGradient(listOf(game.color.copy(alpha=.42f), Color(0xFF211B25), Color(0xFF151219))))) {
+                                        Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 10.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
+                                            Surface(shape = CircleShape, color = game.color.copy(alpha = .19f),
+                                                border = BorderStroke(1.4.dp, game.color.copy(alpha = .68f)), shadowElevation = 5.dp) {
                                                 GameSymbol(game.icon, game.color)
                                             }
-                                            Spacer(Modifier.height(8.dp))
-                                            Text(game.name, color = if (lightTheme) Color(0xFF30271D) else Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 12.sp)
-                                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 3.dp)) {
-                                                Icon(Icons.Default.Groups, null, tint = game.color.copy(alpha = .95f), modifier = Modifier.size(13.dp))
-                                                Text("  ${game.players} نفر", color = if (lightTheme) Color(0xFF6D604D) else Cream.copy(alpha=.78f), fontSize = 10.sp)
+                                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                                Text(game.name, color = if (lightTheme) Color(0xFF30271D) else Color.White,
+                                                    fontWeight = FontWeight.Black, fontSize = 14.sp, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 16.sp)
+                                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 5.dp)) {
+                                                    Icon(Icons.Default.Groups, null, tint = game.color.copy(alpha = .95f), modifier = Modifier.size(13.dp))
+                                                    Text(if (game.name == "منچ") "  ۲ تا ۴ نفر • شروع با ۲" else "  ${game.players} نفر",
+                                                        color = if (lightTheme) Color(0xFF6D604D) else Cream.copy(alpha=.82f), fontSize = 9.sp)
+                                                }
+                                            }
+                                            Surface(color = game.color.copy(alpha = .18f), shape = RoundedCornerShape(50),
+                                                border = BorderStroke(1.dp, game.color.copy(alpha = .52f))) {
+                                                Row(Modifier.padding(horizontal = 13.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                    Text("ورود به صف", color = if (lightTheme) Color(0xFF30271D) else Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                                    Icon(Icons.Default.ChevronLeft, null, tint = game.color, modifier = Modifier.size(15.dp))
+                                                }
                                             }
                                         }
                                     }
