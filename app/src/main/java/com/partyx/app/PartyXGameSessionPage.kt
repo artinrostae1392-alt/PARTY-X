@@ -27,8 +27,8 @@ import kotlinx.coroutines.launch
 import org.json.JSONObject
 
 private val SessionGold = Color(0xFFFFC400)
-private val SessionCream = Color(0xFFFFF3D8)
-private val SessionMuted = Color(0xFFBDA987)
+private val SessionCream = Color(0xFFF3F4F6)
+private val SessionMuted = Color(0xFF9AA3B2)
 
 private data class GameGuide(val objective: String, val rules: List<String>, val controls: String)
 
@@ -88,9 +88,9 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
     val isCooperativeWin = game == "دار کلمات" && resultCode == "won"
     val isFinished = resultCode in setOf("X", "O", "draw", "won", "lost", "round_complete")
     val didWin = isCooperativeWin || (resolvedWinner.isNotBlank() && resolvedWinner == myName)
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF34200F), Color(0xFF171018), Color(0xFF080D18))))
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF20242D), Color(0xFF141820), Color(0xFF101216))))
         .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Surface(color = Color(0xFF21170F), shape = RoundedCornerShape(22.dp),
+        Surface(color = Color(0xFF1A1D24), shape = RoundedCornerShape(22.dp),
             border = BorderStroke(1.dp, SessionGold.copy(alpha = .55f)), shadowElevation = 12.dp,
             modifier = Modifier.fillMaxWidth()) {
             Row(Modifier.padding(horizontal = 8.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -134,7 +134,7 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
             }
         }
         if (showGuide) {
-            Card(Modifier.fillMaxWidth().padding(top = 8.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF24180E)), border = BorderStroke(1.dp, SessionGold.copy(alpha = .55f))) {
+            Card(Modifier.fillMaxWidth().padding(top = 8.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF20242D)), border = BorderStroke(1.dp, SessionGold.copy(alpha = .55f))) {
                 Column(Modifier.padding(14.dp)) {
                     Text("راهنمای بازی", color = SessionGold, fontWeight = FontWeight.Black, fontSize = 17.sp)
                     Text(guide.objective, color = SessionCream, fontSize = 13.sp, modifier = Modifier.padding(top = 7.dp))
@@ -222,7 +222,7 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                                             }
                                         }
                                     },
-                                    color = Color(0xFF21140B), shape = RoundedCornerShape(15.dp), border = BorderStroke(1.dp, SessionGold.copy(alpha = .45f)), shadowElevation = 4.dp
+                                    color = Color(0xFF20242D), shape = RoundedCornerShape(15.dp), border = BorderStroke(1.dp, SessionGold.copy(alpha = .45f)), shadowElevation = 4.dp
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Text(mark, color = if (mark == "X") SessionGold else Color(0xFF7AB8FF), fontSize = 42.sp, fontWeight = FontWeight.Black)
