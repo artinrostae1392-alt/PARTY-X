@@ -187,7 +187,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
     }
     if(serverUnavailable.isNotBlank() && authenticated) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF4A2608), Deep, Color(0xFF080503)))).padding(26.dp),contentAlignment=Alignment.Center) {
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF171B22), Deep, Color(0xFF0D1015)))).padding(26.dp),contentAlignment=Alignment.Center) {
                 Column(horizontalAlignment=Alignment.CenterHorizontally) {
                     Icon(Icons.Default.CloudOff,null,tint=Gold,modifier=Modifier.size(62.dp))
                     Text("اتصال برقرار نشد",color=Gold,fontSize=24.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(top=16.dp))
@@ -206,12 +206,12 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
         return
     }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        Box(Modifier.fillMaxSize().background(if (lightTheme) Brush.verticalGradient(listOf(Color(0xFFFFF8E8), Color(0xFFE9E2D6), Color(0xFFF7F4EE))) else Brush.verticalGradient(listOf(Color(0xFF4A2608), Deep, Color(0xFF080503))))) {
+        Box(Modifier.fillMaxSize().background(if (lightTheme) Brush.verticalGradient(listOf(Color(0xFFFFF8E8), Color(0xFFE9E2D6), Color(0xFFF7F4EE))) else Brush.verticalGradient(listOf(Color(0xFF171B22), Deep, Color(0xFF0D1015))))) {
             Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
                 Surface(
-                    color = if (lightTheme) Color.White else Color(0xFF1A1D24),
+                    color = if (lightTheme) Color.White else Color(0xFF1B2028),
                     shape = RoundedCornerShape(20.dp),
-                    border = BorderStroke(1.dp, if (lightTheme) Color(0xFFE7E8EC) else Color(0xFF303641)),
+                    border = BorderStroke(1.dp, if (lightTheme) Color(0xFFE7E8EC) else Color(0xFF343B46)),
                     shadowElevation = 3.dp,
                     modifier = Modifier.fillMaxWidth().padding(top = 9.dp, bottom = 10.dp)
                 ) {
