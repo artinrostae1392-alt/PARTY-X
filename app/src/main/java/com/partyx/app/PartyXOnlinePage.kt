@@ -30,7 +30,7 @@ private val OnlineCream = Color(0xFFFFF3D8)
 private val OnlineMuted = Color(0xFFBDA987)
 
 @Composable
-fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}, onProfileUpdated: (JSONObject) -> Unit = {}, lightTheme: Boolean = false, onThemeChanged: (Boolean) -> Unit = {}, musicEnabled: Boolean = true, onMusicChanged: (Boolean) -> Unit = {}, musicVolume: Float = 0.28f, onMusicVolumeChanged: (Float) -> Unit = {}) {
+fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}, onProfileUpdated: (JSONObject) -> Unit = {}, lightTheme: Boolean = false, onThemeChanged: (Boolean) -> Unit = {}, musicEnabled: Boolean = true, onMusicChanged: (Boolean) -> Unit = {}, musicVolume: Float = 0.28f, onMusicVolumeChanged: (Float) -> Unit = {}, onOpenUpdates: () -> Unit = {}) {
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
     val username = PartyXApi.username(context)
@@ -80,6 +80,9 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     "user_not_found" -> "این نام کاربری پیدا نشد."
                     "message_empty" -> "متن پیام خالی است."
                     "cannot_message_self" -> "نمی‌توانی به خودت پیام بدهی."
+                    "not_enough_coins" -> "سکه کافی برای خرید این آیتم نداری."
+                    "already_owned" -> "این آیتم را قبلاً خریده‌ای."
+                    "shop_item_not_found" -> "این آیتم در فروشگاه موجود نیست."
                     "password_setup_required" -> "ابتدا یک رمز حداقل ۸ کاراکتری تنظیم کن."
                     else -> "خطا: ${result.optString("error")}"
                 } else onSuccess(result)
@@ -95,9 +98,12 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             val array = result.optJSONArray("players")
             rows = if (array == null) emptyList() else (0 until array.length()).map { array.getJSONObject(it) }
         }
-        if (page == "فروشگاه") runRequest("/api/shop") { result ->
-            val array = result.optJSONArray("items")
-            shop = if (array == null) emptyList() else (0 until array.length()).map { array.getJSONObject(it) }
+        if (page == "فروشگاه") {
+            runRequest("/api/shop") { result ->
+                val array = result.optJSONArray("items")
+                shop = if (array == null) emptyList() else (0 until array.length()).map { array.getJSONObject(it) }
+            }
+            runRequest("/api/profile") { profile = it }
         }
         if (page == "پروفایل") runRequest("/api/profile") { profile = it }
         if (page == "کلن") runRequest("/api/clans/list") { result ->
@@ -155,19 +161,45 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             }
             "فروشگاه" -> {
                 Text("فروشگاه PARTY X", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black)
-                Text("استیکرهای ویژه با سکه خریداری می‌شوند.", color=mutedColor, fontSize=11.sp)
+                Text("قاب پروفایل، نشان بازیکن و آیتم‌های تزئینی را با سکه بخر.", color=mutedColor, fontSize=11.sp)
+                Text("موجودی: ${profile?.optInt("coins") ?: 0} سکه", color=OnlineGold, fontWeight=FontWeight.Bold, modifier=Modifier.fillMaxWidth().padding(top=6.dp))
                 Spacer(Modifier.height(10.dp))
                 shop.forEach { item ->
+                    val inventory = profile?.optJSONArray("inventory")
+                    val owned = inventory?.let { a -> (0 until a.length()).any { a.optString(it) == item.optString("id") } } ?: false
                     Row(Modifier.fillMaxWidth().padding(vertical=4.dp).background(panelColor, RoundedCornerShape(14.dp)).padding(12.dp), verticalAlignment=Alignment.CenterVertically) {
-                        Icon(Icons.Default.AutoAwesome, null, tint=OnlineGold, modifier=Modifier.size(27.dp))
+                        Icon(if(item.optString("type")=="profile_frame") Icons.Default.CropSquare else if(item.optString("type")=="profile_badge") Icons.Default.Verified else Icons.Default.AutoAwesome, null, tint=OnlineGold, modifier=Modifier.size(27.dp))
                         Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
                             Text(item.optString("name"), color=textColor, fontWeight=FontWeight.Bold)
-                            Text("استیکر متحرک اختصاصی", color=mutedColor, fontSize=10.sp)
+                            Text(if(item.optString("type")=="profile_frame") "قاب نمایشی پروفایل" else if(item.optString("type")=="profile_badge") "نشان اختصاصی پروفایل" else "آیتم تزئینی", color=mutedColor, fontSize=10.sp)
                         }
-                        Row(verticalAlignment=Alignment.CenterVertically) { Icon(Icons.Default.MonetizationOn, null, tint=OnlineGold, modifier=Modifier.size(18.dp)); Text(" ${item.optInt("price")}", color=OnlineGold, fontWeight=FontWeight.Bold) }
+                        Column(horizontalAlignment=Alignment.End) {
+                            Text("${item.optInt("price")} سکه", color=OnlineGold, fontWeight=FontWeight.Bold, fontSize=11.sp)
+                            OutlinedButton(onClick={
+                                runRequest("/api/shop/buy", JSONObject().put("itemId",item.optString("id"))) { result ->
+                                    profile = result.optJSONObject("profile") ?: profile
+                                    profile?.let(onProfileUpdated)
+                                    response = "خرید ${item.optString("name")} انجام شد."
+                                }
+                            }, enabled=!busy && !owned, contentPadding=PaddingValues(horizontal=10.dp,vertical=2.dp)) { Text(if(owned) "خریداری‌شده" else "خرید", fontSize=10.sp) }
+                        }
                     }
                 }
-                Text("خرید و نمایش فایل‌های استیکر هنوز به مرحله بعدی اتصال نیاز دارد.", color=mutedColor, fontSize=10.sp)
+                Divider(Modifier.padding(vertical=14.dp), color=mutedColor.copy(alpha=.35f))
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    Icon(Icons.Default.CardGiftcard,null,tint=OnlineGold,modifier=Modifier.size(22.dp))
+                    Text("کد جایزه",color=OnlineGold,fontSize=18.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(start=7.dp))
+                }
+                Text("کد دریافت‌شده را اینجا وارد کن تا سکه‌ها به حسابت اضافه شوند.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=4.dp))
+                OutlinedTextField(value=code,onValueChange={code=it.uppercase().take(24)},label={Text("کد جایزه")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=7.dp))
+                Button(onClick={
+                    runRequest("/api/redeem",JSONObject().put("code",code)) { result ->
+                        profile=result.optJSONObject("profile") ?: profile
+                        profile?.let(onProfileUpdated)
+                        response="${result.optInt("coinsAwarded")} سکه به حسابت اضافه شد."
+                        code=""
+                    }
+                },enabled=!busy && code.isNotBlank(),modifier=Modifier.fillMaxWidth().padding(top=6.dp)) { Text("ثبت کد جایزه") }
             }
             "کلن" -> {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -402,6 +434,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Text("اتصال به سرور و حساب", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black)
                 }
                 Text("حساب: $username", color=textColor, modifier=Modifier.fillMaxWidth().padding(top=5.dp))
+                OutlinedButton(onClick=onOpenUpdates,modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Icon(Icons.Default.SystemUpdate,null); Text("  بررسی و دریافت آپدیت بازی") }
                 Surface(color=if(serverConnected) Color(0xFF173B2D) else panelColor,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,if(serverConnected) Color(0xFF55D99A) else mutedColor.copy(alpha=.35f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
                     Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
                         Icon(if(serverConnected) Icons.Default.CloudDone else Icons.Default.CloudOff,null,tint=if(serverConnected) Color(0xFF55D99A) else mutedColor)
@@ -497,8 +530,37 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             }
             "پروفایل" -> {
                 Text("پروفایل بازیکن", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black)
-                profile?.let { Text("${it.optString("username")}  •  لول ${it.optInt("level")}  •  ${it.optInt("coins")} سکه  •  ${it.optInt("trophies")} جام", color=textColor) }
-                    ?: Text("برای دریافت اطلاعات، سرور را در تنظیمات متصل کن.", color=mutedColor)
+                profile?.let { p ->
+                    val xp = p.optInt("xp")
+                    val level = p.optInt("level",1)
+                    val progress = (xp % 100) / 100f
+                    Surface(color=panelColor,shape=RoundedCornerShape(22.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.45f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
+                        Column(Modifier.padding(16.dp)) {
+                            Row(verticalAlignment=Alignment.CenterVertically) {
+                                Surface(color=OnlineGold.copy(alpha=.18f),shape=RoundedCornerShape(18.dp),border=BorderStroke(2.dp,OnlineGold)) { Icon(Icons.Default.Person,null,tint=OnlineGold,modifier=Modifier.padding(15.dp).size(36.dp)) }
+                                Column(Modifier.weight(1f).padding(start=12.dp)) {
+                                    Text(p.optString("displayName",p.optString("username")),color=textColor,fontWeight=FontWeight.Black,fontSize=18.sp)
+                                    Text("@${p.optString("username")}",color=mutedColor,fontSize=11.sp)
+                                    Text("سطح $level",color=OnlineGold,fontWeight=FontWeight.Bold,fontSize=13.sp)
+                                }
+                                Icon(Icons.Default.EmojiEvents,null,tint=OnlineGold,modifier=Modifier.size(30.dp))
+                            }
+                            Text("$xp XP  •  ${100-(xp%100)} XP تا سطح بعدی",color=mutedColor,fontSize=11.sp,modifier=Modifier.padding(top=12.dp))
+                            LinearProgressIndicator(progress={progress},modifier=Modifier.fillMaxWidth().padding(top=5.dp),color=OnlineGold,trackColor=mutedColor.copy(alpha=.2f))
+                            Row(Modifier.fillMaxWidth().padding(top=14.dp),horizontalArrangement=Arrangement.SpaceBetween) {
+                                Column { Text("بردها",color=mutedColor,fontSize=10.sp); Text(p.optInt("wins").toString(),color=textColor,fontWeight=FontWeight.Black,fontSize=18.sp) }
+                                Column { Text("باخت‌ها",color=mutedColor,fontSize=10.sp); Text(p.optInt("losses").toString(),color=textColor,fontWeight=FontWeight.Black,fontSize=18.sp) }
+                                Column { Text("جام‌ها",color=mutedColor,fontSize=10.sp); Text(p.optInt("trophies").toString(),color=OnlineGold,fontWeight=FontWeight.Black,fontSize=18.sp) }
+                                Column { Text("سکه",color=mutedColor,fontSize=10.sp); Text(p.optInt("coins").toString(),color=OnlineGold,fontWeight=FontWeight.Black,fontSize=18.sp) }
+                            }
+                        }
+                    }
+                    Text("آیتم‌های خریداری‌شده",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=16.dp,bottom=6.dp))
+                    val inventory = p.optJSONArray("inventory")
+                    if(inventory==null || inventory.length()==0) Text("هنوز آیتمی نخریده‌ای؛ از فروشگاه قاب و نشان بخر.",color=mutedColor,fontSize=11.sp)
+                    else (0 until inventory.length()).forEach { index -> Text("✦  ${inventory.optString(index)}",color=textColor,modifier=Modifier.fillMaxWidth().padding(vertical=3.dp)) }
+                    Button(onClick={runRequest("/api/profile"){profile=it;onProfileUpdated(it)}},modifier=Modifier.fillMaxWidth().padding(top=12.dp)) { Text("به‌روزرسانی پروفایل") }
+                } ?: Text("برای دریافت اطلاعات، سرور را در تنظیمات متصل کن.", color=mutedColor)
             }
             else -> {
                 Text(page, color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black)
