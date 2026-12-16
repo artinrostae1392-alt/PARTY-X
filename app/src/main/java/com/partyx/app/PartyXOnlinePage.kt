@@ -237,8 +237,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             modifier = Modifier.fillMaxWidth().padding(bottom = 15.dp)
         ) {
             Row(Modifier.background(Brush.horizontalGradient(
-                if (lightTheme) listOf(Color(0xFFFFF1D0), Color.White)
-                else listOf(Color(0xFF1A3555), Color(0xFF17191E), Color(0xFF101827))
+                if (lightTheme) listOf(Color(0xFFEAF4FF), Color.White)
+                else listOf(Color(0xFF1A3555), Color(0xFF142238), Color(0xFF101827))
             )).padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                 Surface(color = OnlineGold.copy(alpha = .18f), shape = RoundedCornerShape(13.dp)) {
                     Icon(
@@ -258,7 +258,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
                 Column(Modifier.weight(1f).padding(start = 11.dp)) {
                     Text(page, color = if (lightTheme) Color(0xFF20232A) else OnlineCream, fontSize = 17.sp, fontWeight = FontWeight.Black)
-                    Text("مرکز ${page} در PARTY X", color = if (lightTheme) Color(0xFF687181) else Color(0xFF92949B), fontSize = 10.sp)
+                    Text("مرکز ${page} در PARTY X", color = if (lightTheme) Color(0xFF687181) else Color(0xFF91A4BA), fontSize = 10.sp)
                 }
                 if (busy) CircularProgressIndicator(modifier = Modifier.size(22.dp), color = OnlineGold, strokeWidth = 2.dp)
                 else Icon(Icons.Default.AutoAwesome, null, tint = OnlineGold.copy(alpha = .8f), modifier = Modifier.size(21.dp))
@@ -326,7 +326,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                     }
                 }
-                Column(Modifier.fillMaxWidth().padding(top=10.dp).background(Brush.linearGradient(listOf(Color(0xFF142A46),Color(0xFF17191E))),RoundedCornerShape(18.dp)).border(1.dp,Color(0xFF58D9FF).copy(alpha=.42f),RoundedCornerShape(18.dp)).padding(12.dp)) {
+                Column(Modifier.fillMaxWidth().padding(top=10.dp).background(Brush.linearGradient(listOf(Color(0xFF142A46),Color(0xFF142238))),RoundedCornerShape(18.dp)).border(1.dp,Color(0xFF58D9FF).copy(alpha=.42f),RoundedCornerShape(18.dp)).padding(12.dp)) {
                     Text("تبدیل جم به سکه", color=Color(0xFFB7A2FF), fontWeight=FontWeight.Black, fontSize=15.sp)
                     Text("۱ جم = ۱۰۰ سکه  •  ۵ جم = ۶۰۰ سکه  •  ۱۰ جم = ۱۳۰۰ سکه", color=mutedColor, fontSize=10.sp, modifier=Modifier.padding(top=4.dp))
                     Row(Modifier.fillMaxWidth().padding(top=8.dp), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
