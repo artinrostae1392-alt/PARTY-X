@@ -240,19 +240,41 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         }
         when (page) {
             "رتبه‌بندی" -> {
-                Row(verticalAlignment=Alignment.CenterVertically) { Icon(Icons.Default.EmojiEvents, null, tint=OnlineGold, modifier=Modifier.size(25.dp)); Spacer(Modifier.width(7.dp)); Text("لیدربورد جام‌ها", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black) }
-                Text("بازیکن دارای جام بیشتر در رتبه بالاتر قرار می‌گیرد.", color=mutedColor, fontSize=11.sp)
+                Surface(color=panelColor,shape=RoundedCornerShape(20.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.38f)),modifier=Modifier.fillMaxWidth()) {
+                    Row(Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF493018),Color(0xFF21140B),Color(0xFF18202A)))).padding(15.dp),verticalAlignment=Alignment.CenterVertically) {
+                        Surface(color=OnlineGold.copy(alpha=.18f),shape=RoundedCornerShape(15.dp)) { Icon(Icons.Default.EmojiEvents,null,tint=OnlineGold,modifier=Modifier.padding(12.dp).size(30.dp)) }
+                        Column(Modifier.weight(1f).padding(start=12.dp)) {
+                            Text("تالار قهرمانان",color=OnlineGold,fontSize=19.sp,fontWeight=FontWeight.Black)
+                            Text("رتبه‌بندی بر اساس جام و سپس تعداد برد",color=OnlineCream,fontSize=10.sp)
+                        }
+                        Text("${rows.size} نفر",color=OnlineGold,fontWeight=FontWeight.Bold,fontSize=11.sp)
+                    }
+                }
                 Spacer(Modifier.height(12.dp))
                 if (rows.isEmpty()) Text("هنوز بازیکنی در جدول ثبت نشده یا سرور در دسترس نیست.", color=textColor)
-                LazyColumn(Modifier.fillMaxWidth().heightIn(max=480.dp)) {
+                LazyColumn(Modifier.fillMaxWidth().heightIn(max=500.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
                     items(rows) { item ->
-                        Row(Modifier.fillMaxWidth().padding(vertical=4.dp).shadow(7.dp, RoundedCornerShape(13.dp)).background(panelColor, RoundedCornerShape(13.dp)).border(1.dp, OnlineGold.copy(alpha=.20f), RoundedCornerShape(13.dp)).padding(12.dp), verticalAlignment=Alignment.CenterVertically) {
-                            Text("#${item.optInt("rank")}", color=OnlineGold, fontWeight=FontWeight.Black, modifier=Modifier.width(42.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(item.optString("displayName",item.optString("username")), color=textColor, fontWeight=FontWeight.Bold)
-                                Text("@${item.optString("username")}  •  لول ${item.optInt("level")}  •  ${item.optInt("wins")} برد", color=mutedColor, fontSize=10.sp)
+                        val rank=item.optInt("rank")
+                        val rankColor=when(rank) { 1 -> Color(0xFFFFD54F); 2 -> Color(0xFFCFD8DC); 3 -> Color(0xFFCE8B55); else -> OnlineGold.copy(alpha=.75f) }
+                        Surface(color=if(rank==1) Color(0xFF3B2A12) else panelColor,shape=RoundedCornerShape(16.dp),border=BorderStroke(if(rank<=3) 1.5.dp else 1.dp,rankColor.copy(alpha=if(rank<=3) .85f else .24f)),shadowElevation=if(rank==1) 9.dp else 4.dp,modifier=Modifier.fillMaxWidth()) {
+                            Row(Modifier.padding(horizontal=12.dp,vertical=11.dp),verticalAlignment=Alignment.CenterVertically) {
+                                Surface(color=rankColor.copy(alpha=.16f),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,rankColor.copy(alpha=.45f))) {
+                                    Column(Modifier.width(42.dp).padding(vertical=7.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                                        if(rank==1) Icon(Icons.Default.WorkspacePremium,null,tint=rankColor,modifier=Modifier.size(19.dp))
+                                        else Text(if(rank==2) "Ⅱ" else if(rank==3) "Ⅲ" else "#",color=rankColor,fontWeight=FontWeight.Black,fontSize=15.sp)
+                                        Text(rank.toString(),color=rankColor,fontWeight=FontWeight.Black,fontSize=11.sp)
+                                    }
+                                }
+                                Column(Modifier.weight(1f).padding(horizontal=11.dp)) {
+                                    Text(item.optString("displayName",item.optString("username")),color=textColor,fontWeight=FontWeight.Black,fontSize=13.sp)
+                                    Text("@${item.optString("username")}",color=mutedColor,fontSize=10.sp)
+                                    Text("لول ${item.optInt("level")}  •  ${item.optInt("wins")} برد",color=mutedColor,fontSize=9.sp)
+                                }
+                                Column(horizontalAlignment=Alignment.End) {
+                                    Row(verticalAlignment=Alignment.CenterVertically) { Icon(Icons.Default.EmojiEvents,null,tint=rankColor,modifier=Modifier.size(17.dp)); Text(" ${item.optInt("trophies")}",color=rankColor,fontWeight=FontWeight.Black,fontSize=16.sp) }
+                                    Text("جام",color=mutedColor,fontSize=9.sp)
+                                }
                             }
-                            Row(verticalAlignment=Alignment.CenterVertically) { Icon(Icons.Default.EmojiEvents, null, tint=OnlineGold, modifier=Modifier.size(17.dp)); Text(" ${item.optInt("trophies")}", color=OnlineGold, fontWeight=FontWeight.Bold) }
                         }
                     }
                 }
@@ -262,6 +284,16 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 Text("قاب پروفایل، نشان بازیکن و آیتم‌های تزئینی را با سکه بخر.", color=mutedColor, fontSize=11.sp)
                 Text("موجودی: ${profile?.optInt("coins") ?: 0} سکه", color=OnlineGold, fontWeight=FontWeight.Bold, modifier=Modifier.fillMaxWidth().padding(top=6.dp))
                 Spacer(Modifier.height(10.dp))
+                Column(Modifier.fillMaxWidth().padding(bottom=7.dp).background(Color(0xFF17131A),RoundedCornerShape(16.dp)).border(1.dp,OnlineGold.copy(alpha=.25f),RoundedCornerShape(16.dp)).padding(12.dp)) {
+                    Row(verticalAlignment=Alignment.CenterVertically) {
+                        ProfileFrameAvatar("",selectedAvatar,Modifier.size(58.dp))
+                        Column(Modifier.weight(1f).padding(start=11.dp)) {
+                            Text("قاب اولیه",color=textColor,fontWeight=FontWeight.Bold,fontSize=12.sp)
+                            Text("ظاهر ساده و پیش‌فرض پروفایل، بدون قاب تزئینی",color=mutedColor,fontSize=9.sp)
+                        }
+                        Text("پیش‌نمایش",color=mutedColor,fontSize=9.sp)
+                    }
+                }
                 shop.forEach { item ->
                     val inventory = profile?.optJSONArray("inventory")
                     val owned = inventory?.let { a -> (0 until a.length()).any { a.optString(it) == item.optString("id") } } ?: false
@@ -902,6 +934,20 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 Column { Text("سکه",color=mutedColor,fontSize=10.sp); Text(p.optInt("coins").toString(),color=OnlineGold,fontWeight=FontWeight.Black,fontSize=18.sp) }
                             }
                         }
+                    }
+                    if(p.optString("equippedFrame").isNotBlank()) {
+                        OutlinedButton(onClick={
+                            runRequest("/api/profile/frame/reset",JSONObject()) { result ->
+                                profile=result.optJSONObject("profile") ?: profile
+                                profile?.let(onProfileUpdated)
+                                response="قاب پروفایل به حالت اولیه برگشت."
+                            }
+                        },enabled=!busy,modifier=Modifier.fillMaxWidth().padding(top=9.dp),colors=ButtonDefaults.outlinedButtonColors(contentColor=OnlineGold)) {
+                            Icon(Icons.Default.RestartAlt,null)
+                            Text("  بازگشت به قاب اولیه")
+                        }
+                    } else {
+                        Text("قاب اولیه فعال است.",color=mutedColor,fontSize=10.sp,modifier=Modifier.fillMaxWidth().padding(top=8.dp))
                     }
                     Text("ویرایش حساب کاربری",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=16.dp,bottom=6.dp))
                     OutlinedTextField(value=editDisplayName,onValueChange={editDisplayName=it.take(30)},label={Text("نام نمایشی")},singleLine=true,modifier=Modifier.fillMaxWidth())
