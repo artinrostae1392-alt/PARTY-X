@@ -74,6 +74,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     var groups by remember { mutableStateOf(listOf<JSONObject>()) }
     var selectedGroupCode by remember { mutableStateOf("") }
     var groupMessages by remember { mutableStateOf(listOf<JSONObject>()) }
+    var pendingGroupRequests by remember { mutableStateOf(listOf<String>()) }
     var groupMessageDraft by remember { mutableStateOf("") }
 
     fun runRequest(path: String, body: JSONObject? = null, onSuccess: (JSONObject) -> Unit = { response = it.toString() }) {
@@ -214,8 +215,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         Row(Modifier.fillMaxWidth().padding(vertical=4.dp).shadow(7.dp, RoundedCornerShape(13.dp)).background(panelColor, RoundedCornerShape(13.dp)).border(1.dp, OnlineGold.copy(alpha=.20f), RoundedCornerShape(13.dp)).padding(12.dp), verticalAlignment=Alignment.CenterVertically) {
                             Text("#${item.optInt("rank")}", color=OnlineGold, fontWeight=FontWeight.Black, modifier=Modifier.width(42.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(item.optString("username"), color=textColor, fontWeight=FontWeight.Bold)
-                                Text("لول ${item.optInt("level")}  •  ${item.optInt("wins")} برد", color=mutedColor, fontSize=10.sp)
+                                Text(item.optString("displayName",item.optString("username")), color=textColor, fontWeight=FontWeight.Bold)
+                                Text("@${item.optString("username")}  •  لول ${item.optInt("level")}  •  ${item.optInt("wins")} برد", color=mutedColor, fontSize=10.sp)
                             }
                             Row(verticalAlignment=Alignment.CenterVertically) { Icon(Icons.Default.EmojiEvents, null, tint=OnlineGold, modifier=Modifier.size(17.dp)); Text(" ${item.optInt("trophies")}", color=OnlineGold, fontWeight=FontWeight.Bold) }
                         }
@@ -359,6 +360,32 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 if (selectedGroupCode.isNotBlank()) {
                     TextButton(onClick={selectedGroupCode="";groupMessages=emptyList()}) { Text("بازگشت به فهرست گفت‌وگوها") }
                     Text("کد گروه: $selectedGroupCode",color=OnlineGold,fontSize=11.sp)
+                    if(groups.firstOrNull { it.optString("code")==selectedGroupCode }?.optString("owner").equals(username,true)) {
+                        Row(Modifier.fillMaxWidth().padding(top=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Text("درخواست‌های عضویت",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
+                            TextButton(onClick={
+                                runRequest("/api/groups/requests",JSONObject().put("code",selectedGroupCode)) { result ->
+                                    val arr=result.optJSONArray("requests")
+                                    pendingGroupRequests=if(arr==null) emptyList() else (0 until arr.length()).map { arr.optString(it) }
+                                }
+                            }) { Text("بررسی درخواست‌ها") }
+                        }
+                        pendingGroupRequests.forEach { requestedUser ->
+                            Row(Modifier.fillMaxWidth().padding(vertical=3.dp).background(panelColor,RoundedCornerShape(12.dp)).padding(8.dp),verticalAlignment=Alignment.CenterVertically) {
+                                Text("@$requestedUser",color=textColor,modifier=Modifier.weight(1f))
+                                TextButton(onClick={
+                                    runRequest("/api/groups/request/decide",JSONObject().put("code",selectedGroupCode).put("username",requestedUser).put("accept",true)) {
+                                        pendingGroupRequests=pendingGroupRequests.filterNot { it==requestedUser }
+                                    }
+                                }) { Text("تأیید",color=Color(0xFF35A66C)) }
+                                TextButton(onClick={
+                                    runRequest("/api/groups/request/decide",JSONObject().put("code",selectedGroupCode).put("username",requestedUser).put("accept",false)) {
+                                        pendingGroupRequests=pendingGroupRequests.filterNot { it==requestedUser }
+                                    }
+                                }) { Text("رد",color=Color(0xFFD65A4A)) }
+                            }
+                        }
+                    }
                     LazyColumn(Modifier.fillMaxWidth().heightIn(max=330.dp)) {
                         items(groupMessages) { item ->
                             Row(Modifier.fillMaxWidth(),horizontalArrangement=if(item.optString("sender").equals(username,true)) Arrangement.End else Arrangement.Start) {
