@@ -310,8 +310,28 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 val gemsNow = profile?.optInt("gems") ?: 0
                 var shopCategory by remember { mutableStateOf("همه") }
                 val categories = listOf("همه", "ایموجی", "قاب", "نشان", "چت", "ویژه")
-                Text("بازار PARTY X", color=OnlineGold, fontSize=24.sp, fontWeight=FontWeight.Black)
-                Text("ظاهر بازیت رو خاص کن؛ از پک ایموجی تا قاب‌های افسانه‌ای.", color=mutedColor, fontSize=11.sp)
+                Surface(
+                    color=panelColor,
+                    shape=RoundedCornerShape(21.dp),
+                    border=BorderStroke(1.dp, Color(0xFF58D9FF).copy(alpha=.42f)),
+                    shadowElevation=7.dp,
+                    modifier=Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        Modifier.background(Brush.linearGradient(listOf(Color(0xFF183B5B), Color(0xFF18243B), Color(0xFF241E43))))
+                            .padding(horizontal=15.dp, vertical=16.dp),
+                        verticalAlignment=Alignment.CenterVertically
+                    ) {
+                        Surface(color=Color(0xFF58D9FF).copy(alpha=.15f),shape=RoundedCornerShape(17.dp)) {
+                            Icon(Icons.Default.AutoAwesome,null,tint=Color(0xFF58D9FF),modifier=Modifier.padding(13.dp).size(30.dp))
+                        }
+                        Column(Modifier.weight(1f).padding(start=12.dp)) {
+                            Text("بازار PARTY X", color=Color(0xFFEAF4FF), fontSize=20.sp, fontWeight=FontWeight.Black)
+                            Text("آیتم‌های ویژه برای سبک شخصی تو", color=Color(0xFFB5C9DD), fontSize=10.sp, modifier=Modifier.padding(top=3.dp))
+                        }
+                        Icon(Icons.Default.ChevronLeft,null,tint=Color(0xFFB7A2FF),modifier=Modifier.size(24.dp))
+                    }
+                }
                 Row(Modifier.fillMaxWidth().padding(top=12.dp), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     Surface(Modifier.weight(1f), color=Color(0xFF172B43), shape=RoundedCornerShape(15.dp), border=BorderStroke(1.dp,OnlineGold.copy(alpha=.45f))) {
                         Column(Modifier.padding(12.dp)) {
@@ -355,7 +375,12 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     val gemPrice=item.optInt("gemPrice")
                     val price=item.optInt("price")
                     val preview=item.optString("preview","✨")
-                    Column(Modifier.fillMaxWidth().padding(vertical=5.dp).shadow(8.dp,RoundedCornerShape(18.dp)).background(panelColor,RoundedCornerShape(18.dp)).border(1.dp,if(gemPrice>0) Color(0xFF58D9FF).copy(alpha=.45f) else OnlineGold.copy(alpha=.28f),RoundedCornerShape(18.dp)).padding(12.dp)) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(vertical=5.dp).shadow(7.dp,RoundedCornerShape(18.dp))
+                            .background(Brush.linearGradient(listOf(Color(0xFF172B43),Color(0xFF101D30))),RoundedCornerShape(18.dp))
+                            .border(1.dp,if(gemPrice>0) Color(0xFFB7A2FF).copy(alpha=.48f) else Color(0xFF58D9FF).copy(alpha=.30f),RoundedCornerShape(18.dp))
+                            .padding(12.dp)
+                    ) {
                         Row(verticalAlignment=Alignment.CenterVertically) {
                             Surface(color=if(gemPrice>0) Color(0xFF1C3552) else Color(0xFF1C3552),shape=RoundedCornerShape(15.dp)) {
                                 Text(preview,fontSize=29.sp,modifier=Modifier.padding(10.dp))
