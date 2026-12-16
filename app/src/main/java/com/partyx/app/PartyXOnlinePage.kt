@@ -30,10 +30,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import org.json.JSONObject
 
-private val OnlineGold = Color(0xFFFFC400)
-private val OnlinePanel = Color(0xFF111318)
-private val OnlineCream = Color(0xFFF5F2EA)
-private val OnlineMuted = Color(0xFF92949B)
+private val OnlineGold = Color(0xFF58D9FF)
+private val OnlinePanel = Color(0xFF101827)
+private val OnlineCream = Color(0xFFEAF4FF)
+private val OnlineMuted = Color(0xFF91A4BA)
 
 @Composable
 private fun ProfileFrameAvatar(frameId: String, avatar: String, modifier: Modifier = Modifier) {
@@ -64,7 +64,7 @@ private fun ProfileFrameAvatar(frameId: String, avatar: String, modifier: Modifi
 private fun ProfileStatCard(label: String, value: String, accent: Color, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
-        color = Color(0xFF1A1D23),
+        color = Color(0xFF17263A),
         shape = RoundedCornerShape(14.dp),
         border = BorderStroke(1.dp, accent.copy(alpha = .32f))
     ) {
@@ -222,7 +222,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         Modifier.fillMaxWidth().padding(horizontal = 3.dp, vertical = 7.dp)
             .background(
                 if (lightTheme) Brush.verticalGradient(listOf(Color(0xFFFFFCF5), Color(0xFFF0ECE3)))
-                else Brush.verticalGradient(listOf(Color(0xFF15171C), Color(0xFF0C0D10), Color(0xFF08090C))),
+                else Brush.verticalGradient(listOf(Color(0xFF142238), Color(0xFF0C1422), Color(0xFF080F1A))),
                 RoundedCornerShape(22.dp)
             )
             .border(BorderStroke(1.dp, OnlineGold.copy(alpha = if (lightTheme) .30f else .28f)), RoundedCornerShape(22.dp))
@@ -230,7 +230,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Surface(
-            color = if (lightTheme) Color.White else Color(0xFF111318),
+            color = if (lightTheme) Color.White else Color(0xFF101827),
             shape = RoundedCornerShape(15.dp),
             border = BorderStroke(1.dp, OnlineGold.copy(alpha = .48f)),
             shadowElevation = 4.dp,
@@ -238,7 +238,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         ) {
             Row(Modifier.background(Brush.horizontalGradient(
                 if (lightTheme) listOf(Color(0xFFFFF1D0), Color.White)
-                else listOf(Color(0xFF302213), Color(0xFF17191E), Color(0xFF111318))
+                else listOf(Color(0xFF1A3555), Color(0xFF17191E), Color(0xFF101827))
             )).padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                 Surface(color = OnlineGold.copy(alpha = .18f), shape = RoundedCornerShape(13.dp)) {
                     Icon(
@@ -267,7 +267,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         when (page) {
             "رتبه‌بندی" -> {
                 Surface(color=panelColor,shape=RoundedCornerShape(20.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.38f)),modifier=Modifier.fillMaxWidth()) {
-                    Row(Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF24262B),Color(0xFF17191D),Color(0xFF1D1F24)))).padding(15.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Row(Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF1D2D45),Color(0xFF142238),Color(0xFF1B2940)))).padding(15.dp),verticalAlignment=Alignment.CenterVertically) {
                         Surface(color=OnlineGold.copy(alpha=.18f),shape=RoundedCornerShape(15.dp)) { Icon(Icons.Default.EmojiEvents,null,tint=OnlineGold,modifier=Modifier.padding(12.dp).size(30.dp)) }
                         Column(Modifier.weight(1f).padding(start=12.dp)) {
                             Text("تالار قهرمانان",color=OnlineGold,fontSize=19.sp,fontWeight=FontWeight.Black)
@@ -282,7 +282,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     items(rows) { item ->
                         val rank=item.optInt("rank")
                         val rankColor=when(rank) { 1 -> Color(0xFFFFD54F); 2 -> Color(0xFFCFD8DC); 3 -> Color(0xFFCE8B55); else -> OnlineGold.copy(alpha=.75f) }
-                        Surface(color=if(rank==1) Color(0xFF24262B) else panelColor,shape=RoundedCornerShape(16.dp),border=BorderStroke(if(rank<=3) 1.5.dp else 1.dp,rankColor.copy(alpha=if(rank<=3) .85f else .24f)),shadowElevation=if(rank==1) 9.dp else 4.dp,modifier=Modifier.fillMaxWidth()) {
+                        Surface(color=if(rank==1) Color(0xFF1D2D45) else panelColor,shape=RoundedCornerShape(16.dp),border=BorderStroke(if(rank<=3) 1.5.dp else 1.dp,rankColor.copy(alpha=if(rank<=3) .85f else .24f)),shadowElevation=if(rank==1) 9.dp else 4.dp,modifier=Modifier.fillMaxWidth()) {
                             Row(Modifier.padding(horizontal=12.dp,vertical=11.dp),verticalAlignment=Alignment.CenterVertically) {
                                 Surface(color=rankColor.copy(alpha=.16f),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,rankColor.copy(alpha=.45f))) {
                                     Column(Modifier.width(42.dp).padding(vertical=7.dp),horizontalAlignment=Alignment.CenterHorizontally) {
@@ -999,7 +999,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     val level = p.optInt("level",1)
                     val progress = (xp % 100) / 100f
                     Surface(color=panelColor,shape=RoundedCornerShape(22.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.58f)),shadowElevation=8.dp,modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
-                        Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF342719),Color(0xFF1A1D23),Color(0xFF111318))),RoundedCornerShape(22.dp)).padding(16.dp)) {
+                        Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF142A46),Color(0xFF17263A),Color(0xFF101827))),RoundedCornerShape(22.dp)).padding(16.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
                                 ProfileFrameAvatar(p.optString("equippedFrame"), selectedAvatar, Modifier.size(76.dp))
                                 Column(Modifier.weight(1f).padding(start=12.dp)) {
