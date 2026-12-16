@@ -104,6 +104,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
     var playerProfile by remember { mutableStateOf<JSONObject?>(null) }
     var mandatoryUpdate by remember { mutableStateOf(false) }
     var mandatoryManifest by remember { mutableStateOf<JSONObject?>(null) }
+    var maintenanceMode by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         val manifest = withContext(Dispatchers.IO) {
             try {
@@ -120,6 +121,16 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
             mandatoryManifest = manifest
             mandatoryUpdate = true
         }
+        val serverConfig = withContext(Dispatchers.IO) {
+            try {
+                val base = PartyXApi.server(context).trim().removeSuffix("/")
+                val connection = (URL(base + "/api/config").openConnection() as HttpURLConnection).apply { connectTimeout=2500; readTimeout=2500 }
+                val result = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+                connection.disconnect()
+                result
+            } catch (_: Exception) { null }
+        }
+        maintenanceMode = serverConfig?.optBoolean("maintenanceMode",false) == true
     }
     LaunchedEffect(authenticated) {
         if (authenticated) {
@@ -133,6 +144,18 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
     }
     if(mandatoryUpdate) {
         UpdatePage(onBack = {}, mandatory = true, initialInfo = mandatoryManifest)
+        return
+    }
+    if(maintenanceMode) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            Box(Modifier.fillMaxSize().background(Deep).padding(28.dp),contentAlignment=Alignment.Center) {
+                Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                    Icon(Icons.Default.Build,null,tint=Gold,modifier=Modifier.size(58.dp))
+                    Text("سرور در حال تعمیر است",color=Gold,fontSize=23.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(top=18.dp))
+                    Text("مدیریت سرور موقتاً بازی را متوقف کرده است. پس از پایان تعمیرات دوباره وارد شو.",color=Cream,fontSize=14.sp,textAlign=TextAlign.Center,modifier=Modifier.padding(top=10.dp))
+                }
+            }
+        }
         return
     }
     if (!authenticated) {
