@@ -37,6 +37,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
     val username = PartyXApi.username(context)
+    val avatarOptions = listOf("🦊","🐼","🐯","🦁","🐸","🐵","🐺","🐻","🐨","🐰","🐲","🦄","🐙","🦉","🦋","🐢","🦖","🐬","🦈","🤖")
+    var selectedAvatar by remember(context) { mutableStateOf(context.getSharedPreferences("partyx_profile", Context.MODE_PRIVATE).getString("avatar", "🦊") ?: "🦊") }
     var currentPassword by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
     var serverUrl by remember { mutableStateOf(PartyXApi.server(context)) }
@@ -602,7 +604,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Surface(color=panelColor,shape=RoundedCornerShape(22.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.45f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
                         Column(Modifier.padding(16.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
-                                Surface(color=OnlineGold.copy(alpha=.18f),shape=RoundedCornerShape(18.dp),border=BorderStroke(2.dp,OnlineGold)) { Icon(Icons.Default.Person,null,tint=OnlineGold,modifier=Modifier.padding(15.dp).size(36.dp)) }
+                                Surface(color=OnlineGold.copy(alpha=.18f),shape=RoundedCornerShape(18.dp),border=BorderStroke(2.dp,OnlineGold)) { Text(selectedAvatar,fontSize=34.sp,modifier=Modifier.padding(12.dp)) }
                                 Column(Modifier.weight(1f).padding(start=12.dp)) {
                                     Text(p.optString("displayName",p.optString("username")),color=textColor,fontWeight=FontWeight.Black,fontSize=18.sp)
                                     Text("@${p.optString("username")}",color=mutedColor,fontSize=11.sp)
@@ -618,6 +620,24 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 Column { Text("جام‌ها",color=mutedColor,fontSize=10.sp); Text(p.optInt("trophies").toString(),color=OnlineGold,fontWeight=FontWeight.Black,fontSize=18.sp) }
                                 Column { Text("سکه",color=mutedColor,fontSize=10.sp); Text(p.optInt("coins").toString(),color=OnlineGold,fontWeight=FontWeight.Black,fontSize=18.sp) }
                             }
+                        }
+                    }
+                    Text("آواتار پروفایل",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=16.dp,bottom=6.dp))
+                    Text("یکی از ۲۰ تصویر نمایه را انتخاب کن؛ انتخاب روی همین دستگاه ذخیره می‌شود.",color=mutedColor,fontSize=10.sp,modifier=Modifier.fillMaxWidth().padding(bottom=7.dp))
+                    avatarOptions.chunked(5).forEach { avatarRow ->
+                        Row(Modifier.fillMaxWidth().padding(vertical=3.dp),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                            avatarRow.forEach { avatar ->
+                                Surface(
+                                    modifier=Modifier.weight(1f).aspectRatio(1f).clickable {
+                                        selectedAvatar=avatar
+                                        context.getSharedPreferences("partyx_profile",Context.MODE_PRIVATE).edit().putString("avatar",avatar).apply()
+                                    },
+                                    color=if(selectedAvatar==avatar) OnlineGold.copy(alpha=.24f) else panelColor,
+                                    shape=RoundedCornerShape(13.dp),
+                                    border=BorderStroke(if(selectedAvatar==avatar) 2.dp else 1.dp,if(selectedAvatar==avatar) OnlineGold else mutedColor.copy(alpha=.25f))
+                                ) { Box(contentAlignment=Alignment.Center) { Text(avatar,fontSize=25.sp) } }
+                            }
+                            repeat(5-avatarRow.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
                     Text("آیتم‌های خریداری‌شده",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=16.dp,bottom=6.dp))
