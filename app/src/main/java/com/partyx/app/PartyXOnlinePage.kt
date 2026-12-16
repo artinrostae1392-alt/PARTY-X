@@ -65,6 +65,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     var chatThreads by remember { mutableStateOf(listOf<JSONObject>()) }
     var selectedChatUser by remember { mutableStateOf("") }
     var chatTarget by remember { mutableStateOf("") }
+    var showCreateGroup by remember { mutableStateOf(false) }
     var directMessages by remember { mutableStateOf(listOf<JSONObject>()) }
     var editDisplayName by remember { mutableStateOf("") }
     var editUsername by remember { mutableStateOf("") }
@@ -362,10 +363,82 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.ChatBubbleOutline, null, tint = OnlineGold, modifier = Modifier.size(25.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(if (selectedChatUser.isBlank()) "گفت‌وگوها" else selectedChatUser, color = OnlineGold, fontSize = 22.sp, fontWeight = FontWeight.Black)
+                    Text(if (selectedGroupCode.isNotBlank()) "گفت‌وگوی گروه" else if (selectedChatUser.isBlank()) "گفت‌وگوها" else selectedChatUser, color = OnlineGold, fontSize = 22.sp, fontWeight = FontWeight.Black)
+                    Spacer(Modifier.weight(1f))
+                    Text("${chatThreads.size + groups.size} گفت‌وگو", color = mutedColor, fontSize = 10.sp)
+                }
+                Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(value = chatTarget, onValueChange = { chatTarget = it.take(20) },
+                        placeholder = { Text("جست‌وجوی نام کاربری یا کد گروه") },
+                        leadingIcon = { Icon(Icons.Default.Search, null, tint = OnlineGold) }, singleLine = true,
+                        shape = RoundedCornerShape(16.dp), modifier = Modifier.weight(1f),
+                        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = OnlineGold,
+                            unfocusedBorderColor = OnlineGold.copy(alpha = .30f), focusedContainerColor = panelColor,
+                            unfocusedContainerColor = panelColor))
+                    IconButton(enabled = !busy && chatTarget.trim().isNotBlank(), onClick = {
+                        val query = chatTarget.trim()
+                        if (query.matches(Regex("[0-9]{6}"))) {
+                            runRequest("/api/groups/join", JSONObject().put("code", query)) { result ->
+                                groupCode = query
+                                response = if (result.optBoolean("requestPending")) "درخواست عضویت ارسال شد؛ پس از تأیید مدیر گروه می‌توانی وارد شوی." else "عضویت گروه انجام شد."
+                                runRequest("/api/groups/list") { fresh ->
+                                    val arr = fresh.optJSONArray("groups")
+                                    groups = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                                }
+                            }
+                        } else {
+                            runRequest("/api/users/search", JSONObject().put("username", query)) { userResult ->
+                                selectedChatUser = userResult.optString("username"); selectedGroupCode = ""; showCreateGroup = false
+                                runRequest("/api/chat/messages", JSONObject().put("username", selectedChatUser)) { fresh ->
+                                    val arr = fresh.optJSONArray("messages")
+                                    directMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                                }
+                            }
+                        }
+                    }) { Icon(Icons.Default.Search, "جست‌وجو", tint = OnlineGold, modifier = Modifier.size(25.dp)) }
+                    Surface(color = if (showCreateGroup) OnlineGold else panelColor, shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, OnlineGold.copy(alpha = .65f)), modifier = Modifier.padding(start = 4.dp)) {
+                        IconButton(onClick = { showCreateGroup = !showCreateGroup; selectedChatUser = ""; selectedGroupCode = "" }) {
+                            Icon(Icons.Default.Edit, "ساخت گروه", tint = if (showCreateGroup) Color(0xFF271A0C) else OnlineGold)
+                        }
+                    }
+                }
+                if (showCreateGroup && selectedChatUser.isBlank() && selectedGroupCode.isBlank()) {
+                    Surface(color = panelColor, shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, OnlineGold.copy(alpha = .38f)),
+                        shadowElevation = 8.dp, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
+                        Column(Modifier.padding(13.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.GroupAdd, null, tint = OnlineGold)
+                                Text("ساخت گروه جدید", color = OnlineGold, fontWeight = FontWeight.Black, modifier = Modifier.padding(start = 7.dp).weight(1f))
+                                TextButton(onClick = { showCreateGroup = false }) { Text("بستن", color = mutedColor) }
+                            }
+                            OutlinedTextField(value = groupName, onValueChange = { groupName = it.take(32) }, label = { Text("نام گروه") },
+                                singleLine = true, modifier = Modifier.fillMaxWidth())
+                            Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(if (groupPublic) "گروه عمومی" else "گروه خصوصی", color = textColor, fontWeight = FontWeight.Bold)
+                                    Text(if (groupPublic) "عضویت مستقیم با کد گروه" else "عضویت پس از تأیید مدیر", color = mutedColor, fontSize = 10.sp)
+                                }
+                                Switch(checked = groupPublic, onCheckedChange = { groupPublic = it })
+                            }
+                            Button(onClick = {
+                                runRequest("/api/groups/create", JSONObject().put("name", groupName).put("public", groupPublic)) { result ->
+                                    groupName = ""; showCreateGroup = false
+                                    response = "گروه ساخته شد؛ کد عضویت: ${result.optString("code")}"
+                                    runRequest("/api/groups/list") { fresh ->
+                                        val arr = fresh.optJSONArray("groups")
+                                        groups = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                                    }
+                                }
+                            }, enabled = !busy && groupName.trim().length >= 3, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = OnlineGold, contentColor = Color(0xFF271A0C))) {
+                                Text("ساخت گروه", fontWeight = FontWeight.Black)
+                            }
+                        }
+                    }
                 }
                 if (selectedGroupCode.isNotBlank()) {
-                    TextButton(onClick={selectedGroupCode="";groupMessages=emptyList()}) { Text("بازگشت به فهرست گفت‌وگوها") }
+                    TextButton(onClick={selectedGroupCode="";groupMessages=emptyList();showCreateGroup=false}) { Text("بازگشت به فهرست گفت‌وگوها") }
                     Text("کد گروه: $selectedGroupCode",color=OnlineGold,fontSize=11.sp)
                     if(groups.firstOrNull { it.optString("code")==selectedGroupCode }?.optString("owner") == username) {
                         Row(Modifier.fillMaxWidth().padding(top=8.dp),verticalAlignment=Alignment.CenterVertically) {
@@ -422,7 +495,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                     }) { Text("تازه‌سازی پیام‌های گروه") }
                 } else if (selectedChatUser.isNotBlank()) {
-                    TextButton(onClick = { selectedChatUser = ""; directMessages = emptyList() }) { Text("بازگشت به گفت‌وگوها") }
+                    TextButton(onClick = { selectedChatUser = ""; directMessages = emptyList(); showCreateGroup = false }) { Text("بازگشت به گفت‌وگوها") }
                     LazyColumn(Modifier.fillMaxWidth().heightIn(max = 330.dp)) {
                         items(directMessages) { item ->
                             val mine = item.optString("sender").equals(username, true)
@@ -453,49 +526,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                     }) { Text("تازه‌سازی پیام‌ها") }
                 } else {
-                    Text("در جست‌وجو می‌توانی @نام‌کاربری یا کد ۶ رقمی گروه را وارد کنی.", color = mutedColor, fontSize = 11.sp, modifier = Modifier.padding(top = 5.dp))
-                    OutlinedTextField(value = chatTarget, onValueChange = { chatTarget = it.take(20) }, label = { Text("@نام‌کاربری یا کد گروه") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
-                    Button(onClick = {
-                        val query=chatTarget.trim()
-                        if(query.matches(Regex("[0-9]{6}"))) {
-                            runRequest("/api/groups/join",JSONObject().put("code",query)) { result ->
-                                groupCode=query
-                                if(result.optBoolean("requestPending")) response="درخواست عضویت ارسال شد؛ پس از تأیید مدیر گروه می‌توانی وارد شوی."
-                                else response="عضویت گروه انجام شد."
-                                runRequest("/api/groups/list") { fresh ->
-                                    val arr=fresh.optJSONArray("groups")
-                                    groups=if(arr==null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
-                                }
-                            }
-                        } else {
-                            runRequest("/api/users/search",JSONObject().put("username",query)) { userResult ->
-                                selectedChatUser=userResult.optString("username")
-                                runRequest("/api/chat/messages", JSONObject().put("username", selectedChatUser)) { fresh ->
-                                    val arr = fresh.optJSONArray("messages")
-                                    directMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
-                                }
-                            }
-                        }
-                    }, enabled = !busy && chatTarget.trim().isNotBlank(), modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) { Text("جست‌وجو و باز کردن") }
-                    Text("ساخت گروه",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=16.dp))
-                    OutlinedTextField(value=groupName,onValueChange={groupName=it.take(32)},label={Text("نام گروه")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=6.dp))
-                    Row(Modifier.fillMaxWidth().padding(top=6.dp),verticalAlignment=Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(if(groupPublic) "گروه عمومی" else "گروه خصوصی",color=textColor,fontWeight=FontWeight.Bold)
-                            Text(if(groupPublic) "هرکس کد گروه را داشته باشد مستقیم عضو می‌شود." else "درخواست عضویت با کد ارسال می‌شود و مدیر باید تأیید کند.",color=mutedColor,fontSize=10.sp)
-                        }
-                        Switch(checked=groupPublic,onCheckedChange={groupPublic=it})
-                    }
-                    Button(onClick={
-                        runRequest("/api/groups/create",JSONObject().put("name",groupName).put("public",groupPublic)) { result ->
-                            groupName=""
-                            response="گروه ساخته شد؛ کد عضویت: ${result.optString("code")}"
-                            runRequest("/api/groups/list") { fresh ->
-                                val arr=fresh.optJSONArray("groups")
-                                groups=if(arr==null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
-                            }
-                        }
-                    },enabled=!busy && groupName.trim().length>=3,modifier=Modifier.fillMaxWidth().padding(top=7.dp)) { Text("ساخت گروه") }
+                    if (showCreateGroup) Spacer(Modifier.height(2.dp))
                     Text("گروه‌های من (${groups.size})",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=15.dp))
                     if(groups.isEmpty()) Text("هنوز عضو گروهی نیستی.",color=mutedColor,fontSize=11.sp)
                     groups.forEach { group ->
@@ -540,12 +571,13 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             }
             "بازی عمومی" -> {
                 val requiredPlayers = when(game) {
-                    "دوز","چهار در یک خط" -> 2
-                    "منچ" -> 2
+                    "دوز","چهار در یک خط","منچ" -> 2
                     "مافیا","اونو" -> 10
                     "دار کلمات","اسم و فامیل","نقاشی و حدس" -> 8
                     else -> 2
                 }
+                val maxPlayers = if (game == "منچ") 4 else requiredPlayers
+                val startCountdownSeconds = if (game == "منچ") 6 else 2
                 var queueSeconds by remember(game) { mutableIntStateOf(20) }
                 var queueCount by remember(game) { mutableIntStateOf(1) }
                 var countdown by remember(game) { mutableIntStateOf(0) }
@@ -564,7 +596,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             var wasCounting=false
                             while(remaining>0 && !queueFinished) {
                                 val result=PartyXApi.request(context,"/api/matchmaking/join",
-                                    JSONObject().put("game",game).put("requiredPlayers",requiredPlayers))
+                                    JSONObject().put("game",game).put("requiredPlayers",requiredPlayers).put("maxPlayers",maxPlayers).put("countdownSeconds",startCountdownSeconds))
                                 serverConnected=true
                                 queueCount=result.optInt("playerCount",1)
                                 if(result.optBoolean("matched")) {
@@ -576,7 +608,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 }
                                 if(result.optBoolean("countdown")) {
                                     wasCounting=true
-                                    countdown=result.optInt("countdownRemaining",2).coerceIn(1,2)
+                                    countdown=result.optInt("countdownRemaining",startCountdownSeconds).coerceIn(1,startCountdownSeconds)
                                     response="بازیکنان پیدا شدند؛ شروع بازی تا $countdown..."
                                 } else {
                                     if(wasCounting) {
@@ -618,7 +650,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             Text("زمان باقی‌مانده",color=mutedColor,fontSize=12.sp)
                             Text(queueSeconds.toString(),color=OnlineGold,fontSize=48.sp,fontWeight=FontWeight.Black)
                         }
-                        Text("$queueCount از $requiredPlayers بازیکن",color=textColor,fontWeight=FontWeight.Bold)
+                        Text(if (game == "منچ") "$queueCount از ۴ جایگاه • شروع با ۲ نفر" else "$queueCount از $requiredPlayers بازیکن",color=textColor,fontWeight=FontWeight.Bold)
                         Text(response.ifBlank { "در حال پیدا کردن بازیکنان..." },color=mutedColor,fontSize=11.sp)
                         if(busy) LinearProgressIndicator(modifier=Modifier.fillMaxWidth().padding(top=12.dp),color=OnlineGold)
                     }
@@ -627,7 +659,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Icon(Icons.Default.MenuBook,null)
                     Text(" راهنمای کامل $game")
                 }
-                Text("اگر تا پایان زمان بازیکنان کافی پیدا نشوند، به خانه برمی‌گردی. با کامل شدن ظرفیت، شمارش معکوس ۲ ثانیه‌ای آغاز می‌شود.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=8.dp))
+                Text(if (game == "منچ") "منچ چهار جایگاه دارد؛ با رسیدن نفر دوم شمارش معکوس ۶ ثانیه‌ای شروع می‌شود تا بازیکنان دیگر هم فرصت پیوستن داشته باشند." else "اگر تا پایان زمان بازیکنان کافی پیدا نشوند، به خانه برمی‌گردی. با کامل شدن ظرفیت، شمارش معکوس ۲ ثانیه‌ای آغاز می‌شود.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=8.dp))
             }
             "راهنمای بازی" -> {
                 val guideTitle = game
