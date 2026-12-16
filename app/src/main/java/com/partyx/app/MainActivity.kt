@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.LayoutDirection
+import org.json.JSONObject
 
 private val Gold = Color(0xFFFFC400)
 private val Gold2 = Color(0xFFFF9D00)
@@ -70,6 +71,13 @@ fun PartyXApp() {
     var activeGame by remember { mutableStateOf("مافیا") }
     var page by remember { mutableStateOf("خانه") }
     var selectedGame by remember { mutableStateOf<String?>(null) }
+    var playerProfile by remember { mutableStateOf<JSONObject?>(null) }
+    LaunchedEffect(authenticated) {
+        if (authenticated) {
+            try { playerProfile = PartyXApi.request(context, "/api/profile") }
+            catch (_: Exception) { playerProfile = null }
+        }
+    }
     if (!authenticated) {
         PartyXAuthPage { authenticated = true }
         return
@@ -77,25 +85,40 @@ fun PartyXApp() {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF4A2608), Deep, Color(0xFF080503))))) {
             Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
-                Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Surface(shape = CircleShape, color = Color(0xFF262329), border = BorderStroke(1.dp, Gold.copy(alpha=.65f)), shadowElevation=8.dp) {
-                        Icon(Icons.Default.AccountCircle, null, tint=Gold, modifier=Modifier.padding(9.dp).size(27.dp))
-                    }
-                    Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
-                        Text(PartyXApi.username(context), color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp)
-                        Text("Lv.1", color = Gold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                        Box(Modifier.fillMaxWidth(.78f).height(6.dp).background(Color(0xFF49331B), CircleShape)) {
-                            Box(Modifier.fillMaxWidth(.55f).fillMaxHeight().background(Brush.horizontalGradient(listOf(Gold, Gold2)), CircleShape))
+                Surface(
+                    color = Color(0xD91B1511),
+                    shape = RoundedCornerShape(22.dp),
+                    border = BorderStroke(1.dp, Gold.copy(alpha = .42f)),
+                    shadowElevation = 12.dp,
+                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 9.dp)
+                ) {
+                    Row(
+                        Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF342012), Color(0xFF19151A), Color(0xFF24202A)))).padding(horizontal = 11.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Surface(shape = CircleShape, color = Color(0xFF30251C), border = BorderStroke(1.5.dp, Gold), shadowElevation = 5.dp) {
+                            Icon(Icons.Default.Person, null, tint = Gold, modifier = Modifier.padding(10.dp).size(25.dp))
                         }
-                    }
-                    Surface(color = Color(0xFF402708), shape = RoundedCornerShape(22.dp), border = BorderStroke(1.dp, Gold)) {
-                        Row(Modifier.padding(horizontal = 9.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.MonetizationOn, null, tint=Gold, modifier=Modifier.size(18.dp)); Text(" 0", color = Cream, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                            Icon(Icons.Default.AddCircle, null, tint=Gold, modifier=Modifier.padding(start=5.dp).size(19.dp))
+                        Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
+                            Text(PartyXApi.username(context), color = Color.White, fontWeight = FontWeight.Black, fontSize = 15.sp, maxLines = 1)
+                            Text(
+                                playerProfile?.let { "لول ${it.optInt("level", 1)}  •  ${it.optInt("xp")} / ${((it.optInt("xp") / 100) + 1) * 100} XP" } ?: "در حال دریافت اطلاعات حساب...",
+                                color = Gold, fontWeight = FontWeight.Bold, fontSize = 10.sp
+                            )
+                            val xp = playerProfile?.optInt("xp", 0) ?: 0
+                            Box(Modifier.fillMaxWidth(.94f).padding(top = 6.dp).height(6.dp).background(Color(0xFF49331B), CircleShape)) {
+                                Box(Modifier.fillMaxWidth((xp % 100) / 100f).fillMaxHeight().background(Brush.horizontalGradient(listOf(Gold, Gold2)), CircleShape))
+                            }
                         }
+                        Surface(color = Color(0xFF402708), shape = RoundedCornerShape(15.dp), border = BorderStroke(1.dp, Gold.copy(alpha = .8f))) {
+                            Row(Modifier.padding(horizontal = 9.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.MonetizationOn, null, tint = Gold, modifier = Modifier.size(19.dp))
+                                Text(" ${playerProfile?.optInt("coins")?.toString() ?: "—"}", color = Cream, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                                Icon(Icons.Default.AddCircle, null, tint = Gold, modifier = Modifier.padding(start = 4.dp).size(17.dp))
+                            }
+                        }
+                        IconButton(onClick = { page = "تنظیمات" }) { Icon(Icons.Default.Settings, null, tint = Cream) }
                     }
-                    IconButton(onClick = { page = "اعلان‌ها" }) { Icon(Icons.Default.Notifications, null, tint = Cream) }
-                    IconButton(onClick = { page = "تنظیمات" }) { Icon(Icons.Default.Settings, null, tint = Cream) }
                 }
                 if (page == "خانه") {
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
@@ -143,7 +166,7 @@ fun PartyXApp() {
                     UpdatePage()
                 } else {
                     Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 22.dp)) {
-                        PartyXOnlinePage(page, context, activeGame) { authenticated = false }
+                        PartyXOnlinePage(page, context, activeGame, onLogout = { authenticated = false }, onProfileUpdated = { playerProfile = it })
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(vertical = 7.dp).background(Color(0xE8170E08), RoundedCornerShape(17.dp)).padding(vertical = 7.dp), horizontalArrangement = Arrangement.SpaceAround) {
