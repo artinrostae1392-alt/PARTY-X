@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.border
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -193,7 +194,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 if (rows.isEmpty()) Text("هنوز بازیکنی در جدول ثبت نشده یا سرور در دسترس نیست.", color=textColor)
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max=480.dp)) {
                     items(rows) { item ->
-                        Row(Modifier.fillMaxWidth().padding(vertical=4.dp).background(panelColor, RoundedCornerShape(13.dp)).padding(12.dp), verticalAlignment=Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxWidth().padding(vertical=4.dp).shadow(7.dp, RoundedCornerShape(13.dp)).background(panelColor, RoundedCornerShape(13.dp)).border(1.dp, OnlineGold.copy(alpha=.20f), RoundedCornerShape(13.dp)).padding(12.dp), verticalAlignment=Alignment.CenterVertically) {
                             Text("#${item.optInt("rank")}", color=OnlineGold, fontWeight=FontWeight.Black, modifier=Modifier.width(42.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(item.optString("username"), color=textColor, fontWeight=FontWeight.Bold)
@@ -212,7 +213,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 shop.forEach { item ->
                     val inventory = profile?.optJSONArray("inventory")
                     val owned = inventory?.let { a -> (0 until a.length()).any { a.optString(it) == item.optString("id") } } ?: false
-                    Row(Modifier.fillMaxWidth().padding(vertical=4.dp).background(panelColor, RoundedCornerShape(14.dp)).padding(12.dp), verticalAlignment=Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().padding(vertical=4.dp).shadow(7.dp, RoundedCornerShape(14.dp)).background(panelColor, RoundedCornerShape(14.dp)).border(1.dp, OnlineGold.copy(alpha=.24f), RoundedCornerShape(14.dp)).padding(12.dp), verticalAlignment=Alignment.CenterVertically) {
                         Icon(if(item.optString("type")=="profile_frame") Icons.Default.CropSquare else if(item.optString("type")=="profile_badge") Icons.Default.Verified else Icons.Default.AutoAwesome, null, tint=OnlineGold, modifier=Modifier.size(27.dp))
                         Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
                             Text(item.optString("name"), color=textColor, fontWeight=FontWeight.Bold)
@@ -261,7 +262,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Text("کد دعوت: ${clan.optString("inviteCode", clan.optString("id"))}", color = OnlineGold, fontSize = 12.sp)
                     LazyColumn(Modifier.fillMaxWidth().heightIn(max = 300.dp).padding(top = 8.dp)) {
                         items(clanMessages) { item ->
-                            Column(Modifier.fillMaxWidth().padding(vertical = 3.dp).background(panelColor, RoundedCornerShape(12.dp)).padding(10.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(vertical = 3.dp).shadow(6.dp, RoundedCornerShape(12.dp)).background(panelColor, RoundedCornerShape(12.dp)).border(1.dp, OnlineGold.copy(alpha=.20f), RoundedCornerShape(12.dp)).padding(10.dp)) {
                                 Text(item.optString("sender"), color = OnlineGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                                 Text(item.optString("text"), color = textColor, fontSize = 13.sp)
                             }
@@ -616,7 +617,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         val isFrame = itemId.startsWith("frame_")
                         val isBadge = itemId.startsWith("badge_")
                         val equipped = if(isFrame) p.optString("equippedFrame") == itemId else if(isBadge) p.optString("equippedBadge") == itemId else false
-                        Row(Modifier.fillMaxWidth().padding(vertical=4.dp).background(panelColor,RoundedCornerShape(12.dp)).padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxWidth().padding(vertical=4.dp).shadow(6.dp,RoundedCornerShape(12.dp)).background(panelColor,RoundedCornerShape(12.dp)).border(1.dp,OnlineGold.copy(alpha=.20f),RoundedCornerShape(12.dp)).padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
                             Text("✦  $itemId",color=textColor,modifier=Modifier.weight(1f),fontSize=11.sp)
                             if(isFrame || isBadge) OutlinedButton(onClick={
                                 runRequest("/api/profile/equip",JSONObject().put("itemId",itemId)) { result ->
