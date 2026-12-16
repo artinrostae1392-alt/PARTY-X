@@ -620,7 +620,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                         queueSeconds=remaining
                                     }
                                     countdown=0
-                                    response="در صف $queueCount از $requiredPlayers بازیکن • $remaining ثانیه"
+                                    response=if(game=="منچ") "در صف $queueCount از ۴ جایگاه • شروع با ۲ نفر • $remaining ثانیه" else "در صف $queueCount از $requiredPlayers بازیکن • $remaining ثانیه"
                                 }
                                 delay(1000)
                             }
