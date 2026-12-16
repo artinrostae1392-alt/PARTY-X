@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -45,7 +46,7 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val guide = remember(game) { guideFor(game) }
-    var showGuide by remember(game) { mutableStateOf(true) }
+    var showGuide by remember(game) { mutableStateOf(false) }
     var onlineState by remember(matchId) { mutableStateOf<JSONObject?>(null) }
     var connectionError by remember(matchId) { mutableStateOf("") }
     var actionBusy by remember(matchId) { mutableStateOf(false) }
@@ -71,7 +72,20 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFF100904)).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    val resultCode = onlineState?.optString("result", "") ?: ""
+    val resultPlayers = onlineState?.optJSONArray("players")
+    val myName = PartyXApi.username(context)
+    val rawWinner = onlineState?.optString("winner", "") ?: ""
+    val resolvedWinner = when (resultCode) {
+        "X" -> resultPlayers?.optString(0, "") ?: ""
+        "O" -> resultPlayers?.optString(1, "") ?: ""
+        else -> rawWinner
+    }
+    val isDraw = resultCode == "draw"
+    val isCooperativeWin = game == "دار کلمات" && resultCode == "won"
+    val isFinished = resultCode in setOf("X", "O", "draw", "won", "lost", "round_complete")
+    val didWin = isCooperativeWin || (resolvedWinner.isNotBlank() && resolvedWinner == myName)
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF2A1A0B), Color(0xFF100904), Color(0xFF080D18)))).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null, tint = SessionGold) }
             Text(game, color = SessionGold, fontSize = 22.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
@@ -90,7 +104,46 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
             TextButton(onClick = { showGuide = true }) { Text("نمایش راهنمای بازی", color = SessionGold) }
         }
 
-        when (game) {
+        if (isFinished) {
+            Card(
+                modifier = Modifier.fillMaxWidth().padding(top = 22.dp),
+                shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.cardColors(containerColor = if (didWin) Color(0xFF183B2A) else if (isDraw) Color(0xFF263447) else Color(0xFF3B2020)),
+                border = BorderStroke(1.5.dp, if (didWin) Color(0xFF55D98A) else if (isDraw) Color(0xFF79B9FF) else Color(0xFFFF806D)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 14.dp)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(if (didWin) "🏆" else if (isDraw) "🤝" else "✨", fontSize = 58.sp)
+                    Text(
+                        when {
+                            isDraw -> "بازی مساوی شد"
+                            didWin -> "تبریک! برنده شدی"
+                            else -> "این بار باختی"
+                        },
+                        color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Black,
+                        textAlign = TextAlign.Center, modifier = Modifier.padding(top = 12.dp)
+                    )
+                    Text(
+                        when {
+                            isCooperativeWin -> "همهٔ بازیکنان این چالش را با موفقیت تمام کردند."
+                            resultCode == "lost" -> "فرصت‌های گروه تمام شد."
+                            resolvedWinner.isNotBlank() -> "برندهٔ مسابقه: $resolvedWinner"
+                            isDraw -> "هیچ‌کس برنده نشد؛ رقابت نزدیک بود."
+                            else -> "مسابقه به پایان رسید."
+                        },
+                        color = Color.White.copy(alpha = .82f), fontSize = 14.sp,
+                        textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp)
+                    )
+                    Text("$game • نتیجهٔ نهایی", color = SessionGold, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
+                    Button(
+                        onClick = onBack,
+                        modifier = Modifier.fillMaxWidth().padding(top = 22.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = SessionGold, contentColor = Color(0xFF241707)),
+                        shape = RoundedCornerShape(16.dp)
+                    ) { Text("بازگشت به صفحهٔ بازی‌ها", fontWeight = FontWeight.Black) }
+                }
+            }
+        } else when (game) {
             "دوز" -> {
                 val board = onlineState?.optJSONArray("board")
                 val currentTurn = onlineState?.optString("turn", "X") ?: "X"
