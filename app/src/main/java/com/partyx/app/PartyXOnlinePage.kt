@@ -15,6 +15,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.border
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -141,7 +143,48 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     val panelColor = if (lightTheme) Color(0xFFFFFFFF) else OnlinePanel
     val textColor = if (lightTheme) Color(0xFF29251F) else OnlineCream
     val mutedColor = if (lightTheme) Color(0xFF756B5D) else OnlineMuted
-    Column(Modifier.fillMaxWidth().padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp)
+            .background(
+                if (lightTheme) Brush.verticalGradient(listOf(Color(0xFFFFFDF8), Color(0xFFF2EBDD)))
+                else Brush.verticalGradient(listOf(Color(0xFF2C1B10), Color(0xFF171116), Color(0xFF100B08))),
+                RoundedCornerShape(26.dp)
+            )
+            .border(BorderStroke(1.dp, OnlineGold.copy(alpha = if (lightTheme) .34f else .26f)), RoundedCornerShape(26.dp))
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Surface(
+            color = if (lightTheme) Color(0xFFFFE9BD) else Color(0xFF493018),
+            shape = RoundedCornerShape(18.dp),
+            border = BorderStroke(1.dp, OnlineGold.copy(alpha = .55f)),
+            modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp)
+        ) {
+            Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Surface(color = OnlineGold.copy(alpha = .18f), shape = RoundedCornerShape(13.dp)) {
+                    Icon(
+                        when (page) {
+                            "رتبه‌بندی" -> Icons.Default.EmojiEvents
+                            "فروشگاه" -> Icons.Default.Storefront
+                            "پروفایل" -> Icons.Default.Person
+                            "تنظیمات" -> Icons.Default.Tune
+                            "کلن" -> Icons.Default.Groups
+                            "چت" -> Icons.Default.Forum
+                            "اتاق خصوصی" -> Icons.Default.MeetingRoom
+                            "بازی عمومی" -> Icons.Default.SportsEsports
+                            else -> Icons.Default.Apps
+                        },
+                        null, tint = OnlineGold, modifier = Modifier.padding(10.dp).size(25.dp)
+                    )
+                }
+                Column(Modifier.weight(1f).padding(start = 11.dp)) {
+                    Text(page, color = if (lightTheme) Color(0xFF352719) else OnlineCream, fontSize = 17.sp, fontWeight = FontWeight.Black)
+                    Text("مرکز ${page} در PARTY X", color = if (lightTheme) Color(0xFF80602F) else OnlineMuted, fontSize = 10.sp)
+                }
+                if (busy) CircularProgressIndicator(modifier = Modifier.size(22.dp), color = OnlineGold, strokeWidth = 2.dp)
+                else Icon(Icons.Default.AutoAwesome, null, tint = OnlineGold.copy(alpha = .8f), modifier = Modifier.size(21.dp))
+            }
+        }
         when (page) {
             "رتبه‌بندی" -> {
                 Row(verticalAlignment=Alignment.CenterVertically) { Icon(Icons.Default.EmojiEvents, null, tint=OnlineGold, modifier=Modifier.size(25.dp)); Spacer(Modifier.width(7.dp)); Text("لیدربورد جام‌ها", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black) }
