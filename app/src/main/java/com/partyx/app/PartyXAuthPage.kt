@@ -38,17 +38,17 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") 
     var message by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     val gold = Color(0xFFFFC400)
-    val cream = Color(0xFFFFF3D8)
+    val cream = Color(0xFFF3F4F6)
     Column(
         Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF4A2608), Color(0xFF21140F), Color(0xFF080503))))
+            .background(Brush.verticalGradient(listOf(Color(0xFF171A21), Color(0xFF101216), Color(0xFF0B0D11))))
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 22.dp, vertical = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Surface(
-            color = Color(0xFF382313),
+            color = Color(0xFF20242D),
             shape = RoundedCornerShape(25.dp),
             border = BorderStroke(1.dp, gold.copy(alpha = .8f)),
             shadowElevation = 14.dp
@@ -60,7 +60,7 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") 
         if(connectionMessage.isNotBlank()) {
             Surface(
                 modifier=Modifier.fillMaxWidth().padding(top=14.dp),
-                color=Color(0xFF3A2116), shape=RoundedCornerShape(14.dp),
+                color=Color(0xFF292E38), shape=RoundedCornerShape(14.dp),
                 border=BorderStroke(1.dp,Color(0xFFFF9D55).copy(alpha=.7f))
             ) {
                 Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
@@ -71,7 +71,7 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") 
         Spacer(Modifier.height(24.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             listOf("ورود","ساخت اکانت").forEach { item ->
-                Button(onClick={mode=item;message="";needsTwoFactor=false;password=""}, modifier=Modifier.weight(1f), colors=ButtonDefaults.buttonColors(containerColor=if(mode==item) gold else Color(0xFF382313),contentColor=if(mode==item) Color.Black else cream)) { Text(item,fontWeight=FontWeight.Bold) }
+                Button(onClick={mode=item;message="";needsTwoFactor=false;password=""}, modifier=Modifier.weight(1f), colors=ButtonDefaults.buttonColors(containerColor=if(mode==item) gold else Color(0xFF20242D),contentColor=if(mode==item) Color.Black else cream)) { Text(item,fontWeight=FontWeight.Bold) }
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -119,7 +119,7 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") 
             Text(if(busy) "در حال اتصال..." else mode,fontWeight=FontWeight.Black)
         }
         if(message.isNotBlank()) Text(message,color=cream,fontSize=12.sp,modifier=Modifier.padding(top=12.dp))
-        Text("برای ورود، نام کاربری و کد بازیابی لازم است. اگر رمز دو مرحله‌ای فعال باشد، رمز آن هم پرسیده می‌شود.",color=Color(0xFFBDA987),fontSize=10.sp,modifier=Modifier.padding(top=18.dp))
+        Text("برای ورود، نام کاربری و کد بازیابی لازم است. اگر رمز دو مرحله‌ای فعال باشد، رمز آن هم پرسیده می‌شود.",color=Color(0xFF9AA3B2),fontSize=10.sp,modifier=Modifier.padding(top=18.dp))
     }
     if(createdRecoveryCode.isNotBlank()) {
         AlertDialog(
