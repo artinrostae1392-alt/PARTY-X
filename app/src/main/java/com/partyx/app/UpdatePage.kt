@@ -25,6 +25,9 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
     var status by remember { mutableStateOf("نشانی سرور PARTY X را وارد کن.") }
     var updateInfo by remember { mutableStateOf<JSONObject?>(initialInfo) }
     var busy by remember { mutableStateOf(false) }
+    var downloadProgress by remember { mutableFloatStateOf(0f) }
+    var downloadedBytes by remember { mutableLongStateOf(0L) }
+    var totalBytes by remember { mutableLongStateOf(-1L) }
     val gold = androidx.compose.ui.graphics.Color(0xFFFFC400)
     val cream = androidx.compose.ui.graphics.Color(0xFFFFF2D2)
 
@@ -54,13 +57,34 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
     fun downloadAndInstall() {
         val manifest = updateInfo ?: return
         busy = true
+        downloadProgress = 0f
+        downloadedBytes = 0L
+        totalBytes = -1L
         status = "در حال دریافت فایل نصب..."
         Thread {
             try {
                 val endpoint = serverAddress.trim().removeSuffix("/") + "/update/latest.apk"
                 val connection = (URL(endpoint).openConnection() as HttpURLConnection).apply { connectTimeout=15000; readTimeout=30000 }
                 val apk = File(context.cacheDir, "party-x-update.apk")
-                connection.inputStream.use { input -> apk.outputStream().use { output -> input.copyTo(output) } }
+                val expected = connection.contentLengthLong
+                android.os.Handler(context.mainLooper).post { totalBytes = expected }
+                var received = 0L
+                connection.inputStream.use { input -> apk.outputStream().use { output ->
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        output.write(buffer, 0, count)
+                        received += count
+                        val snapshot = received
+                        android.os.Handler(context.mainLooper).post {
+                            downloadedBytes = snapshot
+                            if (expected > 0) downloadProgress = (snapshot.toFloat() / expected).coerceIn(0f, 1f)
+                        }
+                    }
+                } }
+                if (expected > 0 && received != expected) error("دانلود ناقص بود؛ دوباره تلاش کن.")
+                android.os.Handler(context.mainLooper).post { downloadProgress = 1f; downloadedBytes = received }
                 connection.disconnect()
                 android.os.Handler(context.mainLooper).post {
                     try {
@@ -104,7 +128,10 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
                 Text("نسخه اجباری روی سرور پیدا شد، اما شماره نسخه آن از نسخه نصب‌شده بالاتر نیست. با مدیر سرور تماس بگیر.",color=androidx.compose.ui.graphics.Color(0xFFFF9A83),fontSize=12.sp)
             }
         }
-        if(busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if(busy) {
+            LinearProgressIndicator(progress={ downloadProgress }, modifier=Modifier.fillMaxWidth())
+            Text(if(totalBytes > 0) "دانلود: ${(downloadProgress * 100).toInt()}٪  •  ${downloadedBytes / 1024} از ${totalBytes / 1024} کیلوبایت" else "دریافت فایل: ${downloadedBytes / 1024} کیلوبایت",color=cream,fontSize=12.sp)
+        }
         Text(status,color=cream,fontSize=12.sp)
         Text("نصب نهایی نیازمند تأیید کاربر در اندروید است. آپدیت فقط با APK دارای همان امضای نسخه نصب‌شده انجام می‌شود.",color=cream.copy(alpha=.65f),fontSize=11.sp)
     }
