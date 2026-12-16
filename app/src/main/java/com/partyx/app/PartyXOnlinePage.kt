@@ -204,23 +204,27 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     val textColor = if (lightTheme) Color(0xFF20232A) else OnlineCream
     val mutedColor = if (lightTheme) Color(0xFF756B5D) else OnlineMuted
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp)
+        Modifier.fillMaxWidth().padding(horizontal = 3.dp, vertical = 7.dp)
             .background(
-                if (lightTheme) Brush.verticalGradient(listOf(Color(0xFFF9FAFC), Color(0xFFEFF1F5)))
-                else Brush.verticalGradient(listOf(Color(0xFF20242D), Color(0xFF141820), Color(0xFF101216))),
-                RoundedCornerShape(26.dp)
+                if (lightTheme) Brush.verticalGradient(listOf(Color(0xFFFFFCF5), Color(0xFFF0ECE3)))
+                else Brush.verticalGradient(listOf(Color(0xFF1C222C), Color(0xFF11161E), Color(0xFF0D1117))),
+                RoundedCornerShape(27.dp)
             )
-            .border(BorderStroke(1.dp, OnlineGold.copy(alpha = if (lightTheme) .34f else .26f)), RoundedCornerShape(26.dp))
-            .padding(16.dp),
+            .border(BorderStroke(1.dp, OnlineGold.copy(alpha = if (lightTheme) .30f else .22f)), RoundedCornerShape(27.dp))
+            .padding(15.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Surface(
-            color = if (lightTheme) Color(0xFFF0F2F6) else Color(0xFF303744),
-            shape = RoundedCornerShape(18.dp),
-            border = BorderStroke(1.dp, OnlineGold.copy(alpha = .55f)),
-            modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp)
+            color = if (lightTheme) Color.White else Color(0xFF202733),
+            shape = RoundedCornerShape(19.dp),
+            border = BorderStroke(1.dp, OnlineGold.copy(alpha = .42f)),
+            shadowElevation = 4.dp,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 15.dp)
         ) {
-            Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.background(Brush.horizontalGradient(
+                if (lightTheme) listOf(Color(0xFFFFF1D0), Color.White)
+                else listOf(Color(0xFF332819), Color(0xFF202733), Color(0xFF202733))
+            )).padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                 Surface(color = OnlineGold.copy(alpha = .18f), shape = RoundedCornerShape(13.dp)) {
                     Icon(
                         when (page) {
