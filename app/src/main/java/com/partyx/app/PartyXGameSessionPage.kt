@@ -11,6 +11,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.activity.compose.BackHandler
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.window.Dialog
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import android.app.Activity
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -47,13 +55,32 @@ private fun guideFor(game: String): GameGuide = when (game) {
 @Composable
 fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
     val context = LocalContext.current
+    val activity = context as? Activity
     val scope = rememberCoroutineScope()
+    var showMatchSettings by remember(matchId) { mutableStateOf(false) }
+    var showLeaveConfirm by remember(matchId) { mutableStateOf(false) }
+    SideEffect {
+        activity?.window?.let { window ->
+            val controller = WindowCompat.getInsetsController(window, window.decorView)
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+    }
+    DisposableEffect(activity) {
+        onDispose {
+            activity?.window?.let { window ->
+                WindowCompat.getInsetsController(window, window.decorView).show(WindowInsetsCompat.Type.systemBars())
+            }
+        }
+    }
+    BackHandler(enabled = true) { showLeaveConfirm = true }
     val guide = remember(game) { guideFor(game) }
     var showGuide by remember(game) { mutableStateOf(false) }
     var onlineState by remember(matchId) { mutableStateOf<JSONObject?>(null) }
     var connectionError by remember(matchId) { mutableStateOf("") }
     var actionBusy by remember(matchId) { mutableStateOf(false) }
     var finishHandled by remember(matchId) { mutableStateOf(false) }
+    var pendingWildCard by remember(matchId) { mutableStateOf("") }
 
     LaunchedEffect(matchId) {
         if (matchId.isNotBlank()) {
@@ -88,18 +115,35 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
     val isCooperativeWin = game == "دار کلمات" && resultCode == "won"
     val isFinished = resultCode in setOf("X", "O", "draw", "won", "lost", "round_complete")
     val didWin = isCooperativeWin || (resolvedWinner.isNotBlank() && resolvedWinner == myName)
+    if (showMatchSettings) {
+        AlertDialog(onDismissRequest = { showMatchSettings = false },
+            title = { Text("تنظیمات مسابقه", fontWeight = FontWeight.Black) },
+            text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("راهنما و خروج از مسابقه از این بخش در دسترس هستند.")
+                TextButton(onClick = { showGuide = !showGuide; showMatchSettings = false }) { Text("نمایش / بستن راهنما") }
+                TextButton(onClick = { showLeaveConfirm = true; showMatchSettings = false }) { Text("ترک مسابقه", color = Color(0xFFD94A4A)) }
+            } },
+            confirmButton = { TextButton(onClick = { showMatchSettings = false }) { Text("بستن") } })
+    }
+    if (showLeaveConfirm) {
+        AlertDialog(onDismissRequest = { showLeaveConfirm = false },
+            title = { Text("ترک مسابقه؟") },
+            text = { Text("با خروج، به صفحهٔ اصلی بازی‌ها برمی‌گردی. نتیجهٔ مسابقه ممکن است ثبت نشود.") },
+            confirmButton = { TextButton(onClick = { showLeaveConfirm = false; onBack() }) { Text("ترک مسابقه", color = Color(0xFFD94A4A)) } },
+            dismissButton = { TextButton(onClick = { showLeaveConfirm = false }) { Text("ادامهٔ بازی") } })
+    }
     Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF20242D), Color(0xFF141820), Color(0xFF101216))))
         .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Surface(color = Color(0xFF1A1D24), shape = RoundedCornerShape(22.dp),
             border = BorderStroke(1.dp, SessionGold.copy(alpha = .55f)), shadowElevation = 12.dp,
             modifier = Modifier.fillMaxWidth()) {
             Row(Modifier.padding(horizontal = 8.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null, tint = SessionGold) }
+                IconButton(onClick = { showMatchSettings = true }) { Icon(Icons.Default.MoreVert, null, tint = SessionGold) }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("PARTY X • مسابقه", color = SessionMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                     Text(game, color = SessionGold, fontSize = 21.sp, fontWeight = FontWeight.Black)
                 }
-                IconButton(onClick = { showGuide = !showGuide }) { Icon(Icons.Default.MenuBook, null, tint = SessionGold) }
+                Text("● LIVE", color = Color(0xFF52D69B), fontSize = 10.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(horizontal = 10.dp))
             }
         }
         Surface(color = Color(0xFF1A202B), shape = RoundedCornerShape(17.dp),
@@ -378,11 +422,16 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                                 Surface(Modifier.width(76.dp).height(108.dp).clickable(
                                     enabled = myTurn && result.isEmpty() && !actionBusy && playableByDraw) {
                                     actionBusy = true
-                                    scope.launch {
-                                        try { sendUnoAction(JSONObject().put("type", "play_card").put("card", card)
-                                            .put("wildColor", wildColor).put("declareUno", hand.length() == 2)) }
-                                        catch (_: Exception) { connectionError = "ارتباط برقرار نشد؛ دوباره تلاش کن." }
-                                        finally { actionBusy = false }
+                                    if (cardColor == "وحشی") {
+                                        pendingWildCard = card
+                                    } else {
+                                        actionBusy = true
+                                        scope.launch {
+                                            try { sendUnoAction(JSONObject().put("type", "play_card").put("card", card)
+                                                .put("declareUno", hand.length() == 2)) }
+                                            catch (_: Exception) { connectionError = "ارتباط برقرار نشد؛ دوباره تلاش کن." }
+                                            finally { actionBusy = false }
+                                        }
                                     }
                                 }, color = colorValues[cardColor] ?: Color(0xFF7048C8), shape = RoundedCornerShape(14.dp),
                                     border = BorderStroke(if (card == drawnCard && haveDrawn) 3.dp else 1.5.dp,
@@ -398,18 +447,31 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                                 }
                             }
                         }
-                        Text("رنگ کارت وحشی", color = SessionMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                            colors.forEach { color ->
-                                Surface(Modifier.weight(1f).height(34.dp).clickable { wildColor = color }, shape = RoundedCornerShape(10.dp),
-                                    color = colorValues[color]!!, border = BorderStroke(if (wildColor == color) 3.dp else 1.dp,
-                                        Color.White.copy(alpha = if (wildColor == color) 1f else .45f))) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Text(if (wildColor == color) "✓" else color, color = if (color == "زرد") Color(0xFF292929) else Color.White,
-                                            fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        if (pendingWildCard.isNotBlank()) {
+                            Text("رنگ جدید را انتخاب کن تا کارت وحشی بازی شود", color = SessionGold,
+                                fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                colors.forEach { color ->
+                                    Surface(Modifier.weight(1f).height(42.dp).clickable(enabled = !actionBusy) {
+                                        wildColor = color
+                                        val chosenCard = pendingWildCard
+                                        actionBusy = true
+                                        scope.launch {
+                                            try { sendUnoAction(JSONObject().put("type", "play_card").put("card", chosenCard)
+                                                .put("wildColor", color).put("declareUno", (hand?.length() ?: 0) == 2)) }
+                                            catch (_: Exception) { connectionError = "ارتباط برقرار نشد؛ دوباره تلاش کن." }
+                                            finally { actionBusy = false; pendingWildCard = "" }
+                                        }
+                                    }, shape = RoundedCornerShape(11.dp), color = colorValues[color]!!,
+                                        border = BorderStroke(2.dp, Color.White.copy(alpha = .8f))) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text(color, color = if (color == "زرد") Color(0xFF292929) else Color.White,
+                                                fontSize = 11.sp, fontWeight = FontWeight.Black)
+                                        }
                                     }
                                 }
                             }
+                            TextButton(onClick = { pendingWildCard = "" }) { Text("انصراف از انتخاب رنگ") }
                         }
                         Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(onClick = {
