@@ -29,9 +29,9 @@ import kotlinx.coroutines.delay
 import org.json.JSONObject
 
 private val OnlineGold = Color(0xFFFFC400)
-private val OnlinePanel = Color(0xFF21140B)
-private val OnlineCream = Color(0xFFFFF3D8)
-private val OnlineMuted = Color(0xFFBDA987)
+private val OnlinePanel = Color(0xFF1B1F27)
+private val OnlineCream = Color(0xFFF3F4F6)
+private val OnlineMuted = Color(0xFF9AA3B2)
 
 @Composable
 private fun ProfileFrameAvatar(frameId: String, avatar: String, modifier: Modifier = Modifier) {
@@ -48,7 +48,7 @@ private fun ProfileFrameAvatar(frameId: String, avatar: String, modifier: Modifi
             .shadow(if (neon) 15.dp else 7.dp, shape)
             .background(Brush.linearGradient(colors), shape)
             .padding(if (neon || gold) 3.dp else 2.dp)
-            .background(Color(0xFF21140B), RoundedCornerShape(20.dp))
+            .background(Color(0xFF1B1F27), RoundedCornerShape(20.dp))
             .border(1.dp, if (neon) Color(0xFFB7F7FF) else if (gold) Color(0xFFFFE8A3) else OnlineGold.copy(alpha = .35f), RoundedCornerShape(19.dp))
             .padding(5.dp),
         contentAlignment = Alignment.Center
@@ -287,7 +287,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 Text("قاب پروفایل، نشان بازیکن و آیتم‌های تزئینی را با سکه بخر.", color=mutedColor, fontSize=11.sp)
                 Text("موجودی: ${profile?.optInt("coins") ?: 0} سکه", color=OnlineGold, fontWeight=FontWeight.Bold, modifier=Modifier.fillMaxWidth().padding(top=6.dp))
                 Spacer(Modifier.height(10.dp))
-                Column(Modifier.fillMaxWidth().padding(bottom=7.dp).background(Color(0xFF17131A),RoundedCornerShape(16.dp)).border(1.dp,OnlineGold.copy(alpha=.25f),RoundedCornerShape(16.dp)).padding(12.dp)) {
+                Column(Modifier.fillMaxWidth().padding(bottom=7.dp).background(Color(0xFF20242D),RoundedCornerShape(16.dp)).border(1.dp,OnlineGold.copy(alpha=.25f),RoundedCornerShape(16.dp)).padding(12.dp)) {
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         ProfileFrameAvatar("",selectedAvatar,Modifier.size(58.dp))
                         Column(Modifier.weight(1f).padding(start=11.dp)) {
