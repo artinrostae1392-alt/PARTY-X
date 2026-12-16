@@ -248,35 +248,68 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                 }
                 }
                 if (page == "خانه") {
-                    PartyXReferenceHome(
-                        username = PartyXApi.username(context),
-                        profile = playerProfile,
-                        onSelectGame = { selected -> activeGame = selected; page = "بازی عمومی" },
-                        onOpenPage = { target -> page = target }
-                    )
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        PartyXReferenceHome(
+                            username = PartyXApi.username(context),
+                            profile = playerProfile,
+                            onSelectGame = { selected -> activeGame = selected; page = "بازی عمومی" },
+                            onOpenPage = { target -> page = target }
+                        )
+                    }
                 } else if (page == "اتاق بازی") {
-                    PartyXGameSessionPage(game = matchedGameName, matchId = matchedGameId, onBack = { page = "خانه" })
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        PartyXGameSessionPage(game = matchedGameName, matchId = matchedGameId, onBack = { page = "خانه" })
+                    }
                 } else if (page == "آپدیت") {
-                    UpdatePage(onBack = { page = "تنظیمات" })
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        UpdatePage(onBack = { page = "تنظیمات" })
+                    }
                 } else {
                     Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 12.dp)) {
                         PartyXOnlinePage(page, context, activeGame, onLogout = { authenticated = false }, onProfileUpdated = { playerProfile = it }, lightTheme = lightTheme, onThemeChanged = onThemeChanged, musicEnabled = musicEnabled, onMusicChanged = onMusicChanged, musicVolume = musicVolume, onMusicVolumeChanged = onMusicVolumeChanged, onOpenUpdates = { page = "آپدیت" }, onGameMatched = { matchedGame, matchId -> if (matchedGame.isBlank()) { page = "خانه" } else { matchedGameName = matchedGame; matchedGameId = matchId; activeGame = matchedGame; page = "اتاق بازی" } }, onOpenGuide = { guideGame -> if (guideGame.isBlank()) page = "خانه" else { activeGame = guideGame; page = "راهنمای بازی" } })
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(vertical = 7.dp).background(cardBg.copy(alpha = .98f), RoundedCornerShape(18.dp)).border(1.dp, if (lightTheme) Color(0xFFE7DFD0) else Color(0xFF303846), RoundedCornerShape(18.dp)).padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceAround) {
-                    listOf("خانه", "پیام‌ها", "فروشگاه", "رتبه‌بندی", "حساب کاربری").forEach { item ->
-                        val targetPage = when (item) {
-                            "حساب کاربری" -> "پروفایل"
-                            "پیام‌ها" -> "چت"
-                            else -> item
-                        }
-                        val selected = page == targetPage
-                        val tint = if (selected) Gold else secondaryText
-                        Column(Modifier.clickable { page = targetPage }.padding(horizontal = 6.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Surface(color = if (selected) Gold.copy(alpha = .15f) else Color.Transparent, shape = RoundedCornerShape(10.dp)) {
-                                Box(Modifier.padding(horizontal = 9.dp, vertical = 4.dp)) { NavSymbol(targetPage, tint) }
+                Surface(
+                    modifier = Modifier.fillMaxWidth().padding(top = 7.dp, bottom = 7.dp),
+                    color = if (lightTheme) Color.White else Color(0xFF17191E),
+                    shape = RoundedCornerShape(18.dp),
+                    border = BorderStroke(1.dp, if (lightTheme) Color(0xFFD8D8D8) else Color(0xFF3A3D45)),
+                    shadowElevation = 10.dp
+                ) {
+                    Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 3.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                        listOf("خانه", "پیام‌ها", "فروشگاه", "رتبه‌بندی", "حساب کاربری").forEach { item ->
+                            val targetPage = when (item) {
+                                "حساب کاربری" -> "پروفایل"
+                                "پیام‌ها" -> "چت"
+                                else -> item
                             }
-                            Text(item, color = tint, fontSize = 8.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal, maxLines = 1)
+                            val selected = page == targetPage || (page == "اتاق بازی" && targetPage == "خانه")
+                            val activeColor = if (lightTheme) Color(0xFF9A6500) else Color(0xFFFFD34D)
+                            val idleColor = if (lightTheme) Color(0xFF666A72) else Color(0xFFB7BBC4)
+                            Column(
+                                Modifier.weight(1f).fillMaxHeight().clickable { page = targetPage }.padding(vertical = 3.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    when (targetPage) {
+                                        "خانه" -> Icons.Default.Home
+                                        "چت" -> Icons.Default.ChatBubbleOutline
+                                        "فروشگاه" -> Icons.Default.Storefront
+                                        "رتبه‌بندی" -> Icons.Default.EmojiEvents
+                                        else -> Icons.Default.Person
+                                    },
+                                    contentDescription = item,
+                                    tint = if (selected) activeColor else idleColor,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                                Text(item, color = if (selected) activeColor else idleColor,
+                                    fontSize = 9.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+                                if (selected) Box(Modifier.padding(top = 3.dp).width(17.dp).height(2.dp)
+                                    .background(activeColor, RoundedCornerShape(2.dp)))
+                            }
                         }
                     }
                 }
