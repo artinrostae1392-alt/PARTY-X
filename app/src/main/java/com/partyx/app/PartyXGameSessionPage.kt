@@ -184,6 +184,72 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                 }
                 Text("برای انداختن مهره، یکی از خانه‌های ستون موردنظر را لمس کن.", color = SessionMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 10.dp))
             }
+            "اسم و فامیل" -> {
+                val categories = listOf("اسم" to "name", "فامیل" to "surname", "شهر" to "city", "کشور" to "country", "غذا" to "food", "حیوان" to "animal")
+                var nameAnswer by remember(matchId) { mutableStateOf("") }
+                var surnameAnswer by remember(matchId) { mutableStateOf("") }
+                var cityAnswer by remember(matchId) { mutableStateOf("") }
+                var countryAnswer by remember(matchId) { mutableStateOf("") }
+                var foodAnswer by remember(matchId) { mutableStateOf("") }
+                var animalAnswer by remember(matchId) { mutableStateOf("") }
+                val answers = listOf(nameAnswer, surnameAnswer, cityAnswer, countryAnswer, foodAnswer, animalAnswer)
+                val result = onlineState?.optString("result", "") ?: ""
+                val submissions = onlineState?.optJSONObject("submissions")
+                val scores = onlineState?.optJSONObject("scores")
+                val myName = PartyXApi.username(context)
+                val alreadySubmitted = submissions?.has(myName) == true
+                val letter = onlineState?.optString("letter", "م") ?: "م"
+                Text("حرف این دور: $letter", color = SessionGold, fontSize = 23.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 18.dp))
+                Text("برای هر موضوع یک پاسخ با حرف «$letter» بنویس. وقتی همه ثبت کنند، امتیازها محاسبه می‌شود.", color = SessionMuted, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 8.dp))
+                categories.forEachIndexed { index, item ->
+                    OutlinedTextField(
+                        value = answers[index],
+                        onValueChange = { value ->
+                            when (index) {
+                                0 -> nameAnswer = value.take(30)
+                                1 -> surnameAnswer = value.take(30)
+                                2 -> cityAnswer = value.take(30)
+                                3 -> countryAnswer = value.take(30)
+                                4 -> foodAnswer = value.take(30)
+                                5 -> animalAnswer = value.take(30)
+                            }
+                        },
+                        label = { Text(item.first) },
+                        singleLine = true,
+                        enabled = !alreadySubmitted && result.isEmpty() && !actionBusy,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
+                    )
+                }
+                if (alreadySubmitted) Text("پاسخ تو ثبت شده؛ منتظر بقیه بازیکنان بمان.", color = SessionGold, fontWeight = FontWeight.Bold)
+                Text("ثبت‌شده: ${submissions?.length() ?: 0}/${onlineState?.optJSONArray("players")?.length() ?: 0}", color = SessionMuted, fontSize = 12.sp)
+                if (result == "round_complete") {
+                    Text("دور تمام شد! برنده: ${onlineState?.optString("winner", "نامشخص")}", color = SessionGold, fontWeight = FontWeight.Black)
+                    val scoreKeys = scores?.keys()
+                    if (scoreKeys != null) while (scoreKeys.hasNext()) {
+                        val player = scoreKeys.next()
+                        Text("$player : ${scores.optInt(player)} امتیاز", color = SessionCream, fontSize = 12.sp)
+                    }
+                }
+                if (connectionError.isNotBlank()) Text(connectionError, color = Color(0xFFFF8A65), fontSize = 11.sp)
+                Button(
+                    onClick = {
+                        val payload = JSONObject()
+                        categories.forEachIndexed { index, item -> payload.put(item.second, answers[index].trim()) }
+                        actionBusy = true
+                        scope.launch {
+                            try {
+                                PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", JSONObject().put("type", "submit_round").put("answers", payload)))
+                                onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
+                                connectionError = ""
+                            } catch (_: Exception) {
+                                connectionError = "ثبت پاسخ انجام نشد؛ اتصال یا وضعیت مسابقه را بررسی کن."
+                            } finally { actionBusy = false }
+                        }
+                    },
+                    enabled = !alreadySubmitted && result.isEmpty() && !actionBusy && answers.any { it.isNotBlank() },
+                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
+                ) { Text(if (actionBusy) "در حال ثبت..." else "ثبت نهایی پاسخ‌ها") }
+            }
             "دار کلمات" -> {
                 var guessLetter by remember(matchId) { mutableStateOf("") }
                 val masked = onlineState?.optString("masked", "□□□□□") ?: "□□□□□"
