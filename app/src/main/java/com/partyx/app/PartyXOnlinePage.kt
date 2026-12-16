@@ -29,7 +29,7 @@ private val OnlineCream = Color(0xFFFFF3D8)
 private val OnlineMuted = Color(0xFFBDA987)
 
 @Composable
-fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}, onProfileUpdated: (JSONObject) -> Unit = {}, lightTheme: Boolean = false, onThemeChanged: (Boolean) -> Unit = {}, musicEnabled: Boolean = true, onMusicChanged: (Boolean) -> Unit = {}) {
+fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}, onProfileUpdated: (JSONObject) -> Unit = {}, lightTheme: Boolean = false, onThemeChanged: (Boolean) -> Unit = {}, musicEnabled: Boolean = true, onMusicChanged: (Boolean) -> Unit = {}, musicVolume: Float = 0.28f, onMusicVolumeChanged: (Float) -> Unit = {}) {
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
     val username = PartyXApi.username(context)
@@ -435,6 +435,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     }
                     Switch(checked = musicEnabled, onCheckedChange = onMusicChanged)
                 }
+                Text("بلندی موسیقی: ${(musicVolume * 100).toInt()}٪", color = mutedColor, fontSize = 10.sp)
+                Slider(value = musicVolume, onValueChange = onMusicVolumeChanged, enabled = musicEnabled, valueRange = 0f..1f)
                 Divider(Modifier.padding(vertical = 12.dp), color = mutedColor.copy(alpha=.35f))
                 Text("امنیت حساب", color=OnlineGold, fontWeight=FontWeight.Bold)
                 Text("کد بازیابی اختصاصی", color=textColor, fontSize=12.sp, modifier=Modifier.padding(top=8.dp))
