@@ -31,9 +31,9 @@ import kotlinx.coroutines.delay
 import org.json.JSONObject
 
 private val OnlineGold = Color(0xFFFFC400)
-private val OnlinePanel = Color(0xFF1B1F27)
-private val OnlineCream = Color(0xFFF3F4F6)
-private val OnlineMuted = Color(0xFF9AA3B2)
+private val OnlinePanel = Color(0xFF111318)
+private val OnlineCream = Color(0xFFF5F2EA)
+private val OnlineMuted = Color(0xFF92949B)
 
 @Composable
 private fun ProfileFrameAvatar(frameId: String, avatar: String, modifier: Modifier = Modifier) {
@@ -207,23 +207,23 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         Modifier.fillMaxWidth().padding(horizontal = 3.dp, vertical = 7.dp)
             .background(
                 if (lightTheme) Brush.verticalGradient(listOf(Color(0xFFFFFCF5), Color(0xFFF0ECE3)))
-                else Brush.verticalGradient(listOf(Color(0xFF1C222C), Color(0xFF11161E), Color(0xFF0D1117))),
-                RoundedCornerShape(27.dp)
+                else Brush.verticalGradient(listOf(Color(0xFF15171C), Color(0xFF0C0D10), Color(0xFF08090C))),
+                RoundedCornerShape(22.dp)
             )
-            .border(BorderStroke(1.dp, OnlineGold.copy(alpha = if (lightTheme) .30f else .22f)), RoundedCornerShape(27.dp))
-            .padding(15.dp),
+            .border(BorderStroke(1.dp, OnlineGold.copy(alpha = if (lightTheme) .30f else .28f)), RoundedCornerShape(22.dp))
+            .padding(13.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Surface(
-            color = if (lightTheme) Color.White else Color(0xFF202733),
-            shape = RoundedCornerShape(19.dp),
-            border = BorderStroke(1.dp, OnlineGold.copy(alpha = .42f)),
+            color = if (lightTheme) Color.White else Color(0xFF111318),
+            shape = RoundedCornerShape(15.dp),
+            border = BorderStroke(1.dp, OnlineGold.copy(alpha = .48f)),
             shadowElevation = 4.dp,
             modifier = Modifier.fillMaxWidth().padding(bottom = 15.dp)
         ) {
             Row(Modifier.background(Brush.horizontalGradient(
                 if (lightTheme) listOf(Color(0xFFFFF1D0), Color.White)
-                else listOf(Color(0xFF332819), Color(0xFF202733), Color(0xFF202733))
+                else listOf(Color(0xFF302213), Color(0xFF17191E), Color(0xFF111318))
             )).padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                 Surface(color = OnlineGold.copy(alpha = .18f), shape = RoundedCornerShape(13.dp)) {
                     Icon(
@@ -243,7 +243,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
                 Column(Modifier.weight(1f).padding(start = 11.dp)) {
                     Text(page, color = if (lightTheme) Color(0xFF20232A) else OnlineCream, fontSize = 17.sp, fontWeight = FontWeight.Black)
-                    Text("مرکز ${page} در PARTY X", color = if (lightTheme) Color(0xFF687181) else OnlineMuted, fontSize = 10.sp)
+                    Text("مرکز ${page} در PARTY X", color = if (lightTheme) Color(0xFF687181) else Color(0xFF92949B), fontSize = 10.sp)
                 }
                 if (busy) CircularProgressIndicator(modifier = Modifier.size(22.dp), color = OnlineGold, strokeWidth = 2.dp)
                 else Icon(Icons.Default.AutoAwesome, null, tint = OnlineGold.copy(alpha = .8f), modifier = Modifier.size(21.dp))
