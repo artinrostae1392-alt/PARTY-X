@@ -268,9 +268,17 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                 }
                 Row(Modifier.fillMaxWidth().padding(vertical = 7.dp).background(if (lightTheme) Color(0xF5FFFFFF) else Color(0xE8170E08), RoundedCornerShape(17.dp)).padding(vertical = 7.dp), horizontalArrangement = Arrangement.SpaceAround) {
                     listOf("خانه", "پروفایل", "چت", "رتبه‌بندی", "فروشگاه", "تنظیمات").forEach { item ->
-                        Column(Modifier.clickable { page = item }, horizontalAlignment = Alignment.CenterHorizontally) {
-                            NavSymbol(item, if(page==item) Gold else if (lightTheme) Color(0xFF766B5B) else Muted)
-                            Text(item, color = if(page==item) Gold else if (lightTheme) Color(0xFF443B30) else Cream, fontSize = 10.sp, fontWeight = if(page==item) FontWeight.Bold else FontWeight.Normal)
+                        Surface(
+                            color = if (page == item) Gold.copy(alpha = if (lightTheme) .20f else .14f) else Color.Transparent,
+                            shape = RoundedCornerShape(13.dp)
+                        ) {
+                            Column(
+                                Modifier.clickable { page = item }.padding(horizontal = 8.dp, vertical = 6.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                NavSymbol(item, if(page==item) Gold else if (lightTheme) Color(0xFF766B5B) else Muted)
+                                Text(item, color = if(page==item) Gold else if (lightTheme) Color(0xFF443B30) else Cream, fontSize = 10.sp, fontWeight = if(page==item) FontWeight.Bold else FontWeight.Normal)
+                            }
                         }
                     }
                 }
