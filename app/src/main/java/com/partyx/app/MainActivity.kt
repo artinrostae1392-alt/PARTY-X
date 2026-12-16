@@ -106,6 +106,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
     var playerProfile by remember { mutableStateOf<JSONObject?>(null) }
     var mandatoryUpdate by remember { mutableStateOf(false) }
     var mandatoryManifest by remember { mutableStateOf<JSONObject?>(null) }
+    var optionalUpdateManifest by remember { mutableStateOf<JSONObject?>(null) }
     var maintenanceMode by remember { mutableStateOf(false) }
     var serverUnavailable by remember { mutableStateOf("") }
     var serverCheckComplete by remember { mutableStateOf(false) }
@@ -122,9 +123,13 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                 }
             } catch (_: Exception) { null }
         }
-        if(manifest != null && manifest.optBoolean("forceUpdate", false) && manifest.optInt("versionCode", 0) > BuildConfig.VERSION_CODE) {
-            mandatoryManifest = manifest
-            mandatoryUpdate = true
+        if(manifest != null && manifest.optInt("versionCode", 0) > BuildConfig.VERSION_CODE) {
+            if (manifest.optBoolean("forceUpdate", false)) {
+                mandatoryManifest = manifest
+                mandatoryUpdate = true
+            } else {
+                optionalUpdateManifest = manifest
+            }
         }
         val serverConfig = withContext(Dispatchers.IO) {
             try {
@@ -162,6 +167,10 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
     }
     if(mandatoryUpdate) {
         UpdatePage(onBack = {}, mandatory = true, initialInfo = mandatoryManifest)
+        return
+    }
+    if(optionalUpdateManifest != null) {
+        UpdatePage(onBack = { optionalUpdateManifest = null }, mandatory = false, initialInfo = optionalUpdateManifest)
         return
     }
     if(maintenanceMode) {
