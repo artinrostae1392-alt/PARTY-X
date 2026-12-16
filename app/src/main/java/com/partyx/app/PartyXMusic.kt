@@ -83,7 +83,7 @@ class PartyXMusic {
 
     @Synchronized fun stop() {
         running.set(false)
-        try { track?.pause() } catch (_: Exception) {}
+        try { track?.stop() } catch (_: Exception) {}
     }
 
     @Synchronized fun release() {
