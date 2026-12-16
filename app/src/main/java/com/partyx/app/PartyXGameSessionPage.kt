@@ -665,6 +665,6 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                 }
             }
         }
-        OutlinedButton(onClick = onBack, Modifier.fillMaxWidth().padding(top = 14.dp)) { Text("بازگشت به بازی‌ها") }
+
     }
 }
