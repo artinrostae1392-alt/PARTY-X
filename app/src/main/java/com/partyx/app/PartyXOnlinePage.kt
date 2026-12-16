@@ -367,7 +367,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 if (selectedGroupCode.isNotBlank()) {
                     TextButton(onClick={selectedGroupCode="";groupMessages=emptyList()}) { Text("بازگشت به فهرست گفت‌وگوها") }
                     Text("کد گروه: $selectedGroupCode",color=OnlineGold,fontSize=11.sp)
-                    if(groups.firstOrNull { it.optString("code")==selectedGroupCode }?.optString("owner").equals(username,true)) {
+                    if(groups.firstOrNull { it.optString("code")==selectedGroupCode }?.optString("owner") == username) {
                         Row(Modifier.fillMaxWidth().padding(top=8.dp),verticalAlignment=Alignment.CenterVertically) {
                             Text("درخواست‌های عضویت",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
                             TextButton(onClick={
