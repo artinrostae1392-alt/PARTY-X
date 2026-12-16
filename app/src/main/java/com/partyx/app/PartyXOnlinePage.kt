@@ -266,14 +266,29 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         }
         when (page) {
             "رتبه‌بندی" -> {
-                Surface(color=panelColor,shape=RoundedCornerShape(20.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.38f)),modifier=Modifier.fillMaxWidth()) {
-                    Row(Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF1D2D45),Color(0xFF142238),Color(0xFF1B2940)))).padding(15.dp),verticalAlignment=Alignment.CenterVertically) {
-                        Surface(color=OnlineGold.copy(alpha=.18f),shape=RoundedCornerShape(15.dp)) { Icon(Icons.Default.EmojiEvents,null,tint=OnlineGold,modifier=Modifier.padding(12.dp).size(30.dp)) }
-                        Column(Modifier.weight(1f).padding(start=12.dp)) {
-                            Text("تالار قهرمانان",color=OnlineGold,fontSize=19.sp,fontWeight=FontWeight.Black)
-                            Text("رتبه‌بندی بر اساس جام و سپس تعداد برد",color=OnlineCream,fontSize=10.sp)
+                Surface(
+                    color=panelColor,
+                    shape=RoundedCornerShape(22.dp),
+                    border=BorderStroke(1.dp,Color(0xFF58D9FF).copy(alpha=.42f)),
+                    shadowElevation=8.dp,
+                    modifier=Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        Modifier.background(Brush.linearGradient(listOf(Color(0xFF173B5A),Color(0xFF17243B),Color(0xFF282044))))
+                            .padding(horizontal=15.dp,vertical=17.dp),
+                        verticalAlignment=Alignment.CenterVertically
+                    ) {
+                        Surface(color=Color(0xFF58D9FF).copy(alpha=.16f),shape=RoundedCornerShape(16.dp)) {
+                            Icon(Icons.Default.EmojiEvents,null,tint=Color(0xFF58D9FF),modifier=Modifier.padding(13.dp).size(31.dp))
                         }
-                        Text("${rows.size} نفر",color=OnlineGold,fontWeight=FontWeight.Bold,fontSize=11.sp)
+                        Column(Modifier.weight(1f).padding(start=12.dp)) {
+                            Text("تالار قهرمانان",color=Color(0xFFEAF4FF),fontSize=19.sp,fontWeight=FontWeight.Black)
+                            Text("رقابت بازیکنان بر پایه جام و برد",color=Color(0xFFB5C9DD),fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
+                        }
+                        Column(horizontalAlignment=Alignment.End) {
+                            Text(rows.size.toString(),color=Color(0xFF58D9FF),fontWeight=FontWeight.Black,fontSize=19.sp)
+                            Text("بازیکن",color=Color(0xFFB5C9DD),fontSize=9.sp)
+                        }
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -282,7 +297,13 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     items(rows) { item ->
                         val rank=item.optInt("rank")
                         val rankColor=when(rank) { 1 -> Color(0xFFFFD54F); 2 -> Color(0xFFCFD8DC); 3 -> Color(0xFFCE8B55); else -> OnlineGold.copy(alpha=.75f) }
-                        Surface(color=if(rank==1) Color(0xFF1D2D45) else panelColor,shape=RoundedCornerShape(16.dp),border=BorderStroke(if(rank<=3) 1.5.dp else 1.dp,rankColor.copy(alpha=if(rank<=3) .85f else .24f)),shadowElevation=if(rank==1) 9.dp else 4.dp,modifier=Modifier.fillMaxWidth()) {
+                        Surface(
+                            color=if(rank==1) Color(0xFF1A3550) else panelColor,
+                            shape=RoundedCornerShape(17.dp),
+                            border=BorderStroke(if(rank<=3) 1.5.dp else 1.dp,rankColor.copy(alpha=if(rank<=3) .82f else .24f)),
+                            shadowElevation=if(rank==1) 8.dp else 3.dp,
+                            modifier=Modifier.fillMaxWidth()
+                        ) {
                             Row(Modifier.padding(horizontal=12.dp,vertical=11.dp),verticalAlignment=Alignment.CenterVertically) {
                                 Surface(color=rankColor.copy(alpha=.16f),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,rankColor.copy(alpha=.45f))) {
                                     Column(Modifier.width(42.dp).padding(vertical=7.dp),horizontalAlignment=Alignment.CenterHorizontally) {
