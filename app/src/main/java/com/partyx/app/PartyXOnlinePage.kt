@@ -93,6 +93,13 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     "clan_full" -> "ظرفیت کلن تکمیل شده است."
                     "not_clan_member" -> "عضو این کلن نیستی."
                     "user_not_found" -> "این نام کاربری پیدا نشد."
+                    "username_taken" -> "این نام کاربری قبلاً انتخاب شده است."
+                    "username_invalid" -> "نام کاربری باید ۳ تا ۲۰ نویسه و فقط شامل حروف انگلیسی، عدد یا _ باشد."
+                    "display_name_invalid" -> "نام نمایشی باید حداقل ۲ نویسه داشته باشد."
+                    "group_not_found" -> "گروهی با این کد پیدا نشد."
+                    "group_name_invalid" -> "نام گروه باید حداقل ۳ نویسه داشته باشد."
+                    "not_group_member" -> "برای دیدن پیام‌ها باید عضو گروه باشی."
+                    "not_group_owner" -> "فقط سازنده گروه می‌تواند درخواست‌ها را مدیریت کند."
                     "message_empty" -> "متن پیام خالی است."
                     "cannot_message_self" -> "نمی‌توانی به خودت پیام بدهی."
                     "not_enough_coins" -> "سکه کافی برای خرید این آیتم نداری."
@@ -461,10 +468,12 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 }
                             }
                         } else {
-                            selectedChatUser=query.removePrefix("@")
-                            runRequest("/api/chat/messages", JSONObject().put("username", selectedChatUser)) { fresh ->
-                                val arr = fresh.optJSONArray("messages")
-                                directMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                            runRequest("/api/users/search",JSONObject().put("username",query)) { userResult ->
+                                selectedChatUser=userResult.optString("username")
+                                runRequest("/api/chat/messages", JSONObject().put("username", selectedChatUser)) { fresh ->
+                                    val arr = fresh.optJSONArray("messages")
+                                    directMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                                }
                             }
                         }
                     }, enabled = !busy && chatTarget.trim().isNotBlank(), modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) { Text("جست‌وجو و باز کردن") }
