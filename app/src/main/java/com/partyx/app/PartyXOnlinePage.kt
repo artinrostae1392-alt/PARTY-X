@@ -406,7 +406,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             "بازی عمومی" -> {
                 val requiredPlayers = when(game) {
                     "دوز","چهار در یک خط" -> 2
-                    "منچ" -> 4
+                    "منچ" -> 2
                     "مافیا","اونو" -> 10
                     "دار کلمات","اسم و فامیل","نقاشی و حدس" -> 8
                     else -> 2
