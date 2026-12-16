@@ -29,7 +29,7 @@ private val OnlineCream = Color(0xFFFFF3D8)
 private val OnlineMuted = Color(0xFFBDA987)
 
 @Composable
-fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}) {
+fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}, onProfileUpdated: (JSONObject) -> Unit = {}) {
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
     val username = PartyXApi.username(context)
@@ -180,6 +180,13 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 OutlinedTextField(value=code,onValueChange={code=it},label={Text("کد جایزه")},singleLine=true,modifier=Modifier.fillMaxWidth())
                 Button(onClick={
                     runRequest("/api/redeem", JSONObject().put("code", code)) { result ->
+                        val updatedProfile = result.optJSONObject("profile")
+                        if (updatedProfile != null) {
+                            profile = updatedProfile
+                            onProfileUpdated(updatedProfile)
+                        } else {
+                            runRequest("/api/profile") { fresh -> profile = fresh; onProfileUpdated(fresh) }
+                        }
                         response = "${result.optInt("coinsAwarded")} سکه به حسابت اضافه شد."
                         code = ""
                     }
