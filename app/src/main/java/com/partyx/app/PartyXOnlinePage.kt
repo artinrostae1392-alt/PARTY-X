@@ -133,6 +133,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     "message_empty" -> "متن پیام خالی است."
                     "cannot_message_self" -> "نمی‌توانی به خودت پیام بدهی."
                     "not_enough_coins" -> "سکه کافی برای خرید این آیتم نداری."
+                    "not_enough_gems" -> "جم کافی برای خرید این آیتم نداری."
+                    "invalid_gem_amount" -> "مقدار تبدیل جم معتبر نیست."
                     "already_owned" -> "این آیتم را قبلاً خریده‌ای."
                     "shop_item_not_found" -> "این آیتم در فروشگاه موجود نیست."
                     "item_not_owned" -> "این آیتم در حساب تو نیست."
@@ -283,59 +285,89 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
             }
             "فروشگاه" -> {
-                Text("فروشگاه PARTY X", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black)
-                Text("قاب پروفایل، نشان بازیکن و آیتم‌های تزئینی را با سکه بخر.", color=mutedColor, fontSize=11.sp)
-                Text("موجودی: ${profile?.optInt("coins") ?: 0} سکه", color=OnlineGold, fontWeight=FontWeight.Bold, modifier=Modifier.fillMaxWidth().padding(top=6.dp))
-                Spacer(Modifier.height(10.dp))
-                Column(Modifier.fillMaxWidth().padding(bottom=7.dp).background(Color(0xFF20242D),RoundedCornerShape(16.dp)).border(1.dp,OnlineGold.copy(alpha=.25f),RoundedCornerShape(16.dp)).padding(12.dp)) {
-                    Row(verticalAlignment=Alignment.CenterVertically) {
-                        ProfileFrameAvatar("",selectedAvatar,Modifier.size(58.dp))
-                        Column(Modifier.weight(1f).padding(start=11.dp)) {
-                            Text("قاب اولیه",color=textColor,fontWeight=FontWeight.Bold,fontSize=12.sp)
-                            Text("ظاهر ساده و پیش‌فرض پروفایل، بدون قاب تزئینی",color=mutedColor,fontSize=9.sp)
+                val coinsNow = profile?.optInt("coins") ?: 0
+                val gemsNow = profile?.optInt("gems") ?: 0
+                var shopCategory by remember { mutableStateOf("همه") }
+                val categories = listOf("همه", "ایموجی", "قاب", "نشان", "چت", "ویژه")
+                Text("بازار PARTY X", color=OnlineGold, fontSize=24.sp, fontWeight=FontWeight.Black)
+                Text("ظاهر بازیت رو خاص کن؛ از پک ایموجی تا قاب‌های افسانه‌ای.", color=mutedColor, fontSize=11.sp)
+                Row(Modifier.fillMaxWidth().padding(top=12.dp), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Surface(Modifier.weight(1f), color=Color(0xFF28231A), shape=RoundedCornerShape(15.dp), border=BorderStroke(1.dp,OnlineGold.copy(alpha=.45f))) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text("سکه", color=mutedColor, fontSize=10.sp)
+                            Text("🪙 $coinsNow", color=OnlineGold, fontWeight=FontWeight.Black, fontSize=19.sp)
                         }
-                        Text("پیش‌نمایش",color=mutedColor,fontSize=9.sp)
+                    }
+                    Surface(Modifier.weight(1f), color=Color(0xFF222033), shape=RoundedCornerShape(15.dp), border=BorderStroke(1.dp,Color(0xFF9B83FF).copy(alpha=.6f))) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text("جم", color=mutedColor, fontSize=10.sp)
+                            Text("💎 $gemsNow", color=Color(0xFFB8A4FF), fontWeight=FontWeight.Black, fontSize=19.sp)
+                        }
                     }
                 }
-                shop.forEach { item ->
-                    val inventory = profile?.optJSONArray("inventory")
-                    val owned = inventory?.let { a -> (0 until a.length()).any { a.optString(it) == item.optString("id") } } ?: false
-                    Column(Modifier.fillMaxWidth().padding(vertical=5.dp).shadow(8.dp, RoundedCornerShape(17.dp)).background(panelColor, RoundedCornerShape(17.dp)).border(1.dp, OnlineGold.copy(alpha=.28f), RoundedCornerShape(17.dp)).padding(11.dp)) {
+                Column(Modifier.fillMaxWidth().padding(top=10.dp).background(Color(0xFF211D2D),RoundedCornerShape(18.dp)).border(1.dp,Color(0xFF9B83FF).copy(alpha=.42f),RoundedCornerShape(18.dp)).padding(12.dp)) {
+                    Text("تبدیل جم به سکه", color=Color(0xFFC9B9FF), fontWeight=FontWeight.Black, fontSize=15.sp)
+                    Text("۱ جم = ۱۰۰ سکه  •  ۵ جم = ۶۰۰ سکه  •  ۱۰ جم = ۱۳۰۰ سکه", color=mutedColor, fontSize=10.sp, modifier=Modifier.padding(top=4.dp))
+                    Row(Modifier.fillMaxWidth().padding(top=8.dp), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                        listOf(1,5,10).forEach { amount ->
+                            OutlinedButton(onClick={
+                                runRequest("/api/economy/exchange",JSONObject().put("gems",amount)) { result ->
+                                    profile=result.optJSONObject("profile") ?: profile
+                                    profile?.let(onProfileUpdated)
+                                    response="${result.optInt("coinsAwarded")} سکه دریافت کردی."
+                                }
+                            }, enabled=!busy && gemsNow>=amount, modifier=Modifier.weight(1f), contentPadding=PaddingValues(horizontal=4.dp,vertical=5.dp)) { Text("$amount جم",fontSize=10.sp) }
+                        }
+                    }
+                }
+                Text("ویترین آیتم‌ها", color=textColor, fontWeight=FontWeight.Black, fontSize=17.sp, modifier=Modifier.fillMaxWidth().padding(top=16.dp,bottom=8.dp))
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                    categories.forEach { category ->
+                        FilterChip(selected=shopCategory==category,onClick={shopCategory=category},label={Text(category,fontSize=10.sp)},colors=FilterChipDefaults.filterChipColors(selectedContainerColor=OnlineGold,selectedLabelColor=Color.Black))
+                    }
+                }
+                val visibleItems = shop.filter { shopCategory=="همه" || it.optString("category")==shopCategory }
+                visibleItems.forEach { item ->
+                    val id=item.optString("id")
+                    val inventory=profile?.optJSONArray("inventory")
+                    val owned=inventory?.let { a -> (0 until a.length()).any { a.optString(it)==id } } ?: false
+                    val gemPrice=item.optInt("gemPrice")
+                    val price=item.optInt("price")
+                    val preview=item.optString("preview","✨")
+                    Column(Modifier.fillMaxWidth().padding(vertical=5.dp).shadow(8.dp,RoundedCornerShape(18.dp)).background(panelColor,RoundedCornerShape(18.dp)).border(1.dp,if(gemPrice>0) Color(0xFF9B83FF).copy(alpha=.45f) else OnlineGold.copy(alpha=.28f),RoundedCornerShape(18.dp)).padding(12.dp)) {
                         Row(verticalAlignment=Alignment.CenterVertically) {
-                            Icon(if(item.optString("type")=="profile_frame") Icons.Default.CropSquare else if(item.optString("type")=="profile_badge") Icons.Default.Verified else Icons.Default.AutoAwesome, null, tint=OnlineGold, modifier=Modifier.size(27.dp))
-                            Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
-                                Text(item.optString("name"), color=textColor, fontWeight=FontWeight.Bold)
-                                Text(if(item.optString("type")=="profile_frame") "قاب نمایشی پروفایل" else if(item.optString("type")=="profile_badge") "نشان اختصاصی پروفایل" else "آیتم تزئینی", color=mutedColor, fontSize=10.sp)
+                            Surface(color=if(gemPrice>0) Color(0xFF322A4B) else Color(0xFF3A3020),shape=RoundedCornerShape(15.dp)) {
+                                Text(preview,fontSize=29.sp,modifier=Modifier.padding(10.dp))
                             }
-                            Column(horizontalAlignment=Alignment.End) {
-                                Text("${item.optInt("price")} سکه", color=OnlineGold, fontWeight=FontWeight.Bold, fontSize=11.sp)
-                                OutlinedButton(onClick={
-                                    runRequest("/api/shop/buy", JSONObject().put("itemId",item.optString("id"))) { result ->
-                                        profile = result.optJSONObject("profile") ?: profile
-                                        profile?.let(onProfileUpdated)
-                                        response = "خرید ${item.optString("name")} انجام شد."
-                                    }
-                                }, enabled=!busy && !owned, contentPadding=PaddingValues(horizontal=10.dp,vertical=2.dp)) { Text(if(owned) "خریداری‌شده" else "خرید", fontSize=10.sp) }
+                            Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
+                                Text(item.optString("name"),color=textColor,fontWeight=FontWeight.Black,fontSize=12.sp)
+                                Text(item.optString("category","آیتم تزئینی"),color=mutedColor,fontSize=10.sp)
+                                Text(if(gemPrice>0) "💎 $gemPrice جم" else "🪙 $price سکه",color=if(gemPrice>0) Color(0xFFB8A4FF) else OnlineGold,fontWeight=FontWeight.Bold,fontSize=11.sp,modifier=Modifier.padding(top=3.dp))
+                            }
+                            OutlinedButton(onClick={
+                                runRequest("/api/shop/buy",JSONObject().put("itemId",id)) { result ->
+                                    profile=result.optJSONObject("profile") ?: profile
+                                    profile?.let(onProfileUpdated)
+                                    response="خرید ${item.optString("name")} انجام شد."
+                                }
+                            },enabled=!busy && !owned && (if(gemPrice>0) gemsNow>=gemPrice else coinsNow>=price),contentPadding=PaddingValues(horizontal=10.dp,vertical=3.dp)) {
+                                Text(if(owned) "دارد" else "خرید",fontSize=10.sp)
                             }
                         }
                         if(item.optString("type")=="profile_frame") {
-                            Row(Modifier.fillMaxWidth().padding(top=10.dp).background(Color(0xFF17131A),RoundedCornerShape(13.dp)).padding(10.dp),verticalAlignment=Alignment.CenterVertically) {
-                                ProfileFrameAvatar(item.optString("id"), selectedAvatar, Modifier.size(58.dp))
-                                Column(Modifier.weight(1f).padding(start=11.dp)) {
-                                    Text("پیش‌نمایش قاب",color=OnlineGold,fontWeight=FontWeight.Bold,fontSize=11.sp)
-                                    Text("این ظاهر پس از فعال‌سازی روی آواتار پروفایلت نمایش داده می‌شود.",color=mutedColor,fontSize=9.sp)
-                                }
-                                Text("نمونه",color=mutedColor,fontSize=9.sp)
+                            Row(Modifier.fillMaxWidth().padding(top=9.dp).background(Color(0xFF17131A),RoundedCornerShape(13.dp)).padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
+                                ProfileFrameAvatar(id,selectedAvatar,Modifier.size(52.dp))
+                                Text("پیش‌نمایش قاب روی پروفایل",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(start=10.dp))
                             }
                         }
                     }
                 }
-                Divider(Modifier.padding(vertical=14.dp), color=mutedColor.copy(alpha=.35f))
+                Divider(Modifier.padding(vertical=14.dp),color=mutedColor.copy(alpha=.35f))
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Icon(Icons.Default.CardGiftcard,null,tint=OnlineGold,modifier=Modifier.size(22.dp))
                     Text("کد جایزه",color=OnlineGold,fontSize=18.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(start=7.dp))
                 }
-                Text("کد دریافت‌شده را اینجا وارد کن تا سکه‌ها به حسابت اضافه شوند.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=4.dp))
+                Text("کد جایزه را وارد کن تا پاداش به حسابت اضافه شود.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=4.dp))
                 OutlinedTextField(value=code,onValueChange={code=it.uppercase().take(24)},label={Text("کد جایزه")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=7.dp))
                 Button(onClick={
                     runRequest("/api/redeem",JSONObject().put("code",code)) { result ->
