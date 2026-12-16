@@ -15,6 +15,8 @@ object PartyXApi {
     fun saveLightTheme(context: Context, enabled: Boolean) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("light_theme", enabled).apply() }
     fun isMusicEnabled(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("music_enabled", true)
     fun saveMusicEnabled(context: Context, enabled: Boolean) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("music_enabled", enabled).apply() }
+    fun musicVolume(context: Context): Float = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getFloat("music_volume", 0.28f)
+    fun saveMusicVolume(context: Context, value: Float) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putFloat("music_volume", value.coerceIn(0f, 1f)).apply() }
     fun username(context: Context): String = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("username", "") ?: ""
     fun token(context: Context): String = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("session_token", "") ?: ""
     fun saveSession(context: Context, username: String, token: String) {
