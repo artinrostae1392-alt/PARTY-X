@@ -105,7 +105,9 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
     var mandatoryUpdate by remember { mutableStateOf(false) }
     var mandatoryManifest by remember { mutableStateOf<JSONObject?>(null) }
     var maintenanceMode by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
+    var serverUnavailable by remember { mutableStateOf("") }
+    var retryServerCheck by remember { mutableIntStateOf(0) }
+    LaunchedEffect(retryServerCheck) {
         val manifest = withContext(Dispatchers.IO) {
             try {
                 val base = PartyXApi.server(context).trim().removeSuffix("/")
@@ -131,6 +133,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
             } catch (_: Exception) { null }
         }
         maintenanceMode = serverConfig?.optBoolean("maintenanceMode",false) == true
+        serverUnavailable = if(serverConfig == null) PartyXApi.connectionHint(context) else ""
     }
     LaunchedEffect(authenticated) {
         if (authenticated) {
@@ -158,8 +161,24 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
         }
         return
     }
+    if(serverUnavailable.isNotBlank() && authenticated) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF4A2608), Deep, Color(0xFF080503)))).padding(26.dp),contentAlignment=Alignment.Center) {
+                Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                    Icon(Icons.Default.CloudOff,null,tint=Gold,modifier=Modifier.size(62.dp))
+                    Text("اتصال برقرار نشد",color=Gold,fontSize=24.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(top=16.dp))
+                    Text(serverUnavailable,color=Cream,fontSize=14.sp,textAlign=TextAlign.Center,modifier=Modifier.padding(top=10.dp))
+                    Button(onClick={serverUnavailable="";retryServerCheck++},modifier=Modifier.fillMaxWidth().padding(top=20.dp),colors=ButtonDefaults.buttonColors(containerColor=Gold,contentColor=Color.Black)) {
+                        Icon(Icons.Default.Refresh,null); Spacer(Modifier.width(7.dp)); Text("تلاش دوباره")
+                    }
+                    TextButton(onClick={PartyXApi.clearSession(context);authenticated=false;serverUnavailable=""}) { Text("ورود با حساب دیگر",color=Muted) }
+                }
+            }
+        }
+        return
+    }
     if (!authenticated) {
-        PartyXAuthPage { authenticated = true }
+        PartyXAuthPage(onAuthenticated = { authenticated = true }, connectionMessage = serverUnavailable)
         return
     }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
