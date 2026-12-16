@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -286,86 +287,159 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                 val currentPlayer = players?.optString(currentIndex, "") ?: ""
                 val me = PartyXApi.username(context)
                 val myTurn = currentPlayer == me
+                val drawnBy = onlineState?.optString("drawnBy", "") ?: ""
+                val drawnCard = onlineState?.optString("drawnCard", "") ?: ""
+                val haveDrawn = drawnBy == me && drawnCard.isNotBlank()
                 val topCard = onlineState?.optString("topCard", "") ?: ""
                 val topParts = topCard.split("|", limit = 2)
                 val currentColor = onlineState?.optString("currentColor", "") ?: ""
                 val result = onlineState?.optString("result", "") ?: ""
                 var wildColor by remember(matchId) { mutableStateOf("قرمز") }
                 val colors = listOf("قرمز", "آبی", "سبز", "زرد")
-                val colorValues = mapOf("قرمز" to Color(0xFFE53935), "آبی" to Color(0xFF1E88E5), "سبز" to Color(0xFF43A047), "زرد" to Color(0xFFFDD835), "وحشی" to Color(0xFF7E57C2))
-                Text(if (result == "won") "برنده: ${onlineState?.optString("winner", "")}" else "نوبت: $currentPlayer", color = SessionCream, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 10.dp))
-                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFF21140B)), border = BorderStroke(1.dp, SessionGold.copy(alpha = .5f))) {
-                    Column(Modifier.padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("کارت روی زمین", color = SessionMuted, fontSize = 11.sp)
-                        Text(if (topParts.size > 1) topParts[1] else "—", color = colorValues[topParts.firstOrNull()] ?: SessionCream, fontSize = 28.sp, fontWeight = FontWeight.Black)
-                        Text("رنگ فعال: $currentColor", color = colorValues[currentColor] ?: SessionCream, fontWeight = FontWeight.Bold)
+                val colorValues = mapOf("قرمز" to Color(0xFFE53935), "آبی" to Color(0xFF1E88E5), "سبز" to Color(0xFF43A047), "زرد" to Color(0xFFFDD835), "وحشی" to Color(0xFF7048C8))
+                suspend fun sendUnoAction(payload: JSONObject) {
+                    val response = PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", payload))
+                    if (response.has("error")) {
+                        connectionError = when (response.optString("error")) {
+                            "card_not_playable" -> "این کارت با رنگ یا عدد کارت وسط جور نیست."
+                            "wild_draw_four_not_allowed" -> "کارت +۴ را فقط وقتی کارت هم‌رنگ نداری می‌توانی بازی کنی."
+                            "only_drawn_card_can_be_played" -> "بعد از کشیدن کارت، فقط همان کارت را می‌توانی بازی کنی."
+                            "must_declare_uno" -> "هنگام رسیدن به یک کارت باید اونو اعلام شود."
+                            "already_drew_this_turn" -> "این نوبت قبلاً کارت کشیده‌ای."
+                            "not_your_turn" -> "الان نوبت تو نیست."
+                            else -> "حرکت انجام نشد: ${response.optString("error")}"
+                        }
+                    } else {
+                        onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
+                        connectionError = ""
                     }
                 }
-                Text("تعداد کارت بازیکنان", color = SessionGold, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
-                players?.let { list ->
-                    for (i in 0 until list.length()) {
-                        val playerName = list.optString(i)
-                        Text("$playerName: ${handCounts?.optInt(playerName, 0) ?: 0} کارت", color = SessionMuted, fontSize = 11.sp)
-                    }
-                }
-                if (connectionError.isNotBlank()) Text(connectionError, color = Color(0xFFFF8A65), fontSize = 11.sp)
-                Text("کارت‌های تو", color = SessionGold, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 12.dp))
-                if (hand != null) {
-                    for (i in 0 until hand.length()) {
-                        val card = hand.optString(i)
-                        val parts = card.split("|", limit = 2)
-                        val cardColor = parts.firstOrNull() ?: ""
-                        val face = parts.getOrElse(1) { "" }
-                        Surface(
-                            Modifier.fillMaxWidth().padding(vertical = 3.dp).clickable(enabled = myTurn && result.isEmpty() && !actionBusy) {
-                                actionBusy = true
-                                scope.launch {
-                                    try {
-                                        val payload = JSONObject().put("type", "play_card").put("card", card)
-                                            .put("wildColor", wildColor).put("declareUno", hand.length() == 2)
-                                        PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", payload))
-                                        onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
-                                        connectionError = ""
-                                    } catch (_: Exception) {
-                                        connectionError = "این کارت قابل بازی نیست یا نوبت تو نیست."
-                                    } finally { actionBusy = false }
-                                }
-                            },
-                            color = colorValues[cardColor] ?: Color(0xFF7E57C2),
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, SessionCream.copy(alpha = .5f))
-                        ) {
-                            Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text(if (cardColor == "وحشی") "کارت وحشی" else cardColor, color = Color.White, fontWeight = FontWeight.Bold)
-                                Text(face, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Black)
+                Surface(Modifier.fillMaxWidth().padding(top = 8.dp), shape = RoundedCornerShape(22.dp),
+                    color = Color(0xFF191D25), border = BorderStroke(1.dp, Color(0xFF353C49))) {
+                    Column(Modifier.padding(14.dp)) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("UNO", color = SessionCream, fontSize = 25.sp, fontWeight = FontWeight.Black)
+                                Text("بازی کارت گروهی", color = SessionMuted, fontSize = 10.sp)
+                            }
+                            Surface(shape = RoundedCornerShape(50.dp), color = if (myTurn) SessionGold.copy(alpha = .18f) else Color(0xFF303744)) {
+                                Text(if (result == "won") "پایان بازی" else if (myTurn) "نوبت تو" else "نوبت $currentPlayer",
+                                    color = if (myTurn) SessionGold else SessionCream, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
                             }
                         }
+                        Spacer(Modifier.height(13.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            players?.let { list ->
+                                for (i in 0 until list.length()) {
+                                    val playerName = list.optString(i)
+                                    val active = playerName == currentPlayer && result.isEmpty()
+                                    Surface(Modifier.weight(1f), shape = RoundedCornerShape(13.dp),
+                                        color = if (active) Color(0xFF34303A) else Color(0xFF242933),
+                                        border = BorderStroke(1.dp, if (active) SessionGold.copy(alpha = .8f) else Color(0xFF3A414D))) {
+                                        Column(Modifier.padding(vertical = 8.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text(if (playerName == me) "تو" else playerName, color = if (active) SessionGold else SessionCream,
+                                                fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                            Text("${handCounts?.optInt(playerName, 0) ?: 0} کارت", color = SessionMuted, fontSize = 9.sp)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(15.dp))
+                        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("کارت روی زمین", color = SessionMuted, fontSize = 10.sp)
+                            Surface(Modifier.padding(top = 7.dp).width(92.dp).height(126.dp), shape = RoundedCornerShape(16.dp),
+                                color = colorValues[topParts.firstOrNull()] ?: Color(0xFF7048C8),
+                                border = BorderStroke(3.dp, Color.White.copy(alpha = .9f)), shadowElevation = 7.dp) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Surface(shape = RoundedCornerShape(50), color = Color.White.copy(alpha = .18f)) {
+                                        Text(topParts.getOrElse(1) { "—" }, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Black,
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp))
+                                    }
+                                }
+                            }
+                            Text("رنگ فعال: $currentColor", color = colorValues[currentColor] ?: SessionCream, fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 7.dp))
+                        }
+                        if (haveDrawn) Text("کارت کشیده‌شده را بازی کن یا نوبت را رد کن.", color = SessionGold,
+                            fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
+                        if (hand?.length() == 1) Text("UNO! فقط یک کارت باقی مانده است.", color = SessionGold,
+                            fontWeight = FontWeight.Black, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
+                        Text("دست تو  •  ${hand?.length() ?: 0} کارت", color = SessionCream, fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 15.dp, bottom = 8.dp))
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (hand != null) for (i in 0 until hand.length()) {
+                                val card = hand.optString(i)
+                                val parts = card.split("|", limit = 2)
+                                val cardColor = parts.firstOrNull() ?: ""
+                                val face = parts.getOrElse(1) { "" }
+                                val playableByDraw = !haveDrawn || card == drawnCard
+                                Surface(Modifier.width(76.dp).height(108.dp).clickable(
+                                    enabled = myTurn && result.isEmpty() && !actionBusy && playableByDraw) {
+                                    actionBusy = true
+                                    scope.launch {
+                                        try { sendUnoAction(JSONObject().put("type", "play_card").put("card", card)
+                                            .put("wildColor", wildColor).put("declareUno", hand.length() == 2)) }
+                                        catch (_: Exception) { connectionError = "ارتباط برقرار نشد؛ دوباره تلاش کن." }
+                                        finally { actionBusy = false }
+                                    }
+                                }, color = colorValues[cardColor] ?: Color(0xFF7048C8), shape = RoundedCornerShape(14.dp),
+                                    border = BorderStroke(if (card == drawnCard && haveDrawn) 3.dp else 1.5.dp,
+                                        if (card == drawnCard && haveDrawn) SessionGold else Color.White.copy(alpha = .8f)), shadowElevation = 3.dp) {
+                                    Box(Modifier.fillMaxSize().padding(6.dp)) {
+                                        Text(if (cardColor == "وحشی") "وحشی" else cardColor, color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                        Surface(Modifier.align(Alignment.Center), shape = RoundedCornerShape(50), color = Color.White.copy(alpha = .18f)) {
+                                            Text(face, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Black,
+                                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 5.dp))
+                                        }
+                                        Text(face, color = Color.White, fontSize = 8.sp, modifier = Modifier.align(Alignment.BottomEnd))
+                                    }
+                                }
+                            }
+                        }
+                        Text("رنگ کارت وحشی", color = SessionMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            colors.forEach { color ->
+                                Surface(Modifier.weight(1f).height(34.dp).clickable { wildColor = color }, shape = RoundedCornerShape(10.dp),
+                                    color = colorValues[color]!!, border = BorderStroke(if (wildColor == color) 3.dp else 1.dp,
+                                        Color.White.copy(alpha = if (wildColor == color) 1f else .45f))) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(if (wildColor == color) "✓" else color, color = if (color == "زرد") Color(0xFF292929) else Color.White,
+                                            fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                        }
+                        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = {
+                                actionBusy = true
+                                scope.launch {
+                                    try { sendUnoAction(JSONObject().put("type", "draw_card")) }
+                                    catch (_: Exception) { connectionError = "کارت کشیدن انجام نشد؛ اتصال یا نوبت را بررسی کن." }
+                                    finally { actionBusy = false }
+                                }
+                            }, enabled = myTurn && result.isEmpty() && !actionBusy && !haveDrawn, modifier = Modifier.weight(1f),
+                                colors = ButtonDefaults.buttonColors(containerColor = SessionGold, contentColor = Color(0xFF191D25)),
+                                shape = RoundedCornerShape(12.dp)) { Text(if (actionBusy) "..." else "کشیدن کارت", fontWeight = FontWeight.Bold) }
+                            OutlinedButton(onClick = {
+                                actionBusy = true
+                                scope.launch {
+                                    try { sendUnoAction(JSONObject().put("type", "pass_turn")) }
+                                    catch (_: Exception) { connectionError = "پایان نوبت ثبت نشد." }
+                                    finally { actionBusy = false }
+                                }
+                            }, enabled = myTurn && result.isEmpty() && !actionBusy && haveDrawn, modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp)) { Text("پایان نوبت") }
+                        }
+                        if (result == "won") Text("برنده: ${onlineState?.optString("winner", "")}", color = SessionGold,
+                            fontSize = 15.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 12.dp))
+                        if (connectionError.isNotBlank()) Text(connectionError, color = Color(0xFFFF8A65), fontSize = 11.sp,
+                            modifier = Modifier.padding(top = 8.dp))
+                        Text("کارت هم‌رنگ یا هم‌شماره بازی کن. کارت +۲ و +۴ حریف را جریمه می‌کند؛ پرش نوبت بعدی را رد می‌کند و برعکس جهت را عوض می‌کند. اگر دو کارت داری، بازی آخر را با اعلام خودکار اونو انجام بده.",
+                            color = SessionMuted, fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
                     }
                 }
-                Text("رنگ کارت وحشی را انتخاب کن:", color = SessionMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 8.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    colors.forEach { color ->
-                        Button(onClick = { wildColor = color }, colors = ButtonDefaults.buttonColors(containerColor = colorValues[color]!!), modifier = Modifier.weight(1f)) {
-                            Text(if (wildColor == color) "✓" else color.take(1), color = Color.White)
-                        }
-                    }
-                }
-                Button(
-                    onClick = {
-                        actionBusy = true
-                        scope.launch {
-                            try {
-                                PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", JSONObject().put("type", "draw_card")))
-                                onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
-                                connectionError = ""
-                            } catch (_: Exception) { connectionError = "کارت کشیدن انجام نشد؛ اتصال یا نوبت را بررسی کن." }
-                            finally { actionBusy = false }
-                        }
-                    },
-                    enabled = myTurn && result.isEmpty() && !actionBusy,
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-                ) { Text(if (actionBusy) "در حال انجام..." else "کشیدن کارت") }
-                Text("با لمس کارت آن را بازی کن. اگر کارت وحشی داری، رنگ دلخواه را پیش از انتخاب کارت مشخص کن. اعلام اونو هنگام باقی‌ماندن یک کارت به‌صورت خودکار انجام می‌شود.", color = SessionMuted, fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
             }
             "اسم و فامیل" -> {
                 val categories = listOf("اسم" to "name", "فامیل" to "surname", "شهر" to "city", "کشور" to "country", "غذا" to "food", "حیوان" to "animal")
