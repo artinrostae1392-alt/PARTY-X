@@ -455,26 +455,34 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Icon(Icons.Default.WifiTethering,null,modifier=Modifier.size(18.dp))
                     Text("  ذخیره و آزمایش اتصال")
                 }
-                Divider(Modifier.padding(vertical=12.dp), color=mutedColor.copy(alpha=.35f))
-                Text("ظاهر و صدا", color=OnlineGold, fontWeight=FontWeight.Bold)
-                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(if (lightTheme) "حالت روشن" else "حالت تاریک", color = textColor, fontWeight = FontWeight.Bold)
-                        Text("ظاهر برنامه را تغییر بده؛ انتخابت ذخیره می‌شود.", color = mutedColor, fontSize = 10.sp)
+                Surface(color=panelColor,shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.25f)),modifier=Modifier.fillMaxWidth().padding(top=12.dp)) {
+                    Column(Modifier.padding(14.dp)) {
+                        Row(verticalAlignment=Alignment.CenterVertically) {
+                            Icon(Icons.Default.Palette,null,tint=OnlineGold,modifier=Modifier.size(20.dp))
+                            Text("ظاهر و صدا", color=OnlineGold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(start=8.dp))
+                        }
+                        Row(Modifier.fillMaxWidth().padding(top=10.dp,bottom=6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(if (lightTheme) "حالت روشن" else "حالت تاریک", color = textColor, fontWeight = FontWeight.Bold)
+                                Text("ظاهر برنامه را تغییر بده؛ انتخابت ذخیره می‌شود.", color = mutedColor, fontSize = 10.sp)
+                            }
+                            Switch(checked = lightTheme, onCheckedChange = onThemeChanged)
+                        }
+                        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("موسیقی پس‌زمینه", color = textColor, fontWeight = FontWeight.Bold)
+                                Text("موسیقی اختصاصی PARTY X در صفحه‌های برنامه.", color = mutedColor, fontSize = 10.sp)
+                            }
+                            Switch(checked = musicEnabled, onCheckedChange = onMusicChanged)
+                        }
+                        Text("بلندی موسیقی: ${(musicVolume * 100).toInt()}٪", color = mutedColor, fontSize = 10.sp)
+                        Slider(value = musicVolume, onValueChange = onMusicVolumeChanged, enabled = musicEnabled, valueRange = 0f..1f)
                     }
-                    Switch(checked = lightTheme, onCheckedChange = onThemeChanged)
                 }
-                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("موسیقی پس‌زمینه", color = textColor, fontWeight = FontWeight.Bold)
-                        Text("موسیقی اختصاصی PARTY X در صفحه‌های برنامه.", color = mutedColor, fontSize = 10.sp)
-                    }
-                    Switch(checked = musicEnabled, onCheckedChange = onMusicChanged)
+                Row(Modifier.fillMaxWidth().padding(top=14.dp,bottom=6.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Icon(Icons.Default.Security,null,tint=OnlineGold,modifier=Modifier.size(20.dp))
+                    Text("امنیت حساب", color=OnlineGold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(start=8.dp))
                 }
-                Text("بلندی موسیقی: ${(musicVolume * 100).toInt()}٪", color = mutedColor, fontSize = 10.sp)
-                Slider(value = musicVolume, onValueChange = onMusicVolumeChanged, enabled = musicEnabled, valueRange = 0f..1f)
-                Divider(Modifier.padding(vertical = 12.dp), color = mutedColor.copy(alpha=.35f))
-                Text("امنیت حساب", color=OnlineGold, fontWeight=FontWeight.Bold)
                 Text("کد بازیابی اختصاصی", color=textColor, fontSize=12.sp, modifier=Modifier.padding(top=8.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
                     OutlinedTextField(
