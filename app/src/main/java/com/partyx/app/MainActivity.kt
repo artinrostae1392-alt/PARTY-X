@@ -232,7 +232,6 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                             ActionTile(Icons.Default.Groups, "کلن", Color(0xFF543A79), Modifier.weight(1f)) { page = "کلن" }
                             ActionTile(Icons.Default.MeetingRoom, "اتاق خصوصی", Color(0xFF315D85), Modifier.weight(1f)) { page = "اتاق خصوصی" }
-                            ActionTile(Icons.Default.Bolt, "بازی سریع", Color(0xFF3B7655), Modifier.weight(1f)) { activeGame = "بازی سریع"; page = "بازی عمومی" }
                         }
                         Row(Modifier.fillMaxWidth().padding(top = 13.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("بازی‌ها", color = if (lightTheme) Color(0xFF30271D) else Cream, fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -259,11 +258,13 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                         }
 
                     }
+                } else if (page == "دوز") {
+                    TicTacToeTestPage(onBack = { page = "خانه" })
                 } else if (page == "آپدیت") {
                     UpdatePage(onBack = { page = "تنظیمات" })
                 } else {
                     Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 22.dp)) {
-                        PartyXOnlinePage(page, context, activeGame, onLogout = { authenticated = false }, onProfileUpdated = { playerProfile = it }, lightTheme = lightTheme, onThemeChanged = onThemeChanged, musicEnabled = musicEnabled, onMusicChanged = onMusicChanged, musicVolume = musicVolume, onMusicVolumeChanged = onMusicVolumeChanged, onOpenUpdates = { page = "آپدیت" })
+                        PartyXOnlinePage(page, context, activeGame, onLogout = { authenticated = false }, onProfileUpdated = { playerProfile = it }, lightTheme = lightTheme, onThemeChanged = onThemeChanged, musicEnabled = musicEnabled, onMusicChanged = onMusicChanged, musicVolume = musicVolume, onMusicVolumeChanged = onMusicVolumeChanged, onOpenUpdates = { page = "آپدیت" }, onGameMatched = { matchedGame -> if (matchedGame == "دوز") page = "دوز" })
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(vertical = 7.dp).background(if (lightTheme) Color(0xF5FFFFFF) else Color(0xE8170E08), RoundedCornerShape(17.dp)).padding(vertical = 7.dp), horizontalArrangement = Arrangement.SpaceAround) {
@@ -284,6 +285,52 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                 }
             }
 
+        }
+    }
+}
+
+@Composable
+private fun TicTacToeTestPage(onBack: () -> Unit) {
+    val board = remember { mutableStateListOf("", "", "", "", "", "", "", "", "") }
+    var turn by remember { mutableStateOf("X") }
+    var result by remember { mutableStateOf("") }
+    val wins = listOf(listOf(0,1,2),listOf(3,4,5),listOf(6,7,8),listOf(0,3,6),listOf(1,4,7),listOf(2,5,8),listOf(0,4,8),listOf(2,4,6))
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        Column(Modifier.fillMaxSize().background(Deep).padding(18.dp), horizontalAlignment=Alignment.CenterHorizontally) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+                TextButton(onClick=onBack) { Text("بازگشت", color=Gold) }
+                Spacer(Modifier.weight(1f))
+                Text("بازی دوز", color=Gold, fontSize=22.sp, fontWeight=FontWeight.Black)
+            }
+            Text("محیط آزمایشی محلی؛ حرکت‌ها هنوز بین گوشی‌ها همگام نمی‌شوند.", color=Muted, fontSize=11.sp, textAlign=TextAlign.Center, modifier=Modifier.padding(vertical=12.dp))
+            Text(if(result.isNotBlank()) result else "نوبت: $turn", color=Cream, fontSize=18.sp, fontWeight=FontWeight.Bold)
+            Column(Modifier.fillMaxWidth().padding(top=20.dp), verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                for(row in 0..2) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        for(col in 0..2) {
+                            val index=row*3+col
+                            Surface(
+                                modifier=Modifier.weight(1f).aspectRatio(1f).clickable(enabled=board[index].isEmpty() && result.isBlank()) {
+                                    board[index]=turn
+                                    val won=wins.any { line -> line.all { board[it]==turn } }
+                                    if(won) result=if(turn=="X") "بازیکن X برنده شد!" else "بازیکن O برنده شد!"
+                                    else if(board.none { it.isEmpty() }) result="بازی مساوی شد."
+                                    else turn=if(turn=="X") "O" else "X"
+                                },
+                                color=Color(0xFF21140B), shape=RoundedCornerShape(16.dp),
+                                border=BorderStroke(1.dp,Gold.copy(alpha=.45f)), shadowElevation=5.dp
+                            ) {
+                                Box(contentAlignment=Alignment.Center) {
+                                    Text(board[index], color=if(board[index]=="X") Gold else Color(0xFF7AB8FF), fontSize=42.sp, fontWeight=FontWeight.Black)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Button(onClick={ for(i in board.indices) board[i]=""; turn="X"; result="" }, modifier=Modifier.fillMaxWidth().padding(top=18.dp)) {
+                Text("شروع دوباره")
+            }
         }
     }
 }
