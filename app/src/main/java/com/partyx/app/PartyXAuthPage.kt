@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
 import org.json.JSONObject
 
 @Composable
-fun PartyXAuthPage(onAuthenticated: () -> Unit) {
+fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var mode by remember { mutableStateOf("ورود") }
@@ -57,6 +57,17 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit) {
         }
         Text("PARTY X", color=Color.White, fontSize=38.sp, fontWeight=FontWeight.Black, modifier=Modifier.padding(top = 8.dp))
         Text("به دنیای رقابت‌های گروهی خوش آمدی", color=cream.copy(alpha = .86f), fontSize=13.sp)
+        if(connectionMessage.isNotBlank()) {
+            Surface(
+                modifier=Modifier.fillMaxWidth().padding(top=14.dp),
+                color=Color(0xFF3A2116), shape=RoundedCornerShape(14.dp),
+                border=BorderStroke(1.dp,Color(0xFFFF9D55).copy(alpha=.7f))
+            ) {
+                Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Text(connectionMessage,color=Color(0xFFFFD8B5),fontSize=12.sp)
+                }
+            }
+        }
         Spacer(Modifier.height(24.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             listOf("ورود","ساخت اکانت").forEach { item ->
@@ -101,7 +112,7 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit) {
                         "account_not_found" -> "حسابی با این نام کاربری پیدا نشد."
                         else -> "خطا: ${result.optString("error")}"
                     }
-                } catch(e:Exception) { message="اتصال به سرور برقرار نشد؛ آدرس سرور و روشن بودن آن را بررسی کن." }
+                } catch(e:Exception) { message=PartyXApi.connectionHint(context) }
                 finally { busy=false }
             }
         },enabled=!busy && username.isNotBlank() && (mode=="ورود" || displayName.isNotBlank()) && (mode=="ورود" || !usePassword || password.length>=8) && (mode!="ورود" || recoveryCode.isNotBlank()),modifier=Modifier.fillMaxWidth().padding(top=14.dp),colors=ButtonDefaults.buttonColors(containerColor=gold,contentColor=Color.Black)) {
