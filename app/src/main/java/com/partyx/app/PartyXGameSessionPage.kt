@@ -184,6 +184,95 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                 }
                 Text("برای انداختن مهره، یکی از خانه‌های ستون موردنظر را لمس کن.", color = SessionMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 10.dp))
             }
+            "اونو" -> {
+                val hand = onlineState?.optJSONArray("hand")
+                val players = onlineState?.optJSONArray("players")
+                val handCounts = onlineState?.optJSONObject("handCounts")
+                val currentIndex = onlineState?.optInt("turnIndex", 0) ?: 0
+                val currentPlayer = players?.optString(currentIndex, "") ?: ""
+                val me = PartyXApi.username(context)
+                val myTurn = currentPlayer == me
+                val topCard = onlineState?.optString("topCard", "") ?: ""
+                val topParts = topCard.split("|", limit = 2)
+                val currentColor = onlineState?.optString("currentColor", "") ?: ""
+                val result = onlineState?.optString("result", "") ?: ""
+                var wildColor by remember(matchId) { mutableStateOf("قرمز") }
+                val colors = listOf("قرمز", "آبی", "سبز", "زرد")
+                val colorValues = mapOf("قرمز" to Color(0xFFE53935), "آبی" to Color(0xFF1E88E5), "سبز" to Color(0xFF43A047), "زرد" to Color(0xFFFDD835), "وحشی" to Color(0xFF7E57C2))
+                Text(if (result == "won") "برنده: ${onlineState?.optString("winner", "")}" else "نوبت: $currentPlayer", color = SessionCream, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 10.dp))
+                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFF21140B)), border = BorderStroke(1.dp, SessionGold.copy(alpha = .5f))) {
+                    Column(Modifier.padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("کارت روی زمین", color = SessionMuted, fontSize = 11.sp)
+                        Text(if (topParts.size > 1) topParts[1] else "—", color = colorValues[topParts.firstOrNull()] ?: SessionCream, fontSize = 28.sp, fontWeight = FontWeight.Black)
+                        Text("رنگ فعال: $currentColor", color = colorValues[currentColor] ?: SessionCream, fontWeight = FontWeight.Bold)
+                    }
+                }
+                Text("تعداد کارت بازیکنان", color = SessionGold, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
+                players?.let { list ->
+                    for (i in 0 until list.length()) {
+                        val playerName = list.optString(i)
+                        Text("$playerName: ${handCounts?.optInt(playerName, 0) ?: 0} کارت", color = SessionMuted, fontSize = 11.sp)
+                    }
+                }
+                if (connectionError.isNotBlank()) Text(connectionError, color = Color(0xFFFF8A65), fontSize = 11.sp)
+                Text("کارت‌های تو", color = SessionGold, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 12.dp))
+                if (hand != null) {
+                    for (i in 0 until hand.length()) {
+                        val card = hand.optString(i)
+                        val parts = card.split("|", limit = 2)
+                        val cardColor = parts.firstOrNull() ?: ""
+                        val face = parts.getOrElse(1) { "" }
+                        Surface(
+                            Modifier.fillMaxWidth().padding(vertical = 3.dp).clickable(enabled = myTurn && result.isEmpty() && !actionBusy) {
+                                actionBusy = true
+                                scope.launch {
+                                    try {
+                                        val payload = JSONObject().put("type", "play_card").put("card", card)
+                                            .put("wildColor", wildColor).put("declareUno", hand.length() == 2)
+                                        PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", payload))
+                                        onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
+                                        connectionError = ""
+                                    } catch (_: Exception) {
+                                        connectionError = "این کارت قابل بازی نیست یا نوبت تو نیست."
+                                    } finally { actionBusy = false }
+                                }
+                            },
+                            color = colorValues[cardColor] ?: Color(0xFF7E57C2),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, SessionCream.copy(alpha = .5f))
+                        ) {
+                            Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text(if (cardColor == "وحشی") "کارت وحشی" else cardColor, color = Color.White, fontWeight = FontWeight.Bold)
+                                Text(face, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Black)
+                            }
+                        }
+                    }
+                }
+                Text("رنگ کارت وحشی را انتخاب کن:", color = SessionMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 8.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    colors.forEach { color ->
+                        Button(onClick = { wildColor = color }, colors = ButtonDefaults.buttonColors(containerColor = colorValues[color]!!), modifier = Modifier.weight(1f)) {
+                            Text(if (wildColor == color) "✓" else color.take(1), color = Color.White)
+                        }
+                    }
+                }
+                Button(
+                    onClick = {
+                        actionBusy = true
+                        scope.launch {
+                            try {
+                                PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", JSONObject().put("type", "draw_card")))
+                                onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
+                                connectionError = ""
+                            } catch (_: Exception) { connectionError = "کارت کشیدن انجام نشد؛ اتصال یا نوبت را بررسی کن." }
+                            finally { actionBusy = false }
+                        }
+                    },
+                    enabled = myTurn && result.isEmpty() && !actionBusy,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                ) { Text(if (actionBusy) "در حال انجام..." else "کشیدن کارت") }
+                Text("با لمس کارت آن را بازی کن. اگر کارت وحشی داری، رنگ دلخواه را پیش از انتخاب کارت مشخص کن. اعلام اونو هنگام باقی‌ماندن یک کارت به‌صورت خودکار انجام می‌شود.", color = SessionMuted, fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
+            }
             "اسم و فامیل" -> {
                 val categories = listOf("اسم" to "name", "فامیل" to "surname", "شهر" to "city", "کشور" to "country", "غذا" to "food", "حیوان" to "animal")
                 var nameAnswer by remember(matchId) { mutableStateOf("") }
