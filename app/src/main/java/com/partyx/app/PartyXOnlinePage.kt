@@ -33,7 +33,7 @@ private val OnlineCream = Color(0xFFFFF3D8)
 private val OnlineMuted = Color(0xFFBDA987)
 
 @Composable
-fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}, onProfileUpdated: (JSONObject) -> Unit = {}, lightTheme: Boolean = false, onThemeChanged: (Boolean) -> Unit = {}, musicEnabled: Boolean = true, onMusicChanged: (Boolean) -> Unit = {}, musicVolume: Float = 0.28f, onMusicVolumeChanged: (Float) -> Unit = {}, onOpenUpdates: () -> Unit = {}) {
+fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}, onProfileUpdated: (JSONObject) -> Unit = {}, lightTheme: Boolean = false, onThemeChanged: (Boolean) -> Unit = {}, musicEnabled: Boolean = true, onMusicChanged: (Boolean) -> Unit = {}, musicVolume: Float = 0.28f, onMusicVolumeChanged: (Float) -> Unit = {}, onOpenUpdates: () -> Unit = {}, onGameMatched: (String) -> Unit = {}) {
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
     val username = PartyXApi.username(context)
@@ -405,27 +405,38 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Icon(Icons.Default.Public,null,tint=OnlineGold,modifier=Modifier.size(25.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("بازی عمومی",color=OnlineGold,fontSize=22.sp,fontWeight=FontWeight.Black)
+                    Text("صف بازی",color=OnlineGold,fontSize=22.sp,fontWeight=FontWeight.Black)
                 }
                 Text("بازی انتخاب‌شده: $game",color=textColor,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=8.dp))
-                Text("با شروع جستجو، بازی به سرور وصل می‌شود و حداکثر ۲۰ ثانیه برای پیدا کردن بازیکن منتظر می‌ماند.",color=mutedColor,fontSize=11.sp,modifier=Modifier.fillMaxWidth().padding(top=5.dp))
+                Text("با شروع، وارد صف همان بازی می‌شوی. بازی فقط وقتی شروع می‌شود که ظرفیت بازیکنان کامل شود؛ زمان انتظار از تنظیمات سرور خوانده می‌شود.",color=mutedColor,fontSize=11.sp,modifier=Modifier.fillMaxWidth().padding(top=5.dp))
                 Button(onClick={
                     scope.launch {
                         busy=true; response="در حال اتصال به سرور..."
                         try {
+                            val config=PartyXApi.request(context,"/api/config")
+                            val waitSeconds=config.optInt("matchWaitSeconds",20).coerceIn(5,60)
+                            val requiredPlayers=when(game) {
+                                "دوز","چهار در یک خط" -> 2
+                                "منچ" -> 4
+                                "مافیا","اونو" -> 10
+                                "دار کلمات","اسم و فامیل","نقاشی و حدس" -> 8
+                                else -> 2
+                            }
                             var matched=false
-                            for(attempt in 1..20) {
-                                val result=PartyXApi.request(context,"/api/rooms/public/join",JSONObject().put("game",game))
+                            for(attempt in 1..waitSeconds) {
+                                val result=PartyXApi.request(context,"/api/matchmaking/join",
+                                    JSONObject().put("game",game).put("requiredPlayers",requiredPlayers))
+                                serverConnected=true
                                 if(result.optBoolean("matched")) {
                                     matched=true
-                                    response="بازیکن پیدا شد؛ اتاق ${result.optString("code")} آماده است. بازیکنان: ${result.optJSONArray("players")?.length() ?: 1}"
+                                    response="ظرفیت بازی تکمیل شد؛ ${result.optJSONArray("players")?.length() ?: requiredPlayers} بازیکن آماده‌اند."
+                                    onGameMatched(game)
                                     break
                                 }
-                                serverConnected=true
-                                response="در حال جستجوی بازیکن... $attempt/20 ثانیه"
-                                if(attempt<20) delay(1000)
+                                response="در صف ${result.optInt("playerCount",1)} از $requiredPlayers بازیکن • $attempt از $waitSeconds ثانیه"
+                                if(attempt<waitSeconds) delay(1000)
                             }
-                            if(!matched) response="در ۲۰ ثانیه بازیکنی پیدا نشد. دوباره تلاش کن."
+                            if(!matched) response="در مهلت $waitSeconds ثانیه ظرفیت بازی تکمیل نشد؛ صف پایان یافت."
                         } catch(_:Exception) {
                             serverConnected=false
                             response="اتصال به سرور برقرار نشد؛ سرور را روشن و آدرس را بررسی کن."
@@ -433,7 +444,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     }
                 },enabled=!busy,modifier=Modifier.fillMaxWidth().padding(top=14.dp)) {
                     Icon(Icons.Default.Search,null,modifier=Modifier.size(18.dp))
-                    Text(if(busy) "در حال جستجو..." else "شروع جستجوی بازی")
+                    Text(if(busy) "در حال جستجو..." else "ورود به صف بازی")
                 }
                 OutlinedButton(onClick={runRequest("/api/profile") { profile=it; serverConnected=true; response="اتصال به سرور برقرار است." }},enabled=!busy,modifier=Modifier.fillMaxWidth().padding(top=7.dp)) { Text("آزمایش اتصال") }
             }
