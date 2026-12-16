@@ -950,6 +950,18 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             }
                         }
                     }
+                    val userWarnings=p.optJSONArray("warnings")
+                    if(userWarnings!=null && userWarnings.length()>0) {
+                        Surface(color=Color(0xFF4A291E),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFE58A78).copy(alpha=.55f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
+                            Column(Modifier.padding(12.dp)) {
+                                Text("اخطارهای مدیریت",color=Color(0xFFFFB19F),fontWeight=FontWeight.Bold,fontSize=13.sp)
+                                for(i in 0 until userWarnings.length()) {
+                                    val warning=userWarnings.optJSONObject(i) ?: continue
+                                    Text("• "+warning.optString("text"),color=textColor,fontSize=11.sp,modifier=Modifier.padding(top=6.dp))
+                                }
+                            }
+                        }
+                    }
                     if(p.optString("equippedFrame").isNotBlank()) {
                         OutlinedButton(onClick={
                             runRequest("/api/profile/frame/reset",JSONObject()) { result ->
