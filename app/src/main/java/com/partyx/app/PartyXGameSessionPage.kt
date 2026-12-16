@@ -184,6 +184,50 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                 }
                 Text("برای انداختن مهره، یکی از خانه‌های ستون موردنظر را لمس کن.", color = SessionMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 10.dp))
             }
+            "دار کلمات" -> {
+                var guessLetter by remember(matchId) { mutableStateOf("") }
+                val masked = onlineState?.optString("masked", "□□□□□") ?: "□□□□□"
+                val attempts = onlineState?.optInt("attemptsLeft", 6) ?: 6
+                val result = onlineState?.optString("result", "") ?: ""
+                val used = onlineState?.optJSONArray("usedLetters")
+                Text("کلمه را حدس بزن", color = SessionCream, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 22.dp))
+                Text(masked.toCharArray().joinToString("  "), color = SessionGold, fontSize = 25.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(vertical = 18.dp))
+                Text("فرصت باقی‌مانده: $attempts", color = if (attempts <= 2) Color(0xFFFF8A65) else SessionMuted, fontWeight = FontWeight.Bold)
+                if (result == "won") Text("آفرین! کلمه را پیدا کردید.", color = SessionGold, fontWeight = FontWeight.Bold)
+                if (result == "lost") Text("فرصت‌ها تمام شد؛ این دور باخت جمعی بود.", color = Color(0xFFFF8A65), fontWeight = FontWeight.Bold)
+                if (connectionError.isNotBlank()) Text(connectionError, color = Color(0xFFFF8A65), fontSize = 11.sp)
+                OutlinedTextField(
+                    value = guessLetter,
+                    onValueChange = { guessLetter = it.take(1) },
+                    label = { Text("یک حرف وارد کن") },
+                    singleLine = true,
+                    enabled = result.isEmpty() && !actionBusy,
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+                )
+                Button(
+                    onClick = {
+                        val letter = guessLetter.trim()
+                        if (letter.isNotEmpty()) {
+                            actionBusy = true
+                            scope.launch {
+                                try {
+                                    PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", JSONObject().put("type", "guess").put("letter", letter)))
+                                    onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
+                                    guessLetter = ""
+                                    connectionError = ""
+                                } catch (_: Exception) {
+                                    connectionError = "این حرف قبلاً استفاده شده یا اتصال قطع است."
+                                } finally { actionBusy = false }
+                            }
+                        }
+                    },
+                    enabled = guessLetter.isNotBlank() && result.isEmpty() && !actionBusy,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                ) { Text("ثبت حدس") }
+                val usedText = if (used == null) "" else (0 until used.length()).joinToString("، ") { used.optString(it) }
+                if (usedText.isNotBlank()) Text("حرف‌های استفاده‌شده: $usedText", color = SessionMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 10.dp))
+                Text("همهٔ بازیکنان به‌صورت مشترک کلمه را حدس می‌زنند؛ هر حدس اشتباه یک فرصت کم می‌کند.", color = SessionMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 12.dp), textAlign = TextAlign.Center)
+            }
             else -> {
                 Card(Modifier.fillMaxWidth().padding(top = 20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF24180E)), border = BorderStroke(1.dp, SessionGold.copy(alpha = .35f))) {
                     Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
