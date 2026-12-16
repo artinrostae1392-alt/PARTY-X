@@ -304,7 +304,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                 Row(Modifier.fillMaxWidth().padding(vertical = 7.dp).background(if (lightTheme) Color(0xF5FFFFFF) else Color(0xE8170E08), RoundedCornerShape(17.dp)).padding(vertical = 7.dp), horizontalArrangement = Arrangement.SpaceAround) {
                     listOf("خانه", "حساب کاربری", "پیام‌ها", "رتبه‌بندی", "فروشگاه", "تنظیمات").forEach { item ->
                         val targetPage = when(item) {
-                            "حساب کاربری" -> "پрофایل"
+                            "حساب کاربری" -> "پروفایل"
                             "پیام‌ها" -> "چت"
                             else -> item
                         }
