@@ -237,6 +237,9 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                                 Text(" ${playerProfile?.optInt("coins")?.toString() ?: "—"}", color = primaryText, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             }
                         }
+                        IconButton(onClick = { page = "چت" }) {
+                            Icon(Icons.Default.NotificationsNone, null, tint = secondaryText)
+                        }
                         IconButton(onClick = { page = "تنظیمات" }) {
                             Icon(Icons.Default.Settings, null, tint = secondaryText)
                         }
@@ -356,7 +359,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(vertical = 7.dp).background(cardBg.copy(alpha = .98f), RoundedCornerShape(18.dp)).border(1.dp, if (lightTheme) Color(0xFFE7DFD0) else Color(0xFF303846), RoundedCornerShape(18.dp)).padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceAround) {
-                    listOf("خانه", "حساب کاربری", "پیام‌ها", "رتبه‌بندی", "فروشگاه", "تنظیمات").forEach { item ->
+                    listOf("خانه", "پیام‌ها", "فروشگاه", "رتبه‌بندی", "حساب کاربری").forEach { item ->
                         val targetPage = when (item) {
                             "حساب کاربری" -> "پروفایل"
                             "پیام‌ها" -> "چت"
