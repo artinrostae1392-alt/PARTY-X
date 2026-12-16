@@ -48,33 +48,57 @@ fun PartyXReferenceHome(username: String, profile: JSONObject?, onSelectGame: (S
         else -> allGames
     }
     Column(Modifier.fillMaxSize().background(RefBg).verticalScroll(rememberScrollState()).padding(horizontal=13.dp), verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        Row(Modifier.fillMaxWidth().padding(top=3.dp), verticalAlignment=Alignment.CenterVertically) {
-            Surface(shape=RoundedCornerShape(50.dp), color=Color(0xFF292016), border=BorderStroke(1.dp,RefGold.copy(alpha=.65f))) { Text("👑",Modifier.padding(9.dp),fontSize=18.sp) }
-            Column(Modifier.weight(1f).padding(horizontal=9.dp)) {
-                Text("سلام، " + username, color=Color.White,fontSize=13.sp,fontWeight=FontWeight.Bold)
-                Text("به PARTY X خوش اومدی",color=Color(0xFF92949B),fontSize=9.sp)
+        Row(Modifier.fillMaxWidth().padding(top=8.dp,bottom=3.dp), verticalAlignment=Alignment.CenterVertically) {
+            Surface(shape=RoundedCornerShape(14.dp), color=Color(0xFF2B2112), border=BorderStroke(1.dp,RefGold.copy(alpha=.7f))) {
+                Icon(Icons.Default.EmojiEvents,null,tint=RefGold,modifier=Modifier.padding(10.dp).size(23.dp))
+            }
+            Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
+                Text("PARTY X", color=RefGold,fontSize=16.sp,fontWeight=FontWeight.Black,letterSpacing=1.sp)
+                Text("سلام، " + username,color=Color(0xFFB7B8BE),fontSize=10.sp,maxLines=1)
             }
             IconButton(onClick={onOpenPage("چت")}) { Icon(Icons.Default.NotificationsNone,null,tint=Color.White) }
-            Surface(color=RefCard,shape=RoundedCornerShape(10.dp),border=BorderStroke(1.dp,RefLine)) {
-                Text("🪙 " + (profile?.optInt("coins") ?: 0),color=RefGold,fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(9.dp))
+            IconButton(onClick={onOpenPage("تنظیمات")}) { Icon(Icons.Default.Settings,null,tint=Color(0xFFB7B8BE)) }
+        }
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+            Surface(Modifier.weight(1f),color=Color(0xFF17191E),shape=RoundedCornerShape(11.dp),border=BorderStroke(1.dp,RefGold.copy(alpha=.45f))) {
+                Row(Modifier.padding(horizontal=10.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Icon(Icons.Default.MonetizationOn,null,tint=RefGold,modifier=Modifier.size(18.dp))
+                    Text("  " + (profile?.optInt("coins") ?: 0),color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Bold)
+                    Spacer(Modifier.weight(1f))
+                    Text("سکه",color=Color(0xFF9A9CA3),fontSize=9.sp)
+                }
+            }
+            Surface(Modifier.weight(1f),color=Color(0xFF17191E),shape=RoundedCornerShape(11.dp),border=BorderStroke(1.dp,RefLine)) {
+                Row(Modifier.padding(horizontal=10.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Icon(Icons.Default.Diamond,null,tint=Color(0xFF55C8E8),modifier=Modifier.size(18.dp))
+                    Text("  " + (profile?.optInt("gems") ?: 0),color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Bold)
+                    Spacer(Modifier.weight(1f))
+                    Text("جم",color=Color(0xFF9A9CA3),fontSize=9.sp)
+                }
             }
         }
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-            RefStat("💎", (profile?.optInt("gems") ?: 0).toString(),Modifier.weight(1f))
             RefStat("🏆", (profile?.optInt("trophies") ?: profile?.optInt("wins") ?: 0).toString(),Modifier.weight(1f))
             RefStat("⚡","لول " + (profile?.optInt("level",1) ?: 1),Modifier.weight(1f))
+            RefStat("🎮",(profile?.optInt("gamesPlayed") ?: 0).toString() + " بازی",Modifier.weight(1f))
         }
-        Surface(Modifier.fillMaxWidth().height(132.dp),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,RefGold.copy(alpha=.55f)),color=RefCard) {
-            Box(Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF493012),Color(0xFF21180F),Color(0xFF15161A)))).padding(14.dp)) {
+        Surface(Modifier.fillMaxWidth().height(142.dp),shape=RoundedCornerShape(17.dp),border=BorderStroke(1.dp,RefGold.copy(alpha=.7f)),color=RefCard) {
+            Box(Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF523711),Color(0xFF2A2115),Color(0xFF15171C)))).padding(15.dp)) {
                 Column(Modifier.align(Alignment.CenterStart)) {
-                    Text("مأموریت‌های هفتگی",color=Color(0xFFFFD66B),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                    Text("هر روز بازی کن، جایزه بگیر!",color=Color.White,fontSize=16.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(top=6.dp))
-                    Text("ماموریت‌ها و پاداش‌های ویژه",color=Color(0xFFB7B0A3),fontSize=9.sp,modifier=Modifier.padding(top=3.dp))
-                    Surface(color=RefGold,shape=RoundedCornerShape(7.dp),modifier=Modifier.padding(top=8.dp).clickable { onOpenPage("ماموریت‌ها") }) {
-                        Text("مشاهده مأموریت‌ها",color=Color(0xFF17120A),fontSize=9.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=10.dp,vertical=6.dp))
+                    Row(verticalAlignment=Alignment.CenterVertically) {
+                        Icon(Icons.Default.Star,null,tint=RefGold,modifier=Modifier.size(14.dp))
+                        Text("  مأموریت‌های هفتگی",color=Color(0xFFFFD66B),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                    }
+                    Text("بازی کن؛ جایزه بگیر!",color=Color.White,fontSize=17.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(top=7.dp))
+                    Text("چالش‌های تازه و پاداش‌های ویژه منتظر تو هستند",color=Color(0xFFC6BBA8),fontSize=9.sp,modifier=Modifier.padding(top=4.dp))
+                    Surface(color=RefGold,shape=RoundedCornerShape(8.dp),modifier=Modifier.padding(top=9.dp).clickable { onOpenPage("ماموریت‌ها") }) {
+                        Row(Modifier.padding(horizontal=11.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Text("مشاهده مأموریت‌ها",color=Color(0xFF17120A),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                            Icon(Icons.Default.ChevronLeft,null,tint=Color(0xFF17120A),modifier=Modifier.size(14.dp))
+                        }
                     }
                 }
-                Text("🏆",fontSize=52.sp,modifier=Modifier.align(Alignment.CenterEnd))
+                Icon(Icons.Default.EmojiEvents,null,tint=RefGold.copy(alpha=.88f),modifier=Modifier.align(Alignment.CenterEnd).size(58.dp))
             }
         }
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
@@ -98,21 +122,25 @@ fun PartyXReferenceHome(username: String, profile: JSONObject?, onSelectGame: (S
         LazyVerticalGrid(columns=GridCells.Fixed(2),modifier=Modifier.fillMaxWidth().height(if(shown.size<=4) 340.dp else 680.dp),userScrollEnabled=false,horizontalArrangement=Arrangement.spacedBy(9.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
             items(shown) { game ->
                 val accent=if(game.first=="اونو") Color(0xFFB94C49) else RefGold
-                Surface(Modifier.fillMaxWidth().height(158.dp).clickable { onSelectGame(game.first) },color=RefCard,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,if(game.first=="اونو") accent.copy(alpha=.65f) else RefLine)) {
-                    Column(Modifier.fillMaxSize().padding(10.dp),verticalArrangement=Arrangement.SpaceBetween) {
+                Surface(Modifier.fillMaxWidth().height(164.dp).clickable { onSelectGame(game.first) },color=RefCard,shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,if(game.first=="اونو") accent.copy(alpha=.75f) else RefLine)) {
+                    Column(Modifier.fillMaxSize().padding(11.dp),verticalArrangement=Arrangement.SpaceBetween) {
                         Row(verticalAlignment=Alignment.CenterVertically) {
-                            Text(game.second,fontSize=34.sp)
+                            Surface(color=accent.copy(alpha=.16f),shape=RoundedCornerShape(12.dp)) {
+                                Text(game.second,fontSize=29.sp,modifier=Modifier.padding(7.dp))
+                            }
                             Spacer(Modifier.weight(1f))
-                            Icon(Icons.Default.MoreHoriz,null,tint=Color(0xFF777A82),modifier=Modifier.size(18.dp))
+                            Surface(color=Color(0xFF20232A),shape=RoundedCornerShape(7.dp)) {
+                                Text("آنلاین",color=Color(0xFF9DA2AA),fontSize=8.sp,modifier=Modifier.padding(horizontal=7.dp,vertical=4.dp))
+                            }
                         }
                         Column {
-                            Text(game.first,color=Color.White,fontSize=13.sp,fontWeight=FontWeight.Black)
-                            Text(game.third,color=Color(0xFF8F929A),fontSize=9.sp,modifier=Modifier.padding(top=2.dp))
+                            Text(game.first,color=Color.White,fontSize=14.sp,fontWeight=FontWeight.Black)
+                            Text(game.third,color=Color(0xFF8F929A),fontSize=9.sp,modifier=Modifier.padding(top=3.dp))
                         }
-                        Row(Modifier.fillMaxWidth().background(accent.copy(alpha=.13f),RoundedCornerShape(8.dp)).padding(horizontal=8.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
-                            Text("ورود به صف",color=Color(0xFFFFD66B),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                        Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Color(0xFF614512),Color(0xFF332714))),RoundedCornerShape(9.dp)).border(1.dp,RefGold.copy(alpha=.32f),RoundedCornerShape(9.dp)).padding(horizontal=9.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Text("ورود به بازی",color=Color(0xFFFFD66B),fontSize=9.sp,fontWeight=FontWeight.Bold)
                             Spacer(Modifier.weight(1f))
-                            Icon(Icons.Default.ChevronLeft,null,tint=RefGold,modifier=Modifier.size(14.dp))
+                            Icon(Icons.Default.ArrowBack,null,tint=RefGold,modifier=Modifier.size(13.dp))
                         }
                     }
                 }
