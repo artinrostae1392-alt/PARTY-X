@@ -106,6 +106,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
     var mandatoryManifest by remember { mutableStateOf<JSONObject?>(null) }
     var maintenanceMode by remember { mutableStateOf(false) }
     var serverUnavailable by remember { mutableStateOf("") }
+    var serverCheckComplete by remember { mutableStateOf(false) }
     var retryServerCheck by remember { mutableIntStateOf(0) }
     LaunchedEffect(retryServerCheck) {
         val manifest = withContext(Dispatchers.IO) {
@@ -134,6 +135,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
         }
         maintenanceMode = serverConfig?.optBoolean("maintenanceMode",false) == true
         serverUnavailable = if(serverConfig == null) PartyXApi.connectionHint(context) else ""
+        serverCheckComplete = true
     }
     LaunchedEffect(authenticated) {
         if (authenticated) {
@@ -144,6 +146,17 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                 delay(30_000)
             }
         }
+    }
+    if(!serverCheckComplete) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            Box(Modifier.fillMaxSize().background(Deep).padding(24.dp),contentAlignment=Alignment.Center) {
+                Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                    CircularProgressIndicator(color=Gold)
+                    Text("در حال بررسی اتصال به سرور...",color=Cream,fontSize=15.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=18.dp))
+                }
+            }
+        }
+        return
     }
     if(mandatoryUpdate) {
         UpdatePage(onBack = {}, mandatory = true, initialInfo = mandatoryManifest)
