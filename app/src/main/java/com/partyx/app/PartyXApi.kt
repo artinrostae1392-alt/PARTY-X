@@ -3,6 +3,7 @@ package com.partyx.app
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.os.Build
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -19,14 +20,22 @@ object PartyXApi {
     fun saveMusicEnabled(context: Context, enabled: Boolean) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("music_enabled", enabled).apply() }
     fun musicVolume(context: Context): Float = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getFloat("music_volume", 0.28f)
     fun saveMusicVolume(context: Context, value: Float) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putFloat("music_volume", value.coerceIn(0f, 1f)).apply() }
+    fun performanceLevel(context: Context): Int = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("performance_level", 3).coerceIn(1, 5)
+    fun savePerformanceLevel(context: Context, value: Int) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt("performance_level", value.coerceIn(1, 5)).apply() }
+    fun gamePollIntervalMs(context: Context): Long = when (performanceLevel(context)) { 1 -> 2500L; 2 -> 1800L; 3 -> 1200L; 4 -> 950L; else -> 750L }
     fun connectionHint(context: Context): String {
         return try {
             val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-            val network = manager.activeNetwork
-            val caps = network?.let { manager.getNetworkCapabilities(it) }
-            val connected = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
-            val validated = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
-            if (!connected || !validated) "اینترنت ضعیف یا خاموش است؛ اتصال اینترنت را بررسی کن."
+            val connected = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                val network = manager.activeNetwork
+                val caps = network?.let { manager.getNetworkCapabilities(it) }
+                caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true &&
+                    caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+            } else {
+                @Suppress("DEPRECATION")
+                manager.activeNetworkInfo?.isConnected == true
+            }
+            if (!connected) "اینترنت ضعیف یا خاموش است؛ اتصال اینترنت را بررسی کن."
             else "ارتباط با سرور برقرار نبود؛ ممکن است سرور خاموش یا در دسترس نباشد."
         } catch (_: Exception) {
             "ارتباط با سرور برقرار نبود؛ اتصال اینترنت و روشن بودن سرور را بررسی کن."
@@ -42,7 +51,7 @@ object PartyXApi {
     suspend fun request(context: Context, path: String, data: JSONObject? = null): JSONObject = requestInternal(context, path, data, true)
     private suspend fun requestInternal(context: Context, path: String, data: JSONObject?, authenticated: Boolean): JSONObject = withContext(Dispatchers.IO) {
         val connection = (URL(server(context) + path).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 8000; readTimeout = 8000
+            connectTimeout = 5000; readTimeout = 5000
             requestMethod = if (data == null) "GET" else "POST"
             setRequestProperty("Accept", "application/json")
             if (authenticated && token(context).isNotBlank()) setRequestProperty("Authorization", "Bearer " + token(context))
