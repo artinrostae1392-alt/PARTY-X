@@ -410,7 +410,28 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Text("صف بازی",color=OnlineGold,fontSize=22.sp,fontWeight=FontWeight.Black)
                 }
                 Text("بازی انتخاب‌شده: $game",color=textColor,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=8.dp))
-                Text("با شروع، وارد صف همان بازی می‌شوی. بازی فقط وقتی شروع می‌شود که ظرفیت بازیکنان کامل شود؛ زمان انتظار از تنظیمات سرور خوانده می‌شود.",color=mutedColor,fontSize=11.sp,modifier=Modifier.fillMaxWidth().padding(top=5.dp))
+                val guideSummary = when(game) {
+                    "مافیا" -> "هدف: شناسایی مافیا با گفت‌وگو و رأی‌گیری؛ نقش‌ها در شب و روز توانایی‌های خود را اجرا می‌کنند."
+                    "دوز" -> "هدف: ساختن ردیف سه‌تایی افقی، عمودی یا مورب؛ بازیکنان به نوبت خانهٔ خالی را انتخاب می‌کنند."
+                    "منچ" -> "هدف: رساندن مهره‌ها به مقصد؛ با تاس حرکت کن و برای ورود مهره به مسیر معمولاً باید ۶ بیاوری."
+                    "دار کلمات" -> "هدف: حدس کلمهٔ مخفی؛ حروف را یکی‌یکی پیشنهاد بده و پیش از تمام شدن فرصت کلمه را کامل کن."
+                    "چهار در یک خط" -> "هدف: قرار دادن چهار مهرهٔ هم‌رنگ در یک ردیف؛ مهره در پایین‌ترین خانهٔ خالی ستون قرار می‌گیرد."
+                    "اونو" -> "هدف: تمام کردن کارت‌ها؛ کارت هم‌رنگ یا هم‌شماره بازی کن و هنگام داشتن یک کارت، اونو را اعلام کن."
+                    "اسم و فامیل" -> "هدف: نوشتن پاسخ معتبر برای موضوع‌ها با حرف مشخص؛ پاسخ‌های متفاوت امتیاز بیشتری می‌گیرند."
+                    "نقاشی و حدس" -> "هدف: نقاشی کردن سرنخ بدون نوشتن کلمه؛ بقیه باید کلمه را حدس بزنند."
+                    else -> "قوانین بازی را بخوان و برای شروع مسابقه وارد صف شو."
+                }
+                Surface(color=panelColor,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.28f)),modifier=Modifier.fillMaxWidth().padding(top=8.dp)) {
+                    Column(Modifier.padding(12.dp)) {
+                        Row(verticalAlignment=Alignment.CenterVertically) {
+                            Icon(Icons.Default.MenuBook,null,tint=OnlineGold,modifier=Modifier.size(18.dp))
+                            Text("راهنمای سریع",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.padding(start=7.dp))
+                        }
+                        Text(guideSummary,color=textColor,fontSize=11.sp,modifier=Modifier.padding(top=6.dp))
+                        Text("راهنمای کامل پس از ورود به صفحهٔ بازی هم در دسترس است.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=5.dp))
+                    }
+                }
+                Text("با شروع، وارد صف همان بازی می‌شوی. بازی فقط وقتی شروع می‌شود که ظرفیت بازیکنان کامل شود؛ زمان انتظار از تنظیمات سرور خوانده می‌شود.",color=mutedColor,fontSize=11.sp,modifier=Modifier.fillMaxWidth().padding(top=8.dp))
                 Button(onClick={
                     scope.launch {
                         busy=true; response="در حال اتصال به سرور..."
