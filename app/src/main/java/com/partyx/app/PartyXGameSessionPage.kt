@@ -45,7 +45,7 @@ private fun guideFor(game: String): GameGuide = when (game) {
     "منچ" -> GameGuide("مهره‌هایت را به خانهٔ پایانی برسان.", listOf("برای وارد کردن مهره به مسیر باید ۶ بیاوری.", "طبق عدد تاس حرکت کن.", "با رسیدن به خانهٔ مهرهٔ حریف، آن را به خانهٔ شروع برمی‌گردانی."), "تاس را بزن و مهرهٔ قابل حرکت را انتخاب کن.")
     "دار کلمات" -> GameGuide("کلمهٔ پنهان را پیش از تمام شدن فرصت حدس بزن.", listOf("هر بار یک حرف پیشنهاد بده.", "حرف درست در جای خودش نمایش داده می‌شود.", "با کامل شدن کلمه برنده می‌شوی."), "حرف‌ها را از صفحه‌کلید انتخاب کن.")
     "چهار در یک خط" -> GameGuide("چهار مهرهٔ هم‌رنگ را افقی، عمودی یا مورب کنار هم قرار بده.", listOf("بازیکنان به نوبت مهره می‌اندازند.", "مهره در پایین‌ترین خانهٔ خالی ستون می‌نشیند.", "اولین بازیکنی که چهار مهرهٔ پیوسته بسازد برنده است."), "ستون موردنظر را انتخاب کن.")
-    "اونو" -> GameGuide("زودتر از بقیه کارت‌هایت را تمام کن.", listOf("کارت هم‌رنگ یا هم‌شماره با کارت وسط بازی کن.", "اگر کارت قابل بازی نداری، یک کارت بکش؛ می‌توانی همان کارت را بازی کنی یا نوبت را رد کنی.", "پرش نوبت نفر بعد را می‌گیرد؛ برعکس جهت را عوض می‌کند؛ +۲ و +۴ کارت جریمه می‌دهند.", "کارت +۴ فقط وقتی مجاز است که از رنگ فعال کارت نداشته باشی.", "با رسیدن به یک کارت، اعلام اونو به‌صورت خودکار انجام می‌شود."), "کارت‌ها را لمس کن تا بازی شوند؛ رنگ کارت وحشی را قبل از انتخاب آن مشخص کن.")
+    "اونو" -> GameGuide("زودتر از بقیه کارت‌هایت را تمام کن.", listOf("کارت هم‌رنگ یا هم‌شماره با کارت وسط بازی کن.", "اگر کارت قابل بازی نداری، یک کارت بکش؛ می‌توانی همان کارت را بازی کنی یا نوبت را رد کنی.", "پرش نوبت نفر بعد را می‌گیرد؛ برعکس جهت را عوض می‌کند؛ +۲ و +۴ کارت جریمه می‌دهند.", "کارت +۴ فقط وقتی مجاز است که از رنگ فعال کارت نداشته باشی.", "وقتی یک کارت باقی ماند، باید دکمهٔ اعلام UNO را بزنی؛ بقیه می‌توانند قبل از اعلام، جریمهٔ +۲ را ثبت کنند."), "کارت‌ها را لمس کن تا بازی شوند؛ رنگ کارت وحشی را قبل از انتخاب آن مشخص کن.")
     "اسم و فامیل" -> GameGuide("برای حرف اعلام‌شده پاسخ‌های معتبر و متفاوت پیدا کن.", listOf("برای هر موضوع یک پاسخ بنویس.", "پاسخ تکراری امتیاز کمتری می‌گیرد.", "پس از پایان زمان، پاسخ‌ها بررسی و امتیازها جمع می‌شوند."), "خانه‌های موضوعات را پر کن و در پایان پاسخ‌ها را ثبت کن.")
     "نقاشی و حدس" -> GameGuide("با نقاشی سرنخ بده و کلمهٔ مخفی را حدس بزن.", listOf("نقاش نباید خود کلمه را بنویسد.", "بقیه بازیکنان حدس خود را ارسال می‌کنند.", "حدس درست امتیاز می‌گیرد و نوبت نقاش عوض می‌شود."), "برای نقاشی از ابزار قلم استفاده کن و حدس را در کادر پیام بنویس.")
     else -> GameGuide("هدف بازی را از راهنمای آن دنبال کن.", listOf("نوبت‌ها را رعایت کن.", "قوانین بازی را پیش از حرکت بخوان.", "برای پایان مسابقه شرط برد را کامل کن."), "طبق دستورهای روی صفحه عمل کن.")
@@ -340,6 +340,9 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                 val topFace = topParts.getOrElse(1) { "" }
                 val currentColor = onlineState?.optString("currentColor", "") ?: ""
                 val result = onlineState?.optString("result", "") ?: ""
+                val unoPending = onlineState?.optString("unoPending", "") ?: ""
+                val canCallUno = unoPending == me
+                val canCatchUno = unoPending.isNotBlank() && unoPending != me
                 var wildColor by remember(matchId) { mutableStateOf("قرمز") }
                 val colors = listOf("قرمز", "آبی", "سبز", "زرد")
                 val colorValues = mapOf("قرمز" to Color(0xFFE53935), "آبی" to Color(0xFF1E88E5), "سبز" to Color(0xFF43A047), "زرد" to Color(0xFFFDD835), "وحشی" to Color(0xFF7048C8))
@@ -350,7 +353,8 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                             "card_not_playable" -> "این کارت با رنگ یا عدد کارت وسط جور نیست."
                             "wild_draw_four_not_allowed" -> "کارت +۴ را فقط وقتی کارت هم‌رنگ نداری می‌توانی بازی کنی."
                             "only_drawn_card_can_be_played" -> "بعد از کشیدن کارت، فقط همان کارت را می‌توانی بازی کنی."
-                            "must_declare_uno" -> "هنگام رسیدن به یک کارت باید اونو اعلام شود."
+                            "uno_call_not_available" -> "در حال حاضر نوبت اعلام اونو برای تو نیست."
+                            "uno_catch_not_available" -> "فرصت گرفتن اونو تمام شده است."
                             "already_drew_this_turn" -> "این نوبت قبلاً کارت کشیده‌ای."
                             "not_your_turn" -> "الان نوبت تو نیست."
                             else -> "حرکت انجام نشد: ${response.optString("error")}"
@@ -419,6 +423,31 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                             fontWeight = FontWeight.Black, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
                         Text("دست تو  •  ${hand?.length() ?: 0} کارت", color = SessionCream, fontSize = 13.sp,
                             fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 15.dp, bottom = 8.dp))
+                        if (canCallUno || canCatchUno) {
+                            Row(Modifier.fillMaxWidth().padding(bottom = 9.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (canCallUno) Button(onClick = {
+                                    actionBusy = true
+                                    scope.launch {
+                                        try { sendUnoAction(JSONObject().put("type", "call_uno")) }
+                                        catch (_: Exception) { connectionError = "اعلام اونو ثبت نشد." }
+                                        finally { actionBusy = false }
+                                    }
+                                }, enabled = !actionBusy, modifier = Modifier.weight(1f),
+                                    colors = ButtonDefaults.buttonColors(containerColor = SessionGold, contentColor = Color(0xFF191D25))) {
+                                    Text("اعلام UNO!", fontWeight = FontWeight.Black)
+                                }
+                                if (canCatchUno) OutlinedButton(onClick = {
+                                    actionBusy = true
+                                    scope.launch {
+                                        try { sendUnoAction(JSONObject().put("type", "catch_uno")) }
+                                        catch (_: Exception) { connectionError = "گرفتن اونو انجام نشد." }
+                                        finally { actionBusy = false }
+                                    }
+                                }, enabled = !actionBusy, modifier = Modifier.weight(1f)) {
+                                    Text("گرفتن UNO (+۲)")
+                                }
+                            }
+                        }
                         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (hand != null) for (i in 0 until hand.length()) {
                                 val card = hand.optString(i)
@@ -435,8 +464,7 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                                     } else {
                                         actionBusy = true
                                         scope.launch {
-                                            try { sendUnoAction(JSONObject().put("type", "play_card").put("card", card)
-                                                .put("declareUno", hand.length() == 2)) }
+                                            try { sendUnoAction(JSONObject().put("type", "play_card").put("card", card)) }
                                             catch (_: Exception) { connectionError = "ارتباط برقرار نشد؛ دوباره تلاش کن." }
                                             finally { actionBusy = false }
                                         }
@@ -471,7 +499,7 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                                         actionBusy = true
                                         scope.launch {
                                             try { sendUnoAction(JSONObject().put("type", "play_card").put("card", chosenCard)
-                                                .put("wildColor", color).put("declareUno", (hand?.length() ?: 0) == 2)) }
+                                                .put("wildColor", color)) }
                                             catch (_: Exception) { connectionError = "ارتباط برقرار نشد؛ دوباره تلاش کن." }
                                             finally { actionBusy = false; pendingWildCard = "" }
                                         }
