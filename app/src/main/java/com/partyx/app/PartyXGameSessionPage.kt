@@ -333,6 +333,8 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                 val drawnBy = onlineState?.optString("drawnBy", "") ?: ""
                 val drawnCard = onlineState?.optString("drawnCard", "") ?: ""
                 val haveDrawn = drawnBy == me && drawnCard.isNotBlank()
+                val pendingDrawFour = onlineState?.optJSONObject("pendingDrawFour")
+                val canAnswerChallenge = pendingDrawFour?.optString("target") == me
                 val topCard = onlineState?.optString("topCard", "") ?: ""
                 val topParts = topCard.split("|", limit = 2)
                 val currentColor = onlineState?.optString("currentColor", "") ?: ""
@@ -397,7 +399,12 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                                 border = BorderStroke(3.dp, Color.White.copy(alpha = .9f)), shadowElevation = 7.dp) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Surface(shape = RoundedCornerShape(50), color = Color.White.copy(alpha = .18f)) {
-                                        Text(topParts.getOrElse(1) { "—" }, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Black,
+                                        Text(when (topParts.getOrElse(1) { "" }) {
+                                                "برعکس" -> "↻"
+                                                "پرش" -> "⊘"
+                                                "تغییر رنگ" -> "W"
+                                                else -> topParts.getOrElse(1) { "—" }
+                                            }, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Black,
                                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp))
                                     }
                                 }
@@ -437,7 +444,12 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                                     Box(Modifier.fillMaxSize().padding(6.dp)) {
                                         Text(if (cardColor == "وحشی") "وحشی" else cardColor, color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold)
                                         Surface(Modifier.align(Alignment.Center), shape = RoundedCornerShape(50), color = Color.White.copy(alpha = .18f)) {
-                                            Text(face, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Black,
+                                            Text(when (face) {
+                                                "برعکس" -> "↻"
+                                                "پرش" -> "⊘"
+                                                "تغییر رنگ" -> "W"
+                                                else -> face
+                                            }, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Black,
                                                 modifier = Modifier.padding(horizontal = 7.dp, vertical = 5.dp))
                                         }
                                         Text(face, color = Color.White, fontSize = 8.sp, modifier = Modifier.align(Alignment.BottomEnd))
@@ -470,6 +482,37 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                                 }
                             }
                             TextButton(onClick = { pendingWildCard = "" }) { Text("انصراف از انتخاب رنگ") }
+                        }
+                        if (canAnswerChallenge) {
+                            Surface(Modifier.fillMaxWidth().padding(top = 10.dp), color = Color(0xFF3B2B1D),
+                                shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, SessionGold)) {
+                                Column(Modifier.padding(12.dp)) {
+                                    Text("کارت +۴ بازی شده است", color = SessionGold, fontWeight = FontWeight.Black, fontSize = 14.sp)
+                                    Text("می‌توانی قانونی‌بودن کارت را به چالش بکشی یا ۴ کارت برداری.", color = SessionCream, fontSize = 11.sp,
+                                        modifier = Modifier.padding(top = 4.dp))
+                                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        OutlinedButton(onClick = {
+                                            actionBusy = true
+                                            scope.launch {
+                                                try { sendUnoAction(JSONObject().put("type", "challenge_draw_four")) }
+                                                catch (_: Exception) { connectionError = "بررسی کارت انجام نشد." }
+                                                finally { actionBusy = false }
+                                            }
+                                        }, enabled = !actionBusy, modifier = Modifier.weight(1f)) { Text("چالش +۴") }
+                                        Button(onClick = {
+                                            actionBusy = true
+                                            scope.launch {
+                                                try { sendUnoAction(JSONObject().put("type", "accept_draw_four")) }
+                                                catch (_: Exception) { connectionError = "ثبت جریمه انجام نشد." }
+                                                finally { actionBusy = false }
+                                            }
+                                        }, enabled = !actionBusy, modifier = Modifier.weight(1f),
+                                            colors = ButtonDefaults.buttonColors(containerColor = SessionGold, contentColor = Color(0xFF191D25))) {
+                                            Text("قبول +۴")
+                                        }
+                                    }
+                                }
+                            }
                         }
                         Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(onClick = {
