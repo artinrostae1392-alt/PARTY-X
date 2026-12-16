@@ -139,6 +139,51 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                 }
                 Text("صفحه به‌صورت خودکار با سرور همگام می‌شود.", color = SessionMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 12.dp))
             }
+            "چهار در یک خط" -> {
+                val board = onlineState?.optJSONArray("board")
+                val currentTurn = onlineState?.optString("turn", "X") ?: "X"
+                val result = onlineState?.optString("result", "") ?: ""
+                val players = onlineState?.optJSONArray("players")
+                val myName = PartyXApi.username(context)
+                val myMark = when {
+                    players == null -> ""
+                    players.optString(0) == myName -> "X"
+                    players.optString(1) == myName -> "O"
+                    else -> ""
+                }
+                Text(if (result == "X" || result == "O") "برنده: $result" else if (result == "draw") "بازی مساوی شد" else "نوبت: $currentTurn", color = SessionCream, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 12.dp))
+                Text(if (myMark.isBlank()) "در انتظار دریافت اطلاعات بازیکنان..." else "مهرهٔ شما: $myMark", color = SessionMuted, fontSize = 11.sp)
+                if (connectionError.isNotBlank()) Text(connectionError, color = Color(0xFFFF8A65), fontSize = 11.sp)
+                Column(Modifier.fillMaxWidth().padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    for (row in 0..5) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            for (col in 0..6) {
+                                val mark = board?.optString(row * 7 + col, "") ?: ""
+                                Surface(
+                                    Modifier.weight(1f).aspectRatio(1f).clickable(enabled = !actionBusy && myMark == currentTurn && result.isEmpty()) {
+                                        actionBusy = true
+                                        scope.launch {
+                                            try {
+                                                PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", JSONObject().put("type", "drop").put("column", col)))
+                                                onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
+                                                connectionError = ""
+                                            } catch (_: Exception) {
+                                                connectionError = "حرکت ثبت نشد؛ ستون ممکن است پر باشد یا اتصال قطع شده باشد."
+                                            } finally { actionBusy = false }
+                                        }
+                                    },
+                                    color = Color(0xFF20344A), shape = RoundedCornerShape(50), border = BorderStroke(1.dp, SessionGold.copy(alpha = .35f))
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(if (mark.isNotEmpty()) "●" else "", color = if (mark == "X") SessionGold else Color(0xFF7AB8FF), fontSize = 22.sp, fontWeight = FontWeight.Black)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Text("برای انداختن مهره، یکی از خانه‌های ستون موردنظر را لمس کن.", color = SessionMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 10.dp))
+            }
             else -> {
                 Card(Modifier.fillMaxWidth().padding(top = 20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF24180E)), border = BorderStroke(1.dp, SessionGold.copy(alpha = .35f))) {
                     Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
