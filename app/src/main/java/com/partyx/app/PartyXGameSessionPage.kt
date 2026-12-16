@@ -13,10 +13,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import org.json.JSONObject
 
 private val SessionGold = Color(0xFFFFC400)
 private val SessionCream = Color(0xFFFFF3D8)
@@ -37,35 +41,41 @@ private fun guideFor(game: String): GameGuide = when (game) {
 }
 
 @Composable
-fun PartyXGameSessionPage(game: String, onBack: () -> Unit) {
+fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val guide = remember(game) { guideFor(game) }
     var showGuide by remember(game) { mutableStateOf(true) }
-    var ticTurn by remember(game) { mutableStateOf("X") }
-    val ticBoard = remember(game) { mutableStateListOf("", "", "", "", "", "", "", "", "") }
-    var ticResult by remember(game) { mutableStateOf("") }
-    val winningLines = remember { listOf(listOf(0,1,2), listOf(3,4,5), listOf(6,7,8), listOf(0,3,6), listOf(1,4,7), listOf(2,5,8), listOf(0,4,8), listOf(2,4,6)) }
+    var onlineState by remember(matchId) { mutableStateOf<JSONObject?>(null) }
+    var connectionError by remember(matchId) { mutableStateOf("") }
+    var actionBusy by remember(matchId) { mutableStateOf(false) }
 
-    Column(
-        Modifier.fillMaxSize().background(Color(0xFF100904)).padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    LaunchedEffect(matchId) {
+        if (matchId.isNotBlank()) {
+            while (true) {
+                try {
+                    onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
+                    connectionError = ""
+                } catch (_: Exception) {
+                    connectionError = "ارتباط با مسابقه قطع شد؛ در حال تلاش دوباره..."
+                }
+                delay(1200)
+            }
+        }
+    }
+
+    Column(Modifier.fillMaxSize().background(Color(0xFF100904)).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null, tint = SessionGold) }
             Text(game, color = SessionGold, fontSize = 22.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
             IconButton(onClick = { showGuide = !showGuide }) { Icon(Icons.Default.MenuBook, null, tint = SessionGold) }
         }
         if (showGuide) {
-            Card(
-                Modifier.fillMaxWidth().padding(top = 8.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF24180E)),
-                border = BorderStroke(1.dp, SessionGold.copy(alpha = .55f))
-            ) {
+            Card(Modifier.fillMaxWidth().padding(top = 8.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF24180E)), border = BorderStroke(1.dp, SessionGold.copy(alpha = .55f))) {
                 Column(Modifier.padding(14.dp)) {
                     Text("راهنمای بازی", color = SessionGold, fontWeight = FontWeight.Black, fontSize = 17.sp)
                     Text(guide.objective, color = SessionCream, fontSize = 13.sp, modifier = Modifier.padding(top = 7.dp))
-                    guide.rules.forEachIndexed { index, rule ->
-                        Text("${index + 1}. $rule", color = SessionMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 5.dp))
-                    }
+                    guide.rules.forEachIndexed { index, rule -> Text("${index + 1}. $rule", color = SessionMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 5.dp)) }
                     Text("کنترل‌ها: ${guide.controls}", color = SessionCream, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
                 }
             }
@@ -75,47 +85,59 @@ fun PartyXGameSessionPage(game: String, onBack: () -> Unit) {
 
         when (game) {
             "دوز" -> {
-                Text(if (ticResult.isBlank()) "نوبت بازیکن $ticTurn" else ticResult, color = SessionCream, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 16.dp))
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                val board = onlineState?.optJSONArray("board")
+                val currentTurn = onlineState?.optString("turn", "X") ?: "X"
+                val result = onlineState?.optString("result", "") ?: ""
+                val players = onlineState?.optJSONArray("players")
+                val myName = PartyXApi.username(context)
+                val myMark = when {
+                    players == null -> ""
+                    players.optString(0) == myName -> "X"
+                    players.optString(1) == myName -> "O"
+                    else -> ""
+                }
+                Text(if (result == "X" || result == "O") "برنده: $result" else if (result == "draw") "بازی مساوی شد" else "نوبت: $currentTurn", color = SessionCream, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 16.dp))
+                Text(if (myMark.isBlank()) "در انتظار دریافت اطلاعات بازیکنان..." else "علامت شما: $myMark", color = SessionMuted, fontSize = 11.sp)
+                if (connectionError.isNotBlank()) Text(connectionError, color = Color(0xFFFF8A65), fontSize = 11.sp)
+                Column(Modifier.fillMaxWidth().padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     for (row in 0..2) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                             for (col in 0..2) {
                                 val index = row * 3 + col
+                                val mark = board?.optString(index, "") ?: ""
                                 Surface(
-                                    Modifier.weight(1f).aspectRatio(1f).clickable(enabled = ticBoard[index].isEmpty() && ticResult.isBlank()) {
-                                        ticBoard[index] = ticTurn
-                                        when {
-                                            winningLines.any { line -> line.all { ticBoard[it] == ticTurn } } -> ticResult = "بازیکن $ticTurn برنده شد!"
-                                            ticBoard.none { it.isEmpty() } -> ticResult = "بازی مساوی شد."
-                                            else -> ticTurn = if (ticTurn == "X") "O" else "X"
+                                    Modifier.weight(1f).aspectRatio(1f).clickable(enabled = !actionBusy && myMark == currentTurn && mark.isEmpty() && result.isEmpty()) {
+                                        actionBusy = true
+                                        scope.launch {
+                                            try {
+                                                PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", JSONObject().put("type", "move").put("index", index)))
+                                                onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
+                                                connectionError = ""
+                                            } catch (_: Exception) {
+                                                connectionError = "حرکت ثبت نشد؛ اتصال را بررسی کن."
+                                            } finally {
+                                                actionBusy = false
+                                            }
                                         }
                                     },
-                                    color = Color(0xFF21140B), shape = RoundedCornerShape(15.dp),
-                                    border = BorderStroke(1.dp, SessionGold.copy(alpha = .45f)), shadowElevation = 4.dp
+                                    color = Color(0xFF21140B), shape = RoundedCornerShape(15.dp), border = BorderStroke(1.dp, SessionGold.copy(alpha = .45f)), shadowElevation = 4.dp
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
-                                        Text(ticBoard[index], color = if (ticBoard[index] == "X") SessionGold else Color(0xFF7AB8FF), fontSize = 42.sp, fontWeight = FontWeight.Black)
+                                        Text(mark, color = if (mark == "X") SessionGold else Color(0xFF7AB8FF), fontSize = 42.sp, fontWeight = FontWeight.Black)
                                     }
                                 }
                             }
                         }
                     }
                 }
-                Button(onClick = { for (i in ticBoard.indices) ticBoard[i] = ""; ticTurn = "X"; ticResult = "" }, Modifier.fillMaxWidth().padding(top = 14.dp)) {
-                    Text("شروع دوباره")
-                }
-                Text("این نسخهٔ دوز روی همین گوشی اجرا می‌شود؛ همگام‌سازی حرکت با بازیکن دیگر هنوز پیاده‌سازی نشده است.", color = SessionMuted, fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
+                Text("صفحه به‌صورت خودکار با سرور همگام می‌شود.", color = SessionMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 12.dp))
             }
             else -> {
-                Card(
-                    Modifier.fillMaxWidth().padding(top = 20.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF24180E)),
-                    border = BorderStroke(1.dp, SessionGold.copy(alpha = .35f))
-                ) {
+                Card(Modifier.fillMaxWidth().padding(top = 20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF24180E)), border = BorderStroke(1.dp, SessionGold.copy(alpha = .35f))) {
                     Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("اتاق مسابقه باز شد", color = SessionGold, fontWeight = FontWeight.Black, fontSize = 19.sp)
                         Text("بازی $game از صف خارج شد و صفحهٔ مخصوص آن باز شده است.", color = SessionCream, textAlign = TextAlign.Center, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
-                        Text("توجه: منطق کامل نوبت‌ها و همگام‌سازی چندنفرهٔ این بازی هنوز تکمیل نشده؛ این صفحه فعلاً راهنما و ورودی اتاق را فراهم می‌کند.", color = SessionMuted, textAlign = TextAlign.Center, fontSize = 11.sp, modifier = Modifier.padding(top = 10.dp))
+                        Text("این بازی هنوز موتور کامل و قوانین اجرایی همگام‌شده روی سرور ندارد. برای جلوگیری از نمایش نتیجهٔ ساختگی، فعلاً فقط راهنما و صفحهٔ اتاق نمایش داده می‌شود.", color = SessionMuted, textAlign = TextAlign.Center, fontSize = 11.sp, modifier = Modifier.padding(top = 10.dp))
                         OutlinedButton(onClick = { showGuide = true }, Modifier.fillMaxWidth().padding(top = 12.dp)) { Text("مشاهدهٔ دوبارهٔ راهنما") }
                     }
                 }
