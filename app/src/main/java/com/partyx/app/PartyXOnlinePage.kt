@@ -83,6 +83,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     "not_enough_coins" -> "سکه کافی برای خرید این آیتم نداری."
                     "already_owned" -> "این آیتم را قبلاً خریده‌ای."
                     "shop_item_not_found" -> "این آیتم در فروشگاه موجود نیست."
+                    "item_not_owned" -> "این آیتم در حساب تو نیست."
+                    "item_not_equippable" -> "این آیتم قابل استفاده در پروفایل نیست."
                     "password_setup_required" -> "ابتدا یک رمز حداقل ۸ کاراکتری تنظیم کن."
                     else -> "خطا: ${result.optString("error")}"
                 } else onSuccess(result)
@@ -558,7 +560,22 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Text("آیتم‌های خریداری‌شده",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=16.dp,bottom=6.dp))
                     val inventory = p.optJSONArray("inventory")
                     if(inventory==null || inventory.length()==0) Text("هنوز آیتمی نخریده‌ای؛ از فروشگاه قاب و نشان بخر.",color=mutedColor,fontSize=11.sp)
-                    else (0 until inventory.length()).forEach { index -> Text("✦  ${inventory.optString(index)}",color=textColor,modifier=Modifier.fillMaxWidth().padding(vertical=3.dp)) }
+                    else (0 until inventory.length()).forEach { index ->
+                        val itemId = inventory.optString(index)
+                        val isFrame = itemId.startsWith("frame_")
+                        val isBadge = itemId.startsWith("badge_")
+                        val equipped = if(isFrame) p.optString("equippedFrame") == itemId else if(isBadge) p.optString("equippedBadge") == itemId else false
+                        Row(Modifier.fillMaxWidth().padding(vertical=4.dp).background(panelColor,RoundedCornerShape(12.dp)).padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Text("✦  $itemId",color=textColor,modifier=Modifier.weight(1f),fontSize=11.sp)
+                            if(isFrame || isBadge) OutlinedButton(onClick={
+                                runRequest("/api/profile/equip",JSONObject().put("itemId",itemId)) { result ->
+                                    profile=result.optJSONObject("profile") ?: profile
+                                    profile?.let(onProfileUpdated)
+                                    response="آیتم روی پروفایلت فعال شد."
+                                }
+                            },enabled=!busy && !equipped,contentPadding=PaddingValues(horizontal=9.dp,vertical=2.dp)) { Text(if(equipped) "فعال" else "استفاده",fontSize=10.sp) }
+                        }
+                    }
                     Button(onClick={runRequest("/api/profile"){profile=it;onProfileUpdated(it)}},modifier=Modifier.fillMaxWidth().padding(top=12.dp)) { Text("به‌روزرسانی پروفایل") }
                 } ?: Text("برای دریافت اطلاعات، سرور را در تنظیمات متصل کن.", color=mutedColor)
             }
