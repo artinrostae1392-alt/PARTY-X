@@ -82,6 +82,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     var activeSessionCount by remember { mutableIntStateOf(0) }
     var confirmRecoveryChange by remember { mutableStateOf(false) }
     var serverConnected by remember { mutableStateOf(false) }
+    var performanceLevel by remember(context) { mutableIntStateOf(PartyXApi.performanceLevel(context)) }
     var clans by remember { mutableStateOf(listOf<JSONObject>()) }
     var selectedClan by remember { mutableStateOf<JSONObject?>(null) }
     var clanMessages by remember { mutableStateOf(listOf<JSONObject>()) }
@@ -865,6 +866,16 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                         Text("بلندی موسیقی: ${(musicVolume * 100).toInt()}٪", color = mutedColor, fontSize = 10.sp)
                         Slider(value = musicVolume, onValueChange = onMusicVolumeChanged, enabled = musicEnabled, valueRange = 0f..1f)
+                        Divider(Modifier.padding(vertical = 10.dp), color = mutedColor.copy(alpha = .25f))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("عملکرد و سرعت بازی", color = OnlineGold, fontWeight = FontWeight.Bold)
+                                Text("سطح $performanceLevel از ۵ • " + when(performanceLevel) { 1 -> "صرفه‌جویی باتری"; 2 -> "مناسب گوشی‌های ضعیف مثل J5"; 3 -> "متعادل و پیشنهادی"; 4 -> "سریع"; else -> "بیشترین واکنش‌پذیری" }, color = mutedColor, fontSize = 10.sp)
+                            }
+                            TextButton(onClick = { performanceLevel = 3; PartyXApi.savePerformanceLevel(context, 3) }) { Text("بازنشانی ۳", color = OnlineGold) }
+                        }
+                        Slider(value = performanceLevel.toFloat().coerceIn(1f, 5f), onValueChange = { value -> performanceLevel = (value + 0.5f).toInt().coerceIn(1, 5); PartyXApi.savePerformanceLevel(context, performanceLevel) }, valueRange = 1f..5f, steps = 3)
+                        Text("سطح پایین‌تر مصرف اینترنت و باتری را کم می‌کند؛ سطح بالاتر بازی را سریع‌تر به‌روزرسانی می‌کند اما درخواست‌های بیشتری می‌فرستد. برای گوشی‌های قدیمی سطح ۲ پیشنهاد می‌شود.", color = mutedColor, fontSize = 10.sp)
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(top=14.dp,bottom=6.dp),verticalAlignment=Alignment.CenterVertically) {
