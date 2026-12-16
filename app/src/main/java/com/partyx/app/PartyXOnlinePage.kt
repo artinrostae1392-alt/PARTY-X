@@ -152,16 +152,16 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         busy=true; response="در حال اتصال به سرور..."
                         try {
                             var matched=false
-                            repeat(20) {
+                            for(attempt in 1..20) {
                                 val result=PartyXApi.request(context,"/api/rooms/public/join",JSONObject().put("game",game))
-                                if(result.optBoolean("matched") || !result.optBoolean("waiting",false)) {
+                                if(result.optBoolean("matched")) {
                                     matched=true
                                     response="بازیکن پیدا شد؛ اتاق ${result.optString("code")} آماده است. بازیکنان: ${result.optJSONArray("players")?.length() ?: 1}"
-                                    return@repeat
+                                    break
                                 }
                                 serverConnected=true
-                                response="در حال جستجوی بازیکن... ${it+1}/20 ثانیه"
-                                delay(1000)
+                                response="در حال جستجوی بازیکن... $attempt/20 ثانیه"
+                                if(attempt<20) delay(1000)
                             }
                             if(!matched) response="در ۲۰ ثانیه بازیکنی پیدا نشد. دوباره تلاش کن."
                         } catch(_:Exception) {
