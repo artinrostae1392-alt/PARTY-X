@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import org.json.JSONObject
 
 private val OnlineGold = Color(0xFFFFC400)
@@ -57,13 +58,14 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             try {
                 val result = PartyXApi.request(context, path, body)
                 if (result.has("error")) response = when(result.optString("error")) {
-                    "invalid_code" -> "کد جایزه معتبر نیست."
+                    "invalid_code", "inactive_code" -> "کد نا معتبر است."
                     "already_used" -> "این کد قبلاً برای این حساب استفاده شده است."
                     "room_not_found" -> "اتاقی با این کد پیدا نشد."
                     "password_setup_required" -> "ابتدا یک رمز حداقل ۸ کاراکتری تنظیم کن."
                     else -> "خطا: ${result.optString("error")}"
                 } else onSuccess(result)
             } catch (e: Exception) {
+                serverConnected = false
                 response = "اتصال برقرار نشد. آدرس سرور و روشن بودن برنامه سرور را بررسی کن."
             } finally { busy = false }
         }
@@ -136,6 +138,42 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     }
                 }
                 Text("خرید و نمایش فایل‌های استیکر هنوز به مرحله بعدی اتصال نیاز دارد.", color=OnlineMuted, fontSize=10.sp)
+            }
+            "بازی عمومی" -> {
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    Icon(Icons.Default.Public,null,tint=OnlineGold,modifier=Modifier.size(25.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("بازی عمومی",color=OnlineGold,fontSize=22.sp,fontWeight=FontWeight.Black)
+                }
+                Text("بازی انتخاب‌شده: $game",color=OnlineCream,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=8.dp))
+                Text("با شروع جستجو، بازی به سرور وصل می‌شود و حداکثر ۲۰ ثانیه برای پیدا کردن بازیکن منتظر می‌ماند.",color=OnlineMuted,fontSize=11.sp,modifier=Modifier.fillMaxWidth().padding(top=5.dp))
+                Button(onClick={
+                    scope.launch {
+                        busy=true; response="در حال اتصال به سرور..."
+                        try {
+                            var matched=false
+                            repeat(20) {
+                                val result=PartyXApi.request(context,"/api/rooms/public/join",JSONObject().put("game",game))
+                                if(result.optBoolean("matched") || !result.optBoolean("waiting",false)) {
+                                    matched=true
+                                    response="بازیکن پیدا شد؛ اتاق ${result.optString("code")} آماده است. بازیکنان: ${result.optJSONArray("players")?.length() ?: 1}"
+                                    return@repeat
+                                }
+                                serverConnected=true
+                                response="در حال جستجوی بازیکن... ${it+1}/20 ثانیه"
+                                delay(1000)
+                            }
+                            if(!matched) response="در ۲۰ ثانیه بازیکنی پیدا نشد. دوباره تلاش کن."
+                        } catch(_:Exception) {
+                            serverConnected=false
+                            response="اتصال به سرور برقرار نشد؛ سرور را روشن و آدرس را بررسی کن."
+                        } finally { busy=false }
+                    }
+                },enabled=!busy,modifier=Modifier.fillMaxWidth().padding(top=14.dp)) {
+                    Icon(Icons.Default.Search,null,modifier=Modifier.size(18.dp))
+                    Text(if(busy) "در حال جستجو..." else "شروع جستجوی بازی")
+                }
+                OutlinedButton(onClick={runRequest("/api/profile") { profile=it; serverConnected=true; response="اتصال به سرور برقرار است." }},enabled=!busy,modifier=Modifier.fillMaxWidth().padding(top=7.dp)) { Text("آزمایش اتصال") }
             }
             "کد جایزه" -> {
                 Row(verticalAlignment=Alignment.CenterVertically) { Icon(Icons.Default.CardGiftcard, null, tint=OnlineGold, modifier=Modifier.size(25.dp)); Spacer(Modifier.width(7.dp)); Text("کد جایزه", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black) }
