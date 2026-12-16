@@ -2,6 +2,8 @@ package com.partyx.app
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -37,10 +39,24 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     val gold = Color(0xFFFFC400)
     val cream = Color(0xFFFFF3D8)
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF4A2608), Color(0xFF100904), Color(0xFF080503)))).padding(22.dp), horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.Center) {
-        Icon(Icons.Default.EmojiEvents, contentDescription=null, tint=gold, modifier=Modifier.size(58.dp))
-        Text("PARTY X", color=Color.White, fontSize=34.sp, fontWeight=FontWeight.Black)
-        Text("ساخت حساب یا ورود به بازی", color=cream, fontSize=13.sp)
+    Column(
+        Modifier.fillMaxSize()
+            .background(Brush.verticalGradient(listOf(Color(0xFF4A2608), Color(0xFF21140F), Color(0xFF080503))))
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 22.dp, vertical = 28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Surface(
+            color = Color(0xFF382313),
+            shape = RoundedCornerShape(25.dp),
+            border = BorderStroke(1.dp, gold.copy(alpha = .8f)),
+            shadowElevation = 14.dp
+        ) {
+            Icon(Icons.Default.EmojiEvents, contentDescription=null, tint=gold, modifier=Modifier.padding(17.dp).size(48.dp))
+        }
+        Text("PARTY X", color=Color.White, fontSize=38.sp, fontWeight=FontWeight.Black, modifier=Modifier.padding(top = 8.dp))
+        Text("به دنیای رقابت‌های گروهی خوش آمدی", color=cream.copy(alpha = .86f), fontSize=13.sp)
         Spacer(Modifier.height(24.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             listOf("ورود","ساخت اکانت").forEach { item ->
