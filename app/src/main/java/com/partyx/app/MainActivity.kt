@@ -181,7 +181,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                     Icon(Icons.Default.CloudOff,null,tint=Gold,modifier=Modifier.size(62.dp))
                     Text("اتصال برقرار نشد",color=Gold,fontSize=24.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(top=16.dp))
                     Text(serverUnavailable,color=Cream,fontSize=14.sp,textAlign=TextAlign.Center,modifier=Modifier.padding(top=10.dp))
-                    Button(onClick={serverUnavailable="";retryServerCheck++},modifier=Modifier.fillMaxWidth().padding(top=20.dp),colors=ButtonDefaults.buttonColors(containerColor=Gold,contentColor=Color.Black)) {
+                    Button(onClick={serverCheckComplete=false;serverUnavailable="";retryServerCheck++},modifier=Modifier.fillMaxWidth().padding(top=20.dp),colors=ButtonDefaults.buttonColors(containerColor=Gold,contentColor=Color.Black)) {
                         Icon(Icons.Default.Refresh,null); Spacer(Modifier.width(7.dp)); Text("تلاش دوباره")
                     }
                     TextButton(onClick={PartyXApi.clearSession(context);authenticated=false;serverUnavailable=""}) { Text("ورود با حساب دیگر",color=Muted) }
