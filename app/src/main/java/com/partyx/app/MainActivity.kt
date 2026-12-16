@@ -52,10 +52,12 @@ class MainActivity : ComponentActivity() {
             val context = LocalContext.current
             var lightTheme by remember { mutableStateOf(PartyXApi.isLightTheme(context)) }
             var musicEnabled by remember { mutableStateOf(PartyXApi.isMusicEnabled(context)) }
+            var musicVolume by remember { mutableFloatStateOf(PartyXApi.musicVolume(context)) }
             val music = remember { PartyXMusic() }
             LaunchedEffect(musicEnabled) {
                 if (musicEnabled) music.start() else music.stop()
             }
+            LaunchedEffect(musicVolume) { music.setVolume(musicVolume) }
             DisposableEffect(Unit) { onDispose { music.release() } }
             MaterialTheme(
                 colorScheme = if (lightTheme) lightColorScheme(primary = Color(0xFF9A5A00), background = Color(0xFFF5F1E9), surface = Color.White)
@@ -64,8 +66,10 @@ class MainActivity : ComponentActivity() {
                 PartyXApp(
                     lightTheme = lightTheme,
                     musicEnabled = musicEnabled,
+                    musicVolume = musicVolume,
                     onThemeChanged = { lightTheme = it; PartyXApi.saveLightTheme(context, it) },
-                    onMusicChanged = { musicEnabled = it; PartyXApi.saveMusicEnabled(context, it) }
+                    onMusicChanged = { musicEnabled = it; PartyXApi.saveMusicEnabled(context, it) },
+                    onMusicVolumeChanged = { musicVolume = it; PartyXApi.saveMusicVolume(context, it) }
                 )
             }
         }
@@ -210,7 +214,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, onThemeChanged: (Boole
                     UpdatePage()
                 } else {
                     Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 22.dp)) {
-                        PartyXOnlinePage(page, context, activeGame, onLogout = { authenticated = false }, onProfileUpdated = { playerProfile = it }, lightTheme = lightTheme, onThemeChanged = onThemeChanged, musicEnabled = musicEnabled, onMusicChanged = onMusicChanged)
+                        PartyXOnlinePage(page, context, activeGame, onLogout = { authenticated = false }, onProfileUpdated = { playerProfile = it }, lightTheme = lightTheme, onThemeChanged = onThemeChanged, musicEnabled = musicEnabled, onMusicChanged = onMusicChanged, musicVolume = musicVolume, onMusicVolumeChanged = onMusicVolumeChanged)
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(vertical = 7.dp).background(if (lightTheme) Color(0xF5FFFFFF) else Color(0xE8170E08), RoundedCornerShape(17.dp)).padding(vertical = 7.dp), horizontalArrangement = Arrangement.SpaceAround) {
