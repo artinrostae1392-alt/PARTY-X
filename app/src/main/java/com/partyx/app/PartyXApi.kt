@@ -11,6 +11,10 @@ object PartyXApi {
     private const val PREFS = "partyx_settings"
     fun server(context: Context): String = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("server_url", "http://127.0.0.1:8787")!!.trimEnd('/')
     fun saveServer(context: Context, value: String) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("server_url", value.trim().trimEnd('/')).apply() }
+    fun isLightTheme(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("light_theme", false)
+    fun saveLightTheme(context: Context, enabled: Boolean) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("light_theme", enabled).apply() }
+    fun isMusicEnabled(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("music_enabled", true)
+    fun saveMusicEnabled(context: Context, enabled: Boolean) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("music_enabled", enabled).apply() }
     fun username(context: Context): String = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("username", "") ?: ""
     fun token(context: Context): String = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("session_token", "") ?: ""
     fun saveSession(context: Context, username: String, token: String) {
