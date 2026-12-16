@@ -111,11 +111,11 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Text("به‌روزرسانی PARTY X", color=gold, fontSize=23.sp, fontWeight=FontWeight.Bold)
         Text("نسخه نصب‌شده: ${BuildConfig.VERSION_NAME}  •  کد ${BuildConfig.VERSION_CODE}",color=cream,fontSize=11.sp)
-        if(!mandatory) OutlinedButton(onClick=onBack,modifier=Modifier.fillMaxWidth()) { Text("بازگشت به تنظیمات") }
+        if(!mandatory) OutlinedButton(onClick=onBack,modifier=Modifier.fillMaxWidth(),enabled=!busy) { Text("بعداً") }
         if(mandatory) {
-            Text("این نسخه از طرف مدیریت سرور اجباری شده است. برای ادامه بازی باید نسخه جدید را نصب کنی.",color=androidx.compose.ui.graphics.Color(0xFFFF9A83),fontSize=13.sp,fontWeight=FontWeight.Bold)
+            Text("این نسخه از طرف مدیریت سرور اجباری شده است. تا نصب نسخه جدید امکان ورود به بازی وجود ندارد.",color=androidx.compose.ui.graphics.Color(0xFFFF9A83),fontSize=13.sp,fontWeight=FontWeight.Bold)
         } else {
-            Text("نشانی سرور منتشرکننده نسخه را وارد کن. گوشی و سرور باید از طریق شبکه به هم دسترسی داشته باشند.", color=cream, fontSize=12.sp)
+            Text("این به‌روزرسانی اختیاری است؛ می‌توانی اکنون دانلود کنی یا با انتخاب «بعداً» وارد بازی شوی.", color=cream, fontSize=12.sp)
         }
         OutlinedTextField(value=serverAddress,onValueChange={serverAddress=it},label={Text("نشانی سرور، مثلاً http://192.168.1.5:8787")},modifier=Modifier.fillMaxWidth(),singleLine=true)
         Button(onClick={ PartyXApi.saveServer(context,serverAddress); checkForUpdate() },enabled=!busy,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(16.dp)) { Text("بررسی نسخه جدید") }
@@ -128,7 +128,7 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
                 Text("نسخه اجباری روی سرور پیدا شد، اما شماره نسخه آن از نسخه نصب‌شده بالاتر نیست. با مدیر سرور تماس بگیر.",color=androidx.compose.ui.graphics.Color(0xFFFF9A83),fontSize=12.sp)
             }
         }
-        if(busy) {
+        if(busy || downloadProgress > 0f) {
             LinearProgressIndicator(progress={ downloadProgress }, modifier=Modifier.fillMaxWidth())
             Text(if(totalBytes > 0) "دانلود: ${(downloadProgress * 100).toInt()}٪  •  ${downloadedBytes / 1024} از ${totalBytes / 1024} کیلوبایت" else "دریافت فایل: ${downloadedBytes / 1024} کیلوبایت",color=cream,fontSize=12.sp)
         }
