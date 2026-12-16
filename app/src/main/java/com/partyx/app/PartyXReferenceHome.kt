@@ -73,7 +73,7 @@ fun PartyXReferenceHome(username: String, profile: JSONObject?, onSelectGame: (S
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("سلام، \${username.ifBlank { "بازیکن" }}", color = PxWhite, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("سلام، ${username.ifBlank { "بازیکن" }}", color = PxWhite, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text("برای یک رقابت جذاب آماده‌ای؟", color = PxMuted, fontSize = 12.sp)
         }
 
@@ -141,7 +141,7 @@ fun PartyXReferenceHome(username: String, profile: JSONObject?, onSelectGame: (S
                     Text("بازی‌ها", color = PxWhite, fontSize = 19.sp, fontWeight = FontWeight.Black)
                     Text("یکی رو انتخاب کن و وارد صف عمومی شو", color = PxMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 3.dp))
                 }
-                Text("\${filteredGames.size} بازی", color = PxGold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text("${filteredGames.size} بازی", color = PxGold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             }
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 filters.forEach { filter ->
