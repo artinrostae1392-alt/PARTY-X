@@ -49,13 +49,20 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
     var onlineState by remember(matchId) { mutableStateOf<JSONObject?>(null) }
     var connectionError by remember(matchId) { mutableStateOf("") }
     var actionBusy by remember(matchId) { mutableStateOf(false) }
+    var finishHandled by remember(matchId) { mutableStateOf(false) }
 
     LaunchedEffect(matchId) {
         if (matchId.isNotBlank()) {
             while (true) {
                 try {
-                    onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
+                    val freshState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
+                    onlineState = freshState
                     connectionError = ""
+                    val finished = freshState.optString("result").isNotBlank()
+                    if (finished && !finishHandled) {
+                        PartyXApi.request(context, "/api/game/finish", JSONObject().put("matchId", matchId))
+                        finishHandled = true
+                    }
                 } catch (_: Exception) {
                     connectionError = "ارتباط با مسابقه قطع شد؛ در حال تلاش دوباره..."
                 }
