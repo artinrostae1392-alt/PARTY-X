@@ -99,6 +99,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
     val context = LocalContext.current
     var authenticated by remember { mutableStateOf(PartyXApi.token(context).isNotBlank()) }
     var activeGame by remember { mutableStateOf("مافیا") }
+    var matchedGameName by remember { mutableStateOf("مافیا") }
     var page by remember { mutableStateOf("خانه") }
     var selectedGame by remember { mutableStateOf<String?>(null) }
     var playerProfile by remember { mutableStateOf<JSONObject?>(null) }
@@ -290,13 +291,13 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                         }
 
                     }
-                } else if (page == "دوز") {
-                    TicTacToeTestPage(onBack = { page = "خانه" })
+                } else if (page == "اتاق بازی") {
+                    PartyXGameSessionPage(game = matchedGameName, onBack = { page = "خانه" })
                 } else if (page == "آپدیت") {
                     UpdatePage(onBack = { page = "تنظیمات" })
                 } else {
                     Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 22.dp)) {
-                        PartyXOnlinePage(page, context, activeGame, onLogout = { authenticated = false }, onProfileUpdated = { playerProfile = it }, lightTheme = lightTheme, onThemeChanged = onThemeChanged, musicEnabled = musicEnabled, onMusicChanged = onMusicChanged, musicVolume = musicVolume, onMusicVolumeChanged = onMusicVolumeChanged, onOpenUpdates = { page = "آپدیت" }, onGameMatched = { matchedGame -> if (matchedGame == "دوز") page = "دوز" })
+                        PartyXOnlinePage(page, context, activeGame, onLogout = { authenticated = false }, onProfileUpdated = { playerProfile = it }, lightTheme = lightTheme, onThemeChanged = onThemeChanged, musicEnabled = musicEnabled, onMusicChanged = onMusicChanged, musicVolume = musicVolume, onMusicVolumeChanged = onMusicVolumeChanged, onOpenUpdates = { page = "آپدیت" }, onGameMatched = { matchedGame -> matchedGameName = matchedGame; activeGame = matchedGame; page = "اتاق بازی" })
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(vertical = 7.dp).background(if (lightTheme) Color(0xF5FFFFFF) else Color(0xE8170E08), RoundedCornerShape(17.dp)).padding(vertical = 7.dp), horizontalArrangement = Arrangement.SpaceAround) {
