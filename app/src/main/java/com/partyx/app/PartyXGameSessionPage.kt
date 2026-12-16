@@ -69,7 +69,7 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                 } catch (_: Exception) {
                     connectionError = "ارتباط با مسابقه قطع شد؛ در حال تلاش دوباره..."
                 }
-                delay(1200)
+                delay(PartyXApi.gamePollIntervalMs(context))
             }
         }
     }
