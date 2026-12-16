@@ -197,13 +197,13 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         dismissButton={ TextButton(onClick={confirmRecoveryChange=false}) { Text("انصراف") } }
     )
     val panelColor = if (lightTheme) Color(0xFFFFFFFF) else OnlinePanel
-    val textColor = if (lightTheme) Color(0xFF29251F) else OnlineCream
+    val textColor = if (lightTheme) Color(0xFF20232A) else OnlineCream
     val mutedColor = if (lightTheme) Color(0xFF756B5D) else OnlineMuted
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp)
             .background(
-                if (lightTheme) Brush.verticalGradient(listOf(Color(0xFFFFFDF8), Color(0xFFF2EBDD)))
-                else Brush.verticalGradient(listOf(Color(0xFF2C1B10), Color(0xFF171116), Color(0xFF100B08))),
+                if (lightTheme) Brush.verticalGradient(listOf(Color(0xFFF9FAFC), Color(0xFFEFF1F5)))
+                else Brush.verticalGradient(listOf(Color(0xFF20242D), Color(0xFF141820), Color(0xFF101216))),
                 RoundedCornerShape(26.dp)
             )
             .border(BorderStroke(1.dp, OnlineGold.copy(alpha = if (lightTheme) .34f else .26f)), RoundedCornerShape(26.dp))
@@ -211,7 +211,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Surface(
-            color = if (lightTheme) Color(0xFFFFE9BD) else Color(0xFF493018),
+            color = if (lightTheme) Color(0xFFF0F2F6) else Color(0xFF303744),
             shape = RoundedCornerShape(18.dp),
             border = BorderStroke(1.dp, OnlineGold.copy(alpha = .55f)),
             modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp)
@@ -234,8 +234,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     )
                 }
                 Column(Modifier.weight(1f).padding(start = 11.dp)) {
-                    Text(page, color = if (lightTheme) Color(0xFF352719) else OnlineCream, fontSize = 17.sp, fontWeight = FontWeight.Black)
-                    Text("مرکز ${page} در PARTY X", color = if (lightTheme) Color(0xFF80602F) else OnlineMuted, fontSize = 10.sp)
+                    Text(page, color = if (lightTheme) Color(0xFF20232A) else OnlineCream, fontSize = 17.sp, fontWeight = FontWeight.Black)
+                    Text("مرکز ${page} در PARTY X", color = if (lightTheme) Color(0xFF687181) else OnlineMuted, fontSize = 10.sp)
                 }
                 if (busy) CircularProgressIndicator(modifier = Modifier.size(22.dp), color = OnlineGold, strokeWidth = 2.dp)
                 else Icon(Icons.Default.AutoAwesome, null, tint = OnlineGold.copy(alpha = .8f), modifier = Modifier.size(21.dp))
@@ -244,7 +244,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         when (page) {
             "رتبه‌بندی" -> {
                 Surface(color=panelColor,shape=RoundedCornerShape(20.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.38f)),modifier=Modifier.fillMaxWidth()) {
-                    Row(Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF493018),Color(0xFF21140B),Color(0xFF18202A)))).padding(15.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Row(Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF303744),Color(0xFF20242D),Color(0xFF242933)))).padding(15.dp),verticalAlignment=Alignment.CenterVertically) {
                         Surface(color=OnlineGold.copy(alpha=.18f),shape=RoundedCornerShape(15.dp)) { Icon(Icons.Default.EmojiEvents,null,tint=OnlineGold,modifier=Modifier.padding(12.dp).size(30.dp)) }
                         Column(Modifier.weight(1f).padding(start=12.dp)) {
                             Text("تالار قهرمانان",color=OnlineGold,fontSize=19.sp,fontWeight=FontWeight.Black)
@@ -259,7 +259,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     items(rows) { item ->
                         val rank=item.optInt("rank")
                         val rankColor=when(rank) { 1 -> Color(0xFFFFD54F); 2 -> Color(0xFFCFD8DC); 3 -> Color(0xFFCE8B55); else -> OnlineGold.copy(alpha=.75f) }
-                        Surface(color=if(rank==1) Color(0xFF3B2A12) else panelColor,shape=RoundedCornerShape(16.dp),border=BorderStroke(if(rank<=3) 1.5.dp else 1.dp,rankColor.copy(alpha=if(rank<=3) .85f else .24f)),shadowElevation=if(rank==1) 9.dp else 4.dp,modifier=Modifier.fillMaxWidth()) {
+                        Surface(color=if(rank==1) Color(0xFF303744) else panelColor,shape=RoundedCornerShape(16.dp),border=BorderStroke(if(rank<=3) 1.5.dp else 1.dp,rankColor.copy(alpha=if(rank<=3) .85f else .24f)),shadowElevation=if(rank==1) 9.dp else 4.dp,modifier=Modifier.fillMaxWidth()) {
                             Row(Modifier.padding(horizontal=12.dp,vertical=11.dp),verticalAlignment=Alignment.CenterVertically) {
                                 Surface(color=rankColor.copy(alpha=.16f),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,rankColor.copy(alpha=.45f))) {
                                     Column(Modifier.width(42.dp).padding(vertical=7.dp),horizontalAlignment=Alignment.CenterHorizontally) {
