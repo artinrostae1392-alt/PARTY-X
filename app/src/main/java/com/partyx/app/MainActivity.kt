@@ -90,7 +90,7 @@ private val games = listOf(
 )
 
 @Composable
-fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, onThemeChanged: (Boolean) -> Unit, onMusicChanged: (Boolean) -> Unit) {
+fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, onThemeChanged: (Boolean) -> Unit, onMusicChanged: (Boolean) -> Unit, onMusicVolumeChanged: (Float) -> Unit) {
     val context = LocalContext.current
     var authenticated by remember { mutableStateOf(PartyXApi.token(context).isNotBlank()) }
     var activeGame by remember { mutableStateOf("مافیا") }
