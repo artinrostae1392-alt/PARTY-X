@@ -57,6 +57,13 @@ jobs:
             cp app/build/outputs/apk/debug/*.apk dist/
           fi
           cd dist && zip -j "party-x-apk.zip" ./*.apk
+      - name: Upload ZIP for direct download
+        uses: actions/upload-artifact@v4
+        with:
+          name: party-x-apk
+          path: dist/party-x-apk.zip
+          if-no-files-found: error
+          retention-days: 7
       - name: Publish ZIP as GitHub Release
         uses: softprops/action-gh-release@v2
         with:
