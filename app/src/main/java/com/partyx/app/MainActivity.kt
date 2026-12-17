@@ -255,7 +255,8 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                             username = PartyXApi.username(context),
                             profile = playerProfile,
                             onSelectGame = { selected -> activeGame = selected; page = "بازی عمومی" },
-                            onOpenPage = { target -> page = target }
+                            onOpenPage = { target -> page = target },
+                            activeEndpoint = PartyXApi.server(context)
                         )
                     }
                 } else if (page == "اتاق بازی") {
