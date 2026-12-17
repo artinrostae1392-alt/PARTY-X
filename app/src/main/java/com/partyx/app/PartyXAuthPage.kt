@@ -1,28 +1,43 @@
 package com.partyx.app
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.animation.core.*
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+
+private val AuthGold = Color(0xFFFFCF57)
+private val AuthCream = Color(0xFFFFF6E5)
+private val AuthMuted = Color(0xFFC5B49B)
+private val AuthPanel = Color(0xFF2A1D12)
 
 @Composable
 fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") {
@@ -38,105 +53,217 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") 
     var usePassword by remember { mutableStateOf(false) }
     var server by remember { mutableStateOf(PartyXApi.server(context)) }
     var showServerSettings by remember { mutableStateOf(false) }
+    var showPassword by remember { mutableStateOf(false) }
+    var showRecovery by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
-    val logoMotion = rememberInfiniteTransition(label = "authLogo")
-    val logoScale by logoMotion.animateFloat(initialValue = 1f, targetValue = 1.045f, animationSpec = infiniteRepeatable(animation = tween(1450, easing = FastOutSlowInEasing), repeatMode = RepeatMode.Reverse), label = "logoScale")
-    val gold = Color(0xFFFFC928)
-    val cream = Color(0xFFFFF5E3)
+    val motion = rememberInfiniteTransition(label = "authGoldMotion")
+    val logoScale by motion.animateFloat(1f, 1.035f, infiniteRepeatable(tween(1600, easing=FastOutSlowInEasing), RepeatMode.Reverse), label="logoPulse")
+
     Column(
         Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF342416), Color(0xFF1B140D), Color(0xFF100B07))))
+            .background(Brush.verticalGradient(listOf(Color(0xFF4A3019), Color(0xFF24180F), Color(0xFF100B07))))
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 22.dp, vertical = 28.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .padding(horizontal=20.dp, vertical=22.dp),
+        horizontalAlignment=Alignment.CenterHorizontally
     ) {
-        Surface(
-            modifier = Modifier.graphicsLayer { scaleX = logoScale; scaleY = logoScale },
-            color = Color(0xFF493018),
-            shape = RoundedCornerShape(25.dp),
-            border = BorderStroke(1.dp, gold.copy(alpha = .8f)),
-            shadowElevation = 14.dp
-        ) {
-            Icon(Icons.Default.EmojiEvents, contentDescription=null, tint=gold, modifier=Modifier.padding(17.dp).size(48.dp))
-        }
-        Text("PARTY X", color=Color(0xFFFFF2D2), fontSize=38.sp, fontWeight=FontWeight.Black, modifier=Modifier.padding(top = 8.dp))
-        Text("به دنیای رقابت‌های گروهی خوش آمدی", color=cream.copy(alpha = .86f), fontSize=13.sp)
-        if(connectionMessage.isNotBlank()) {
+        Spacer(Modifier.height(8.dp))
+        Box(contentAlignment=Alignment.Center, modifier=Modifier.size(112.dp).graphicsLayer { scaleX=logoScale; scaleY=logoScale }) {
+            Box(Modifier.size(108.dp).clip(CircleShape).background(AuthGold.copy(alpha=.08f)))
             Surface(
-                modifier=Modifier.fillMaxWidth().padding(top=14.dp),
-                color=Color(0xFF3B2A1A), shape=RoundedCornerShape(14.dp),
-                border=BorderStroke(1.dp,Color(0xFFB87516).copy(alpha=.7f))
+                modifier=Modifier.size(78.dp).shadow(18.dp, RoundedCornerShape(25.dp)),
+                color=Color.Transparent, shape=RoundedCornerShape(25.dp),
+                border=BorderStroke(1.5.dp, AuthGold)
             ) {
-                Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
-                    Text(connectionMessage,color=Color(0xFFFFE6BF),fontSize=12.sp)
+                Box(Modifier.background(Brush.linearGradient(listOf(Color(0xFFFFE6A0),Color(0xFFD99A30),Color(0xFF704318)))).padding(3.dp)
+                    .background(Color(0xFF24170C),RoundedCornerShape(22.dp)),contentAlignment=Alignment.Center) {
+                    Icon(Icons.Default.EmojiEvents,null,tint=AuthGold,modifier=Modifier.size(42.dp))
                 }
             }
         }
-        Spacer(Modifier.height(24.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            listOf("ورود","ساخت اکانت").forEach { item ->
-                Button(onClick={mode=item;message="";needsTwoFactor=false;password=""}, modifier=Modifier.weight(1f), colors=ButtonDefaults.buttonColors(containerColor=if(mode==item) gold else Color(0xFF3B2A1A),contentColor=if(mode==item) Color.Black else cream)) { Text(item,fontWeight=FontWeight.Bold) }
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        if(mode=="ساخت اکانت") OutlinedTextField(displayName,{displayName=it},label={Text("نام نمایشی")},singleLine=true,modifier=Modifier.fillMaxWidth())
-        OutlinedTextField(username,{username=it},label={Text("نام کاربری یکتا (انگلیسی)")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=8.dp))
-        if(mode=="ساخت اکانت") {
-            Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
-                Checkbox(checked=usePassword,onCheckedChange={usePassword=it})
-                Text("تنظیم رمز دومرحله‌ای (اختیاری)",color=cream,fontSize=12.sp)
-            }
-        }
-        if(mode=="ورود") OutlinedTextField(recoveryCode,{recoveryCode=it},label={Text("کد بازیابی")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=5.dp))
-        if((mode=="ورود" && needsTwoFactor) || (mode=="ساخت اکانت" && usePassword)) OutlinedTextField(password,{password=it},label={Text(if(mode=="ورود") "رمز دو مرحله‌ای" else "رمز عبور (حداقل ۸ کاراکتر)")},singleLine=true,visualTransformation=PasswordVisualTransformation(),modifier=Modifier.fillMaxWidth().padding(top=5.dp))
-        TextButton(onClick={showServerSettings=!showServerSettings},modifier=Modifier.align(Alignment.End).padding(top=7.dp)) {
-            Icon(Icons.Default.Tune,null,tint=gold,modifier=Modifier.size(14.dp))
-            Text(if(showServerSettings) "بستن تنظیم اتصال" else "تنظیم اتصال پیشرفته",color=Color(0xFFC5B49B),fontSize=10.sp)
-        }
-        if(showServerSettings) OutlinedTextField(server,{server=it},label={Text("آدرس سرور")},singleLine=true,modifier=Modifier.fillMaxWidth())
-        Button(onClick={
-            PartyXApi.saveServer(context,server)
-            scope.launch {
-                busy=true; message=""
-                try {
-                    val body=JSONObject().put("username",username.trim()).put("password",if(mode=="ساخت اکانت" && !usePassword) "" else if(mode=="ورود" && !needsTwoFactor) "" else password)
-                    if(mode=="ساخت اکانت") body.put("displayName",displayName.trim()) else body.put("recoveryCode",recoveryCode.trim())
-                    val result=PartyXApi.authenticate(context,if(mode=="ساخت اکانت") "/api/auth/register" else "/api/auth/login",body)
-                    if(result.optBoolean("success")) {
-                        PartyXApi.saveSession(context,result.optString("username"),result.optString("token"))
-                        if(result.has("recoveryCode")) createdRecoveryCode=result.optString("recoveryCode") else onAuthenticated()
-                    } else if(result.optString("error")=="two_factor_required" || result.optString("error")=="password_required") {
-                        needsTwoFactor=true
-                        message="کد بازیابی تأیید شد؛ حالا رمز دو مرحله‌ای را وارد کن."
-                    } else message=when(result.optString("error")) {
-                        "username_taken" -> "این نام کاربری قبلاً انتخاب شده است."
-                        "username_invalid" -> "نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد یا _ باشد."
-                        "display_name_invalid" -> "نام نمایشی باید حداقل ۲ حرف باشد."
-                        "password_too_short" -> "رمز عبور باید حداقل ۸ کاراکتر باشد."
-                        "password_required" -> "این حساب رمز دارد؛ رمز را وارد کن."
-                        "wrong_password" -> "رمز عبور اشتباه است."
-                        "wrong_recovery_code" -> "کد بازیابی اشتباه است."
-                        "wrong_two_factor" -> "رمز دو مرحله‌ای اشتباه است."
-                        "account_not_found" -> "حسابی با این نام کاربری پیدا نشد."
-                        else -> "خطا: ${result.optString("error")}"
+        Text("PARTY X",color=AuthCream,fontSize=35.sp,fontWeight=FontWeight.Black,letterSpacing=1.5.sp,modifier=Modifier.padding(top=7.dp))
+        Text("THE GOLDEN GAME LOUNGE",color=Color(0xFFE0C28A),fontSize=8.sp,fontWeight=FontWeight.Bold,letterSpacing=2.sp)
+        Text("بازی خوب، با جمع خوب شروع می‌شود",color=AuthMuted,fontSize=11.sp,modifier=Modifier.padding(top=7.dp))
+        Spacer(Modifier.height(22.dp))
+
+        Surface(
+            modifier=Modifier.fillMaxWidth(),
+            color=Color.Transparent, shape=RoundedCornerShape(27.dp),
+            border=BorderStroke(1.dp,AuthGold.copy(alpha=.48f)), shadowElevation=18.dp
+        ) {
+            Column(
+                Modifier.background(Brush.verticalGradient(listOf(Color(0xFF382719),Color(0xFF251A11),Color(0xFF1B130D))),RoundedCornerShape(27.dp))
+                    .padding(17.dp).animateContentSize(),
+                verticalArrangement=Arrangement.spacedBy(12.dp)
+            ) {
+                Text(if(mode=="ورود") "ورود به حساب" else "ساخت حساب جدید",color=AuthCream,fontSize=21.sp,fontWeight=FontWeight.Black)
+                Text(if(mode=="ورود") "به جمع بازیکنان PARTY X برگرد." else "در چند قدم کوتاه، حساب خودت را بساز.",color=AuthMuted,fontSize=10.sp)
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(Color(0xFF17100A)).padding(4.dp),
+                    horizontalArrangement=Arrangement.spacedBy(5.dp)
+                ) {
+                    listOf("ورود","ساخت اکانت").forEach { item ->
+                        val selected = mode==item
+                        Surface(
+                            modifier=Modifier.weight(1f).clickable {
+                                mode=item; message=""; needsTwoFactor=false; password=""; showPassword=false
+                            },
+                            color=if(selected) AuthGold else Color.Transparent,
+                            shape=RoundedCornerShape(12.dp)
+                        ) {
+                            Row(Modifier.padding(vertical=11.dp),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically) {
+                                Icon(if(item=="ورود") Icons.Default.Login else Icons.Default.PersonAdd,null,tint=if(selected) Color(0xFF281707) else AuthMuted,modifier=Modifier.size(16.dp))
+                                Text("  $item",color=if(selected) Color(0xFF281707) else AuthMuted,fontSize=11.sp,fontWeight=FontWeight.Black)
+                            }
+                        }
                     }
-                } catch(e:Exception) { message=PartyXApi.connectionHint(context) }
-                finally { busy=false }
+                }
+                AnimatedVisibility(visible=mode=="ساخت اکانت",enter=fadeIn()+slideInVertically { -it/5 }) {
+                    Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                        AuthInput(displayName,{displayName=it},"نام نمایشی",Icons.Default.Badge)
+                    }
+                }
+                AuthInput(username,{username=it},"نام کاربری یکتا (انگلیسی)",Icons.Default.AlternateEmail)
+                if(mode=="ورود") {
+                    OutlinedTextField(
+                        value=recoveryCode,onValueChange={recoveryCode=it.uppercase()},
+                        modifier=Modifier.fillMaxWidth(),singleLine=true,
+                        label={Text("کد بازیابی")},leadingIcon={Icon(Icons.Default.VpnKey,null)},
+                        visualTransformation=if(showRecovery) VisualTransformation.None else PasswordVisualTransformation(),
+                        trailingIcon={IconButton(onClick={showRecovery=!showRecovery}){Icon(if(showRecovery) Icons.Default.VisibilityOff else Icons.Default.Visibility,null)}},
+                        shape=RoundedCornerShape(14.dp),
+                        colors=authFieldColors()
+                    )
+                }
+                AnimatedVisibility(visible=(mode=="ورود" && needsTwoFactor)||(mode=="ساخت اکانت" && usePassword),enter=fadeIn()+slideInVertically { -it/5 }) {
+                    OutlinedTextField(
+                        value=password,onValueChange={password=it},
+                        modifier=Modifier.fillMaxWidth(),singleLine=true,
+                        label={Text(if(mode=="ورود") "رمز دومرحله‌ای" else "رمز عبور (حداقل ۸ کاراکتر)")},
+                        leadingIcon={Icon(Icons.Default.Lock,null)},
+                        visualTransformation=if(showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                        trailingIcon={IconButton(onClick={showPassword=!showPassword}){Icon(if(showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,null)}},
+                        shape=RoundedCornerShape(14.dp),colors=authFieldColors()
+                    )
+                }
+                if(mode=="ساخت اکانت") {
+                    Surface(color=Color(0xFF21170F),shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,AuthGold.copy(alpha=.2f)),modifier=Modifier.fillMaxWidth()) {
+                        Row(Modifier.padding(horizontal=10.dp,vertical=5.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Checkbox(checked=usePassword,onCheckedChange={usePassword=it;password="";showPassword=false},colors=CheckboxDefaults.colors(checkedColor=AuthGold,checkmarkColor=Color(0xFF24170C)))
+                            Column(Modifier.weight(1f)) {
+                                Text("رمز دومرحله‌ای",color=AuthCream,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                                Text("اختیاری؛ یک لایه امنیتی بیشتر",color=AuthMuted,fontSize=9.sp)
+                            }
+                            Icon(Icons.Default.Shield,null,tint=AuthGold,modifier=Modifier.size(19.dp))
+                        }
+                    }
+                }
+                TextButton(onClick={showServerSettings=!showServerSettings},modifier=Modifier.align(Alignment.End)) {
+                    Icon(Icons.Default.Tune,null,tint=AuthMuted,modifier=Modifier.size(14.dp))
+                    Text(if(showServerSettings) "بستن تنظیم اتصال" else "تنظیم اتصال پیشرفته",color=AuthMuted,fontSize=9.sp)
+                }
+                AnimatedVisibility(showServerSettings,enter=fadeIn()+slideInVertically { -it/4 }) {
+                    Column {
+                        OutlinedTextField(value=server,onValueChange={server=it},label={Text("آدرس سرور")},singleLine=true,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(13.dp),colors=authFieldColors())
+                        Text("فقط در صورت داشتن آدرس سرور دیگر، این گزینه را تغییر بده.",color=AuthMuted,fontSize=9.sp,modifier=Modifier.padding(top=4.dp))
+                    }
+                }
+                Button(
+                    onClick={
+                        PartyXApi.saveServer(context,server)
+                        scope.launch {
+                            busy=true; message=""
+                            try {
+                                val body=JSONObject().put("username",username.trim()).put("password",if(mode=="ساخت اکانت" && !usePassword) "" else if(mode=="ورود" && !needsTwoFactor) "" else password)
+                                if(mode=="ساخت اکانت") body.put("displayName",displayName.trim()) else body.put("recoveryCode",recoveryCode.trim())
+                                val result=PartyXApi.authenticate(context,if(mode=="ساخت اکانت") "/api/auth/register" else "/api/auth/login",body)
+                                if(result.optBoolean("success")) {
+                                    PartyXApi.saveSession(context,result.optString("username"),result.optString("token"))
+                                    if(result.has("recoveryCode")) createdRecoveryCode=result.optString("recoveryCode") else onAuthenticated()
+                                } else if(result.optString("error")=="two_factor_required" || result.optString("error")=="password_required") {
+                                    needsTwoFactor=true
+                                    message="کد بازیابی تأیید شد؛ حالا رمز دومرحله‌ای را وارد کن."
+                                } else message=when(result.optString("error")) {
+                                    "username_taken" -> "این نام کاربری قبلاً انتخاب شده است."
+                                    "username_invalid" -> "نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد یا _ باشد."
+                                    "display_name_invalid" -> "نام نمایشی باید حداقل ۲ حرف باشد."
+                                    "password_too_short" -> "رمز عبور باید حداقل ۸ کاراکتر باشد."
+                                    "password_required" -> "این حساب رمز دارد؛ رمز را وارد کن."
+                                    "wrong_password" -> "رمز عبور اشتباه است."
+                                    "wrong_recovery_code" -> "کد بازیابی اشتباه است."
+                                    "wrong_two_factor" -> "رمز دومرحله‌ای اشتباه است."
+                                    "account_not_found" -> "حسابی با این نام کاربری پیدا نشد."
+                                    "registration_disabled" -> "ثبت‌نام در حال حاضر توسط سرور بسته شده است."
+                                    "account_banned" -> "این حساب توسط مدیریت مسدود شده است."
+                                    else -> "خطا: ${result.optString("error")}"
+                                }
+                            } catch(e:Exception) { message=PartyXApi.connectionHint(context) }
+                            finally { busy=false }
+                        }
+                    },
+                    enabled=!busy && username.isNotBlank() && (mode=="ورود" || displayName.trim().length>=2) &&
+                        (mode=="ورود" || !usePassword || password.length>=8) &&
+                        (mode!="ورود" || recoveryCode.isNotBlank()) &&
+                        ((mode!="ورود" || !needsTwoFactor) || password.isNotBlank()),
+                    modifier=Modifier.fillMaxWidth().height(51.dp),
+                    colors=ButtonDefaults.buttonColors(containerColor=AuthGold,contentColor=Color(0xFF281707),disabledContainerColor=Color(0xFF65543B)),
+                    shape=RoundedCornerShape(15.dp)
+                ) {
+                    if(busy) CircularProgressIndicator(modifier=Modifier.size(19.dp),strokeWidth=2.dp,color=Color(0xFF281707))
+                    else {
+                        Icon(if(mode=="ورود") Icons.Default.Login else Icons.Default.PersonAdd,null,modifier=Modifier.size(18.dp))
+                        Text(if(mode=="ورود") "  ورود به بازی" else "  ساخت حساب",fontWeight=FontWeight.Black,fontSize=13.sp)
+                    }
+                }
+                if(message.isNotBlank()) {
+                    Surface(color=Color(0xFF49271F),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,Color(0xFFE28B70).copy(alpha=.55f)),modifier=Modifier.fillMaxWidth()) {
+                        Row(Modifier.padding(11.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Icon(Icons.Default.Info,null,tint=Color(0xFFFFB49A),modifier=Modifier.size(17.dp))
+                            Text(message,color=Color(0xFFFFD8C8),fontSize=10.sp,modifier=Modifier.padding(start=7.dp))
+                        }
+                    }
+                }
+                if(connectionMessage.isNotBlank()) {
+                    Surface(color=Color(0xFF3B2A1A),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,AuthGold.copy(alpha=.4f)),modifier=Modifier.fillMaxWidth()) {
+                        Row(Modifier.padding(10.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Icon(Icons.Default.CloudOff,null,tint=AuthGold,modifier=Modifier.size(17.dp))
+                            Text(connectionMessage,color=AuthCream,fontSize=10.sp,modifier=Modifier.padding(start=7.dp))
+                        }
+                    }
+                }
+                Text("کد بازیابی را خصوصی و در جای امن نگه دار؛ برای ورود دوباره به آن نیاز داری.",color=AuthMuted,fontSize=9.sp,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth().padding(top=2.dp))
             }
-        },enabled=!busy && username.isNotBlank() && (mode=="ورود" || displayName.isNotBlank()) && (mode=="ورود" || !usePassword || password.length>=8) && (mode!="ورود" || recoveryCode.isNotBlank()),modifier=Modifier.fillMaxWidth().padding(top=14.dp),colors=ButtonDefaults.buttonColors(containerColor=gold,contentColor=Color.Black)) {
-            Text(if(busy) "در حال اتصال..." else mode,fontWeight=FontWeight.Black)
         }
-        if(message.isNotBlank()) Text(message,color=cream,fontSize=12.sp,modifier=Modifier.padding(top=12.dp))
-        Text("برای ورود، نام کاربری و کد بازیابی لازم است. اگر رمز دو مرحله‌ای فعال باشد، رمز آن هم پرسیده می‌شود.",color=Color(0xFFC5B49B),fontSize=10.sp,modifier=Modifier.padding(top=18.dp))
+        Text("PARTY X  •  PLAY TOGETHER",color=Color(0xFF8F7555),fontSize=8.sp,letterSpacing=1.5.sp,modifier=Modifier.padding(top=17.dp,bottom=8.dp))
     }
     if(createdRecoveryCode.isNotBlank()) {
         AlertDialog(
             onDismissRequest={},
-            title={Text("کد بازیابی حساب")},
-            text={Column { Text("این کد را در جای امن نگه دار. می‌توانی بعداً آن را در تنظیمات ببینی یا تغییر بدهی."); Spacer(Modifier.height(10.dp)); Text(createdRecoveryCode,fontWeight=FontWeight.Black,color=gold) }},
-            confirmButton={ TextButton(onClick={createdRecoveryCode="";onAuthenticated()}) { Text("کد را یادداشت کردم") } }
+            containerColor=Color(0xFF2A1D12),
+            title={Text("کد بازیابی حساب",color=AuthGold,fontWeight=FontWeight.Black)},
+            text={Column {
+                Text("این کد را همین حالا یادداشت کن و در اختیار دیگران قرار نده.",color=AuthCream)
+                Spacer(Modifier.height(12.dp))
+                Surface(color=Color(0xFF17100A),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,AuthGold.copy(alpha=.45f)),modifier=Modifier.fillMaxWidth()) {
+                    Text(createdRecoveryCode,color=AuthGold,fontWeight=FontWeight.Black,fontSize=18.sp,textAlign=TextAlign.Center,modifier=Modifier.padding(13.dp))
+                }
+            }},
+            confirmButton={TextButton(onClick={createdRecoveryCode="";onAuthenticated()}){Text("کد را یادداشت کردم",color=AuthGold)}}
         )
     }
 }
+
+@Composable
+private fun AuthInput(value:String,onValueChange:(String)->Unit,label:String,icon:androidx.compose.ui.graphics.vector.ImageVector) {
+    OutlinedTextField(value=value,onValueChange=onValueChange,modifier=Modifier.fillMaxWidth(),singleLine=true,
+        label={Text(label)},leadingIcon={Icon(icon,null)},shape=RoundedCornerShape(14.dp),colors=authFieldColors())
+}
+
+@Composable
+private fun authFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedBorderColor=AuthGold, unfocusedBorderColor=Color(0xFF755735),
+    focusedLabelColor=AuthGold, unfocusedLabelColor=AuthMuted,
+    cursorColor=AuthGold, focusedTextColor=AuthCream, unfocusedTextColor=AuthCream,
+    focusedLeadingIconColor=AuthGold, unfocusedLeadingIconColor=AuthMuted,
+    focusedTrailingIconColor=AuthGold, unfocusedTrailingIconColor=AuthMuted
+)
