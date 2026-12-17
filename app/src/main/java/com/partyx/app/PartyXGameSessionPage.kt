@@ -625,6 +625,7 @@ fun PartyXGameSessionPage(
                 var countryAnswer by remember(matchId) { mutableStateOf("") }
                 var foodAnswer by remember(matchId) { mutableStateOf("") }
                 var animalAnswer by remember(matchId) { mutableStateOf("") }
+                var botInputMessage by remember(matchId) { mutableStateOf("") }
                 val answers = listOf(nameAnswer, surnameAnswer, cityAnswer, countryAnswer, foodAnswer, animalAnswer)
                 val result = onlineState?.optString("result", "") ?: ""
                 val submissions = onlineState?.optJSONObject("submissions")
@@ -641,13 +642,29 @@ fun PartyXGameSessionPage(
                     OutlinedTextField(
                         value = answers[index],
                         onValueChange = { value ->
-                            when (index) {
-                                0 -> nameAnswer = value.take(30)
-                                1 -> surnameAnswer = value.take(30)
-                                2 -> cityAnswer = value.take(30)
-                                3 -> countryAnswer = value.take(30)
-                                4 -> foodAnswer = value.take(30)
-                                5 -> animalAnswer = value.take(30)
+                            val first = value.trimStart().firstOrNull()?.toString()
+                                ?.replace("ي", "ی")?.replace("ك", "ک")
+                            val required = letter.replace("ي", "ی").replace("ك", "ک")
+                            if (first != null && first != required) {
+                                botInputMessage = "ربات اول پاسخ «${item.first}» را حذف کرد؛ باید با «$letter» شروع شود."
+                                when (index) {
+                                    0 -> nameAnswer = ""
+                                    1 -> surnameAnswer = ""
+                                    2 -> cityAnswer = ""
+                                    3 -> countryAnswer = ""
+                                    4 -> foodAnswer = ""
+                                    5 -> animalAnswer = ""
+                                }
+                            } else {
+                                botInputMessage = ""
+                                when (index) {
+                                    0 -> nameAnswer = value.take(30)
+                                    1 -> surnameAnswer = value.take(30)
+                                    2 -> cityAnswer = value.take(30)
+                                    3 -> countryAnswer = value.take(30)
+                                    4 -> foodAnswer = value.take(30)
+                                    5 -> animalAnswer = value.take(30)
+                                }
                             }
                         },
                         label = { Text(item.first) },
@@ -656,6 +673,7 @@ fun PartyXGameSessionPage(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
                     )
                 }
+                if (botInputMessage.isNotBlank()) Text(botInputMessage, color = Color(0xFFFFB36B), fontSize = 11.sp)
                 if (alreadySubmitted) Text("پاسخ تو ثبت شده؛ منتظر بقیه بازیکنان بمان.", color = SessionGold, fontWeight = FontWeight.Bold)
                 Text("ثبت‌شده: ${submissions?.length() ?: 0}/${onlineState?.optJSONArray("players")?.length() ?: 0}", color = SessionMuted, fontSize = 12.sp)
                 botMessages?.let { messages ->
@@ -685,7 +703,7 @@ fun PartyXGameSessionPage(
                                     val verdict = playerVerdicts?.optString(item.second).orEmpty()
                                     Row(Modifier.fillMaxWidth().padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Text("${item.first}: ${if (accepted.isNotBlank()) accepted else if (raw.isNotBlank()) "ردشده: $raw" else "—"}", color = if (accepted.isNotBlank()) SessionCream else SessionMuted, fontSize = 10.sp, modifier = Modifier.weight(1f))
-                                        if (raw.isNotBlank() && verdict in setOf("wrong_letter", "unknown_meaning")) {
+                                        if (raw.isNotBlank()) {
                                             TextButton(onClick = {
                                                 scope.launch {
                                                     try {
