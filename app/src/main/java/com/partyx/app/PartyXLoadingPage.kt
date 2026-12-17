@@ -54,7 +54,7 @@ fun PartyXLoadingPage(
 
     Box(
         Modifier.fillMaxSize().background(
-            Brush.verticalGradient(listOf(Color(0xFF1B3154), Color(0xFF0D172B), Color(0xFF080D1C)))
+            Brush.verticalGradient(listOf(Color(0xFF14264A), Color(0xFF0A1428), Color(0xFF070B16)))
         )
     ) {
         Box(Modifier.fillMaxWidth().height(220.dp).align(Alignment.TopCenter).background(
@@ -162,12 +162,11 @@ fun PartyXLoadingPage(
                 Text("PARTY", color = cream, fontSize = 37.sp, fontWeight = FontWeight.Black, letterSpacing = (-1).sp)
                 Text(" X", color = gold, fontSize = 43.sp, fontWeight = FontWeight.Black)
             }
-            Text("ONLINE GAME ARENA", color = Color(0xFFD4B77F), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+            Text("ONLINE GAME ARENA", color = Color(0xFF9B83FF), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
             Spacer(Modifier.height(30.dp))
-            Text("در حال آماده‌سازی دنیای بازی$dots", color = cream, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-            Text("اتصال امن و دریافت اطلاعات اولیه", color = muted, fontSize = 10.sp, modifier = Modifier.padding(top = 7.dp))
+            Surface(color=Color(0xFF111D33),shape=RoundedCornerShape(22.dp),border=BorderStroke(1.dp,Color(0xFF4DE1E8).copy(alpha=.24f)),modifier=Modifier.fillMaxWidth().padding(horizontal=8.dp)) { Column(Modifier.padding(horizontal=18.dp,vertical=16.dp),horizontalAlignment=Alignment.CenterHorizontally) { Text("در حال آماده‌سازی دنیای بازی$dots", color = cream, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center); Text("بررسی سرور و دریافت اطلاعات اولیه", color = muted, fontSize = 10.sp, modifier = Modifier.padding(top = 7.dp)); LinearProgressIndicator(modifier=Modifier.fillMaxWidth().padding(top=14.dp),color=gold,trackColor=gold.copy(alpha=.12f)) } }
             Spacer(Modifier.weight(1f))
-            Text("PLAY TOGETHER  •  PARTY X", color = Color(0xFF8F7555), fontSize = 8.sp, letterSpacing = 1.5.sp)
+            Text("PLAY TOGETHER  •  PARTY X", color = Color(0xFF7186A8), fontSize = 8.sp, letterSpacing = 1.5.sp)
         }
     }
 }
