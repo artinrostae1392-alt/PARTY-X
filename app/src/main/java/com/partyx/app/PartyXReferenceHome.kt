@@ -2,6 +2,7 @@ package com.partyx.app
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -60,7 +61,7 @@ fun PartyXReferenceHome(username:String, profile:JSONObject?, onSelectGame:(Stri
             }
             Column(Modifier.weight(1f).padding(start=10.dp)) {
                 Text("PARTY X",color=PxText,fontSize=20.sp,fontWeight=FontWeight.Black,letterSpacing=2.sp)
-                Text("بازی‌ها وقتی جذاب‌ترن که باهم باشیم",color=PxSub,fontSize=9.sp)
+                Text("PLAY TOGETHER  •  PARTY ONLINE",color=PxSub,fontSize=9.sp)
             }
             HomeIconButton(Icons.Default.ChatBubbleOutline,"پیام‌ها"){onOpenPage("چت")}
             Spacer(Modifier.width(7.dp))
@@ -98,8 +99,8 @@ fun PartyXReferenceHome(username:String, profile:JSONObject?, onSelectGame:(Stri
                         Spacer(Modifier.weight(1f))
                         Text("PLAY • CONNECT • WIN",color=Color(0xFFB7A16D),fontSize=8.sp,letterSpacing=.6.sp)
                     }
-                    Text("یه بازی انتخاب کن،\nبقیه‌ش با تو!",color=PxText,fontSize=27.sp,lineHeight=35.sp,fontWeight=FontWeight.ExtraBold)
-                    Text("وارد صف عمومی شو یا یک اتاق خصوصی با دوستات بساز.",color=PxSub,fontSize=10.sp)
+                    Text("رقابت از همین‌جا\nشروع می‌شه.",color=PxText,fontSize=27.sp,lineHeight=35.sp,fontWeight=FontWeight.ExtraBold)
+                    Text("بازی موردعلاقه‌ات رو انتخاب کن و با بقیه رقابت کن.",color=PxSub,fontSize=10.sp)
                     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                         Surface(color=PxGold,shape=RoundedCornerShape(12.dp),modifier=Modifier.clickable{onOpenPage("اتاق خصوصی")}) {
                             Row(Modifier.padding(horizontal=13.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically) {
@@ -133,8 +134,8 @@ fun PartyXReferenceHome(username:String, profile:JSONObject?, onSelectGame:(Stri
         Column(verticalArrangement=Arrangement.spacedBy(11.dp)) {
             Row(verticalAlignment=Alignment.Bottom) {
                 Column(Modifier.weight(1f)) {
-                    Text("بازی‌ها",color=PxText,fontSize=19.sp,fontWeight=FontWeight.Black)
-                    Text("برای ورود به صف عمومی، بازی رو انتخاب کن",color=PxSub,fontSize=9.sp,modifier=Modifier.padding(top=3.dp))
+                    Text("انتخاب بازی",color=PxText,fontSize=20.sp,fontWeight=FontWeight.ExtraBold)
+                    Text("برای شروع، یکی از بازی‌ها رو انتخاب کن",color=PxSub,fontSize=9.sp,modifier=Modifier.padding(top=3.dp))
                 }
                 Text(shown.size.toString() + " بازی",color=PxGold,fontSize=10.sp,fontWeight=FontWeight.Bold)
             }
@@ -149,10 +150,12 @@ fun PartyXReferenceHome(username:String, profile:JSONObject?, onSelectGame:(Stri
             shown.chunked(2).forEach { pair ->
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(9.dp)) {
                     pair.forEach { game ->
-                        Surface(Modifier.weight(1f).height(146.dp).clickable{onSelectGame(game.title)},color=PxCard,shape=RoundedCornerShape(22.dp),border=BorderStroke(1.dp,PxLine)) {
-                            Column(Modifier.fillMaxSize().padding(12.dp),verticalArrangement=Arrangement.SpaceBetween) {
+                        Surface(Modifier.weight(1f).height(151.dp).clickable{onSelectGame(game.title)},color=PxCard,shape=RoundedCornerShape(22.dp),border=BorderStroke(1.dp,PxLine)) {
+                            Box(Modifier.fillMaxSize()) {
+                                Box(Modifier.align(Alignment.TopEnd).offset(x=20.dp,y=(-22).dp).size(92.dp).clip(CircleShape).background(game.tint.copy(alpha=.055f)))
+                                Column(Modifier.fillMaxSize().padding(14.dp),verticalArrangement=Arrangement.SpaceBetween) {
                                 Row(verticalAlignment=Alignment.CenterVertically) {
-                                    Box(Modifier.size(43.dp).clip(RoundedCornerShape(13.dp)).background(game.tint.copy(alpha=.14f)),contentAlignment=Alignment.Center) {
+                                    Box(Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).background(game.tint.copy(alpha=.14f)),contentAlignment=Alignment.Center) {
                                         Text(game.symbol,color=game.tint,fontSize=if(game.symbol.length>3)9.sp else 15.sp,fontWeight=FontWeight.Black)
                                     }
                                     Spacer(Modifier.weight(1f))
@@ -162,6 +165,7 @@ fun PartyXReferenceHome(username:String, profile:JSONObject?, onSelectGame:(Stri
                                     Text(game.title,color=PxText,fontSize=14.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
                                     Text(game.subtitle,color=PxSub,fontSize=9.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
                                     Text(game.players,color=game.tint,fontSize=9.sp,fontWeight=FontWeight.SemiBold)
+                                }
                                 }
                             }
                         }
