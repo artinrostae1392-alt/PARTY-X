@@ -180,9 +180,9 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 val array = result.optJSONArray("items")
                 shop = if (array == null) emptyList() else (0 until array.length()).map { array.getJSONObject(it) }
             }
-            runRequest("/api/profile") { profile = it }
+            runRequest("/api/profile") { profile = it; onProfileUpdated(it) }
         }
-        if (page == "پروفایل") runRequest("/api/profile") { profile = it; editDisplayName = it.optString("displayName"); editUsername = it.optString("username") }
+        if (page == "پروفایل") runRequest("/api/profile") { profile = it; onProfileUpdated(it); editDisplayName = it.optString("displayName"); editUsername = it.optString("username") }
         if (page == "کلن") runRequest("/api/clans/list") { result ->
             val array = result.optJSONArray("clans")
             clans = if (array == null) emptyList() else (0 until array.length()).map { array.getJSONObject(it) }
