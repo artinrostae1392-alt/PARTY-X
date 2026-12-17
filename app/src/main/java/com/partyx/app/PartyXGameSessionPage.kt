@@ -164,11 +164,11 @@ fun PartyXGameSessionPage(
                     try {
                         val result = PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", JSONObject().put("type", "leave_match")))
                         if (result.optBoolean("success")) {
-                            context.getSharedPreferences("partyx_match_resume", android.content.Context.MODE_PRIVATE).edit()
-                                .putString("matchId", matchId)
-                                .putString("game", game)
-                                .putLong("until", result.optLong("reconnectUntil"))
-                                .apply()
+                            val resumePrefs = context.getSharedPreferences("partyx_match_resume", android.content.Context.MODE_PRIVATE)
+                            if (!result.optBoolean("opponentLeft")) {
+                                resumePrefs.edit().putString("matchId", matchId).putString("game", game)
+                                    .putLong("until", result.optLong("reconnectUntil")).apply()
+                            } else resumePrefs.edit().clear().apply()
                             showLeaveConfirm = false
                             onBack()
                         } else {
