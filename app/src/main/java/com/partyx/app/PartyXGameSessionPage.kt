@@ -9,6 +9,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.scale
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.material.icons.Icons
@@ -441,9 +443,18 @@ fun PartyXGameSessionPage(
                                 for (i in 0 until list.length()) {
                                     val playerName = list.optString(i)
                                     val active = playerName == currentPlayer && result.isEmpty()
-                                    Surface(Modifier.weight(1f), shape = RoundedCornerShape(13.dp),
-                                        color = if (active) Color(0xFF34303A) else Color(0xFF242933),
-                                        border = BorderStroke(1.dp, if (active) SessionGold.copy(alpha = .8f) else Color(0xFF3A414D))) {
+                                    val turnCardColor by animateColorAsState(
+                                        targetValue = if (active) Color(0xFF3B3320) else Color(0xFF242933),
+                                        animationSpec = tween(360), label = "uno-turn-card-$i")
+                                    val turnBorderColor by animateColorAsState(
+                                        targetValue = if (active) SessionGold.copy(alpha = .95f) else Color(0xFF3A414D),
+                                        animationSpec = tween(360), label = "uno-turn-border-$i")
+                                    val turnScale by animateFloatAsState(
+                                        targetValue = if (active) 1.035f else 1f,
+                                        animationSpec = tween(360), label = "uno-turn-scale-$i")
+                                    Surface(Modifier.weight(1f).scale(turnScale), shape = RoundedCornerShape(13.dp),
+                                        color = turnCardColor,
+                                        border = BorderStroke(1.dp, turnBorderColor)) {
                                         Column(Modifier.padding(vertical = 8.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                             Text(if (playerName == me) "تو" else playerName, color = if (active) SessionGold else SessionCream,
                                                 fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
