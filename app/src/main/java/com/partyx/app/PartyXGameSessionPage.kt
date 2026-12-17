@@ -98,6 +98,8 @@ fun PartyXGameSessionPage(
                     "opponent_left" -> "حریف از مسابقه خارج شده؛ امکان بازگشت وجود ندارد."
                     "reconnect_expired" -> "مهلت ۲ دقیقه‌ای بازگشت تمام شده است."
                     else -> "بازگشت به مسابقه ممکن نیست."
+                } else {
+                    context.getSharedPreferences("partyx_match_resume", android.content.Context.MODE_PRIVATE).edit().clear().apply()
                 }
             } catch (_: Exception) { }
             while (true) {
