@@ -83,8 +83,6 @@ fun PartyXGameSessionPage(
         }
     }
     BackHandler(enabled = true) { showLeaveConfirm = true }
-    val guide = remember(game) { guideFor(game) }
-    var showGuide by remember(game) { mutableStateOf(false) }
     var onlineState by remember(matchId) { mutableStateOf<JSONObject?>(null) }
     var connectionError by remember(matchId) { mutableStateOf("") }
     var actionBusy by remember(matchId) { mutableStateOf(false) }
@@ -155,7 +153,6 @@ fun PartyXGameSessionPage(
                 }
                 Text("میزان صدا: ${(musicVolume * 100).toInt()}٪", color = SessionCream, fontSize = 12.sp)
                 Slider(value = musicVolume, onValueChange = onMusicVolumeChanged, valueRange = 0f..1f)
-                TextButton(onClick = { showGuide = !showGuide; showMatchSettings = false }) { Text("نمایش / بستن راهنما") }
                 TextButton(onClick = { showLeaveConfirm = true; showMatchSettings = false }) { Text("خروج موقت از مسابقه", color = Color(0xFFD94A4A)) }
             } },
             confirmButton = { TextButton(onClick = { showMatchSettings = false }) { Text("بستن") } })
@@ -229,19 +226,6 @@ fun PartyXGameSessionPage(
                 }
             }
         }
-        if (showGuide) {
-            Card(Modifier.fillMaxWidth().padding(top = 8.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF20242D)), border = BorderStroke(1.dp, SessionGold.copy(alpha = .55f))) {
-                Column(Modifier.padding(14.dp)) {
-                    Text("راهنمای بازی", color = SessionGold, fontWeight = FontWeight.Black, fontSize = 17.sp)
-                    Text(guide.objective, color = SessionCream, fontSize = 13.sp, modifier = Modifier.padding(top = 7.dp))
-                    guide.rules.forEachIndexed { index, rule -> Text("${index + 1}. $rule", color = SessionMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 5.dp)) }
-                    Text("کنترل‌ها: ${guide.controls}", color = SessionCream, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
-                }
-            }
-        } else {
-            TextButton(onClick = { showGuide = true }) { Text("نمایش راهنمای بازی", color = SessionGold) }
-        }
-
         if (isFinished) {
             Card(
                 modifier = Modifier.fillMaxWidth().padding(top = 22.dp),
