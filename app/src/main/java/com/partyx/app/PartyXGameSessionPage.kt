@@ -748,7 +748,7 @@ fun PartyXGameSessionPage(
                             } finally { actionBusy = false }
                         }
                     },
-                    enabled = !alreadySubmitted && result.isEmpty() && !actionBusy && answers.any { it.isNotBlank() },
+                    enabled = !alreadySubmitted && result.isEmpty() && !actionBusy,
                     modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
                 ) { Text(if (actionBusy) "در حال ثبت..." else "ثبت نهایی پاسخ‌ها") }
             }
