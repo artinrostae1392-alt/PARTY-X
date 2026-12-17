@@ -91,6 +91,14 @@ fun PartyXGameSessionPage(
 
     LaunchedEffect(matchId) {
         if (matchId.isNotBlank()) {
+            try {
+                val reconnect = PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", JSONObject().put("type", "rejoin_match")))
+                if (reconnect.has("error")) connectionError = when (reconnect.optString("error")) {
+                    "opponent_left" -> "حریف از مسابقه خارج شده؛ امکان بازگشت وجود ندارد."
+                    "reconnect_expired" -> "مهلت ۲ دقیقه‌ای بازگشت تمام شده است."
+                    else -> "بازگشت به مسابقه ممکن نیست."
+                }
+            } catch (_: Exception) { }
             while (true) {
                 try {
                     val freshState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
@@ -143,7 +151,24 @@ fun PartyXGameSessionPage(
         AlertDialog(onDismissRequest = { showLeaveConfirm = false },
             title = { Text("ترک مسابقه؟") },
             text = { Text("با خروج موقت، مسابقه تا ۲ دقیقه برای بازگشت نگه داشته می‌شود؛ اگر حریف هم خارج شود، فرصت بازگشت از بین می‌رود.") },
-            confirmButton = { TextButton(onClick = { showLeaveConfirm = false; onBack() }) { Text("ترک مسابقه", color = Color(0xFFD94A4A)) } },
+            confirmButton = { TextButton(onClick = {
+                scope.launch {
+                    try {
+                        val result = PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", JSONObject().put("type", "leave_match")))
+                        if (result.optBoolean("success")) {
+                            context.getSharedPreferences("partyx_match_resume", android.content.Context.MODE_PRIVATE).edit()
+                                .putString("matchId", matchId)
+                                .putString("game", game)
+                                .putLong("until", result.optLong("reconnectUntil"))
+                                .apply()
+                            showLeaveConfirm = false
+                            onBack()
+                        } else {
+                            connectionError = "خروج موقت ثبت نشد؛ دوباره تلاش کن."
+                        }
+                    } catch (_: Exception) { connectionError = "ارتباط با سرور برقرار نشد؛ مسابقه را ترک نکردیم." }
+                }
+            }) { Text("خروج موقت", color = Color(0xFFD94A4A)) } },
             dismissButton = { TextButton(onClick = { showLeaveConfirm = false }) { Text("ادامهٔ بازی") } })
     }
     Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF20242D), Color(0xFF141820), Color(0xFF101216))))
