@@ -698,7 +698,10 @@ fun PartyXGameSessionPage(
                     }
                 }
                 if (result == "round_complete") {
-                    Text("پایان دور • برنده: ${onlineState?.optString("winner", "نامشخص")}", color = SessionGold, fontWeight = FontWeight.Black)
+                    Text(
+                        if (onlineState?.optString("winner").isNullOrBlank()) "پایان دور • نتیجه: مساوی" else "پایان دور • برنده: ${onlineState?.optString("winner")}",
+                        color = SessionGold, fontWeight = FontWeight.Black
+                    )
                     val players = onlineState?.optJSONArray("players")
                     if (players != null) for (pIndex in 0 until players.length()) {
                         val player = players.optString(pIndex)
