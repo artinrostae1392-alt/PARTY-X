@@ -108,31 +108,36 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
         }.start()
     }
 
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        Text("به‌روزرسانی PARTY X", color=gold, fontSize=23.sp, fontWeight=FontWeight.Bold)
-        Text("نسخه نصب‌شده: ${BuildConfig.VERSION_NAME}  •  کد ${BuildConfig.VERSION_CODE}",color=cream,fontSize=11.sp)
-        if(!mandatory) OutlinedButton(onClick=onBack,modifier=Modifier.fillMaxWidth(),enabled=!busy) { Text("بعداً") }
-        if(mandatory) {
-            Text("این نسخه از طرف مدیریت سرور اجباری شده است. تا نصب نسخه جدید امکان ورود به بازی وجود ندارد.",color=androidx.compose.ui.graphics.Color(0xFFFF9A83),fontSize=13.sp,fontWeight=FontWeight.Bold)
-        } else {
-            Text("این به‌روزرسانی اختیاری است؛ می‌توانی اکنون دانلود کنی یا با انتخاب «بعداً» وارد بازی شوی.", color=cream, fontSize=12.sp)
+    Column(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(androidx.compose.ui.graphics.Color(0xFF101B32),androidx.compose.ui.graphics.Color(0xFF080D1C)))).padding(horizontal=18.dp, vertical=14.dp), verticalArrangement=Arrangement.spacedBy(14.dp)) {
+        Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+            Surface(color=androidx.compose.ui.graphics.Color(0xFF172A49),shape=RoundedCornerShape(16.dp),border=androidx.compose.foundation.BorderStroke(1.dp,gold.copy(alpha=.35f))) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.SystemUpdate,null,tint=gold,modifier=Modifier.padding(12.dp).size(25.dp)) }
+            Column(Modifier.weight(1f).padding(start=12.dp)) { Text("مرکز به‌روزرسانی",color=cream,fontSize=21.sp,fontWeight=FontWeight.Black); Text("مدیریت نسخه و دریافت امن",color=androidx.compose.ui.graphics.Color(0xFF9AAAC5),fontSize=10.sp) }
+            if(!mandatory) TextButton(onClick=onBack,enabled=!busy) { Text("بازگشت") }
         }
-        OutlinedTextField(value=serverAddress,onValueChange={serverAddress=it},label={Text("نشانی سرور، مثلاً http://192.168.1.5:8787")},modifier=Modifier.fillMaxWidth(),singleLine=true)
-        Button(onClick={ PartyXApi.saveServer(context,serverAddress); checkForUpdate() },enabled=!busy,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(16.dp)) { Text("بررسی نسخه جدید") }
-        updateInfo?.let { info ->
-            Text("نسخه: ${info.optString("versionName")}  •  کد: ${info.optInt("versionCode")}",color=gold)
-            Text(info.optString("notes"),color=cream,fontSize=13.sp)
-            if(info.optInt("versionCode") > BuildConfig.VERSION_CODE) {
-                Button(onClick={downloadAndInstall()},enabled=!busy,modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=gold,contentColor=androidx.compose.ui.graphics.Color(0xFF071A2C))) { Text("دریافت و نصب آپدیت") }
-            } else if(mandatory) {
-                Text("نسخه اجباری روی سرور پیدا شد، اما شماره نسخه آن از نسخه نصب‌شده بالاتر نیست. با مدیر سرور تماس بگیر.",color=androidx.compose.ui.graphics.Color(0xFFFF9A83),fontSize=12.sp)
+        Surface(color=androidx.compose.ui.graphics.Color(0xFF151F35),shape=RoundedCornerShape(24.dp),border=androidx.compose.foundation.BorderStroke(1.dp,gold.copy(alpha=.25f)),shadowElevation=8.dp) {
+            Column(Modifier.padding(17.dp),verticalArrangement=Arrangement.spacedBy(11.dp)) {
+                Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) { Text("نسخه نصب‌شده",color=androidx.compose.ui.graphics.Color(0xFF9AAAC5),fontSize=11.sp); Spacer(Modifier.weight(1f)); Text("v${BuildConfig.VERSION_NAME}",color=gold,fontSize=15.sp,fontWeight=FontWeight.Black) }
+                Text("کد نسخه: ${BuildConfig.VERSION_CODE}",color=cream,fontSize=10.sp)
+                if(mandatory) Text("این نسخه از طرف مدیریت سرور اجباری شده است. تا نصب نسخه جدید امکان ورود به بازی وجود ندارد.",color=androidx.compose.ui.graphics.Color(0xFFFF9A83),fontSize=12.sp,fontWeight=FontWeight.Bold)
+                else Text("نسخه جدید را بررسی کن؛ در صورت انتشار، جزئیات و دریافت آن همین‌جا نمایش داده می‌شود.",color=cream,fontSize=12.sp)
+                OutlinedTextField(value=serverAddress,onValueChange={serverAddress=it},label={Text("نشانی سرور")},placeholder={Text("http://192.168.1.5:8787")},modifier=Modifier.fillMaxWidth(),singleLine=true,shape=RoundedCornerShape(16.dp))
+                Button(onClick={PartyXApi.saveServer(context,serverAddress);checkForUpdate()},enabled=!busy,modifier=Modifier.fillMaxWidth().height(52.dp),shape=RoundedCornerShape(16.dp)) { if(busy) CircularProgressIndicator(modifier=Modifier.size(18.dp),strokeWidth=2.dp) else androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Search,null); Spacer(Modifier.width(8.dp)); Text("بررسی نسخه جدید",fontWeight=FontWeight.Bold) }
             }
         }
-        if(busy || downloadProgress > 0f) {
-            LinearProgressIndicator(progress={ downloadProgress }, modifier=Modifier.fillMaxWidth())
-            Text(if(totalBytes > 0) "دانلود: ${(downloadProgress * 100).toInt()}٪  •  ${downloadedBytes / 1024} از ${totalBytes / 1024} کیلوبایت" else "دریافت فایل: ${downloadedBytes / 1024} کیلوبایت",color=cream,fontSize=12.sp)
+        updateInfo?.let { info ->
+            Surface(color=androidx.compose.ui.graphics.Color(0xFF151F35),shape=RoundedCornerShape(22.dp),border=androidx.compose.foundation.BorderStroke(1.dp,androidx.compose.ui.graphics.Color(0xFF9B83FF).copy(alpha=.32f))) {
+                Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
+                    Text("نسخه ${info.optString("versionName")}  •  کد ${info.optInt("versionCode")}",color=gold,fontSize=14.sp,fontWeight=FontWeight.Black)
+                    Text(info.optString("notes").ifBlank{"توضیحی برای این نسخه ثبت نشده است."},color=cream,fontSize=12.sp)
+                    if(info.optInt("versionCode")>BuildConfig.VERSION_CODE) Button(onClick={downloadAndInstall()},enabled=!busy,modifier=Modifier.fillMaxWidth().height(52.dp),shape=RoundedCornerShape(16.dp)) { Text("دریافت و نصب به‌روزرسانی") }
+                    else if(mandatory) Text("نسخه اجباری روی سرور جدیدتر از نسخه نصب‌شده نیست.",color=androidx.compose.ui.graphics.Color(0xFFFF9A83),fontSize=11.sp)
+                }
+            }
         }
-        Text(status,color=cream,fontSize=12.sp)
-        Text("نصب نهایی نیازمند تأیید کاربر در اندروید است. آپدیت فقط با APK دارای همان امضای نسخه نصب‌شده انجام می‌شود.",color=cream.copy(alpha=.65f),fontSize=11.sp)
+        if(busy || downloadProgress>0f) {
+            Surface(color=androidx.compose.ui.graphics.Color(0xFF151F35),shape=RoundedCornerShape(18.dp),modifier=Modifier.fillMaxWidth()) { Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) { LinearProgressIndicator(progress={downloadProgress},modifier=Modifier.fillMaxWidth()); Text(if(totalBytes>0) "دانلود: ${(downloadProgress*100).toInt()}٪ • ${downloadedBytes/1024} از ${totalBytes/1024} کیلوبایت" else "دریافت فایل: ${downloadedBytes/1024} کیلوبایت",color=cream,fontSize=11.sp) } }
+        }
+        if(status.isNotBlank()) Surface(color=androidx.compose.ui.graphics.Color(0xFF172A49),shape=RoundedCornerShape(15.dp),modifier=Modifier.fillMaxWidth()) { Text(status,color=cream,fontSize=11.sp,modifier=Modifier.padding(13.dp)) }
+        Text("نصب نهایی نیازمند تأیید اندروید است و فقط با امضای سازگار با نسخه فعلی انجام می‌شود.",color=androidx.compose.ui.graphics.Color(0xFF8293B0),fontSize=10.sp)
     }
 }
