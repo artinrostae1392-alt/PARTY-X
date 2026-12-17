@@ -16,6 +16,7 @@ object PartyXApi {
     private const val KEY_SELECTED = "server_url"
     private const val KEY_PERSONAL_ENDPOINTS = "personal_endpoints"
     private const val KEY_BLOCKED_ENDPOINTS = "blocked_endpoints"
+    private const val KEY_OFFICIAL_ENDPOINTS = "official_endpoints"
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private fun normalize(value: String): String = value.trim().trimEnd('/')
@@ -29,6 +30,40 @@ object PartyXApi {
             val a = JSONArray(raw)
             (0 until a.length()).map { normalize(a.optString(it)) }.filter { it.startsWith("http://") || it.startsWith("https://") }.distinct()
         } catch (_: Exception) { emptyList() }
+    }
+
+    fun officialEndpoints(context: Context): List<String> {
+        val raw = prefs(context).getString(KEY_OFFICIAL_ENDPOINTS, "[]") ?: "[]"
+        return try {
+            val a = JSONArray(raw)
+            (0 until a.length()).map { normalize(a.optString(it)) }
+                .filter { (it.startsWith("http://") || it.startsWith("https://")) && it.length >= 12 }
+                .distinct()
+        } catch (_: Exception) { emptyList() }
+    }
+
+    private suspend fun refreshOfficialEndpoints(context: Context, source: String = server(context)) = withContext(Dispatchers.IO) {
+        var connection: HttpURLConnection? = null
+        try {
+            connection = (URL(normalize(source) + "/api/endpoints").openConnection() as HttpURLConnection).apply {
+                connectTimeout = 1800
+                readTimeout = 1800
+                requestMethod = "GET"
+                setRequestProperty("Accept", "application/json")
+            }
+            if (connection.responseCode in 200..299) {
+                val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+                val array = json.optJSONArray("endpoints") ?: JSONArray()
+                val cleaned = (0 until array.length()).map { normalize(array.optString(it)) }
+                    .filter { (it.startsWith("http://") || it.startsWith("https://")) && it.length >= 12 }
+                    .distinct()
+                prefs(context).edit().putString(KEY_OFFICIAL_ENDPOINTS, JSONArray(cleaned).toString()).apply()
+            }
+        } catch (_: Exception) {
+            // Keep the last known official list for failover when the primary server is offline.
+        } finally {
+            connection?.disconnect()
+        }
     }
 
     fun blockedEndpoints(context: Context): Set<String> {
@@ -74,7 +109,7 @@ object PartyXApi {
 
     fun candidateEndpoints(context: Context): List<String> {
         val blocked = blockedEndpoints(context)
-        return (listOf(server(context)) + personalEndpoints(context)).map(::normalize).distinct().filter { it !in blocked }
+        return (listOf(server(context)) + officialEndpoints(context) + personalEndpoints(context)).map(::normalize).distinct().filter { it !in blocked }
     }
 
     suspend fun probeEndpoint(endpointInput: String): Boolean = withContext(Dispatchers.IO) {
@@ -90,6 +125,7 @@ object PartyXApi {
     }
 
     suspend fun selectFirstWorkingEndpoint(context: Context): String? = withContext(Dispatchers.IO) {
+        refreshOfficialEndpoints(context)
         val endpoints = candidateEndpoints(context)
         for (endpoint in endpoints) {
             val alive = try {
@@ -166,6 +202,7 @@ object PartyXApi {
                 val stream = if (status in 200..299) connection.inputStream else connection.errorStream
                 val result = stream?.bufferedReader()?.use { it.readText() } ?: "{}"
                 saveServer(context, endpoint)
+                if (path == "/api/profile" || path == "/api/config") refreshOfficialEndpoints(context, endpoint)
                 return@withContext JSONObject(result)
             } catch (e: Exception) {
                 lastError = e
