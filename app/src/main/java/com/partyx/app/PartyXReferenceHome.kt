@@ -27,161 +27,92 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.json.JSONObject
 
-private val PxGold = Color(0xFFFFCF57)
-private val PxText = Color(0xFFFFF6E5)
-private val PxSub = Color(0xFFC5B49B)
-
-private data class LobbyGame(val title:String,val symbol:String,val subtitle:String,val players:String,val shade:Color)
+private val PxNight = Color(0xFF090F1E)
+private val PxSurface = Color(0xFF151F35)
+private val PxBlue = Color(0xFF4DE1E8)
+private val PxViolet = Color(0xFF9B83FF)
+private val PxWhite = Color(0xFFF3F6FF)
+private val PxMuted = Color(0xFF9AAAC5)
+private data class LobbyGame2(val title:String,val symbol:String,val subtitle:String,val players:String,val tint:Color)
 
 @Composable
 fun PartyXReferenceHome(username:String,profile:JSONObject?,onSelectGame:(String)->Unit,onOpenPage:(String)->Unit,activeEndpoint:String="") {
-    val games = listOf(
-        LobbyGame("دوز","✕ ◯","نبرد سریع دونفره","۲ نفر",Color(0xFF4E6A7D)),
-        LobbyGame("مافیا","♟","نقش خودت را پیدا کن","۴ تا ۱۰ نفر",Color(0xFF713B2E)),
-        LobbyGame("منچ","🎲","شانس و تاکتیک","۲ تا ۴ نفر",Color(0xFF476B4E)),
-        LobbyGame("اونو","UNO","کارت آخر را نگه دار","۲ تا ۱۰ نفر",Color(0xFF8A4B27)),
-        LobbyGame("اسم و فامیل","ش","سرعت و خلاقیت","۲ تا ۸ نفر",Color(0xFF766039)),
-        LobbyGame("چهار در یک خط","●","چهار مهره را ردیف کن","۲ نفر",Color(0xFF3C6571)),
-        LobbyGame("دار کلمات","ABC","کلمه را حدس بزن","۲ تا ۸ نفر",Color(0xFF65517A)),
-        LobbyGame("نقاشی و حدس","✎","بکش و حدس بزن","۲ تا ۸ نفر",Color(0xFF687047))
+    val games=listOf(
+        LobbyGame2("دوز","✕ ◯","نبرد دونفره","۲ نفر",Color(0xFF45D9E5)),
+        LobbyGame2("مافیا","♟","راز نقش‌ها","۴ تا ۱۰",Color(0xFFFF647C)),
+        LobbyGame2("منچ","🎲","شانس و تاکتیک","۲ تا ۴",Color(0xFF70E0A1)),
+        LobbyGame2("اونو","UNO","کارت آخر","۲ تا ۱۰",Color(0xFFFFB45E)),
+        LobbyGame2("اسم و فامیل","ش","سرعت و خلاقیت","۲ تا ۸",Color(0xFFB69AFF)),
+        LobbyGame2("چهار در یک خط","●","چهار مهره ردیف کن","۲ نفر",Color(0xFF6AB7FF)),
+        LobbyGame2("دار کلمات","ABC","کلمه را پیدا کن","۲ تا ۸",Color(0xFFFFD66E)),
+        LobbyGame2("نقاشی و حدس","✎","بکش و حدس بزن","۲ تا ۸",Color(0xFFFB86D1))
     )
     val coins=profile?.optInt("coins")?.toString()?:"—"
     val gems=profile?.optInt("gems")?.toString()?:"—"
     val level=(profile?.optInt("level",1)?:1).coerceAtLeast(1)
     val trophies=profile?.let{(if(it.has("trophies"))it.optInt("trophies") else it.optInt("wins")).toString()}?:"—"
-    var entered by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit){entered=true}
-    Column(
-        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF493018),Color(0xFF21170F),Color(0xFF17110B))))
-            .verticalScroll(rememberScrollState()).padding(horizontal=14.dp,vertical=12.dp),
-        verticalArrangement=Arrangement.spacedBy(13.dp)
-    ) {
-        Surface(color=Color(0xFF2C1E12),shape=RoundedCornerShape(24.dp),border=BorderStroke(1.dp,PxGold.copy(alpha=.58f)),shadowElevation=14.dp,modifier=Modifier.fillMaxWidth()) {
-            Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFF49331B),Color(0xFF24180F)))).padding(12.dp),verticalArrangement=Arrangement.spacedBy(11.dp)) {
-                Row(verticalAlignment=Alignment.CenterVertically) {
-                    Box(Modifier.size(47.dp).shadow(8.dp,CircleShape).background(Brush.linearGradient(listOf(Color(0xFFFFE7A0),PxGold,Color(0xFFB87516))),CircleShape).padding(3.dp).background(Color(0xFF302014),CircleShape),contentAlignment=Alignment.Center) {
-                        Icon(Icons.Default.Person,null,tint=PxGold,modifier=Modifier.size(26.dp))
-                    }
-                    Column(Modifier.weight(1f).padding(start=9.dp)) {
-                        Text(username.ifBlank{"بازیکن"},color=PxText,fontSize=14.sp,fontWeight=FontWeight.Black,maxLines=1,overflow=TextOverflow.Ellipsis)
-                        Text("سطح $level  •  خوش آمدی به سالن بازی",color=PxGold,fontSize=9.sp,fontWeight=FontWeight.Bold)
-                    }
-                    HomeIconAction(Icons.Default.Forum,"پیام‌ها"){onOpenPage("چت")}
-                    Spacer(Modifier.width(5.dp))
-                    HomeIconAction(Icons.Default.Tune,"تنظیمات"){onOpenPage("تنظیمات")}
-                    Spacer(Modifier.width(5.dp))
-                    HomeIconAction(Icons.Default.AccountCircle,"پروفایل"){onOpenPage("پروفایل")}
+    var visible by remember{mutableStateOf(false)}
+    LaunchedEffect(Unit){visible=true}
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF182A49),PxNight,Color(0xFF080C17)))).verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(15.dp)){
+        Row(verticalAlignment=Alignment.CenterVertically){
+            Column(Modifier.weight(1f)){Text("سلام، "+username.ifBlank{"بازیکن"},color=PxWhite,fontSize=20.sp,fontWeight=FontWeight.Black,maxLines=1,overflow=TextOverflow.Ellipsis);Text("آماده‌ای وارد رقابت بشی؟",color=PxMuted,fontSize=11.sp)}
+            HomeRoundButton(Icons.Default.Notifications,"اعلان‌ها"){onOpenPage("اعلان‌ها")}
+            Spacer(Modifier.width(8.dp))
+            HomeRoundButton(Icons.Default.Forum,"پیام‌ها"){onOpenPage("چت")}
+            Spacer(Modifier.width(8.dp))
+            Surface(Modifier.size(43.dp).clickable{onOpenPage("پروفایل")},color=Color.Transparent,shape=CircleShape,border=BorderStroke(2.dp,PxBlue)){Box(Modifier.background(Brush.linearGradient(listOf(PxViolet,PxBlue))),contentAlignment=Alignment.Center){Text(username.take(1).uppercase().ifBlank{"P"},color=PxNight,fontSize=18.sp,fontWeight=FontWeight.Black)}}
+        }
+        Surface(color=Color.Transparent,shape=RoundedCornerShape(25.dp),border=BorderStroke(1.dp,Color(0xFF5C9BCA).copy(alpha=.55f)),shadowElevation=15.dp,modifier=Modifier.fillMaxWidth()){
+            Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFF254B75),Color(0xFF242D59),Color(0xFF252047)))).padding(15.dp),verticalArrangement=Arrangement.spacedBy(11.dp)){
+                Row(verticalAlignment=Alignment.CenterVertically){
+                    Column(Modifier.weight(1f)){Text("PLAYER CARD",color=PxBlue,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=2.sp);Text("سطح "+level,color=PxWhite,fontSize=23.sp,fontWeight=FontWeight.Black);Text("در مسیر قهرمانی",color=Color(0xFFC6D9F2),fontSize=10.sp)}
+                    Box(Modifier.size(70.dp).shadow(12.dp,CircleShape).background(Brush.linearGradient(listOf(PxBlue,PxViolet)),CircleShape).padding(3.dp).background(Color(0xFF18243E),CircleShape),contentAlignment=Alignment.Center){Text(username.take(1).uppercase().ifBlank{"P"},color=PxWhite,fontSize=30.sp,fontWeight=FontWeight.Black)}
                 }
-                Row(horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                    HomeWallet(Icons.Default.MonetizationOn,"سکه",coins,PxGold,Modifier.weight(1f)){onOpenPage("فروشگاه")}
-                    HomeWallet(Icons.Default.Diamond,"جم",gems,Color(0xFFFFD98A),Modifier.weight(1f)){onOpenPage("فروشگاه")}
-                    HomeWallet(Icons.Default.EmojiEvents,"جام",trophies,Color(0xFFE7A34B),Modifier.weight(1f)){onOpenPage("رتبه‌بندی")}
+                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                    HomeStat(Icons.Default.MonetizationOn,"سکه",coins,Color(0xFFFFD66E),Modifier.weight(1f)){onOpenPage("فروشگاه")}
+                    HomeStat(Icons.Default.Diamond,"جم",gems,PxBlue,Modifier.weight(1f)){onOpenPage("فروشگاه")}
+                    HomeStat(Icons.Default.EmojiEvents,"جام",trophies,Color(0xFFFF9E83),Modifier.weight(1f)){onOpenPage("رتبه‌بندی")}
                 }
+                Box(Modifier.fillMaxWidth().height(7.dp).clip(CircleShape).background(Color.White.copy(alpha=.12f))){Box(Modifier.fillMaxWidth(.42f).fillMaxHeight().clip(CircleShape).background(Brush.horizontalGradient(listOf(PxBlue,PxViolet))))}
+                Text("پیشرفت تا سطح بعدی",color=Color(0xFFC6D9F2),fontSize=9.sp)
             }
         }
-        Surface(color=Color.Transparent,shape=RoundedCornerShape(26.dp),border=BorderStroke(1.dp,Color(0xFFFFD77A).copy(alpha=.72f)),shadowElevation=17.dp,modifier=Modifier.fillMaxWidth()) {
-            Box(Modifier.background(Brush.linearGradient(listOf(Color(0xFF775025),Color(0xFF3C2817),Color(0xFF20160E)))).padding(16.dp)) {
-                Box(Modifier.align(Alignment.TopEnd).size(105.dp).clip(CircleShape).background(PxGold.copy(alpha=.08f)))
-                Column(verticalArrangement=Arrangement.spacedBy(7.dp)) {
-                    Row(verticalAlignment=Alignment.CenterVertically) {
-                        Text("♛",color=PxGold,fontSize=26.sp)
-                        Text("PARTY",color=PxText,fontSize=29.sp,fontWeight=FontWeight.Black,letterSpacing=(-1).sp)
-                        Text(" X",color=PxGold,fontSize=35.sp,fontWeight=FontWeight.Black)
-                    }
-                    Text("THE GOLDEN GAME LOUNGE",color=Color(0xFFE5C68F),fontSize=8.sp,fontWeight=FontWeight.Bold,letterSpacing=1.7.sp)
-                    Text("رقابت واقعی، دورهمی بی‌پایان",color=PxText,fontSize=17.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(top=5.dp))
-                    Text("بازی دلخواهت را انتخاب کن و وارد صف بازیکنان آنلاین شو.",color=Color(0xFFE0CFB2),fontSize=10.sp)
-                    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        Button(onClick={onSelectGame("دوز")},colors=ButtonDefaults.buttonColors(containerColor=PxGold,contentColor=Color(0xFF281707)),shape=RoundedCornerShape(12.dp),contentPadding=PaddingValues(horizontal=14.dp,vertical=8.dp)) {
-                            Icon(Icons.Default.PlayArrow,null,modifier=Modifier.size(17.dp)); Text("  شروع سریع",fontWeight=FontWeight.Black,fontSize=10.sp)
-                        }
-                        OutlinedButton(onClick={onOpenPage("اتاق خصوصی")},border=BorderStroke(1.dp,PxGold.copy(alpha=.8f)),shape=RoundedCornerShape(12.dp),contentPadding=PaddingValues(horizontal=12.dp,vertical=8.dp)) {
-                            Icon(Icons.Default.Lock,null,tint=PxGold,modifier=Modifier.size(15.dp)); Text("  اتاق خصوصی",color=PxText,fontSize=10.sp)
-                        }
-                    }
+        Surface(color=Color.Transparent,shape=RoundedCornerShape(26.dp),border=BorderStroke(1.dp,PxViolet.copy(alpha=.5f),),modifier=Modifier.fillMaxWidth()){
+            Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFF413A83),Color(0xFF1C3762),Color(0xFF10253E)))).padding(17.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                Text("PARTY X  /  ONLINE ARENA",color=PxBlue,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.5.sp)
+                Text("دوستات منتظر رقابتن!",color=PxWhite,fontSize=20.sp,fontWeight=FontWeight.Black)
+                Text("یک بازی انتخاب کن، وارد صف شو و با بازیکن‌های واقعی رقابت کن.",color=Color(0xFFD1DCF1),fontSize=10.sp)
+                Row(horizontalArrangement=Arrangement.spacedBy(9.dp)){
+                    Button(onClick={onSelectGame("دوز")},shape=RoundedCornerShape(13.dp),colors=ButtonDefaults.buttonColors(containerColor=PxBlue,contentColor=Color(0xFF071525))){Icon(Icons.Default.Bolt,null);Text("شروع سریع",fontWeight=FontWeight.Black)}
+                    OutlinedButton(onClick={onOpenPage("اتاق خصوصی")},shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,Color.White.copy(alpha=.45f))){Icon(Icons.Default.Lock,null,tint=PxWhite);Text("اتاق خصوصی",color=PxWhite)}
                 }
             }
         }
-        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            HomeShortcut("فروشگاه","آیتم‌های تازه",Icons.Default.Storefront,Modifier.weight(1f)){onOpenPage("فروشگاه")}
-            HomeShortcut("کلن‌ها","تیم خودت را بساز",Icons.Default.Groups,Modifier.weight(1f)){onOpenPage("کلن")}
-            HomeShortcut("قهرمانان","رتبه‌بندی",Icons.Default.EmojiEvents,Modifier.weight(1f)){onOpenPage("رتبه‌بندی")}
+        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+            HomeQuick(Icons.Default.Storefront,"فروشگاه",Modifier.weight(1f)){onOpenPage("فروشگاه")}
+            HomeQuick(Icons.Default.Groups,"کلن‌ها",Modifier.weight(1f)){onOpenPage("کلن")}
+            HomeQuick(Icons.Default.Leaderboard,"رتبه‌ها",Modifier.weight(1f)){onOpenPage("رتبه‌بندی")}
+            HomeQuick(Icons.Default.Settings,"تنظیمات",Modifier.weight(1f)){onOpenPage("تنظیمات")}
         }
-        Row(verticalAlignment=Alignment.Bottom) {
-            Column(Modifier.weight(1f)) {
-                Text("انتخاب بازی",color=PxText,fontSize=19.sp,fontWeight=FontWeight.Black)
-                Text("برای ورود به صف عمومی، کارت بازی را انتخاب کن",color=PxSub,fontSize=9.sp)
-            }
-            Text("۸ بازی",color=PxGold,fontSize=9.sp,fontWeight=FontWeight.Bold)
-        }
-        games.chunked(2).forEachIndexed { ri,pair ->
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-                pair.forEachIndexed { ci,game ->
-                    val scale by animateFloatAsState(if(entered)1f else .93f,spring(dampingRatio=.68f,stiffness=330f),label="game$ri$ci")
-                    Surface(Modifier.weight(1f).height(145.dp).graphicsLayer{scaleX=scale;scaleY=scale;alpha=if(entered)1f else .35f}.clickable{onSelectGame(game.title)},
-                        color=Color.Transparent,shape=RoundedCornerShape(20.dp),border=BorderStroke(1.dp,Color(0xFFFFD77A).copy(alpha=.48f)),shadowElevation=9.dp) {
-                        Box(Modifier.background(Brush.linearGradient(listOf(game.shade,Color(0xFF2B1D12),Color(0xFF1E150E))))) {
-                            Box(Modifier.align(Alignment.TopEnd).offset(x=17.dp,y=(-20).dp).size(88.dp).clip(CircleShape).background(PxGold.copy(alpha=.08f)))
-                            Column(Modifier.fillMaxSize().padding(11.dp),verticalArrangement=Arrangement.SpaceBetween) {
-                                Row(verticalAlignment=Alignment.CenterVertically) {
-                                    Box(Modifier.size(43.dp).clip(RoundedCornerShape(13.dp)).background(Brush.linearGradient(listOf(Color(0xFF68471F),Color(0xFF302014)))),contentAlignment=Alignment.Center) {
-                                        Text(game.symbol,color=PxGold,fontSize=if(game.symbol.length>3)14.sp else 25.sp,fontWeight=FontWeight.Black)
-                                    }
-                                    Spacer(Modifier.weight(1f))
-                                    Icon(Icons.Default.ArrowOutward,null,tint=PxGold.copy(alpha=.8f),modifier=Modifier.size(16.dp))
-                                }
-                                Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                                    Text(game.title,color=PxText,fontSize=13.sp,fontWeight=FontWeight.Black,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                    Text(game.subtitle,color=Color(0xFFD8C5A7),fontSize=8.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-                                    Row(verticalAlignment=Alignment.CenterVertically) {
-                                        Icon(Icons.Default.Groups,null,tint=PxGold,modifier=Modifier.size(11.dp))
-                                        Text("  "+game.players,color=PxGold,fontSize=8.sp,fontWeight=FontWeight.Bold)
-                                    }
-                                }
-                            }
-                        }
+        Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("میدان بازی",color=PxWhite,fontSize=19.sp,fontWeight=FontWeight.Black);Text("برای ورود به صف عمومی، بازی را لمس کن",color=PxMuted,fontSize=10.sp)};Text("۸ بازی",color=PxBlue,fontSize=10.sp,fontWeight=FontWeight.Bold)}
+        games.chunked(2).forEachIndexed{ri,pair->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){pair.forEachIndexed{ci,g->
+            val scale by animateFloatAsState(if(visible)1f else .88f,spring(dampingRatio=.66f,stiffness=260f),label="arena"+ri+ci)
+            Surface(Modifier.weight(1f).height(151.dp).graphicsLayer{scaleX=scale;scaleY=scale;alpha=if(visible)1f else .25f}.clickable{onSelectGame(g.title)},color=Color.Transparent,shape=RoundedCornerShape(21.dp),border=BorderStroke(1.dp,g.tint.copy(alpha=.5f)),shadowElevation=9.dp){
+                Box(Modifier.background(Brush.linearGradient(listOf(g.tint.copy(alpha=.30f),Color(0xFF18243B),Color(0xFF10182B))))){
+                    Box(Modifier.align(Alignment.TopEnd).offset(x=18.dp,y=(-22).dp).size(88.dp).clip(CircleShape).background(g.tint.copy(alpha=.09f)))
+                    Column(Modifier.fillMaxSize().padding(12.dp),verticalArrangement=Arrangement.SpaceBetween){
+                        Row(verticalAlignment=Alignment.CenterVertically){Box(Modifier.size(45.dp).clip(RoundedCornerShape(14.dp)).background(g.tint.copy(alpha=.16f)),contentAlignment=Alignment.Center){Text(g.symbol,color=g.tint,fontSize=if(g.symbol.length>3)13.sp else 25.sp,fontWeight=FontWeight.Black)};Spacer(Modifier.weight(1f));Icon(Icons.Default.ArrowOutward,null,tint=g.tint,modifier=Modifier.size(17.dp))}
+                        Column(verticalArrangement=Arrangement.spacedBy(4.dp)){Text(g.title,color=PxWhite,fontSize=14.sp,fontWeight=FontWeight.Black,maxLines=1,overflow=TextOverflow.Ellipsis);Text(g.subtitle,color=PxMuted,fontSize=9.sp);Row(verticalAlignment=Alignment.CenterVertically){Icon(Icons.Default.Groups,null,tint=g.tint,modifier=Modifier.size(12.dp));Text("  "+g.players+" نفر",color=g.tint,fontSize=9.sp,fontWeight=FontWeight.Bold)}}
                     }
                 }
             }
+        }}}
+        Surface(Modifier.fillMaxWidth().clickable{onOpenPage("تنظیمات")},color=PxSurface,shape=RoundedCornerShape(17.dp),border=BorderStroke(1.dp,Color.White.copy(alpha=.08f))){
+            Row(Modifier.padding(13.dp),verticalAlignment=Alignment.CenterVertically){Icon(Icons.Default.CloudDone,null,tint=PxBlue,modifier=Modifier.size(24.dp));Column(Modifier.weight(1f).padding(horizontal=10.dp)){Text("اتصال سرور",color=PxWhite,fontSize=11.sp,fontWeight=FontWeight.Bold);Text(activeEndpoint.ifBlank{"تنظیمات و وضعیت اتصال"},color=PxMuted,fontSize=8.sp,maxLines=1,overflow=TextOverflow.Ellipsis)};Icon(Icons.Default.ChevronLeft,null,tint=PxBlue)}
         }
-        Surface(Modifier.fillMaxWidth().clickable{onOpenPage("تنظیمات")},color=Color(0xFF2A1D12),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,Color(0xFF8E6535).copy(alpha=.55f))) {
-            Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
-                Icon(Icons.Default.Dns,null,tint=PxGold,modifier=Modifier.size(25.dp))
-                Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
-                    Text("وضعیت اتصال و سرور",color=PxText,fontWeight=FontWeight.Bold,fontSize=11.sp)
-                    Text("مدیریت آدرس‌ها و تنظیمات اتصال",color=PxSub,fontSize=9.sp)
-                }
-                Icon(Icons.Default.ChevronLeft,null,tint=PxGold)
-            }
-        }
-        Text("PARTY X  •  PLAY TOGETHER",color=Color(0xFF8E7558),fontSize=8.sp,letterSpacing=1.2.sp,modifier=Modifier.fillMaxWidth(),textAlign=TextAlign.Center)
+        Text("PARTY X • PLAY TOGETHER",color=PxMuted.copy(alpha=.6f),fontSize=8.sp,letterSpacing=1.8.sp,modifier=Modifier.fillMaxWidth(),textAlign=TextAlign.Center)
     }
 }
-
-@Composable
-private fun HomeIconAction(icon:androidx.compose.ui.graphics.vector.ImageVector,label:String,onClick:()->Unit) {
-    Surface(Modifier.size(33.dp).clickable(onClick=onClick),color=Color(0xFF49331F),shape=RoundedCornerShape(11.dp),border=BorderStroke(1.dp,Color(0xFF9A713E))) {
-        Box(contentAlignment=Alignment.Center){Icon(icon,contentDescription=label,tint=PxText,modifier=Modifier.size(17.dp))}
-    }
-}
-
-@Composable
-private fun HomeWallet(icon:androidx.compose.ui.graphics.vector.ImageVector,label:String,value:String,tint:Color,modifier:Modifier,onClick:()->Unit) {
-    Surface(modifier.clickable(onClick=onClick),color=tint.copy(alpha=.10f),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,tint.copy(alpha=.35f))) {
-        Column(Modifier.padding(horizontal=6.dp,vertical=7.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-            Row(verticalAlignment=Alignment.CenterVertically){Icon(icon,null,tint=tint,modifier=Modifier.size(13.dp));Text("  $label",color=PxSub,fontSize=8.sp)}
-            Text(value,color=PxText,fontSize=12.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(top=2.dp))
-        }
-    }
-}
-
-@Composable
-private fun HomeShortcut(title:String,subtitle:String,icon:androidx.compose.ui.graphics.vector.ImageVector,modifier:Modifier,onClick:()->Unit) {
-    Surface(modifier.clickable(onClick=onClick),color=Color(0xFF302115),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,PxGold.copy(alpha=.28f))) {
-        Column(Modifier.padding(vertical=9.dp,horizontal=6.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-            Icon(icon,null,tint=PxGold,modifier=Modifier.size(19.dp))
-            Text(title,color=PxText,fontSize=9.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=4.dp))
-            Text(subtitle,color=PxSub,fontSize=7.sp,maxLines=1)
-        }
-    }
-}
+@Composable private fun HomeRoundButton(icon:androidx.compose.ui.graphics.vector.ImageVector,label:String,onClick:()->Unit){Surface(Modifier.size(39.dp).clickable(onClick=onClick),color=PxSurface,shape=CircleShape,border=BorderStroke(1.dp,Color.White.copy(alpha=.12f))){Box(contentAlignment=Alignment.Center){Icon(icon,contentDescription=label,tint=PxWhite,modifier=Modifier.size(18.dp))}}}
+@Composable private fun HomeStat(icon:androidx.compose.ui.graphics.vector.ImageVector,label:String,value:String,tint:Color,modifier:Modifier,onClick:()->Unit){Surface(modifier.clickable(onClick=onClick),color=tint.copy(alpha=.10f),shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,tint.copy(alpha=.3f))){Column(Modifier.padding(horizontal=5.dp,vertical=8.dp),horizontalAlignment=Alignment.CenterHorizontally){Row(verticalAlignment=Alignment.CenterVertically){Icon(icon,null,tint=tint,modifier=Modifier.size(14.dp));Text("  "+label,color=PxMuted,fontSize=8.sp)};Text(value,color=PxWhite,fontSize=13.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(top=3.dp))}}}
+@Composable private fun HomeQuick(icon:androidx.compose.ui.graphics.vector.ImageVector,label:String,modifier:Modifier,onClick:()->Unit){Surface(modifier.clickable(onClick=onClick),color=PxSurface,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,Color.White.copy(alpha=.09f))){Column(Modifier.padding(vertical=11.dp),horizontalAlignment=Alignment.CenterHorizontally){Icon(icon,null,tint=PxBlue,modifier=Modifier.size(19.dp));Text(label,color=PxWhite,fontSize=9.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=5.dp))}}}
