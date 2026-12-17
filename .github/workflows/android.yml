@@ -1,5 +1,4 @@
 name: Android Build
-# Trigger release validation for account recovery and session security updates
 on:
   push:
     branches: [ "main" ]
@@ -36,7 +35,7 @@ jobs:
             echo "PARTY_X_KEYSTORE_FILE=$RUNNER_TEMP/party-x-release.jks" >> "$GITHUB_ENV"
             echo "PARTY_X_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
             echo "PARTY_X_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
-            echo "PARTY_X_KEY_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "PARTY_X_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
             echo "SIGNING_READY=true" >> "$GITHUB_ENV"
           else
             echo "SIGNING_READY=false" >> "$GITHUB_ENV"
@@ -48,15 +47,22 @@ jobs:
       - name: Build debug APK (first setup only)
         if: env.SIGNING_READY != 'true'
         run: gradle assembleDebug
-      - name: Package APK
+      - name: Package and verify APK
         run: |
+          set -euo pipefail
           mkdir -p dist
           if [ "$SIGNING_READY" = "true" ]; then
-            cp app/build/outputs/apk/release/*.apk dist/
+            APK_PATH="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
           else
-            cp app/build/outputs/apk/debug/*.apk dist/
+            APK_PATH="$(find app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)"
           fi
-          cd dist && zip -j "party-x-apk.zip" ./*.apk
+          test -n "$APK_PATH"
+          cp "$APK_PATH" dist/party-x.apk
+          cd dist
+          zip -X -9 party-x-apk.zip party-x.apk
+          unzip -t party-x-apk.zip
+          unzip -l party-x-apk.zip
+          sha256sum party-x-apk.zip party-x.apk > SHA256SUMS.txt
       - name: Upload ZIP for direct download
         continue-on-error: true
         uses: actions/upload-artifact@v4
@@ -65,12 +71,15 @@ jobs:
           path: dist/party-x-apk.zip
           if-no-files-found: error
           retention-days: 7
-      - name: Publish ZIP as GitHub Release
+      - name: Publish APK and verified ZIP as GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: party-x-build-${{ github.run_number }}
           name: PARTY X build ${{ github.run_number }}
-          files: dist/party-x-apk.zip
+          files: |
+            dist/party-x-apk.zip
+            dist/party-x.apk
+            dist/SHA256SUMS.txt
           draft: false
           prerelease: true
           fail_on_unmatched_files: true
