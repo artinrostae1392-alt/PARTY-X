@@ -52,7 +52,15 @@ private fun guideFor(game: String): GameGuide = when (game) {
 }
 
 @Composable
-fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
+fun PartyXGameSessionPage(
+    game: String,
+    matchId: String,
+    onBack: () -> Unit,
+    musicEnabled: Boolean = true,
+    musicVolume: Float = 0.28f,
+    onMusicChanged: (Boolean) -> Unit = {},
+    onMusicVolumeChanged: (Float) -> Unit = {}
+) {
     val context = LocalContext.current
     val activity = context as? Activity
     val scope = rememberCoroutineScope()
@@ -118,16 +126,23 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
         AlertDialog(onDismissRequest = { showMatchSettings = false },
             title = { Text("تنظیمات مسابقه", fontWeight = FontWeight.Black) },
             text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("راهنما و خروج از مسابقه از این بخش در دسترس هستند.")
+                Text("موسیقی بازی")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("خاموش", color = SessionMuted, fontSize = 11.sp)
+                    Switch(checked = musicEnabled, onCheckedChange = onMusicChanged)
+                    Text("روشن", color = SessionMuted, fontSize = 11.sp)
+                }
+                Text("میزان صدا: ${(musicVolume * 100).toInt()}٪", color = SessionCream, fontSize = 12.sp)
+                Slider(value = musicVolume, onValueChange = onMusicVolumeChanged, valueRange = 0f..1f)
                 TextButton(onClick = { showGuide = !showGuide; showMatchSettings = false }) { Text("نمایش / بستن راهنما") }
-                TextButton(onClick = { showLeaveConfirm = true; showMatchSettings = false }) { Text("ترک مسابقه", color = Color(0xFFD94A4A)) }
+                TextButton(onClick = { showLeaveConfirm = true; showMatchSettings = false }) { Text("خروج موقت از مسابقه", color = Color(0xFFD94A4A)) }
             } },
             confirmButton = { TextButton(onClick = { showMatchSettings = false }) { Text("بستن") } })
     }
     if (showLeaveConfirm) {
         AlertDialog(onDismissRequest = { showLeaveConfirm = false },
             title = { Text("ترک مسابقه؟") },
-            text = { Text("با خروج، به صفحهٔ اصلی بازی‌ها برمی‌گردی. نتیجهٔ مسابقه ممکن است ثبت نشود.") },
+            text = { Text("با خروج موقت، مسابقه تا ۲ دقیقه برای بازگشت نگه داشته می‌شود؛ اگر حریف هم خارج شود، فرصت بازگشت از بین می‌رود.") },
             confirmButton = { TextButton(onClick = { showLeaveConfirm = false; onBack() }) { Text("ترک مسابقه", color = Color(0xFFD94A4A)) } },
             dismissButton = { TextButton(onClick = { showLeaveConfirm = false }) { Text("ادامهٔ بازی") } })
     }
@@ -137,7 +152,7 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
             border = BorderStroke(1.dp, SessionGold.copy(alpha = .55f)), shadowElevation = 12.dp,
             modifier = Modifier.fillMaxWidth()) {
             Row(Modifier.padding(horizontal = 8.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { showMatchSettings = true }) { Icon(Icons.Default.MoreVert, null, tint = SessionGold) }
+                IconButton(onClick = { showMatchSettings = true }) { Icon(Icons.Default.Settings, null, tint = SessionGold) }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("PARTY X • مسابقه", color = SessionMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                     Text(game, color = SessionGold, fontSize = 21.sp, fontWeight = FontWeight.Black)
@@ -586,6 +601,9 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                 val answers = listOf(nameAnswer, surnameAnswer, cityAnswer, countryAnswer, foodAnswer, animalAnswer)
                 val result = onlineState?.optString("result", "") ?: ""
                 val submissions = onlineState?.optJSONObject("submissions")
+                val rawSubmissions = onlineState?.optJSONObject("rawSubmissions")
+                val validation = onlineState?.optJSONObject("validation")
+                val botMessages = onlineState?.optJSONArray("botMessages")
                 val scores = onlineState?.optJSONObject("scores")
                 val myName = PartyXApi.username(context)
                 val alreadySubmitted = submissions?.has(myName) == true
@@ -613,12 +631,49 @@ fun PartyXGameSessionPage(game: String, matchId: String, onBack: () -> Unit) {
                 }
                 if (alreadySubmitted) Text("پاسخ تو ثبت شده؛ منتظر بقیه بازیکنان بمان.", color = SessionGold, fontWeight = FontWeight.Bold)
                 Text("ثبت‌شده: ${submissions?.length() ?: 0}/${onlineState?.optJSONArray("players")?.length() ?: 0}", color = SessionMuted, fontSize = 12.sp)
+                botMessages?.let { messages ->
+                    if (messages.length() > 0) {
+                        Surface(Modifier.fillMaxWidth().padding(top = 8.dp), color = Color(0xFF252A33), shape = RoundedCornerShape(13.dp)) {
+                            Column(Modifier.padding(10.dp)) {
+                                Text("گزارش ربات بررسی حرف و معنی", color = SessionGold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                for (i in 0 until messages.length()) Text(messages.optString(i), color = SessionCream, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp))
+                            }
+                        }
+                    }
+                }
                 if (result == "round_complete") {
-                    Text("دور تمام شد! برنده: ${onlineState?.optString("winner", "نامشخص")}", color = SessionGold, fontWeight = FontWeight.Black)
-                    val scoreKeys = scores?.keys()
-                    if (scoreKeys != null) while (scoreKeys.hasNext()) {
-                        val player = scoreKeys.next()
-                        Text("$player : ${scores.optInt(player)} امتیاز", color = SessionCream, fontSize = 12.sp)
+                    Text("پایان دور • برنده: ${onlineState?.optString("winner", "نامشخص")}", color = SessionGold, fontWeight = FontWeight.Black)
+                    val players = onlineState?.optJSONArray("players")
+                    if (players != null) for (pIndex in 0 until players.length()) {
+                        val player = players.optString(pIndex)
+                        val playerAnswers = submissions?.optJSONObject(player)
+                        val playerRaw = rawSubmissions?.optJSONObject(player)
+                        val playerVerdicts = validation?.optJSONObject(player)
+                        Surface(Modifier.fillMaxWidth().padding(top = 7.dp), color = Color(0xFF202630), shape = RoundedCornerShape(13.dp), border = BorderStroke(1.dp, SessionGold.copy(alpha = .22f))) {
+                            Column(Modifier.padding(10.dp)) {
+                                Text(player, color = SessionGold, fontWeight = FontWeight.Black, fontSize = 12.sp)
+                                categories.forEach { item ->
+                                    val accepted = playerAnswers?.optString(item.second).orEmpty()
+                                    val raw = playerRaw?.optString(item.second).orEmpty()
+                                    val verdict = playerVerdicts?.optString(item.second).orEmpty()
+                                    Row(Modifier.fillMaxWidth().padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Text("${item.first}: ${if (accepted.isNotBlank()) accepted else if (raw.isNotBlank()) "ردشده: $raw" else "—"}", color = if (accepted.isNotBlank()) SessionCream else SessionMuted, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                                        if (raw.isNotBlank() && verdict in setOf("wrong_letter", "unknown_meaning")) {
+                                            TextButton(onClick = {
+                                                scope.launch {
+                                                    try {
+                                                        PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", JSONObject()
+                                                            .put("type", "report_answer").put("target", player).put("field", item.second).put("answer", raw)))
+                                                        connectionError = "گزارش اصلاح پاسخ برای مدیر سرور ارسال شد."
+                                                    } catch (_: Exception) { connectionError = "ارسال گزارش انجام نشد." }
+                                                }
+                                            }, contentPadding = PaddingValues(horizontal = 3.dp, vertical = 0.dp)) { Text("گزارش اشتباه ربات", color = SessionGold, fontSize = 9.sp) }
+                                        }
+                                    }
+                                }
+                                Text("${scores?.optInt(player) ?: 0} امتیاز", color = SessionGold, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.padding(top = 5.dp))
+                            }
+                        }
                     }
                 }
                 if (connectionError.isNotBlank()) Text(connectionError, color = Color(0xFFFF8A65), fontSize = 11.sp)
