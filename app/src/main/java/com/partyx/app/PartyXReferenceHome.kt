@@ -63,7 +63,7 @@ fun PartyXReferenceHome(username:String,profile:JSONObject?,onSelectGame:(String
             Surface(Modifier.size(43.dp).clickable{onOpenPage("پروفایل")},color=Color.Transparent,shape=CircleShape,border=BorderStroke(2.dp,PxBlue)){Box(Modifier.background(Brush.linearGradient(listOf(PxViolet,PxBlue))),contentAlignment=Alignment.Center){Text(username.take(1).uppercase().ifBlank{"P"},color=PxNight,fontSize=18.sp,fontWeight=FontWeight.Black)}}
         }
         Surface(color=Color.Transparent,shape=RoundedCornerShape(25.dp),border=BorderStroke(1.dp,Color(0xFF5C9BCA).copy(alpha=.55f)),shadowElevation=15.dp,modifier=Modifier.fillMaxWidth()){
-            Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFF254B75),Color(0xFF242D59),Color(0xFF252047)))).padding(15.dp),verticalArrangement=Arrangement.spacedBy(11.dp)){
+            Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFF1D5472),Color(0xFF293C75),Color(0xFF34265F)))).padding(15.dp),verticalArrangement=Arrangement.spacedBy(11.dp)){
                 Row(verticalAlignment=Alignment.CenterVertically){
                     Column(Modifier.weight(1f)){Text("PLAYER CARD",color=PxBlue,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=2.sp);Text("سطح "+level,color=PxWhite,fontSize=23.sp,fontWeight=FontWeight.Black);Text("در مسیر قهرمانی",color=Color(0xFFC6D9F2),fontSize=10.sp)}
                     Box(Modifier.size(70.dp).shadow(12.dp,CircleShape).background(Brush.linearGradient(listOf(PxBlue,PxViolet)),CircleShape).padding(3.dp).background(Color(0xFF18243E),CircleShape),contentAlignment=Alignment.Center){Text(username.take(1).uppercase().ifBlank{"P"},color=PxWhite,fontSize=30.sp,fontWeight=FontWeight.Black)}
@@ -78,7 +78,7 @@ fun PartyXReferenceHome(username:String,profile:JSONObject?,onSelectGame:(String
             }
         }
         Surface(color=Color.Transparent,shape=RoundedCornerShape(26.dp),border=BorderStroke(1.dp,PxViolet.copy(alpha=.5f),),modifier=Modifier.fillMaxWidth()){
-            Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFF413A83),Color(0xFF1C3762),Color(0xFF10253E)))).padding(17.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFF3A3B86),Color(0xFF1C4770),Color(0xFF102B46)))).padding(17.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
                 Text("PARTY X  /  ONLINE ARENA",color=PxBlue,fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.5.sp)
                 Text("دوستات منتظر رقابتن!",color=PxWhite,fontSize=20.sp,fontWeight=FontWeight.Black)
                 Text("یک بازی انتخاب کن، وارد صف شو و با بازیکن‌های واقعی رقابت کن.",color=Color(0xFFD1DCF1),fontSize=10.sp)
@@ -97,7 +97,7 @@ fun PartyXReferenceHome(username:String,profile:JSONObject?,onSelectGame:(String
         Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("میدان بازی",color=PxWhite,fontSize=19.sp,fontWeight=FontWeight.Black);Text("برای ورود به صف عمومی، بازی را لمس کن",color=PxMuted,fontSize=10.sp)};Text("۸ بازی",color=PxBlue,fontSize=10.sp,fontWeight=FontWeight.Bold)}
         games.chunked(2).forEachIndexed{ri,pair->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){pair.forEachIndexed{ci,g->
             val scale by animateFloatAsState(if(visible)1f else .88f,spring(dampingRatio=.66f,stiffness=260f),label="arena"+ri+ci)
-            Surface(Modifier.weight(1f).height(151.dp).graphicsLayer{scaleX=scale;scaleY=scale;alpha=if(visible)1f else .25f}.clickable{onSelectGame(g.title)},color=Color.Transparent,shape=RoundedCornerShape(21.dp),border=BorderStroke(1.dp,g.tint.copy(alpha=.5f)),shadowElevation=9.dp){
+            Surface(Modifier.weight(1f).height(158.dp).graphicsLayer{scaleX=scale;scaleY=scale;alpha=if(visible)1f else .25f}.clickable{onSelectGame(g.title)},color=Color.Transparent,shape=RoundedCornerShape(21.dp),border=BorderStroke(1.dp,g.tint.copy(alpha=.5f)),shadowElevation=9.dp){
                 Box(Modifier.background(Brush.linearGradient(listOf(g.tint.copy(alpha=.30f),Color(0xFF18243B),Color(0xFF10182B))))){
                     Box(Modifier.align(Alignment.TopEnd).offset(x=18.dp,y=(-22).dp).size(88.dp).clip(CircleShape).background(g.tint.copy(alpha=.09f)))
                     Column(Modifier.fillMaxSize().padding(12.dp),verticalArrangement=Arrangement.SpaceBetween){

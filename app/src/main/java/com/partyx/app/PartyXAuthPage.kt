@@ -57,7 +57,7 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") 
     var showRecovery by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
-    val motion = rememberInfiniteTransition(label = "authGoldMotion")
+    val motion = rememberInfiniteTransition(label = "authNeonMotion")
     val logoScale by motion.animateFloat(1f, 1.035f, infiniteRepeatable(tween(1600, easing=FastOutSlowInEasing), RepeatMode.Reverse), label="logoPulse")
 
     Column(
@@ -234,7 +234,7 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") 
                 Text("کد بازیابی را خصوصی و در جای امن نگه دار؛ برای ورود دوباره به آن نیاز داری.",color=AuthMuted,fontSize=9.sp,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth().padding(top=2.dp))
             }
         }
-        Text("PARTY X  •  PLAY TOGETHER",color=Color(0xFF8F7555),fontSize=8.sp,letterSpacing=1.5.sp,modifier=Modifier.padding(top=17.dp,bottom=8.dp))
+        Text("PARTY X  •  PLAY TOGETHER",color=Color(0xFF9AAAC5),fontSize=8.sp,letterSpacing=1.5.sp,modifier=Modifier.padding(top=17.dp,bottom=8.dp))
     }
     if(createdRecoveryCode.isNotBlank()) {
         AlertDialog(
