@@ -253,35 +253,41 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                     shadowElevation = 8.dp,
                     modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 12.dp)
                 ) {
-                    Row(Modifier.padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Surface(shape = RoundedCornerShape(15.dp), color = Gold.copy(alpha = .15f)) {
-                            Icon(Icons.Default.Person, null, tint = Gold, modifier = Modifier.padding(11.dp).size(23.dp))
-                        }
-                        Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                            Text(PartyXApi.username(context), color = primaryText, fontWeight = FontWeight.Black, fontSize = 13.sp, maxLines = 1)
-                            Text(playerProfile?.let { "لول ${it.optInt("level", 1)}  •  ${it.optInt("xp")} XP" } ?: "در حال دریافت حساب...", color = secondaryText, fontSize = 10.sp)
-                        }
-                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Surface(color = Gold.copy(alpha = .13f), shape = RoundedCornerShape(10.dp)) {
-                                Row(Modifier.padding(horizontal = 7.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Default.MonetizationOn, null, tint = Gold, modifier = Modifier.size(14.dp))
-                                    Text(" ${playerProfile?.optInt("coins")?.toString() ?: "—"}", color = primaryText, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                                }
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Surface(shape = RoundedCornerShape(14.dp), color = Gold.copy(alpha = .15f)) {
+                                Icon(Icons.Default.Person, null, tint = Gold, modifier = Modifier.padding(10.dp).size(21.dp))
                             }
-                            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Surface(color = Color(0xFF5D4AA5).copy(alpha = .22f), shape = RoundedCornerShape(8.dp)) {
-                                    Text("💎 ${playerProfile?.optInt("gems")?.toString() ?: "—"}", color = primaryText, fontWeight = FontWeight.Bold, fontSize = 9.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp))
-                                }
-                                Surface(color = Color(0xFF3E765A).copy(alpha = .22f), shape = RoundedCornerShape(8.dp)) {
-                                    Text("🏆 ${playerProfile?.optInt("trophies")?.toString() ?: "—"}", color = primaryText, fontWeight = FontWeight.Bold, fontSize = 9.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp))
-                                }
+                            Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
+                                Text(PartyXApi.username(context), color = primaryText, fontWeight = FontWeight.Black, fontSize = 13.sp, maxLines = 1)
+                                Text(playerProfile?.let { "لول ${it.optInt("level", 1)}  •  ${it.optInt("xp")} XP" } ?: "در حال دریافت حساب...", color = secondaryText, fontSize = 10.sp)
+                            }
+                            IconButton(onClick = { page = "چت" }) {
+                                Icon(Icons.Default.NotificationsNone, null, tint = secondaryText)
+                            }
+                            IconButton(onClick = { page = "تنظیمات" }) {
+                                Icon(Icons.Default.Settings, null, tint = secondaryText)
                             }
                         }
-                        IconButton(onClick = { page = "چت" }) {
-                            Icon(Icons.Default.NotificationsNone, null, tint = secondaryText)
-                        }
-                        IconButton(onClick = { page = "تنظیمات" }) {
-                            Icon(Icons.Default.Settings, null, tint = secondaryText)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Surface(Modifier.weight(1f), color = Gold.copy(alpha = .13f), shape = RoundedCornerShape(11.dp), border = BorderStroke(1.dp, Gold.copy(alpha = .18f))) {
+                                Row(Modifier.padding(horizontal = 9.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                                    Icon(Icons.Default.MonetizationOn, null, tint = Gold, modifier = Modifier.size(16.dp))
+                                    Text(" سکه  ${playerProfile?.optInt("coins")?.toString() ?: "—"}", color = primaryText, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                }
+                            }
+                            Surface(Modifier.weight(1f), color = Color(0xFF5D4AA5).copy(alpha = .17f), shape = RoundedCornerShape(11.dp), border = BorderStroke(1.dp, Color(0xFF8E79D5).copy(alpha = .22f))) {
+                                Row(Modifier.padding(horizontal = 9.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                                    Icon(Icons.Default.Diamond, null, tint = Color(0xFF9CCBFF), modifier = Modifier.size(15.dp))
+                                    Text(" جم  ${playerProfile?.optInt("gems")?.toString() ?: "—"}", color = primaryText, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                }
+                            }
+                            Surface(Modifier.weight(1f), color = Color(0xFF3E765A).copy(alpha = .18f), shape = RoundedCornerShape(11.dp), border = BorderStroke(1.dp, Color(0xFF69B98D).copy(alpha = .2f))) {
+                                Row(Modifier.padding(horizontal = 9.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                                    Icon(Icons.Default.EmojiEvents, null, tint = Color(0xFF75D6A1), modifier = Modifier.size(15.dp))
+                                    Text(" جام  ${playerProfile?.optInt("trophies")?.toString() ?: "—"}", color = primaryText, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                }
+                            }
                         }
                     }
                 }
