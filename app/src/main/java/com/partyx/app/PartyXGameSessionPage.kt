@@ -454,12 +454,22 @@ fun PartyXGameSessionPage(
                                                 "تغییر رنگ" -> "W"
                                                 else -> topParts.getOrElse(1) { "—" }
                                             }, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Black,
-                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp))
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp).then(if (topFace == "برعکس") Modifier.rotate(directionRotation) else Modifier))
                                     }
                                 }
                             }
                             Text("رنگ فعال: $currentColor", color = colorValues[currentColor] ?: SessionCream, fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 7.dp))
+                        }
+                        if (lastActionMessage.isNotBlank()) {
+                            Surface(Modifier.fillMaxWidth().padding(top = 10.dp), color = Color(0xFF2A251B),
+                                shape = RoundedCornerShape(13.dp), border = BorderStroke(1.dp, SessionGold.copy(alpha = .65f))) {
+                                Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(if (topFace == "برعکس") "↶" else "+۲", color = SessionGold, fontSize = 20.sp,
+                                        fontWeight = FontWeight.Black, modifier = Modifier.padding(end = 9.dp))
+                                    Text(lastActionMessage, color = SessionCream, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
                         }
                         if (haveDrawn) Text(if (drawnCard.split("|", limit = 2).let { it.size == 2 && (it[0] == "وحشی" || it[0] == currentColor || it[1] == topFace) }) "کارت کشیده‌شده قابل بازی است؛ می‌توانی آن را بازی کنی یا نوبت را رد کنی." else "کارت کشیده‌شده قابل بازی نیست؛ نوبت را رد کن.", color = SessionGold,
                             fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
