@@ -44,9 +44,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
-private val SessionGold = Color(0xFFFFC928)
-private val SessionCream = Color(0xFFFFF5E3)
-private val SessionMuted = Color(0xFFC5B49B)
+private val SessionGold = Color(0xFF4DE1E8)
+private val SessionCream = Color(0xFFF3F6FF)
+private val SessionMuted = Color(0xFF9AAAC5)
 
 private data class GameGuide(val objective: String, val rules: List<String>, val controls: String)
 
@@ -207,12 +207,12 @@ fun PartyXGameSessionPage(
     }
     val sessionAccent = when (game) { "دوز" -> Color(0xFFFFD45C); "اسم و فامیل" -> Color(0xFFFFC45B); "مافیا" -> Color(0xFFE7A34B); "چهار در یک خط" -> Color(0xFFFFD45C); else -> SessionGold }
     val sessionDeep = when (game) { "دوز" -> Color(0xFF3A281B); "اسم و فامیل" -> Color(0xFF3A281B); "مافیا" -> Color(0xFF3B2117); "چهار در یک خط" -> Color(0xFF342719); else -> Color(0xFF2D2116) }
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF392516), Color(0xFF1B120B), Color(0xFF090705))))
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF182A49), Color(0xFF090F1E), Color(0xFF080C17))))
         .verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Surface(color = Color.Transparent, shape = RoundedCornerShape(25.dp),
             border = BorderStroke(1.dp, sessionAccent.copy(alpha = .72f)), shadowElevation = 20.dp,
             modifier = Modifier.fillMaxWidth()) {
-            Row(Modifier.background(Brush.linearGradient(listOf(Color(0xFF63451F), Color(0xFF342315), Color(0xFF1A1109))), RoundedCornerShape(25.dp))
+            Row(Modifier.background(Brush.linearGradient(listOf(Color(0xFF254B75), Color(0xFF242D59), Color(0xFF151F35))), RoundedCornerShape(25.dp))
                 .padding(horizontal = 15.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("PARTY X  /  ARENA", color = SessionMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing=1.5.sp)
@@ -231,11 +231,11 @@ fun PartyXGameSessionPage(
         Surface(color = Color.Transparent, shape = RoundedCornerShape(17.dp),
             border = BorderStroke(1.dp, sessionAccent.copy(alpha = .34f)),
             modifier = Modifier.fillMaxWidth().padding(top = 9.dp)) {
-            Row(Modifier.background(Color(0xFF24180F), RoundedCornerShape(17.dp)).padding(horizontal=7.dp, vertical=7.dp),
+            Row(Modifier.background(Color(0xFF151F35), RoundedCornerShape(17.dp)).padding(horizontal=7.dp, vertical=7.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 @Composable fun ArenaAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit, danger: Boolean = false) {
                     Surface(Modifier.weight(1f).height(43.dp).clickable { onClick() },
-                        color=if(danger) Color(0xFF49221B) else Color(0xFF3B2A19),
+                        color=if(danger) Color(0xFF4A253B) else Color(0xFF1B2B49),
                         shape=RoundedCornerShape(12.dp),
                         border=BorderStroke(1.dp,if(danger) Color(0xFFE47767).copy(alpha=.5f) else sessionAccent.copy(alpha=.28f))) {
                         Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
@@ -253,7 +253,7 @@ fun PartyXGameSessionPage(
         Surface(color = Color.Transparent, shape = RoundedCornerShape(18.dp),
             border = BorderStroke(1.dp, sessionAccent.copy(alpha = .35f)),
             modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
-            Row(Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF342617), Color(0xFF21170F))), RoundedCornerShape(18.dp))
+            Row(Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF243B62), Color(0xFF151F35))), RoundedCornerShape(18.dp))
                 .padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(9.dp).background(if(connectionError.isBlank()) Color(0xFF52D69B) else Color(0xFFFF9A83), CircleShape))
                 Text(if (connectionError.isBlank()) "اتصال مسابقه فعال" else "در حال بازیابی اتصال",
@@ -269,7 +269,7 @@ fun PartyXGameSessionPage(
                 for (i in 0 until playerList.length()) {
                     val playerName = playerList.optString(i)
                     val isOnline = onlineNames?.let { names -> (0 until names.length()).any { names.optString(it) == playerName } } ?: false
-                    Surface(color = if (isOnline) Color(0xFF49351D) else Color(0xFF49351D),
+                    Surface(color = if (isOnline) Color(0xFF1C3555) else Color(0xFF49351D),
                         shape = RoundedCornerShape(50),
                         border = BorderStroke(1.dp, if (isOnline) Color(0xFF36C78B).copy(alpha = .55f) else SessionMuted.copy(alpha = .35f))) {
                         Row(Modifier.padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
