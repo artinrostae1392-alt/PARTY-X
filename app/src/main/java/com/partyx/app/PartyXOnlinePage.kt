@@ -85,6 +85,10 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     var currentPassword by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
     var serverUrl by remember { mutableStateOf(PartyXApi.server(context)) }
+    var endpointInput by remember { mutableStateOf("") }
+    var endpointRefresh by remember { mutableIntStateOf(0) }
+    var endpointStatuses by remember { mutableStateOf<Map<String, Boolean?>>(emptyMap()) }
+    var blockedEndpointState by remember { mutableStateOf(PartyXApi.blockedEndpoints(context)) }
     var code by remember { mutableStateOf("") }
     var game by remember { mutableStateOf(selectedGame.ifBlank { "مافیا" }) }
     var response by remember { mutableStateOf("") }
@@ -1040,15 +1044,85 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                     }
                 }
-                OutlinedTextField(value=serverUrl,onValueChange={serverUrl=it},label={Text("آدرس سرور")},placeholder={Text("http://127.0.0.1:8787")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=8.dp))
-                Text("اگر هر دو برنامه روی یک گوشی هستند، آدرس 127.0.0.1 را نگه دار. برای گوشی دیگر، آدرس Wi-Fi نمایش‌داده‌شده در برنامه سرور را وارد کن.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=5.dp))
+                Text("آدرس فعال فعلی",color=textColor,fontWeight=FontWeight.Bold,fontSize=12.sp,modifier=Modifier.padding(top=10.dp))
+                OutlinedTextField(value=serverUrl,onValueChange={serverUrl=it},label={Text("آدرس سرور")},placeholder={Text("http://127.0.0.1:8787")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=6.dp))
                 Button(onClick={
                     PartyXApi.saveServer(context, serverUrl)
-                    runRequest("/api/profile") { profile=it; serverConnected=true; response="اتصال برقرار شد؛ بازی به سرور متصل است." }
-                }, modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
+                    runRequest("/api/profile") { profile=it; serverConnected=true; response="اتصال برقرار شد؛ این آدرس به‌عنوان آدرس فعال انتخاب شد." }
+                }, modifier=Modifier.fillMaxWidth().padding(top=8.dp)) {
                     Icon(Icons.Default.WifiTethering,null,modifier=Modifier.size(18.dp))
-                    Text("  ذخیره و آزمایش اتصال")
+                    Text("  ذخیره و آزمایش آدرس فعال")
                 }
+                Divider(Modifier.padding(vertical=12.dp),color=mutedColor.copy(alpha=.25f))
+                Text("مدیریت چند آدرس سرور",color=OnlineGold,fontWeight=FontWeight.Bold,fontSize=14.sp)
+                Text("برنامه ابتدا آدرس فعال را امتحان می‌کند. تا وقتی پاسخ‌گو باشد جابه‌جا نمی‌شود؛ اگر از دسترس خارج شود، آدرس بعدی را امتحان می‌کند.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=4.dp,bottom=8.dp))
+                OutlinedTextField(value=endpointInput,onValueChange={endpointInput=it},label={Text("آدرس شخصی جدید")},placeholder={Text("http://192.168.1.10:8787")},singleLine=true,modifier=Modifier.fillMaxWidth())
+                Button(onClick={
+                    if(PartyXApi.addPersonalEndpoint(context,endpointInput)) {
+                        endpointInput=""
+                        endpointRefresh++
+                        response="آدرس شخصی اضافه شد."
+                    } else response="آدرس معتبر نیست؛ باید با http:// یا https:// شروع شود."
+                },enabled=endpointInput.isNotBlank(),modifier=Modifier.fillMaxWidth().padding(top=6.dp)) {
+                    Icon(Icons.Default.Add,null); Text("  افزودن آدرس شخصی")
+                }
+                val allEndpoints=(listOf(PartyXApi.server(context))+PartyXApi.personalEndpoints(context)).distinct()
+                allEndpoints.forEach { endpoint ->
+                    val isCurrent=PartyXApi.server(context)==endpoint
+                    val isBlocked=endpoint in blockedEndpointState
+                    val tested=endpointStatuses[endpoint]
+                    Surface(color=panelColor,shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,if(isCurrent) Color(0xFF42A5F5) else mutedColor.copy(alpha=.25f)),modifier=Modifier.fillMaxWidth().padding(top=7.dp)) {
+                        Column(Modifier.padding(10.dp)) {
+                            Row(verticalAlignment=Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(endpoint,color=textColor,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                    val statusLabel=when {
+                                        isBlocked -> "اتصال به این IP توسط کاربر متوقف شده"
+                                        isCurrent -> "متصل / آدرس فعال"
+                                        tested==true -> "آماده اتصال"
+                                        tested==false -> "غیرقابل‌دسترس"
+                                        else -> "بررسی‌نشده"
+                                    }
+                                    val statusColor=when {
+                                        isBlocked -> Color(0xFFEF9A9A)
+                                        isCurrent || tested==true -> Color(0xFF42A5F5)
+                                        tested==false -> Color(0xFFE57373)
+                                        else -> mutedColor
+                                    }
+                                    Text(statusLabel,color=statusColor,fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
+                                }
+                                TextButton(onClick={
+                                    val next=!isBlocked
+                                    PartyXApi.setEndpointBlocked(context,endpoint,next)
+                                    blockedEndpointState=PartyXApi.blockedEndpoints(context)
+                                    endpointRefresh++
+                                    if(next && isCurrent) serverUrl=PartyXApi.server(context)
+                                }) { Text(if(isBlocked) "فعال‌سازی" else "وصل نشو",color=if(isBlocked) Color(0xFF42A5F5) else Color(0xFFE57373),fontSize=10.sp) }
+                                if(endpoint in PartyXApi.personalEndpoints(context)) {
+                                    TextButton(onClick={
+                                        PartyXApi.removePersonalEndpoint(context,endpoint)
+                                        endpointRefresh++
+                                        serverUrl=PartyXApi.server(context)
+                                    }) { Text("حذف",color=mutedColor,fontSize=10.sp) }
+                                }
+                            }
+                        }
+                    }
+                }
+                OutlinedButton(onClick={
+                    scope.launch {
+                        val results=mutableMapOf<String,Boolean?>()
+                        allEndpoints.forEach { endpoint -> results[endpoint]=if(endpoint in blockedEndpointState) null else PartyXApi.probeEndpoint(endpoint) }
+                        endpointStatuses=results
+                        val available=results.entries.firstOrNull { it.value==true }?.key
+                        if(available!=null && PartyXApi.server(context)!=available) {
+                            PartyXApi.saveServer(context,available)
+                            serverUrl=available
+                        }
+                        response=if(available!=null) "بررسی تمام شد؛ یک آدرس فعال پیدا شد." else "هیچ آدرس قابل‌دسترسی پیدا نشد."
+                    }
+                },modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Icon(Icons.Default.Refresh,null); Text("  بررسی وضعیت همه آدرس‌ها") }
+                Text("آدرس‌هایی که گزینه «وصل نشو» برایشان فعال شود، تا زمان فعال‌سازی دوباره در انتخاب خودکار شرکت نمی‌کنند.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=6.dp))
                 Surface(color=panelColor,shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.25f)),modifier=Modifier.fillMaxWidth().padding(top=12.dp)) {
                     Column(Modifier.padding(14.dp)) {
                         Row(verticalAlignment=Alignment.CenterVertically) {
