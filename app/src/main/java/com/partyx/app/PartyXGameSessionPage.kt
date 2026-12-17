@@ -807,8 +807,21 @@ fun PartyXGameSessionPage(
                 val myName = PartyXApi.username(context)
                 val alreadySubmitted = submissions?.has(myName) == true
                 val letter = onlineState?.optString("letter", "م") ?: "م"
-                Text("حرف این دور: $letter", color = SessionGold, fontSize = 23.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 18.dp))
-                Text("برای هر موضوع یک پاسخ با حرف «$letter» بنویس. وقتی همه ثبت کنند، امتیازها محاسبه می‌شود.", color = SessionMuted, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 8.dp))
+                Surface(Modifier.fillMaxWidth().padding(top = 14.dp), color = Color(0xFF282316),
+                    shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, SessionGold.copy(alpha = .5f))) {
+                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("حرف این دور", color = SessionMuted, fontSize = 10.sp)
+                            Text("با «$letter» شروع کن", color = SessionCream, fontSize = 17.sp, fontWeight = FontWeight.Black)
+                        }
+                        Surface(color = SessionGold, shape = RoundedCornerShape(15.dp)) {
+                            Text(letter, color = Color(0xFF211A0B), fontSize = 30.sp, fontWeight = FontWeight.Black,
+                                modifier = Modifier.padding(horizontal = 18.dp, vertical = 7.dp))
+                        }
+                    }
+                }
+                Text("پاسخ هر موضوع را وارد کن؛ پس از ثبت همهٔ بازیکنان، امتیازها نمایش داده می‌شود.",
+                    color = SessionMuted, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 10.dp))
                 categories.forEachIndexed { index, item ->
                     OutlinedTextField(
                         value = answers[index],
@@ -841,7 +854,17 @@ fun PartyXGameSessionPage(
                         label = { Text(item.first) },
                         singleLine = true,
                         enabled = !alreadySubmitted && result.isEmpty() && !actionBusy,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = SessionGold,
+                            unfocusedBorderColor = Color(0xFF465061),
+                            focusedLabelColor = SessionGold,
+                            unfocusedLabelColor = SessionMuted,
+                            focusedTextColor = SessionCream,
+                            unfocusedTextColor = SessionCream,
+                            cursorColor = SessionGold
+                        ),
+                        shape = RoundedCornerShape(15.dp),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                     )
                 }
                 if (botInputMessage.isNotBlank()) Text(botInputMessage, color = Color(0xFFFFB36B), fontSize = 11.sp)
