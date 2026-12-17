@@ -123,7 +123,7 @@ fun PartyXReferenceHome(username:String, profile:JSONObject?, onSelectGame:(Stri
                                         Text(" " + game.players,color=game.tint,fontSize=9.sp,fontWeight=FontWeight.Bold)
                                     }
                                 }
-                                Surface(color=Brush.horizontalGradient(listOf(Color(0xFFFFE18A),PxGold,PxGoldDeep)),shape=RoundedCornerShape(12.dp)) {
+                                Surface(color=PxGold,shape=RoundedCornerShape(12.dp)) {
                                     Box(Modifier.fillMaxWidth().padding(vertical=8.dp),contentAlignment=Alignment.Center) {
                                         Text("شروع بازی  ›",color=Color(0xFF2B1A08),fontSize=11.sp,fontWeight=FontWeight.Black)
                                     }
