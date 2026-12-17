@@ -37,6 +37,7 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") 
     var createdRecoveryCode by remember { mutableStateOf("") }
     var usePassword by remember { mutableStateOf(false) }
     var server by remember { mutableStateOf(PartyXApi.server(context)) }
+    var showServerSettings by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     val logoMotion = rememberInfiniteTransition(label = "authLogo")
@@ -90,7 +91,11 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") 
         }
         if(mode=="ورود") OutlinedTextField(recoveryCode,{recoveryCode=it},label={Text("کد بازیابی")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=5.dp))
         if((mode=="ورود" && needsTwoFactor) || (mode=="ساخت اکانت" && usePassword)) OutlinedTextField(password,{password=it},label={Text(if(mode=="ورود") "رمز دو مرحله‌ای" else "رمز عبور (حداقل ۸ کاراکتر)")},singleLine=true,visualTransformation=PasswordVisualTransformation(),modifier=Modifier.fillMaxWidth().padding(top=5.dp))
-        OutlinedTextField(server,{server=it},label={Text("آدرس سرور")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=8.dp))
+        TextButton(onClick={showServerSettings=!showServerSettings},modifier=Modifier.align(Alignment.End).padding(top=7.dp)) {
+            Icon(Icons.Default.Tune,null,tint=gold,modifier=Modifier.size(14.dp))
+            Text(if(showServerSettings) "بستن تنظیم اتصال" else "تنظیم اتصال پیشرفته",color=Color(0xFFC5B49B),fontSize=10.sp)
+        }
+        if(showServerSettings) OutlinedTextField(server,{server=it},label={Text("آدرس سرور")},singleLine=true,modifier=Modifier.fillMaxWidth())
         Button(onClick={
             PartyXApi.saveServer(context,server)
             scope.launch {
