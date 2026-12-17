@@ -8,6 +8,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.rotate
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.MenuBook
@@ -46,7 +49,7 @@ private fun guideFor(game: String): GameGuide = when (game) {
     "منچ" -> GameGuide("مهره‌هایت را به خانهٔ پایانی برسان.", listOf("برای وارد کردن مهره به مسیر باید ۶ بیاوری.", "طبق عدد تاس حرکت کن.", "با رسیدن به خانهٔ مهرهٔ حریف، آن را به خانهٔ شروع برمی‌گردانی."), "تاس را بزن و مهرهٔ قابل حرکت را انتخاب کن.")
     "دار کلمات" -> GameGuide("کلمهٔ پنهان را پیش از تمام شدن فرصت حدس بزن.", listOf("هر بار یک حرف پیشنهاد بده.", "حرف درست در جای خودش نمایش داده می‌شود.", "با کامل شدن کلمه برنده می‌شوی."), "حرف‌ها را از صفحه‌کلید انتخاب کن.")
     "چهار در یک خط" -> GameGuide("چهار مهرهٔ هم‌رنگ را افقی، عمودی یا مورب کنار هم قرار بده.", listOf("بازیکنان به نوبت مهره می‌اندازند.", "مهره در پایین‌ترین خانهٔ خالی ستون می‌نشیند.", "اولین بازیکنی که چهار مهرهٔ پیوسته بسازد برنده است."), "ستون موردنظر را انتخاب کن.")
-    "اونو" -> GameGuide("زودتر از بقیه کارت‌هایت را تمام کن.", listOf("دستهٔ بازی ۴۴ کارت دارد: اعداد ۰ تا ۱۰ در چهار رنگ قرمز، آبی، سبز و زرد؛ از هر عدد و رنگ فقط یک کارت وجود دارد.", "کارت هم‌رنگ یا هم‌شماره با کارت وسط بازی کن.", "اگر کارت قابل بازی نداری، یک کارت تصادفی از دسته بکش؛ اگر قابل بازی بود می‌توانی آن را بازی کنی، وگرنه نوبت را رد کن.", "وقتی یک کارت باقی ماند، دکمهٔ اعلام UNO را بزن."), "کارت‌ها را لمس کن تا بازی شوند؛ رنگ کارت وحشی را قبل از انتخاب آن مشخص کن.")
+    "اونو" -> GameGuide("زودتر از بقیه کارت‌هایت را تمام کن.", listOf("دستهٔ بازی ۶۰ کارت دارد: اعداد ۰ تا ۱۰ در چهار رنگ، به‌علاوهٔ کارت‌های +۲ و برگردون. از کارت +۲، حریف بعدی دو کارت می‌کشد و نوبتش رد می‌شود؛ کارت برگردون جهت نوبت‌ها را عوض می‌کند.", "کارت هم‌رنگ یا هم‌شماره با کارت وسط بازی کن.", "اگر کارت قابل بازی نداری، یک کارت تصادفی از دسته بکش؛ اگر قابل بازی بود می‌توانی آن را بازی کنی، وگرنه نوبت را رد کن.", "وقتی یک کارت باقی ماند، دکمهٔ اعلام UNO را بزن."), "کارت‌ها را لمس کن تا بازی شوند؛ رنگ کارت وحشی را قبل از انتخاب آن مشخص کن.")
     "اسم و فامیل" -> GameGuide("برای حرف اعلام‌شده پاسخ‌های معتبر پیدا کن.", listOf("برای هر موضوع یک پاسخ بنویس.", "ربات اول حرف آغازین و ربات دوم معنی پاسخ را بررسی می‌کند.", "پاسخ معتبر ۱ امتیاز دارد؛ اگر حداقل یک نفر آن موضوع را خالی گذاشته باشد، پاسخ معتبر تو ۲ امتیاز می‌گیرد.", "اگر ربات اشتباه کرد، پاسخ ردشده را گزارش کن تا مدیر سرور بررسی کند.", "در پایان، جواب‌های همهٔ بازیکنان و امتیازها نمایش داده می‌شود."), "خانه‌های موضوعات را پر کن و در پایان پاسخ‌ها را ثبت کن.")
     "نقاشی و حدس" -> GameGuide("با نقاشی سرنخ بده و کلمهٔ مخفی را حدس بزن.", listOf("نقاش نباید خود کلمه را بنویسد.", "بقیه بازیکنان حدس خود را ارسال می‌کنند.", "حدس درست امتیاز می‌گیرد و نوبت نقاش عوض می‌شود."), "برای نقاشی از ابزار قلم استفاده کن و حدس را در کادر پیام بنویس.")
     else -> GameGuide("هدف بازی را از راهنمای آن دنبال کن.", listOf("نوبت‌ها را رعایت کن.", "قوانین بازی را پیش از حرکت بخوان.", "برای پایان مسابقه شرط برد را کامل کن."), "طبق دستورهای روی صفحه عمل کن.")
@@ -364,6 +367,9 @@ fun PartyXGameSessionPage(
                 val players = onlineState?.optJSONArray("players")
                 val handCounts = onlineState?.optJSONObject("handCounts")
                 val currentIndex = onlineState?.optInt("turnIndex", 0) ?: 0
+                val direction = onlineState?.optInt("direction", 1) ?: 1
+                val directionRotation by animateFloatAsState(targetValue = if (direction < 0) 180f else 0f, animationSpec = tween(520), label = "uno-direction")
+                val lastActionMessage = onlineState?.optString("lastActionMessage", "") ?: ""
                 val currentPlayer = players?.optString(currentIndex, "") ?: ""
                 val me = PartyXApi.username(context)
                 val myTurn = currentPlayer == me
@@ -442,7 +448,8 @@ fun PartyXGameSessionPage(
                                 Box(contentAlignment = Alignment.Center) {
                                     Surface(shape = RoundedCornerShape(50), color = Color.White.copy(alpha = .18f)) {
                                         Text(when (topParts.getOrElse(1) { "" }) {
-                                                "برعکس" -> "↻"
+                                                "برعکس" -> "↶"
+                                                "+2" -> "+۲"
                                                 "پرش" -> "⊘"
                                                 "تغییر رنگ" -> "W"
                                                 else -> topParts.getOrElse(1) { "—" }
@@ -607,7 +614,7 @@ fun PartyXGameSessionPage(
                             fontSize = 15.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 12.dp))
                         if (connectionError.isNotBlank()) Text(connectionError, color = Color(0xFFFF8A65), fontSize = 11.sp,
                             modifier = Modifier.padding(top = 8.dp))
-                        Text("کارت هم‌رنگ یا هم‌شماره بازی کن. دسته شامل ۴ رنگ و اعداد ۰ تا ۱۰ است. اگر کارت قابل بازی نداری، یک کارت تصادفی بکش. وقتی یک کارت باقی ماند، UNO را اعلام کن.",
+                        Text("کارت هم‌رنگ یا هم‌شماره بازی کن. +۲ حریف بعدی را مجبور به برداشتن دو کارت و از دست دادن نوبت می‌کند؛ برگردون جهت بازی را عوض می‌کند. وقتی یک کارت باقی ماند، UNO را اعلام کن.",
                             color = SessionMuted, fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
                     }
                 }
