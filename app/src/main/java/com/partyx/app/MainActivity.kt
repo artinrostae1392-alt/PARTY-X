@@ -229,7 +229,8 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                 musicEnabled = musicEnabled,
                 musicVolume = musicVolume,
                 onMusicChanged = onMusicChanged,
-                onMusicVolumeChanged = onMusicVolumeChanged
+                onMusicVolumeChanged = onMusicVolumeChanged,
+                onProfileUpdated = { playerProfile = it }
             )
         }
         return
