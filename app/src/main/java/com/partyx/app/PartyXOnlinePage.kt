@@ -1,7 +1,10 @@
 package com.partyx.app
 
 import android.content.Context
+import android.graphics.BitmapFactory
+import android.net.Uri
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -16,6 +19,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -37,7 +44,13 @@ private val OnlineCream = Color(0xFFF3F6FF)
 private val OnlineMuted = Color(0xFF9AAAC5)
 
 @Composable
-private fun ProfileFrameAvatar(frameId: String, avatar: String, modifier: Modifier = Modifier) {
+private fun ProfileFrameAvatar(frameId: String, avatar: String, photoUri: String = "", modifier: Modifier = Modifier) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val photoBitmap = remember(photoUri) {
+        if (photoUri.isBlank()) null else runCatching {
+            context.contentResolver.openInputStream(Uri.parse(photoUri))?.use { BitmapFactory.decodeStream(it) }
+        }.getOrNull()
+    }
     val neon = frameId == "frame_neon"
     val gold = frameId == "frame_gold"
     val colors = when {
@@ -56,7 +69,16 @@ private fun ProfileFrameAvatar(frameId: String, avatar: String, modifier: Modifi
             .padding(5.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(avatar, fontSize = 31.sp)
+        if (photoBitmap != null) {
+            Image(
+                bitmap = photoBitmap.asImageBitmap(),
+                contentDescription = "تصویر پروفایل",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        } else {
+            Text(avatar, fontSize = 31.sp)
+        }
     }
 }
 
@@ -84,7 +106,18 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     val clipboard = LocalClipboardManager.current
     val username = PartyXApi.username(context)
     val avatarOptions = listOf("🦊","🐼","🐯","🦁","🐸","🐵","🐺","🐻","🐨","🐰","🐲","🦄","🐙","🦉","🦋","🐢","🦖","🐬","🦈","🤖")
-    var selectedAvatar by remember(context) { mutableStateOf(context.getSharedPreferences("partyx_profile", Context.MODE_PRIVATE).getString("avatar", "🦊") ?: "🦊") }
+    val profilePrefs = remember(context) { context.getSharedPreferences("partyx_profile", Context.MODE_PRIVATE) }
+    var selectedAvatar by remember(context) { mutableStateOf(profilePrefs.getString("avatar", "🦊") ?: "🦊") }
+    var selectedAvatarUri by remember(context) { mutableStateOf(profilePrefs.getString("avatar_uri", "") ?: "") }
+    val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            selectedAvatarUri = uri.toString()
+            profilePrefs.edit().putString("avatar_uri", selectedAvatarUri).apply()
+        }
+    }
     var currentPassword by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
     var serverUrl by remember { mutableStateOf(PartyXApi.server(context)) }
@@ -430,7 +463,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                         if(item.optString("type")=="profile_frame") {
                             Row(Modifier.fillMaxWidth().padding(top=9.dp).background(Color(0xFF1B2944),RoundedCornerShape(13.dp)).padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
-                                ProfileFrameAvatar(id,selectedAvatar,Modifier.size(52.dp))
+                                ProfileFrameAvatar(id,selectedAvatar,selectedAvatarUri,Modifier.size(52.dp))
                                 Text("پیش‌نمایش قاب روی پروفایل",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(start=10.dp))
                             }
                         }
@@ -1267,7 +1300,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Surface(color=panelColor,shape=RoundedCornerShape(22.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.58f)),shadowElevation=8.dp,modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
                         Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF1B2944),Color(0xFF1B2944),Color(0xFF17233B))),RoundedCornerShape(22.dp)).padding(16.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
-                                ProfileFrameAvatar(p.optString("equippedFrame"), selectedAvatar, Modifier.size(76.dp))
+                                ProfileFrameAvatar(p.optString("equippedFrame"), selectedAvatar, selectedAvatarUri, Modifier.size(76.dp))
                                 Column(Modifier.weight(1f).padding(start=12.dp)) {
                                     Text(p.optString("displayName",p.optString("username")),color=textColor,fontWeight=FontWeight.Black,fontSize=18.sp)
                                     Text("@${p.optString("username")}",color=mutedColor,fontSize=11.sp)
@@ -1329,15 +1362,29 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             response="اطلاعات حساب ذخیره شد."
                         }
                     },enabled=!busy && editDisplayName.trim().length>=2 && editUsername.trim().length>=3,modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Text("ذخیره تغییرات حساب") }
-                    Text("آواتار پروفایل",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=16.dp,bottom=6.dp))
-                    Text("یکی از ۲۰ تصویر نمایه را انتخاب کن؛ انتخاب روی همین دستگاه ذخیره می‌شود.",color=mutedColor,fontSize=10.sp,modifier=Modifier.fillMaxWidth().padding(bottom=7.dp))
+                    Text("تصویر پروفایل",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=16.dp,bottom=6.dp))
+                    Row(Modifier.fillMaxWidth().background(panelColor,RoundedCornerShape(17.dp)).border(1.dp,OnlineGold.copy(alpha=.28f),RoundedCornerShape(17.dp)).padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
+                        ProfileFrameAvatar(p.optString("equippedFrame"),selectedAvatar,selectedAvatarUri,Modifier.size(62.dp))
+                        Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
+                            Text(if(selectedAvatarUri.isBlank()) "آواتار انتخابی" else "عکس شخصی انتخاب شده",color=textColor,fontWeight=FontWeight.Bold,fontSize=12.sp)
+                            Text("عکس فقط روی همین دستگاه ذخیره می‌شود.",color=mutedColor,fontSize=9.sp)
+                        }
+                        OutlinedButton(onClick={avatarPicker.launch(arrayOf("image/*"))}) { Text("انتخاب عکس",fontSize=10.sp) }
+                    }
+                    if(selectedAvatarUri.isNotBlank()) {
+                        TextButton(onClick={
+                            selectedAvatarUri=""
+                            profilePrefs.edit().remove("avatar_uri").apply()
+                        }) { Text("حذف عکس و استفاده از آواتار",color=OnlineMuted,fontSize=10.sp) }
+                    }
+                    Text("یا یکی از آواتارهای آماده را انتخاب کن:",color=mutedColor,fontSize=10.sp,modifier=Modifier.fillMaxWidth().padding(top=8.dp,bottom=7.dp))
                     avatarOptions.chunked(5).forEach { avatarRow ->
                         Row(Modifier.fillMaxWidth().padding(vertical=3.dp),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                             avatarRow.forEach { avatar ->
                                 Surface(
                                     modifier=Modifier.weight(1f).aspectRatio(1f).clickable {
                                         selectedAvatar=avatar
-                                        context.getSharedPreferences("partyx_profile",Context.MODE_PRIVATE).edit().putString("avatar",avatar).apply()
+                                        profilePrefs.edit().putString("avatar",avatar).remove("avatar_uri").apply(); selectedAvatarUri=""
                                     },
                                     color=if(selectedAvatar==avatar) OnlineGold.copy(alpha=.24f) else panelColor,
                                     shape=RoundedCornerShape(13.dp),
