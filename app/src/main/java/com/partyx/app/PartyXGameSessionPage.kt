@@ -86,6 +86,20 @@ fun PartyXGameSessionPage(
         }
     }
     BackHandler(enabled = true) { showLeaveConfirm = true }
+    var showGuide by remember(matchId) { mutableStateOf(false) }
+    if (showGuide) {
+        val guide = guideFor(game)
+        AlertDialog(
+            onDismissRequest = { showGuide = false },
+            title = { Text("راهنمای $game", fontWeight = FontWeight.Black) },
+            text = { Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Text(guide.objective, fontWeight = FontWeight.Bold)
+                guide.rules.forEach { rule -> Text("• $rule", fontSize = 12.sp) }
+                Text("روش کنترل: ${guide.controls}", color = SessionMuted, fontSize = 11.sp)
+            } },
+            confirmButton = { TextButton(onClick = { showGuide = false }) { Text("متوجه شدم") } }
+        )
+    }
     var onlineState by remember(matchId) { mutableStateOf<JSONObject?>(null) }
     var connectionError by remember(matchId) { mutableStateOf("") }
     var actionBusy by remember(matchId) { mutableStateOf(false) }
