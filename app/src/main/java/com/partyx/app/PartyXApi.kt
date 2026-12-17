@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
 import org.json.JSONObject
+import org.json.JSONArray
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.Dispatchers
@@ -12,16 +13,109 @@ import kotlinx.coroutines.withContext
 
 object PartyXApi {
     private const val PREFS = "partyx_settings"
-    fun server(context: Context): String = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("server_url", "http://127.0.0.1:8787")!!.trimEnd('/')
-    fun saveServer(context: Context, value: String) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("server_url", value.trim().trimEnd('/')).apply() }
-    fun isLightTheme(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("light_theme", false)
-    fun saveLightTheme(context: Context, enabled: Boolean) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("light_theme", enabled).apply() }
-    fun isMusicEnabled(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("music_enabled", true)
-    fun saveMusicEnabled(context: Context, enabled: Boolean) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("music_enabled", enabled).apply() }
-    fun musicVolume(context: Context): Float = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getFloat("music_volume", 0.28f)
-    fun saveMusicVolume(context: Context, value: Float) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putFloat("music_volume", value.coerceIn(0f, 1f)).apply() }
-    fun performanceLevel(context: Context): Int = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("performance_level", 3).coerceIn(1, 5)
-    fun savePerformanceLevel(context: Context, value: Int) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt("performance_level", value.coerceIn(1, 5)).apply() }
+    private const val KEY_SELECTED = "server_url"
+    private const val KEY_PERSONAL_ENDPOINTS = "personal_endpoints"
+    private const val KEY_BLOCKED_ENDPOINTS = "blocked_endpoints"
+
+    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun normalize(value: String): String = value.trim().trimEnd('/')
+
+    fun server(context: Context): String = normalize(prefs(context).getString(KEY_SELECTED, "http://127.0.0.1:8787") ?: "http://127.0.0.1:8787")
+    fun saveServer(context: Context, value: String) { prefs(context).edit().putString(KEY_SELECTED, normalize(value)).apply() }
+
+    fun personalEndpoints(context: Context): List<String> {
+        val raw = prefs(context).getString(KEY_PERSONAL_ENDPOINTS, "[]") ?: "[]"
+        return try {
+            val a = JSONArray(raw)
+            (0 until a.length()).map { normalize(a.optString(it)) }.filter { it.startsWith("http://") || it.startsWith("https://") }.distinct()
+        } catch (_: Exception) { emptyList() }
+    }
+
+    fun blockedEndpoints(context: Context): Set<String> {
+        val raw = prefs(context).getString(KEY_BLOCKED_ENDPOINTS, "[]") ?: "[]"
+        return try {
+            val a = JSONArray(raw)
+            (0 until a.length()).map { normalize(a.optString(it)) }.toSet()
+        } catch (_: Exception) { emptySet() }
+    }
+
+    fun addPersonalEndpoint(context: Context, value: String): Boolean {
+        val endpoint = normalize(value)
+        if (!(endpoint.startsWith("http://") || endpoint.startsWith("https://")) || endpoint.length < 12) return false
+        val list = (personalEndpoints(context) + endpoint).distinct()
+        prefs(context).edit().putString(KEY_PERSONAL_ENDPOINTS, JSONArray(list).toString()).apply()
+        return true
+    }
+
+    fun removePersonalEndpoint(context: Context, value: String) {
+        val endpoint = normalize(value)
+        val list = personalEndpoints(context).filterNot { it == endpoint }
+        val blocked = blockedEndpoints(context) - endpoint
+        prefs(context).edit()
+            .putString(KEY_PERSONAL_ENDPOINTS, JSONArray(list).toString())
+            .putString(KEY_BLOCKED_ENDPOINTS, JSONArray(blocked.toList()).toString())
+            .apply()
+        if (server(context) == endpoint) {
+            val next = (list - blocked).firstOrNull()
+            if (next != null) saveServer(context, next)
+        }
+    }
+
+    fun setEndpointBlocked(context: Context, value: String, blocked: Boolean) {
+        val endpoint = normalize(value)
+        val set = blockedEndpoints(context).toMutableSet()
+        if (blocked) set.add(endpoint) else set.remove(endpoint)
+        prefs(context).edit().putString(KEY_BLOCKED_ENDPOINTS, JSONArray(set.toList()).toString()).apply()
+        if (blocked && server(context) == endpoint) {
+            val next = (candidateEndpoints(context).filterNot { it == endpoint }).firstOrNull()
+            if (next != null) saveServer(context, next)
+        }
+    }
+
+    fun candidateEndpoints(context: Context): List<String> {
+        val blocked = blockedEndpoints(context)
+        return (listOf(server(context)) + personalEndpoints(context)).map(::normalize).distinct().filter { it !in blocked }
+    }
+
+    suspend fun probeEndpoint(endpointInput: String): Boolean = withContext(Dispatchers.IO) {
+        val endpoint = normalize(endpointInput)
+        try {
+            val connection = (URL("$endpoint/health").openConnection() as HttpURLConnection).apply {
+                connectTimeout = 2200
+                readTimeout = 2200
+                requestMethod = "GET"
+            }
+            try { connection.responseCode in 200..299 } finally { connection.disconnect() }
+        } catch (_: Exception) { false }
+    }
+
+    suspend fun selectFirstWorkingEndpoint(context: Context): String? = withContext(Dispatchers.IO) {
+        val endpoints = candidateEndpoints(context)
+        for (endpoint in endpoints) {
+            val alive = try {
+                val connection = (URL("$endpoint/health").openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 2200
+                    readTimeout = 2200
+                    requestMethod = "GET"
+                }
+                try { connection.responseCode in 200..299 } finally { connection.disconnect() }
+            } catch (_: Exception) { false }
+            if (alive) {
+                saveServer(context, endpoint)
+                return@withContext endpoint
+            }
+        }
+        null
+    }
+
+    fun isLightTheme(context: Context): Boolean = prefs(context).getBoolean("light_theme", false)
+    fun saveLightTheme(context: Context, enabled: Boolean) { prefs(context).edit().putBoolean("light_theme", enabled).apply() }
+    fun isMusicEnabled(context: Context): Boolean = prefs(context).getBoolean("music_enabled", true)
+    fun saveMusicEnabled(context: Context, enabled: Boolean) { prefs(context).edit().putBoolean("music_enabled", enabled).apply() }
+    fun musicVolume(context: Context): Float = prefs(context).getFloat("music_volume", 0.28f)
+    fun saveMusicVolume(context: Context, value: Float) { prefs(context).edit().putFloat("music_volume", value.coerceIn(0f, 1f)).apply() }
+    fun performanceLevel(context: Context): Int = prefs(context).getInt("performance_level", 3).coerceIn(1, 5)
+    fun savePerformanceLevel(context: Context, value: Int) { prefs(context).edit().putInt("performance_level", value.coerceIn(1, 5)).apply() }
     fun gamePollIntervalMs(context: Context): Long = when (performanceLevel(context)) { 1 -> 2500L; 2 -> 1800L; 3 -> 1200L; 4 -> 950L; else -> 750L }
     fun connectionHint(context: Context): String {
         return try {
@@ -36,34 +130,49 @@ object PartyXApi {
                 manager.activeNetworkInfo?.isConnected == true
             }
             if (!connected) "اینترنت ضعیف یا خاموش است؛ اتصال اینترنت را بررسی کن."
-            else "ارتباط با سرور برقرار نبود؛ ممکن است سرور خاموش یا در دسترس نباشد."
+            else "ارتباط با همه آدرس‌های سرور برقرار نشد؛ آدرس‌ها یا روشن بودن سرور را بررسی کن."
         } catch (_: Exception) {
             "ارتباط با سرور برقرار نبود؛ اتصال اینترنت و روشن بودن سرور را بررسی کن."
         }
     }
-    fun username(context: Context): String = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("username", "") ?: ""
-    fun token(context: Context): String = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("session_token", "") ?: ""
+    fun username(context: Context): String = prefs(context).getString("username", "") ?: ""
+    fun token(context: Context): String = prefs(context).getString("session_token", "") ?: ""
     fun saveSession(context: Context, username: String, token: String) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("username", username).putString("session_token", token).apply()
+        prefs(context).edit().putString("username", username).putString("session_token", token).apply()
     }
-    fun clearSession(context: Context) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove("username").remove("session_token").apply() }
+    fun clearSession(context: Context) { prefs(context).edit().remove("username").remove("session_token").apply() }
+
     suspend fun authenticate(context: Context, path: String, data: JSONObject): JSONObject = requestInternal(context, path, data, false)
     suspend fun request(context: Context, path: String, data: JSONObject? = null): JSONObject = requestInternal(context, path, data, true)
+
     private suspend fun requestInternal(context: Context, path: String, data: JSONObject?, authenticated: Boolean): JSONObject = withContext(Dispatchers.IO) {
-        val connection = (URL(server(context) + path).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 5000; readTimeout = 5000
-            requestMethod = if (data == null) "GET" else "POST"
-            setRequestProperty("Accept", "application/json")
-            if (authenticated && token(context).isNotBlank()) setRequestProperty("Authorization", "Bearer " + token(context))
-            if (data != null) {
-                doOutput = true; setRequestProperty("Content-Type", "application/json; charset=utf-8")
-                outputStream.use { it.write(data.toString().toByteArray(Charsets.UTF_8)) }
+        var lastError: Exception? = null
+        for (endpoint in candidateEndpoints(context)) {
+            var connection: HttpURLConnection? = null
+            try {
+                connection = (URL(endpoint + path).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 5000
+                    readTimeout = 5000
+                    requestMethod = if (data == null) "GET" else "POST"
+                    setRequestProperty("Accept", "application/json")
+                    if (authenticated && token(context).isNotBlank()) setRequestProperty("Authorization", "Bearer " + token(context))
+                    if (data != null) {
+                        doOutput = true
+                        setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                        outputStream.use { it.write(data.toString().toByteArray(Charsets.UTF_8)) }
+                    }
+                }
+                val status = connection.responseCode
+                val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+                val result = stream?.bufferedReader()?.use { it.readText() } ?: "{}"
+                saveServer(context, endpoint)
+                return@withContext JSONObject(result)
+            } catch (e: Exception) {
+                lastError = e
+            } finally {
+                connection?.disconnect()
             }
         }
-        try {
-            val stream = if (connection.responseCode in 200..299) connection.inputStream else connection.errorStream
-            val result = stream?.bufferedReader()?.use { it.readText() } ?: "{}"
-            JSONObject(result)
-        } finally { connection.disconnect() }
+        throw (lastError ?: IllegalStateException("No available server endpoint"))
     }
 }
