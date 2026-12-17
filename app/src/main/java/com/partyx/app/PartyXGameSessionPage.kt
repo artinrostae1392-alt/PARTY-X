@@ -204,30 +204,42 @@ fun PartyXGameSessionPage(
     val sessionDeep = when (game) { "دوز" -> Color(0xFF3A281B); "اسم و فامیل" -> Color(0xFF3A281B); "مافیا" -> Color(0xFF3B2117); "چهار در یک خط" -> Color(0xFF342719); else -> Color(0xFF2D2116) }
     Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(sessionDeep, Color(0xFF1C140D), Color(0xFF100B07))))
         .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Surface(color = Color(0xFF2D2116), shape = RoundedCornerShape(22.dp),
-            border = BorderStroke(1.dp, sessionAccent.copy(alpha = .75f)), shadowElevation = 12.dp,
+        Surface(color = Color.Transparent, shape = RoundedCornerShape(23.dp),
+            border = BorderStroke(1.dp, sessionAccent.copy(alpha = .78f)), shadowElevation = 16.dp,
             modifier = Modifier.fillMaxWidth()) {
-            Row(Modifier.padding(horizontal = 8.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { showMatchSettings = true }) { Icon(Icons.Default.Settings, null, tint = sessionAccent) }
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("PARTY X • مسابقه", color = SessionMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                    Text(game, color = sessionAccent, fontSize = 21.sp, fontWeight = FontWeight.Black)
+            Row(Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF51371D), Color(0xFF2D2116), Color(0xFF1D140C))), RoundedCornerShape(23.dp))
+                .padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    modifier = Modifier.size(39.dp).clickable { showGuide = true },
+                    color = Color(0xFF49351D), shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, sessionAccent.copy(alpha=.45f))
+                ) {
+                    Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.MenuBook, null, tint = sessionAccent, modifier = Modifier.size(19.dp)) }
                 }
-                Text("● LIVE", color = Color(0xFF52D69B), fontSize = 10.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(horizontal = 10.dp))
+                Column(Modifier.weight(1f).padding(horizontal=8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("PARTY X • سالن رقابت", color = SessionMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing=.7.sp)
+                    Text(game, color = sessionAccent, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                }
+                Surface(
+                    modifier = Modifier.size(39.dp).clickable { showMatchSettings = true },
+                    color = Color(0xFF49351D), shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, sessionAccent.copy(alpha=.45f))
+                ) {
+                    Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Settings, null, tint = sessionAccent, modifier = Modifier.size(19.dp)) }
+                }
             }
         }
-        Surface(color = Color(0xFF2D2116), shape = RoundedCornerShape(17.dp),
-            border = BorderStroke(1.dp, sessionAccent.copy(alpha = .32f)),
+        Surface(color = Color.Transparent, shape = RoundedCornerShape(18.dp),
+            border = BorderStroke(1.dp, sessionAccent.copy(alpha = .35f)),
             modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
-            Row(Modifier.padding(horizontal = 13.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Surface(color = if (connectionError.isBlank()) Color(0xFF4A3A1D) else Color(0xFF69401D), shape = RoundedCornerShape(50)) {
-                    Box(Modifier.size(9.dp))
-                }
+            Row(Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF342617), Color(0xFF21170F))), RoundedCornerShape(18.dp))
+                .padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(9.dp).background(if(connectionError.isBlank()) Color(0xFF52D69B) else Color(0xFFFF9A83), CircleShape))
                 Text(if (connectionError.isBlank()) "اتصال مسابقه فعال" else "در حال بازیابی اتصال",
-                    color = SessionCream, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                    color = SessionCream, fontSize = 10.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(start = 8.dp).weight(1f))
                 Text("${onlineState?.optJSONArray("onlinePlayers")?.length() ?: 0}/${onlineState?.optJSONArray("players")?.length() ?: 0} آنلاین",
-                    color = sessionAccent, fontSize = 11.sp, fontWeight = FontWeight.Black)
+                    color = sessionAccent, fontSize = 10.sp, fontWeight = FontWeight.Black)
             }
         }
         onlineState?.optJSONArray("players")?.let { playerList ->
