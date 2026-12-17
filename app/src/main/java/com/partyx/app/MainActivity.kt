@@ -236,20 +236,20 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
         return
     }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        val pageBg = if (lightTheme) Color(0xFFF4F1E9) else Color(0xFF0B0E13)
-        val cardBg = if (lightTheme) Color.White else Color(0xFF171C24)
-        val primaryText = if (lightTheme) Color(0xFF24211D) else Color(0xFFF5F2EA)
-        val secondaryText = if (lightTheme) Color(0xFF82796B) else Color(0xFF929BA9)
+        val pageBg = if (lightTheme) Color(0xFFF4EBDD) else Color(0xFF17110B)
+        val cardBg = if (lightTheme) Color(0xFFFFF8EC) else Color(0xFF2A1D12)
+        val primaryText = if (lightTheme) Color(0xFF2B2116) else Color(0xFFF5F2EA)
+        val secondaryText = if (lightTheme) Color(0xFF8A755C) else Color(0xFFC5B49B)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(
-            if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF1B2029),
-            pageBg, if (lightTheme) Color(0xFFEAE5DB) else Color(0xFF090B0F)
+            if (lightTheme) Color(0xFF3A2919) else Color(0xFF342416),
+            pageBg, if (lightTheme) Color(0xFF100B07) else Color(0xFF100B07)
         )))) {
             Column(Modifier.fillMaxSize().then(if (page == "اتاق بازی") Modifier else Modifier.padding(horizontal = 15.dp))) {
                 if (page != "خانه" && page != "اتاق بازی") {
                 Surface(
                     color = cardBg.copy(alpha = .96f),
                     shape = RoundedCornerShape(22.dp),
-                    border = BorderStroke(1.dp, if (lightTheme) Color(0xFFE7DFD0) else Color(0xFF303846)),
+                    border = BorderStroke(1.dp, if (lightTheme) Color(0xFFE7DFD0) else Color(0xFF76532D)),
                     shadowElevation = 8.dp,
                     modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 12.dp)
                 ) {
@@ -276,15 +276,15 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                                     Text(" سکه  ${playerProfile?.optInt("coins")?.toString() ?: "—"}", color = primaryText, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                                 }
                             }
-                            Surface(Modifier.weight(1f), color = Color(0xFF5D4AA5).copy(alpha = .17f), shape = RoundedCornerShape(11.dp), border = BorderStroke(1.dp, Color(0xFF8E79D5).copy(alpha = .22f))) {
+                            Surface(Modifier.weight(1f), color = Color(0xFF79551F).copy(alpha = .17f), shape = RoundedCornerShape(11.dp), border = BorderStroke(1.dp, Color(0xFFC18B31).copy(alpha = .22f))) {
                                 Row(Modifier.padding(horizontal = 9.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                                    Icon(Icons.Default.Diamond, null, tint = Color(0xFF9CCBFF), modifier = Modifier.size(15.dp))
+                                    Icon(Icons.Default.Diamond, null, tint = Color(0xFFFFD98A), modifier = Modifier.size(15.dp))
                                     Text(" جم  ${playerProfile?.optInt("gems")?.toString() ?: "—"}", color = primaryText, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                                 }
                             }
-                            Surface(Modifier.weight(1f), color = Color(0xFF3E765A).copy(alpha = .18f), shape = RoundedCornerShape(11.dp), border = BorderStroke(1.dp, Color(0xFF69B98D).copy(alpha = .2f))) {
+                            Surface(Modifier.weight(1f), color = Color(0xFF66502A).copy(alpha = .18f), shape = RoundedCornerShape(11.dp), border = BorderStroke(1.dp, Color(0xFFE0B85D).copy(alpha = .2f))) {
                                 Row(Modifier.padding(horizontal = 9.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                                    Icon(Icons.Default.EmojiEvents, null, tint = Color(0xFF75D6A1), modifier = Modifier.size(15.dp))
+                                    Icon(Icons.Default.EmojiEvents, null, tint = Color(0xFFFFD36C), modifier = Modifier.size(15.dp))
                                     Text(" جام  ${playerProfile?.optInt("trophies")?.toString() ?: "—"}", color = primaryText, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                                 }
                             }
@@ -346,9 +346,9 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                 }
                 if (page != "اتاق بازی") Surface(
                     modifier = Modifier.fillMaxWidth().padding(top = 7.dp, bottom = 7.dp),
-                    color = if (lightTheme) Color.White else Color(0xFF17191E),
+                    color = if (lightTheme) Color.White else Color(0xFF2A1D12),
                     shape = RoundedCornerShape(18.dp),
-                    border = BorderStroke(1.dp, if (lightTheme) Color(0xFFD8D8D8) else Color(0xFF3A3D45)),
+                    border = BorderStroke(1.dp, if (lightTheme) Color(0xFFD8D8D8) else Color(0xFF76532D)),
                     shadowElevation = 10.dp
                 ) {
                     Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 3.dp, vertical = 4.dp),
@@ -361,7 +361,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                             }
                             val selected = page == targetPage || (page == "اتاق بازی" && targetPage == "خانه")
                             val activeColor = if (lightTheme) Color(0xFF9A6500) else Color(0xFFFFD34D)
-                            val idleColor = if (lightTheme) Color(0xFF666A72) else Color(0xFFB7BBC4)
+                            val idleColor = if (lightTheme) Color(0xFF666A72) else Color(0xFFC5B49B)
                             Column(
                                 Modifier.weight(1f).fillMaxHeight().clickable { page = targetPage }.padding(vertical = 3.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
