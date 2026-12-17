@@ -207,12 +207,12 @@ fun PartyXGameSessionPage(
     }
     val sessionAccent = when (game) { "دوز" -> Color(0xFF4DE1E8); "اسم و فامیل" -> Color(0xFFFF8A9B); "مافیا" -> Color(0xFFFF8A9B); "چهار در یک خط" -> Color(0xFF4DE1E8); else -> SessionGold }
     val sessionDeep = when (game) { "دوز" -> Color(0xFF12243D); "اسم و فامیل" -> Color(0xFF17233B); "مافیا" -> Color(0xFF2B2038); "چهار در یک خط" -> Color(0xFF102A3D); else -> Color(0xFF071A2C) }
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF182A49), Color(0xFF090F1E), Color(0xFF080C17))))
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF12213B), Color(0xFF090F1E), Color(0xFF070B16))))
         .verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Surface(color = Color.Transparent, shape = RoundedCornerShape(25.dp),
-            border = BorderStroke(1.dp, sessionAccent.copy(alpha = .72f)), shadowElevation = 20.dp,
+            border = BorderStroke(1.dp, sessionAccent.copy(alpha = .38f)), shadowElevation = 14.dp,
             modifier = Modifier.fillMaxWidth()) {
-            Row(Modifier.background(Brush.linearGradient(listOf(Color(0xFF254B75), Color(0xFF242D59), Color(0xFF151F35))), RoundedCornerShape(25.dp))
+            Row(Modifier.background(Brush.linearGradient(listOf(Color(0xFF1C3D63), Color(0xFF202C55), Color(0xFF151F35))), RoundedCornerShape(25.dp))
                 .padding(horizontal = 15.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("PARTY X  /  ARENA", color = SessionMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing=1.5.sp)
@@ -229,18 +229,18 @@ fun PartyXGameSessionPage(
             }
         }
         Surface(color = Color.Transparent, shape = RoundedCornerShape(17.dp),
-            border = BorderStroke(1.dp, sessionAccent.copy(alpha = .34f)),
+            border = BorderStroke(1.dp, sessionAccent.copy(alpha = .22f)),
             modifier = Modifier.fillMaxWidth().padding(top = 9.dp)) {
-            Row(Modifier.background(Color(0xFF151F35), RoundedCornerShape(17.dp)).padding(horizontal=7.dp, vertical=7.dp),
+            Row(Modifier.background(Color(0xFF151F35), RoundedCornerShape(17.dp)).padding(horizontal=8.dp, vertical=9.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 @Composable fun ArenaAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit, danger: Boolean = false) {
-                    Surface(Modifier.weight(1f).height(43.dp).clickable { onClick() },
+                    Surface(Modifier.weight(1f).height(49.dp).clickable { onClick() },
                         color=if(danger) Color(0xFF4A253B) else Color(0xFF1B2B49),
-                        shape=RoundedCornerShape(12.dp),
+                        shape=RoundedCornerShape(16.dp),
                         border=BorderStroke(1.dp,if(danger) Color(0xFFE47767).copy(alpha=.5f) else sessionAccent.copy(alpha=.28f))) {
                         Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
                             Icon(icon,null,tint=if(danger) Color(0xFFFFA18F) else sessionAccent,modifier=Modifier.size(16.dp))
-                            Text(label,color=if(danger) Color(0xFFFFC5B9) else SessionCream,fontSize=8.sp,fontWeight=FontWeight.Bold)
+                            Text(label,color=if(danger) Color(0xFFFFC5B9) else SessionCream,fontSize=9.sp,fontWeight=FontWeight.Bold)
                         }
                     }
                 }
@@ -250,7 +250,7 @@ fun PartyXGameSessionPage(
                 ArenaAction(Icons.Default.ExitToApp,"خروج",{showLeaveConfirm=true},true)
             }
         }
-        Surface(color = Color.Transparent, shape = RoundedCornerShape(18.dp),
+        Surface(color = Color.Transparent, shape = RoundedCornerShape(21.dp),
             border = BorderStroke(1.dp, sessionAccent.copy(alpha = .35f)),
             modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
             Row(Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF243B62), Color(0xFF151F35))), RoundedCornerShape(18.dp))
@@ -361,7 +361,7 @@ fun PartyXGameSessionPage(
                         Surface(Modifier.fillMaxWidth().padding(vertical = 4.dp), color = Color(0xFF20334F),
                             shape = RoundedCornerShape(15.dp), border = BorderStroke(1.dp, Color(0xFF76532D).copy(alpha = .4f))) {
                             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Surface(color = Color(0xFF183B48), shape = RoundedCornerShape(12.dp)) {
+                                Surface(color = Color(0xFF183B48), shape = RoundedCornerShape(15.dp)) {
                                     Text(player.take(1).uppercase(), color = Color(0xFFE8757E), fontWeight = FontWeight.Black,
                                         modifier = Modifier.padding(horizontal = 13.dp, vertical = 10.dp))
                                 }
@@ -719,7 +719,7 @@ fun PartyXGameSessionPage(
                                             finally { actionBusy = false }
                                         }
                                     }
-                                }, color = (colorValues[cardColor] ?: Color(0xFF9B83FF)).copy(alpha = if (canPlayThisCard) 1f else .58f), shape = RoundedCornerShape(14.dp),
+                                }, color = (colorValues[cardColor] ?: Color(0xFF9B83FF)).copy(alpha = if (canPlayThisCard) 1f else .58f), shape = RoundedCornerShape(17.dp),
                                     border = BorderStroke(if (card == drawnCard && haveDrawn) 3.dp else 1.5.dp,
                                         if (card == drawnCard && haveDrawn) SessionGold else if (canPlayThisCard) Color.White.copy(alpha = .8f) else Color.White.copy(alpha = .25f)), shadowElevation = if (canPlayThisCard) 3.dp else 0.dp) {
                                     Box(Modifier.fillMaxSize().padding(6.dp)) {
