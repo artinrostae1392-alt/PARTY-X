@@ -200,22 +200,24 @@ fun PartyXGameSessionPage(
             }) { Text("خروج موقت", color = Color(0xFFD94A4A)) } },
             dismissButton = { TextButton(onClick = { showLeaveConfirm = false }) { Text("ادامهٔ بازی") } })
     }
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF20242D), Color(0xFF141820), Color(0xFF101216))))
+    val sessionAccent = when (game) { "دوز" -> Color(0xFF35BFFF); "اسم و فامیل" -> Color(0xFFFF4FE1); "مافیا" -> Color(0xFFFF5268); "چهار در یک خط" -> Color(0xFF37BFFF); else -> SessionGold }
+    val sessionDeep = when (game) { "دوز" -> Color(0xFF101D3A); "اسم و فامیل" -> Color(0xFF29132F); "مافیا" -> Color(0xFF2D111B); "چهار در یک خط" -> Color(0xFF0D2038); else -> Color(0xFF171426) }
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(sessionDeep, Color(0xFF100D1B), Color(0xFF080711))))
         .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Surface(color = Color(0xFF1A1D24), shape = RoundedCornerShape(22.dp),
-            border = BorderStroke(1.dp, SessionGold.copy(alpha = .55f)), shadowElevation = 12.dp,
+        Surface(color = Color(0xFF171426), shape = RoundedCornerShape(22.dp),
+            border = BorderStroke(1.dp, sessionAccent.copy(alpha = .75f)), shadowElevation = 12.dp,
             modifier = Modifier.fillMaxWidth()) {
             Row(Modifier.padding(horizontal = 8.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { showMatchSettings = true }) { Icon(Icons.Default.Settings, null, tint = SessionGold) }
+                IconButton(onClick = { showMatchSettings = true }) { Icon(Icons.Default.Settings, null, tint = sessionAccent) }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("PARTY X • مسابقه", color = SessionMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                    Text(game, color = SessionGold, fontSize = 21.sp, fontWeight = FontWeight.Black)
+                    Text(game, color = sessionAccent, fontSize = 21.sp, fontWeight = FontWeight.Black)
                 }
                 Text("● LIVE", color = Color(0xFF52D69B), fontSize = 10.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(horizontal = 10.dp))
             }
         }
-        Surface(color = Color(0xFF1A202B), shape = RoundedCornerShape(17.dp),
-            border = BorderStroke(1.dp, Color(0xFF7AB8FF).copy(alpha = .30f)),
+        Surface(color = Color(0xFF171426), shape = RoundedCornerShape(17.dp),
+            border = BorderStroke(1.dp, sessionAccent.copy(alpha = .32f)),
             modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
             Row(Modifier.padding(horizontal = 13.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Surface(color = if (connectionError.isBlank()) Color(0xFF1B5038) else Color(0xFF633126), shape = RoundedCornerShape(50)) {
@@ -225,7 +227,7 @@ fun PartyXGameSessionPage(
                     color = SessionCream, fontSize = 11.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(start = 8.dp).weight(1f))
                 Text("${onlineState?.optJSONArray("onlinePlayers")?.length() ?: 0}/${onlineState?.optJSONArray("players")?.length() ?: 0} آنلاین",
-                    color = SessionGold, fontSize = 11.sp, fontWeight = FontWeight.Black)
+                    color = sessionAccent, fontSize = 11.sp, fontWeight = FontWeight.Black)
             }
         }
         onlineState?.optJSONArray("players")?.let { playerList ->
