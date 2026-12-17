@@ -58,6 +58,7 @@ jobs:
           fi
           cd dist && zip -j "party-x-apk.zip" ./*.apk
       - name: Upload ZIP for direct download
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: party-x-apk
