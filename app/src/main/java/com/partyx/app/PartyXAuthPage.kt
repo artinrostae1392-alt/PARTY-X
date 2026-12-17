@@ -159,7 +159,7 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") 
                     }
                 }
                 TextButton(onClick={showServerSettings=!showServerSettings},modifier=Modifier.align(Alignment.End)) {
-                    Icon(Icons.Default.Tune,null,tint=AuthMuted,modifier=Modifier.size(14.dp))
+                    Icon(Icons.Default.Settings,null,tint=AuthMuted,modifier=Modifier.size(14.dp))
                     Text(if(showServerSettings) "بستن تنظیم اتصال" else "تنظیم اتصال پیشرفته",color=AuthMuted,fontSize=9.sp)
                 }
                 AnimatedVisibility(showServerSettings,enter=fadeIn()+slideInVertically { -it/4 }) {
