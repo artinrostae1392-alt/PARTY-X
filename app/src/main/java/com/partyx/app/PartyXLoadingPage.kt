@@ -35,9 +35,9 @@ fun PartyXLoadingPage(
     currentEndpoint: String,
     onApplyEndpoint: (String) -> Unit
 ) {
-    val gold = Color(0xFFFFCF57)
-    val cream = Color(0xFFFFF3D8)
-    val muted = Color(0xFFBDA98B)
+    val gold = Color(0xFF4DE1E8)
+    val cream = Color(0xFFF3F6FF)
+    val muted = Color(0xFF9AAAC5)
     var showConnection by remember { mutableStateOf(false) }
     var endpoint by remember(currentEndpoint) { mutableStateOf(currentEndpoint) }
     var hint by remember { mutableStateOf("") }
@@ -54,11 +54,11 @@ fun PartyXLoadingPage(
 
     Box(
         Modifier.fillMaxSize().background(
-            Brush.verticalGradient(listOf(Color(0xFF5A3A1D), Color(0xFF24180F), Color(0xFF100B07)))
+            Brush.verticalGradient(listOf(Color(0xFF1B3154), Color(0xFF0D172B), Color(0xFF080D1C)))
         )
     ) {
         Box(Modifier.fillMaxWidth().height(220.dp).align(Alignment.TopCenter).background(
-            Brush.verticalGradient(listOf(Color(0xFF7C5126).copy(alpha = .30f), Color.Transparent))
+            Brush.verticalGradient(listOf(Color(0xFF3D4F91).copy(alpha = .30f), Color.Transparent))
         ))
         Column(
             Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 22.dp),
@@ -67,7 +67,7 @@ fun PartyXLoadingPage(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 Row(
                     Modifier.clip(CircleShape).clickable { showConnection = !showConnection }
-                        .background(Color(0xFF2C1D10).copy(alpha = .68f))
+                        .background(Color(0xFF17233B).copy(alpha = .68f))
                         .border(1.dp, gold.copy(alpha = .24f), CircleShape)
                         .padding(horizontal = 11.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -85,7 +85,7 @@ fun PartyXLoadingPage(
                 Column(
                     Modifier.fillMaxWidth().padding(top = 8.dp)
                         .shadow(14.dp, RoundedCornerShape(18.dp))
-                        .background(Color(0xFF2A1D12), RoundedCornerShape(18.dp))
+                        .background(Color(0xFF151F35), RoundedCornerShape(18.dp))
                         .border(1.dp, gold.copy(alpha = .40f), RoundedCornerShape(18.dp))
                         .padding(13.dp)
                 ) {
