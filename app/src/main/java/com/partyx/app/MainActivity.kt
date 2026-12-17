@@ -253,51 +253,34 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
         )))) {
             Column(Modifier.fillMaxSize().then(if (page == "اتاق بازی") Modifier else Modifier.padding(horizontal = 15.dp))) {
                 if (page != "خانه" && page != "اتاق بازی") {
-                Surface(
-                    color = cardBg.copy(alpha = .96f),
-                    shape = RoundedCornerShape(22.dp),
-                    border = BorderStroke(1.dp, if (lightTheme) Color(0xFFE7DFD0) else Color(0xFF76532D)),
-                    shadowElevation = 8.dp,
-                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 12.dp)
-                ) {
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Surface(shape = RoundedCornerShape(14.dp), color = Gold.copy(alpha = .15f)) {
-                                Icon(Icons.Default.Person, null, tint = Gold, modifier = Modifier.padding(10.dp).size(21.dp))
+                    Surface(
+                        color = Color(0xFF2A1D12),
+                        shape = RoundedCornerShape(19.dp),
+                        border = BorderStroke(1.dp, Color(0xFFB78335).copy(alpha = .62f)),
+                        shadowElevation = 10.dp,
+                        modifier = Modifier.fillMaxWidth().padding(top = 9.dp, bottom = 7.dp)
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Color(0xFF493018), Color(0xFF24180F))))
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Surface(
+                                modifier = Modifier.size(37.dp).clickable { page = "خانه" },
+                                color = Color(0xFF5A3D1D), shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.dp, Gold.copy(alpha = .45f))
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Default.ArrowForward, null, tint = Gold, modifier = Modifier.size(19.dp))
+                                }
                             }
                             Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                                Text(PartyXApi.username(context), color = primaryText, fontWeight = FontWeight.Black, fontSize = 13.sp, maxLines = 1)
-                                Text(playerProfile?.let { "لول ${it.optInt("level", 1)}  •  ${it.optInt("xp")} XP" } ?: "در حال دریافت حساب...", color = secondaryText, fontSize = 10.sp)
+                                Text(page, color = Cream, fontWeight = FontWeight.Black, fontSize = 14.sp, maxLines = 1)
+                                Text("سالن بازی آنلاین  •  PARTY X", color = Muted, fontSize = 8.sp, maxLines = 1)
                             }
-                            IconButton(onClick = { page = "چت" }) {
-                                Icon(Icons.Default.NotificationsNone, null, tint = secondaryText)
-                            }
-                            IconButton(onClick = { page = "تنظیمات" }) {
-                                Icon(Icons.Default.Settings, null, tint = secondaryText)
-                            }
-                        }
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                            Surface(Modifier.weight(1f), color = Gold.copy(alpha = .13f), shape = RoundedCornerShape(11.dp), border = BorderStroke(1.dp, Gold.copy(alpha = .18f))) {
-                                Row(Modifier.padding(horizontal = 9.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                                    Icon(Icons.Default.MonetizationOn, null, tint = Gold, modifier = Modifier.size(16.dp))
-                                    Text(" سکه  ${playerProfile?.optInt("coins")?.toString() ?: "—"}", color = primaryText, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                                }
-                            }
-                            Surface(Modifier.weight(1f), color = Color(0xFF79551F).copy(alpha = .17f), shape = RoundedCornerShape(11.dp), border = BorderStroke(1.dp, Color(0xFFC18B31).copy(alpha = .22f))) {
-                                Row(Modifier.padding(horizontal = 9.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                                    Icon(Icons.Default.Diamond, null, tint = Color(0xFFFFD98A), modifier = Modifier.size(15.dp))
-                                    Text(" جم  ${playerProfile?.optInt("gems")?.toString() ?: "—"}", color = primaryText, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                                }
-                            }
-                            Surface(Modifier.weight(1f), color = Color(0xFF66502A).copy(alpha = .18f), shape = RoundedCornerShape(11.dp), border = BorderStroke(1.dp, Color(0xFFE0B85D).copy(alpha = .2f))) {
-                                Row(Modifier.padding(horizontal = 9.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                                    Icon(Icons.Default.EmojiEvents, null, tint = Color(0xFFFFD36C), modifier = Modifier.size(15.dp))
-                                    Text(" جام  ${playerProfile?.optInt("trophies")?.toString() ?: "—"}", color = primaryText, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                                }
-                            }
+                            Icon(Icons.Default.AutoAwesome, null, tint = Gold.copy(alpha = .8f), modifier = Modifier.size(19.dp))
                         }
                     }
-                }
                 }
                 if (page == "خانه") {
                     Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -352,13 +335,13 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                     }
                 }
                 if (page != "اتاق بازی") Surface(
-                    modifier = Modifier.fillMaxWidth().padding(top = 7.dp, bottom = 7.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 8.dp),
                     color = Color(0xFF21170F),
-                    shape = RoundedCornerShape(23.dp),
-                    border = BorderStroke(1.dp, Color(0xFFB78335).copy(alpha = .78f)),
-                    shadowElevation = 16.dp
+                    shape = RoundedCornerShape(24.dp),
+                    border = BorderStroke(1.dp, Color(0xFFD19A45).copy(alpha = .82f)),
+                    shadowElevation = 19.dp
                 ) {
-                    Row(Modifier.fillMaxWidth().height(70.dp).padding(horizontal = 5.dp, vertical = 5.dp),
+                    Row(Modifier.fillMaxWidth().height(68.dp).background(Brush.verticalGradient(listOf(Color(0xFF3B2818),Color(0xFF1D140C)))).padding(horizontal = 6.dp, vertical = 5.dp),
                         horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
                         listOf("خانه", "پیام‌ها", "فروشگاه", "رتبه‌بندی", "حساب کاربری").forEach { item ->
                             val targetPage = when (item) {
