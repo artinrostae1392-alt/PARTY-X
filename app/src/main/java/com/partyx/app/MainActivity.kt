@@ -102,6 +102,9 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
     var activeGame by remember { mutableStateOf("مافیا") }
     var matchedGameName by remember { mutableStateOf("مافیا") }
     var matchedGameId by remember { mutableStateOf("") }
+    var resumeMatchId by remember { mutableStateOf("") }
+    var resumeMatchGame by remember { mutableStateOf("") }
+    var resumeMatchUntil by remember { mutableLongStateOf(0L) }
     var page by remember { mutableStateOf("خانه") }
     var selectedGame by remember { mutableStateOf<String?>(null) }
     var playerProfile by remember { mutableStateOf<JSONObject?>(null) }
@@ -216,7 +219,13 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
             PartyXGameSessionPage(
                 game = matchedGameName,
                 matchId = matchedGameId,
-                onBack = { page = "خانه" },
+                onBack = {
+                    val saved = context.getSharedPreferences("partyx_match_resume", android.content.Context.MODE_PRIVATE)
+                    resumeMatchId = saved.getString("matchId", "") ?: ""
+                    resumeMatchGame = saved.getString("game", matchedGameName) ?: matchedGameName
+                    resumeMatchUntil = saved.getLong("until", 0L)
+                    page = "خانه"
+                },
                 musicEnabled = musicEnabled,
                 musicVolume = musicVolume,
                 onMusicChanged = onMusicChanged,
@@ -285,6 +294,26 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                             onOpenPage = { target -> page = target },
                             activeEndpoint = PartyXApi.server(context)
                         )
+                        if (resumeMatchId.isNotBlank() && System.currentTimeMillis() <= resumeMatchUntil) {
+                            Surface(
+                                modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 9.dp).fillMaxWidth(),
+                                color = Color(0xFF24221C),
+                                shape = RoundedCornerShape(17.dp),
+                                border = BorderStroke(1.dp, Gold.copy(alpha = .65f)),
+                                shadowElevation = 10.dp
+                            ) {
+                                Row(Modifier.clickable {
+                                    matchedGameId = resumeMatchId
+                                    matchedGameName = resumeMatchGame
+                                    activeGame = resumeMatchGame
+                                    page = "اتاق بازی"
+                                }.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.Replay, null, tint = Gold)
+                                    Text("  بازگشت به مسابقه • ${resumeMatchGame}", color = Cream, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), fontSize = 12.sp)
+                                    Text("۲ دقیقه", color = Gold, fontSize = 10.sp)
+                                }
+                            }
+                        }
                     }
                 } else if (page == "اتاق بازی") {
                     Box(Modifier.weight(1f).fillMaxWidth()) {
