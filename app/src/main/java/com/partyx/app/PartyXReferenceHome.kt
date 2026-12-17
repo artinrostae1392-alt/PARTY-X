@@ -41,10 +41,10 @@ fun PartyXReferenceHome(username:String,profile:JSONObject?,onSelectGame:(String
         LobbyGame2("دوز","✕ ◯","نبرد دونفره","۲ نفر",Color(0xFF45D9E5)),
         LobbyGame2("مافیا","♟","راز نقش‌ها","۴ تا ۱۰",Color(0xFFFF647C)),
         LobbyGame2("منچ","🎲","شانس و تاکتیک","۲ تا ۴",Color(0xFF70E0A1)),
-        LobbyGame2("اونو","UNO","کارت آخر","۲ تا ۱۰",Color(0xFFFFB45E)),
+        LobbyGame2("اونو","UNO","کارت آخر","۲ تا ۱۰",Color(0xFF4DE1E8)),
         LobbyGame2("اسم و فامیل","ش","سرعت و خلاقیت","۲ تا ۸",Color(0xFFB69AFF)),
         LobbyGame2("چهار در یک خط","●","چهار مهره ردیف کن","۲ نفر",Color(0xFF6AB7FF)),
-        LobbyGame2("دار کلمات","ABC","کلمه را پیدا کن","۲ تا ۸",Color(0xFFFFD66E)),
+        LobbyGame2("دار کلمات","ABC","کلمه را پیدا کن","۲ تا ۸",Color(0xFF9B83FF)),
         LobbyGame2("نقاشی و حدس","✎","بکش و حدس بزن","۲ تا ۸",Color(0xFFFB86D1))
     )
     val coins=profile?.optInt("coins")?.toString()?:"—"
@@ -69,9 +69,9 @@ fun PartyXReferenceHome(username:String,profile:JSONObject?,onSelectGame:(String
                     Box(Modifier.size(70.dp).shadow(12.dp,CircleShape).background(Brush.linearGradient(listOf(PxBlue,PxViolet)),CircleShape).padding(3.dp).background(Color(0xFF18243E),CircleShape),contentAlignment=Alignment.Center){Text(username.take(1).uppercase().ifBlank{"P"},color=PxWhite,fontSize=30.sp,fontWeight=FontWeight.Black)}
                 }
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                    HomeStat(Icons.Default.MonetizationOn,"سکه",coins,Color(0xFFFFD66E),Modifier.weight(1f)){onOpenPage("فروشگاه")}
+                    HomeStat(Icons.Default.MonetizationOn,"سکه",coins,Color(0xFF9B83FF),Modifier.weight(1f)){onOpenPage("فروشگاه")}
                     HomeStat(Icons.Default.Diamond,"جم",gems,PxBlue,Modifier.weight(1f)){onOpenPage("فروشگاه")}
-                    HomeStat(Icons.Default.EmojiEvents,"جام",trophies,Color(0xFFFF9E83),Modifier.weight(1f)){onOpenPage("رتبه‌بندی")}
+                    HomeStat(Icons.Default.EmojiEvents,"جام",trophies,Color(0xFFFF8A9B),Modifier.weight(1f)){onOpenPage("رتبه‌بندی")}
                 }
                 Box(Modifier.fillMaxWidth().height(7.dp).clip(CircleShape).background(Color.White.copy(alpha=.12f))){Box(Modifier.fillMaxWidth(.42f).fillMaxHeight().clip(CircleShape).background(Brush.horizontalGradient(listOf(PxBlue,PxViolet))))}
                 Text("پیشرفت تا سطح بعدی",color=Color(0xFFC6D9F2),fontSize=9.sp)

@@ -16,8 +16,8 @@ android {
         applicationId = "com.partyx.app"
         minSdk = 21
         targetSdk = 35
-        versionCode = 70
-        versionName = "1.0.70"
+        versionCode = 71
+        versionName = "1.0.71"
     }
     signingConfigs {
         if (signingReady) {

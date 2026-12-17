@@ -92,10 +92,10 @@ private val games = listOf(
     Game("مافیا", "mafia", "۲ تا ۱۰", Color(0xFF9B4438)),
     Game("دوز", "tic", "۲ نفر", Color(0xFF5474B8)),
     Game("منچ", "ludo", "۲ تا ۴", Color(0xFF4D9A70)),
-    Game("دار کلمات", "words", "۱ تا ۸", Color(0xFFB1843B)),
+    Game("دار کلمات", "words", "۱ تا ۸", Color(0xFF9B83FF)),
     Game("چهار در یک خط", "connect", "۲ نفر", Color(0xFF4C94B8)),
     Game("اونو", "uno", "۲ تا ۱۰", Color(0xFF8764B8)),
-    Game("اسم و فامیل", "name", "۲ تا ۸", Color(0xFFB18A49)),
+    Game("اسم و فامیل", "name", "۲ تا ۸", Color(0xFF4DE1E8)),
     Game("نقاشی و حدس", "draw", "۲ تا ۸", Color(0xFF8A9B58))
 )
 
@@ -244,24 +244,24 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
     }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         val pageBg = if (lightTheme) Color(0xFFF4EBDD) else Color(0xFF17110B)
-        val cardBg = if (lightTheme) Color(0xFFFFF8EC) else Color(0xFF2A1D12)
+        val cardBg = if (lightTheme) Color(0xFFFFF8EC) else Color(0xFF151F35)
         val primaryText = if (lightTheme) Color(0xFF2B2116) else Color(0xFFF5F2EA)
         val secondaryText = if (lightTheme) Color(0xFF8A755C) else Color(0xFFC5B49B)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(
             if (lightTheme) Color(0xFF3A2919) else Color(0xFF342416),
-            pageBg, if (lightTheme) Color(0xFF100B07) else Color(0xFF100B07)
+            pageBg, if (lightTheme) Color(0xFF080D1C) else Color(0xFF080D1C)
         )))) {
             Column(Modifier.fillMaxSize().then(if (page == "اتاق بازی") Modifier else Modifier.padding(horizontal = 15.dp))) {
                 if (page != "خانه" && page != "اتاق بازی") {
                     Surface(
-                        color = Color(0xFF2A1D12),
+                        color = Color(0xFF151F35),
                         shape = RoundedCornerShape(19.dp),
                         border = BorderStroke(1.dp, Color(0xFFB78335).copy(alpha = .62f)),
                         shadowElevation = 10.dp,
                         modifier = Modifier.fillMaxWidth().padding(top = 9.dp, bottom = 7.dp)
                     ) {
                         Row(
-                            Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Color(0xFF493018), Color(0xFF24180F))))
+                            Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Color(0xFF493018), Color(0xFF0D1730))))
                                 .padding(horizontal = 10.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -336,7 +336,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                 }
                 if (page != "اتاق بازی") Surface(
                     modifier = Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 8.dp),
-                    color = Color(0xFF21170F),
+                    color = Color(0xFF17233B),
                     shape = RoundedCornerShape(24.dp),
                     border = BorderStroke(1.dp, Color(0xFFD19A45).copy(alpha = .82f)),
                     shadowElevation = 19.dp
@@ -357,7 +357,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                                 "رتبه‌بندی" -> Icons.Default.EmojiEvents
                                 else -> Icons.Default.Person
                             }
-                            GoldenNavItem(item, navIcon, selected, Modifier.weight(1f)) { page = targetPage }
+                            PartyXNavItem(item, navIcon, selected, Modifier.weight(1f)) { page = targetPage }
                         }
                     }
                 }
@@ -441,7 +441,7 @@ private fun TicTacToeTestPage(onBack: () -> Unit) {
                 drawCircle(soft,w*.43f)
                 val dots=listOf(Offset(w*.28f,h*.28f),Offset(w*.72f,h*.28f),Offset(w*.28f,h*.72f),Offset(w*.72f,h*.72f))
                 dots.forEachIndexed { i,p -> drawCircle(if(i%2==0) tint else Color.White,w*.13f,p) }
-                drawCircle(Color(0xFFFFE6A0),w*.105f,Offset(w*.5f,h*.5f))
+                drawCircle(Color(0xFF9B83FF),w*.105f,Offset(w*.5f,h*.5f))
             }
             "words" -> {
                 drawRoundRect(soft,Offset(w*.12f,h*.13f),Size(w*.76f,h*.68f),androidx.compose.ui.geometry.CornerRadius(w*.14f))
@@ -459,7 +459,7 @@ private fun TicTacToeTestPage(onBack: () -> Unit) {
                 rotate( -18f, pivot=Offset(w*.5f,h*.5f)) {
                     drawRoundRect(Color(0xFFE8483F),Offset(w*.16f,h*.24f),Size(w*.68f,h*.52f),androidx.compose.ui.geometry.CornerRadius(w*.2f))
                     drawRoundRect(Color.White,Offset(w*.23f,h*.29f),Size(w*.54f,h*.42f),androidx.compose.ui.geometry.CornerRadius(w*.17f),style=Stroke(stroke))
-                    drawCircle(Color(0xFFFFD34D),w*.095f,Offset(w*.5f,h*.5f))
+                    drawCircle(Color(0xFF9B83FF),w*.095f,Offset(w*.5f,h*.5f))
                 }
             }
             "name" -> {
@@ -499,7 +499,7 @@ private fun TicTacToeTestPage(onBack: () -> Unit) {
 @Composable private fun InfoPanel(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Surface(color=MaterialTheme.colorScheme.surface, shape=RoundedCornerShape(17.dp), modifier=modifier.height(82.dp).clickable(onClick=onClick), border=BorderStroke(1.dp,Gold.copy(alpha=.35f)), shadowElevation=6.dp) {
         Row(Modifier.fillMaxSize().padding(9.dp), verticalAlignment=Alignment.CenterVertically) {
-            Surface(color=if(MaterialTheme.colorScheme.background.luminance() > .5f) Color(0xFFFFF0D2) else Color(0xFF3A2B20),shape=RoundedCornerShape(12.dp)) { Icon(icon,null,tint=Gold,modifier=Modifier.padding(8.dp).size(23.dp)) }
+            Surface(color=if(MaterialTheme.colorScheme.background.luminance() > .5f) Color(0xFF243654) else Color(0xFF182A49),shape=RoundedCornerShape(12.dp)) { Icon(icon,null,tint=Gold,modifier=Modifier.padding(8.dp).size(23.dp)) }
             Column(Modifier.weight(1f).padding(horizontal=7.dp)) { Text(title,color=MaterialTheme.colorScheme.onSurface,fontWeight=FontWeight.Bold,fontSize=13.sp); Text(subtitle,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.65f),fontSize=9.sp,maxLines=2) }
             Icon(Icons.Default.ChevronLeft,null,tint=Gold,modifier=Modifier.size(19.dp))
         }
@@ -508,7 +508,7 @@ private fun TicTacToeTestPage(onBack: () -> Unit) {
 
 
 @Composable
-private fun GoldenNavItem(
+private fun PartyXNavItem(
     title: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     selected: Boolean,
@@ -516,7 +516,7 @@ private fun GoldenNavItem(
     onClick: () -> Unit
 ) {
     val tint by animateColorAsState(
-        if (selected) Color(0xFFFFD45C) else Color(0xFFBDA98D),
+        if (selected) Color(0xFF4DE1E8) else Color(0xFF9AAAC5),
         animationSpec = spring(stiffness = 520f),
         label = "navTint"
     )
@@ -544,7 +544,7 @@ private fun GoldenNavItem(
             maxLines = 1, modifier = Modifier.padding(top = 4.dp))
         if (selected) {
             Spacer(Modifier.height(3.dp))
-            Box(Modifier.width(18.dp).height(2.dp).background(Color(0xFFFFD45C), RoundedCornerShape(4.dp)))
+            Box(Modifier.width(18.dp).height(2.dp).background(Color(0xFF4DE1E8), RoundedCornerShape(4.dp)))
         }
     }
 }

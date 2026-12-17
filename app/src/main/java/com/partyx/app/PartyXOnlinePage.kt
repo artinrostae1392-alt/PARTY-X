@@ -336,7 +336,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max=500.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
                     items(rows) { item ->
                         val rank=item.optInt("rank")
-                        val rankColor=when(rank) { 1 -> Color(0xFFFFD54F); 2 -> Color(0xFFCFD8DC); 3 -> Color(0xFFCE8B55); else -> OnlineGold.copy(alpha=.75f) }
+                        val rankColor=when(rank) { 1 -> Color(0xFF4DE1E8); 2 -> Color(0xFFCFD8DC); 3 -> Color(0xFFCE8B55); else -> OnlineGold.copy(alpha=.75f) }
                         Surface(
                             color=if(rank==1) Color(0xFF1B2944) else panelColor,
                             shape=RoundedCornerShape(17.dp),
@@ -757,7 +757,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         items(directMessages) { item ->
                             val mine = item.optString("sender").equals(username, true)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
-                                Column(Modifier.widthIn(max = 270.dp).padding(vertical = 3.dp).background(if (mine) Color(0xFFFFE7B0) else panelColor, RoundedCornerShape(13.dp)).padding(10.dp)) {
+                                Column(Modifier.widthIn(max = 270.dp).padding(vertical = 3.dp).background(if (mine) Color(0xFF263A5C) else panelColor, RoundedCornerShape(13.dp)).padding(10.dp)) {
                                     Text(item.optString("text"), color = if (mine) Color(0xFF1B2944) else textColor, fontSize = 13.sp)
                                     Text(if (mine) "شما" else if(item.optBoolean("senderVerified")) "پشتیبانی رسمی  ✓" else "@"+item.optString("sender"), color = if (mine) Color(0xFF5C4514) else if(item.optBoolean("senderVerified")) Color(0xFF4DE1E8) else mutedColor, fontSize = 9.sp)
                                 }
@@ -1107,7 +1107,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     val isCurrent=PartyXApi.server(context)==endpoint
                     val isBlocked=endpoint in blockedEndpointState
                     val tested=endpointStatuses[endpoint]
-                    Surface(color=panelColor,shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,if(isCurrent) Color(0xFFE5AD45) else mutedColor.copy(alpha=.25f)),modifier=Modifier.fillMaxWidth().padding(top=7.dp)) {
+                    Surface(color=panelColor,shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,if(isCurrent) Color(0xFF4DE1E8) else mutedColor.copy(alpha=.25f)),modifier=Modifier.fillMaxWidth().padding(top=7.dp)) {
                         Column(Modifier.padding(10.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
@@ -1121,7 +1121,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                     }
                                     val statusColor=when {
                                         isBlocked -> Color(0xFFEF9A9A)
-                                        isCurrent || tested==true -> Color(0xFFE5AD45)
+                                        isCurrent || tested==true -> Color(0xFF4DE1E8)
                                         tested==false -> Color(0xFFE57373)
                                         else -> mutedColor
                                     }
@@ -1142,14 +1142,14 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                         }
                                     },
                                     enabled=!isCurrent && !isBlocked
-                                ) { Text(if(isCurrent) "فعال" else "انتخاب",color=if(isCurrent) Color(0xFFE5AD45) else OnlineGold,fontSize=10.sp) }
+                                ) { Text(if(isCurrent) "فعال" else "انتخاب",color=if(isCurrent) Color(0xFF4DE1E8) else OnlineGold,fontSize=10.sp) }
                                 TextButton(onClick={
                                     val next=!isBlocked
                                     PartyXApi.setEndpointBlocked(context,endpoint,next)
                                     blockedEndpointState=PartyXApi.blockedEndpoints(context)
                                     endpointRefresh++
                                     if(next && isCurrent) serverUrl=PartyXApi.server(context)
-                                }) { Text(if(isBlocked) "فعال‌سازی" else "وصل نشو",color=if(isBlocked) Color(0xFFE5AD45) else Color(0xFFE57373),fontSize=10.sp) }
+                                }) { Text(if(isBlocked) "فعال‌سازی" else "وصل نشو",color=if(isBlocked) Color(0xFF4DE1E8) else Color(0xFFE57373),fontSize=10.sp) }
                                 if(endpoint in PartyXApi.personalEndpoints(context)) {
                                     TextButton(onClick={
                                         PartyXApi.removePersonalEndpoint(context,endpoint)

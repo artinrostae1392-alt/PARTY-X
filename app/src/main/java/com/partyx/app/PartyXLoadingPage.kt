@@ -104,7 +104,7 @@ fun PartyXLoadingPage(
                         placeholder = { Text("http://192.168.1.10:8787") },
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = gold, unfocusedBorderColor = Color(0xFF755735),
+                            focusedBorderColor = gold, unfocusedBorderColor = Color(0xFF526A8C),
                             focusedLabelColor = gold, cursorColor = gold,
                             focusedTextColor = cream, unfocusedTextColor = cream
                         )
@@ -120,7 +120,7 @@ fun PartyXLoadingPage(
                             } else hint = "آدرس معتبر نیست؛ با http:// یا https:// وارد کن."
                         },
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = Color(0xFF281707)),
+                        colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = Color(0xFF071A2C)),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Icon(Icons.Default.Save, null, modifier = Modifier.size(16.dp))
@@ -141,8 +141,8 @@ fun PartyXLoadingPage(
                 )
                 Box(
                     Modifier.size(122.dp).shadow(22.dp, RoundedCornerShape(34.dp))
-                        .background(Brush.linearGradient(listOf(Color(0xFFFFE6A0), Color(0xFFD99A30), Color(0xFF704318))), RoundedCornerShape(34.dp))
-                        .padding(3.dp).background(Color(0xFF24170C), RoundedCornerShape(31.dp)),
+                        .background(Brush.linearGradient(listOf(Color(0xFF9B83FF), Color(0xFF4DE1E8), Color(0xFF151F35))), RoundedCornerShape(34.dp))
+                        .padding(3.dp).background(Color(0xFF10182B), RoundedCornerShape(31.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -162,7 +162,7 @@ fun PartyXLoadingPage(
                 Text("PARTY", color = cream, fontSize = 37.sp, fontWeight = FontWeight.Black, letterSpacing = (-1).sp)
                 Text(" X", color = gold, fontSize = 43.sp, fontWeight = FontWeight.Black)
             }
-            Text("THE GOLDEN GAME LOUNGE", color = Color(0xFFD4B77F), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+            Text("ONLINE GAME ARENA", color = Color(0xFFD4B77F), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
             Spacer(Modifier.height(30.dp))
             Text("در حال آماده‌سازی دنیای بازی$dots", color = cream, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             Text("اتصال امن و دریافت اطلاعات اولیه", color = muted, fontSize = 10.sp, modifier = Modifier.padding(top = 7.dp))

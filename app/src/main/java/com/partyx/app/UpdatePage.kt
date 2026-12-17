@@ -28,8 +28,8 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
     var downloadProgress by remember { mutableFloatStateOf(0f) }
     var downloadedBytes by remember { mutableLongStateOf(0L) }
     var totalBytes by remember { mutableLongStateOf(-1L) }
-    val gold = androidx.compose.ui.graphics.Color(0xFFFFC400)
-    val cream = androidx.compose.ui.graphics.Color(0xFFFFF2D2)
+    val gold = androidx.compose.ui.graphics.Color(0xFF4DE1E8)
+    val cream = androidx.compose.ui.graphics.Color(0xFFF3F6FF)
 
     fun checkForUpdate() {
         if (serverAddress.trim().removeSuffix("/").length < 9) { status = "نشانی سرور معتبر نیست."; return }
@@ -123,7 +123,7 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
             Text("نسخه: ${info.optString("versionName")}  •  کد: ${info.optInt("versionCode")}",color=gold)
             Text(info.optString("notes"),color=cream,fontSize=13.sp)
             if(info.optInt("versionCode") > BuildConfig.VERSION_CODE) {
-                Button(onClick={downloadAndInstall()},enabled=!busy,modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=gold,contentColor=androidx.compose.ui.graphics.Color(0xFF160D05))) { Text("دریافت و نصب آپدیت") }
+                Button(onClick={downloadAndInstall()},enabled=!busy,modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=gold,contentColor=androidx.compose.ui.graphics.Color(0xFF071A2C))) { Text("دریافت و نصب آپدیت") }
             } else if(mandatory) {
                 Text("نسخه اجباری روی سرور پیدا شد، اما شماره نسخه آن از نسخه نصب‌شده بالاتر نیست. با مدیر سرور تماس بگیر.",color=androidx.compose.ui.graphics.Color(0xFFFF9A83),fontSize=12.sp)
             }
