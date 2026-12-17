@@ -291,47 +291,123 @@ fun PartyXGameSessionPage(
                 val result = onlineState?.optString("result", "") ?: ""
                 val players = onlineState?.optJSONArray("players")
                 val myName = PartyXApi.username(context)
+                val playerX = players?.optString(0, "بازیکن اول") ?: "در انتظار بازیکن..."
+                val playerO = players?.optString(1, "بازیکن دوم") ?: "در انتظار حریف واقعی..."
                 val myMark = when {
                     players == null -> ""
                     players.optString(0) == myName -> "X"
                     players.optString(1) == myName -> "O"
                     else -> ""
                 }
-                Text(if (result == "X" || result == "O") "برنده: $result" else if (result == "draw") "بازی مساوی شد" else "نوبت: $currentTurn", color = SessionCream, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 16.dp))
-                Text(if (myMark.isBlank()) "در انتظار دریافت اطلاعات بازیکنان..." else "علامت شما: $myMark", color = SessionMuted, fontSize = 11.sp)
-                if (connectionError.isNotBlank()) Text(connectionError, color = Color(0xFFFF8A65), fontSize = 11.sp)
-                Column(Modifier.fillMaxWidth().padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    for (row in 0..2) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                            for (col in 0..2) {
-                                val index = row * 3 + col
-                                val mark = board?.optString(index, "") ?: ""
-                                Surface(
-                                    Modifier.weight(1f).aspectRatio(1f).clickable(enabled = !actionBusy && myMark == currentTurn && mark.isEmpty() && result.isEmpty()) {
-                                        actionBusy = true
-                                        scope.launch {
-                                            try {
-                                                PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", JSONObject().put("type", "move").put("index", index)))
-                                                onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
-                                                connectionError = ""
-                                            } catch (_: Exception) {
-                                                connectionError = "حرکت ثبت نشد؛ اتصال را بررسی کن."
-                                            } finally {
-                                                actionBusy = false
+                val isMyTurn = myMark.isNotBlank() && myMark == currentTurn && result.isEmpty()
+                Surface(
+                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                    color = Color(0xFF1A202B), shape = RoundedCornerShape(22.dp),
+                    border = BorderStroke(1.dp, SessionGold.copy(alpha = .35f))
+                ) {
+                    Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("بازیکن X", color = SessionGold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text(playerX, color = SessionCream, fontSize = 12.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+                            Text(if (currentTurn == "X" && result.isEmpty()) "نوبت او" else "●", color = if (currentTurn == "X" && result.isEmpty()) SessionGold else SessionMuted, fontSize = 10.sp)
+                        }
+                        Surface(color = Color(0xFF303744), shape = RoundedCornerShape(12.dp)) {
+                            Text("VS", color = SessionCream, fontWeight = FontWeight.Black, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+                        }
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("بازیکن O", color = Color(0xFF7AB8FF), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text(playerO, color = SessionCream, fontSize = 12.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+                            Text(if (currentTurn == "O" && result.isEmpty()) "نوبت او" else "●", color = if (currentTurn == "O" && result.isEmpty()) Color(0xFF7AB8FF) else SessionMuted, fontSize = 10.sp)
+                        }
+                    }
+                }
+                Surface(
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    color = if (result == "draw") Color(0xFF263447) else if (result.isNotEmpty()) Color(0xFF173B2D) else Color(0xFF20242D),
+                    shape = RoundedCornerShape(16.dp),
+                    border = BorderStroke(1.dp, if (result.isNotEmpty()) Color(0xFF52D69B).copy(alpha = .5f) else SessionGold.copy(alpha = .25f))
+                ) {
+                    Column(Modifier.padding(vertical = 13.dp, horizontal = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            when {
+                                result == "X" -> "بازیکن X برنده شد"
+                                result == "O" -> "بازیکن O برنده شد"
+                                result == "draw" -> "مسابقه مساوی شد"
+                                isMyTurn -> "نوبت توست • حرکت کن"
+                                else -> "نوبت بازیکن $currentTurn"
+                            },
+                            color = if (isMyTurn) SessionGold else SessionCream,
+                            fontSize = 16.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center
+                        )
+                        Text(
+                            if (myMark.isBlank()) "در انتظار تعیین بازیکن..." else "علامت تو: $myMark",
+                            color = SessionMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp)
+                        )
+                    }
+                }
+                if (connectionError.isNotBlank()) Text(connectionError, color = Color(0xFFFF8A65), fontSize = 11.sp, modifier = Modifier.padding(top = 8.dp))
+                Surface(
+                    modifier = Modifier.fillMaxWidth().padding(top = 15.dp),
+                    color = Color(0xFF171C24), shape = RoundedCornerShape(24.dp),
+                    border = BorderStroke(1.dp, SessionGold.copy(alpha = .45f)),
+                    shadowElevation = 10.dp
+                ) {
+                    Column(Modifier.padding(9.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        for (row in 0..2) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                for (col in 0..2) {
+                                    val index = row * 3 + col
+                                    val mark = board?.optString(index, "") ?: ""
+                                    val enabled = !actionBusy && isMyTurn && mark.isEmpty()
+                                    Surface(
+                                        Modifier.weight(1f).aspectRatio(1f).clickable(enabled = enabled) {
+                                            actionBusy = true
+                                            scope.launch {
+                                                try {
+                                                    val response = PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", JSONObject().put("type", "move").put("index", index)))
+                                                    if (response.has("error")) connectionError = "این حرکت پذیرفته نشد؛ صفحه دوباره همگام شد."
+                                                    onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
+                                                    if (onlineState?.optString("result").isNullOrEmpty()) connectionError = ""
+                                                } catch (_: Exception) {
+                                                    connectionError = "حرکت ثبت نشد؛ اتصال را بررسی کن."
+                                                } finally { actionBusy = false }
                                             }
+                                        },
+                                        color = when {
+                                            mark == "X" -> Color(0xFF3B3015)
+                                            mark == "O" -> Color(0xFF172D43)
+                                            enabled -> Color(0xFF252C37)
+                                            else -> Color(0xFF1D232D)
+                                        },
+                                        shape = RoundedCornerShape(18.dp),
+                                        border = BorderStroke(1.dp, when {
+                                            mark == "X" -> SessionGold.copy(alpha = .75f)
+                                            mark == "O" -> Color(0xFF7AB8FF).copy(alpha = .75f)
+                                            enabled -> SessionGold.copy(alpha = .38f)
+                                            else -> Color(0xFF394352)
+                                        })
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text(mark, color = if (mark == "X") SessionGold else Color(0xFF7AB8FF), fontSize = 48.sp, fontWeight = FontWeight.Black)
+                                            if (mark.isEmpty() && enabled) Text("·", color = SessionMuted.copy(alpha = .35f), fontSize = 30.sp)
                                         }
-                                    },
-                                    color = Color(0xFF20242D), shape = RoundedCornerShape(15.dp), border = BorderStroke(1.dp, SessionGold.copy(alpha = .45f)), shadowElevation = 4.dp
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Text(mark, color = if (mark == "X") SessionGold else Color(0xFF7AB8FF), fontSize = 42.sp, fontWeight = FontWeight.Black)
                                     }
                                 }
                             }
                         }
                     }
                 }
-                Text("صفحه به‌صورت خودکار با سرور همگام می‌شود.", color = SessionMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 12.dp))
+                Row(Modifier.fillMaxWidth().padding(top = 13.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    Text("●", color = Color(0xFF52D69B), fontSize = 9.sp)
+                    Text("  آنلاین و همگام با سرور  •  فقط دو بازیکن واقعی", color = SessionMuted, fontSize = 10.sp)
+                }
+                if (result.isNotEmpty()) {
+                    Button(
+                        onClick = onBack, modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = SessionGold, contentColor = Color(0xFF241707)),
+                        shape = RoundedCornerShape(15.dp)
+                    ) { Text("بازگشت به بازی‌ها", fontWeight = FontWeight.Black) }
+                }
             }
             "چهار در یک خط" -> {
                 val board = onlineState?.optJSONArray("board")
