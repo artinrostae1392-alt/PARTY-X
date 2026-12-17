@@ -405,7 +405,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     val preview=item.optString("preview","✨")
                     Column(
                         Modifier.fillMaxWidth().padding(vertical=5.dp).shadow(7.dp,RoundedCornerShape(18.dp))
-                            .background(Brush.linearGradient(listOf(Color(0xFF38291B),Color(0xFF2A1D12))),RoundedCornerShape(18.dp))
+                            .background(Brush.linearGradient(listOf(Color(0xFF624321),Color(0xFF342315),Color(0xFF21170F))),RoundedCornerShape(18.dp))
                             .border(1.dp,if(gemPrice>0) Color(0xFFD8B75A).copy(alpha=.48f) else Color(0xFFFFC928).copy(alpha=.30f),RoundedCornerShape(18.dp))
                             .padding(12.dp)
                     ) {
@@ -418,14 +418,14 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 Text(item.optString("category","آیتم تزئینی"),color=mutedColor,fontSize=10.sp)
                                 Text(if(gemPrice>0) "💎 $gemPrice جم" else "🪙 $price سکه",color=if(gemPrice>0) Color(0xFFD8B75A) else OnlineGold,fontWeight=FontWeight.Bold,fontSize=11.sp,modifier=Modifier.padding(top=3.dp))
                             }
-                            OutlinedButton(onClick={
+                            Button(onClick={
                                 runRequest("/api/shop/buy",JSONObject().put("itemId",id)) { result ->
                                     profile=result.optJSONObject("profile") ?: profile
                                     profile?.let(onProfileUpdated)
                                     response="خرید ${item.optString("name")} انجام شد."
                                 }
-                            },enabled=!busy && !owned && (if(gemPrice>0) gemsNow>=gemPrice else coinsNow>=price),contentPadding=PaddingValues(horizontal=10.dp,vertical=3.dp)) {
-                                Text(if(owned) "دارد" else "خرید",fontSize=10.sp)
+                            },enabled=!busy && !owned && (if(gemPrice>0) gemsNow>=gemPrice else coinsNow>=price),contentPadding=PaddingValues(horizontal=12.dp,vertical=4.dp),colors=ButtonDefaults.buttonColors(containerColor=OnlineGold,contentColor=Color(0xFF251707),disabledContainerColor=Color(0xFF55432A),disabledContentColor=OnlineMuted)) {
+                                Text(if(owned) "دارد" else "خرید",fontSize=10.sp,fontWeight=FontWeight.Black)
                             }
                         }
                         if(item.optString("type")=="profile_frame") {
@@ -1029,8 +1029,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
             }
             "تنظیمات" -> {
-                Surface(color=panelColor, shape=RoundedCornerShape(26.dp), border=BorderStroke(1.dp,OnlineGold.copy(alpha=.42f)), shadowElevation=12.dp, modifier=Modifier.fillMaxWidth()) {
-                Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                Surface(color=Color.Transparent, shape=RoundedCornerShape(26.dp), border=BorderStroke(1.dp,OnlineGold.copy(alpha=.58f)), shadowElevation=16.dp, modifier=Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF493018),Color(0xFF2A1D12),Color(0xFF1E150E))),RoundedCornerShape(26.dp)).padding(16.dp)) {
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Icon(Icons.Default.Dns,null,tint=OnlineGold,modifier=Modifier.size(25.dp))
                     Spacer(Modifier.width(8.dp))
