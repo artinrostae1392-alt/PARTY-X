@@ -234,8 +234,8 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
             if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF1B2029),
             pageBg, if (lightTheme) Color(0xFFEAE5DB) else Color(0xFF090B0F)
         )))) {
-            Column(Modifier.fillMaxSize().padding(horizontal = 15.dp)) {
-                if (page != "خانه") {
+            Column(Modifier.fillMaxSize().then(if (page == "اتاق بازی") Modifier else Modifier.padding(horizontal = 15.dp))) {
+                if (page != "خانه" && page != "اتاق بازی") {
                 Surface(
                     color = cardBg.copy(alpha = .96f),
                     shape = RoundedCornerShape(22.dp),
@@ -288,7 +288,16 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                     }
                 } else if (page == "اتاق بازی") {
                     Box(Modifier.weight(1f).fillMaxWidth()) {
-                        PartyXGameSessionPage(game = matchedGameName, matchId = matchedGameId, onBack = { page = "خانه" })
+                        PartyXGameSessionPage(
+                            game = matchedGameName,
+                            matchId = matchedGameId,
+                            musicEnabled = musicEnabled,
+                            musicVolume = musicVolume,
+                            onMusicChanged = onMusicChanged,
+                            onMusicVolumeChanged = onMusicVolumeChanged,
+                            onProfileUpdated = { playerProfile = it },
+                            onBack = { page = "خانه" }
+                        )
                     }
                 } else if (page == "آپدیت") {
                     Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -299,7 +308,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                         PartyXOnlinePage(page, context, activeGame, onLogout = { authenticated = false }, onProfileUpdated = { playerProfile = it }, lightTheme = lightTheme, onThemeChanged = onThemeChanged, musicEnabled = musicEnabled, onMusicChanged = onMusicChanged, musicVolume = musicVolume, onMusicVolumeChanged = onMusicVolumeChanged, onOpenUpdates = { page = "آپدیت" }, onGameMatched = { matchedGame, matchId -> if (matchedGame.isBlank()) { page = "خانه" } else { matchedGameName = matchedGame; matchedGameId = matchId; activeGame = matchedGame; page = "اتاق بازی" } }, onOpenGuide = { guideGame -> if (guideGame.isBlank()) page = "خانه" else { activeGame = guideGame; page = "راهنمای بازی" } })
                     }
                 }
-                Surface(
+                if (page != "اتاق بازی") Surface(
                     modifier = Modifier.fillMaxWidth().padding(top = 7.dp, bottom = 7.dp),
                     color = if (lightTheme) Color.White else Color(0xFF17191E),
                     shape = RoundedCornerShape(18.dp),
