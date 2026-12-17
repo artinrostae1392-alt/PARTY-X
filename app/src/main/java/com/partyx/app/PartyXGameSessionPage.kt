@@ -92,16 +92,19 @@ fun PartyXGameSessionPage(
 
     LaunchedEffect(matchId) {
         if (matchId.isNotBlank()) {
-            try {
-                val reconnect = PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", JSONObject().put("type", "rejoin_match")))
-                if (reconnect.has("error")) connectionError = when (reconnect.optString("error")) {
-                    "opponent_left" -> "حریف از مسابقه خارج شده؛ امکان بازگشت وجود ندارد."
-                    "reconnect_expired" -> "مهلت ۲ دقیقه‌ای بازگشت تمام شده است."
-                    else -> "بازگشت به مسابقه ممکن نیست."
-                } else {
-                    context.getSharedPreferences("partyx_match_resume", android.content.Context.MODE_PRIVATE).edit().clear().apply()
-                }
-            } catch (_: Exception) { }
+            val savedMatchId = context.getSharedPreferences("partyx_match_resume", android.content.Context.MODE_PRIVATE).getString("matchId", "") ?: ""
+            if (savedMatchId == matchId) {
+                try {
+                    val reconnect = PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", JSONObject().put("type", "rejoin_match")))
+                    if (reconnect.has("error")) connectionError = when (reconnect.optString("error")) {
+                        "opponent_left" -> "حریف از مسابقه خارج شده؛ امکان بازگشت وجود ندارد."
+                        "reconnect_expired" -> "مهلت ۲ دقیقه‌ای بازگشت تمام شده است."
+                        else -> "بازگشت به مسابقه ممکن نیست."
+                    } else {
+                        context.getSharedPreferences("partyx_match_resume", android.content.Context.MODE_PRIVATE).edit().clear().apply()
+                    }
+                } catch (_: Exception) { connectionError = "بازگشت به مسابقه برقرار نشد." }
+            }
             while (true) {
                 try {
                     val freshState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
