@@ -256,8 +256,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         dismissButton={ TextButton(onClick={confirmRecoveryChange=false}) { Text("انصراف") } }
     )
     val panelColor = if (lightTheme) Color(0xFFFFFFFF) else OnlinePanel
-    val textColor = OnlineCream
-    val mutedColor = OnlineMuted
+    val textColor = if (lightTheme) Color(0xFF202B40) else OnlineCream
+    val mutedColor = if (lightTheme) Color(0xFF65758E) else OnlineMuted
     Column(
         Modifier.fillMaxWidth().graphicsLayer { alpha = pageEntrance; translationY = (1f - pageEntrance) * 14f }
             .padding(horizontal = 2.dp, vertical = 7.dp),
