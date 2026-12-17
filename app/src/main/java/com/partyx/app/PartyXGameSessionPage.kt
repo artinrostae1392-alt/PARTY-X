@@ -136,7 +136,7 @@ fun PartyXGameSessionPage(
     }
     val isDraw = resultCode == "draw"
     val isCooperativeWin = game == "دار کلمات" && resultCode == "won"
-    val isFinished = resultCode in setOf("X", "O", "draw", "won", "lost", "round_complete")
+    val isFinished = resultCode in setOf("X", "O", "draw", "won", "lost", "round_complete", "forfeit", "abandoned")
     val didWin = isCooperativeWin || (resolvedWinner.isNotBlank() && resolvedWinner == myName)
     if (showMatchSettings) {
         AlertDialog(onDismissRequest = { showMatchSettings = false },
