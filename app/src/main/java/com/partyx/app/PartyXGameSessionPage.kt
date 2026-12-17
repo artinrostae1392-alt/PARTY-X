@@ -285,6 +285,63 @@ fun PartyXGameSessionPage(
                 }
             }
         } else when (game) {
+            "مافیا" -> {
+                val players = onlineState?.optJSONArray("players")
+                val onlinePlayers = onlineState?.optJSONArray("onlinePlayers")
+                val phase = onlineState?.optString("phase", "waiting") ?: "waiting"
+                val round = onlineState?.optInt("round", 1) ?: 1
+                val phaseTitle = when (phase.lowercase()) {
+                    "night" -> "شب مافیا"
+                    "day" -> "گفت‌وگوی شهر"
+                    "voting", "vote" -> "رأی‌گیری"
+                    else -> "آماده‌سازی مسابقه"
+                }
+                Surface(Modifier.fillMaxWidth().padding(top = 14.dp), color = Color(0xFF251D24),
+                    shape = RoundedCornerShape(22.dp), border = BorderStroke(1.dp, Color(0xFFE05C67).copy(alpha = .55f))) {
+                    Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("MAFIA • CITY", color = Color(0xFFE8757E), fontSize = 10.sp, fontWeight = FontWeight.Black)
+                        Text(phaseTitle, color = SessionCream, fontSize = 22.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 5.dp))
+                        Text("دور $round", color = SessionMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 3.dp))
+                    }
+                }
+                Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("بازیکنان" to (players?.length() ?: 0).toString(), "آنلاین" to (onlinePlayers?.length() ?: 0).toString()).forEach { item ->
+                        Surface(Modifier.weight(1f), color = Color(0xFF202630), shape = RoundedCornerShape(15.dp),
+                            border = BorderStroke(1.dp, Color(0xFF596273).copy(alpha = .35f))) {
+                            Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(item.second, color = SessionGold, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                                Text(item.first, color = SessionMuted, fontSize = 10.sp)
+                            }
+                        }
+                    }
+                }
+                Text("بازیکنان مسابقه", color = SessionCream, fontWeight = FontWeight.Black, fontSize = 15.sp,
+                    modifier = Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 8.dp))
+                if (players == null || players.length() == 0) {
+                    Text("در انتظار دریافت فهرست بازیکنان از سرور...", color = SessionMuted, fontSize = 11.sp)
+                } else {
+                    for (i in 0 until players.length()) {
+                        val player = players.optString(i)
+                        val isOnline = (0 until (onlinePlayers?.length() ?: 0)).any { onlinePlayers?.optString(it) == player }
+                        Surface(Modifier.fillMaxWidth().padding(vertical = 4.dp), color = Color(0xFF1D232D),
+                            shape = RoundedCornerShape(15.dp), border = BorderStroke(1.dp, Color(0xFF465061).copy(alpha = .4f))) {
+                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Surface(color = Color(0xFF34303A), shape = RoundedCornerShape(12.dp)) {
+                                    Text(player.take(1).uppercase(), color = Color(0xFFE8757E), fontWeight = FontWeight.Black,
+                                        modifier = Modifier.padding(horizontal = 13.dp, vertical = 10.dp))
+                                }
+                                Text(player, color = SessionCream, fontWeight = FontWeight.Bold, fontSize = 12.sp,
+                                    modifier = Modifier.weight(1f).padding(start = 10.dp))
+                                Text(if (isOnline) "● آنلاین" else "آفلاین",
+                                    color = if (isOnline) Color(0xFF52D69B) else SessionMuted, fontSize = 10.sp)
+                            }
+                        }
+                    }
+                }
+                Text("نقش‌ها و اقدامات بازی باید از سرور دریافت شوند؛ این صفحه هیچ بازیکن یا باتی اضافه نمی‌کند.",
+                    color = SessionMuted, fontSize = 10.sp, textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 12.dp))
+            }
             "دوز" -> {
                 val board = onlineState?.optJSONArray("board")
                 val currentTurn = onlineState?.optString("turn", "X") ?: "X"
@@ -442,7 +499,7 @@ fun PartyXGameSessionPage(
                                             } finally { actionBusy = false }
                                         }
                                     },
-                                    color = Color(0xFF20344A), shape = RoundedCornerShape(50), border = BorderStroke(1.dp, SessionGold.copy(alpha = .35f))
+                                    color = when (mark) { "X" -> Color(0xFFFFC400); "O" -> Color(0xFF58A9FF); else -> Color(0xFF101A29) }, shape = RoundedCornerShape(50), border = BorderStroke(1.dp, Color(0xFF6D88A8).copy(alpha = .55f))
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Text(if (mark.isNotEmpty()) "●" else "", color = if (mark == "X") SessionGold else Color(0xFF7AB8FF), fontSize = 22.sp, fontWeight = FontWeight.Black)
