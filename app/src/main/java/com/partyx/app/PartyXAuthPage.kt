@@ -34,10 +34,10 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
-private val AuthGold = Color(0xFFFFCF57)
-private val AuthCream = Color(0xFFFFF6E5)
-private val AuthMuted = Color(0xFFC5B49B)
-private val AuthPanel = Color(0xFF2A1D12)
+private val AuthGold = Color(0xFF4DE1E8)
+private val AuthCream = Color(0xFFF3F6FF)
+private val AuthMuted = Color(0xFF9AAAC5)
+private val AuthPanel = Color(0xFF151F35)
 
 @Composable
 fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") {
@@ -239,7 +239,7 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") 
     if(createdRecoveryCode.isNotBlank()) {
         AlertDialog(
             onDismissRequest={},
-            containerColor=Color(0xFF2A1D12),
+            containerColor=Color(0xFF17233B),
             title={Text("کد بازیابی حساب",color=AuthGold,fontWeight=FontWeight.Black)},
             text={Column {
                 Text("این کد را همین حالا یادداشت کن و در اختیار دیگران قرار نده.",color=AuthCream)
