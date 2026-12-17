@@ -3,6 +3,10 @@ package com.partyx.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.core.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -346,13 +350,13 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                 }
                 if (page != "اتاق بازی") Surface(
                     modifier = Modifier.fillMaxWidth().padding(top = 7.dp, bottom = 7.dp),
-                    color = if (lightTheme) Color.White else Color(0xFF2A1D12),
-                    shape = RoundedCornerShape(18.dp),
-                    border = BorderStroke(1.dp, if (lightTheme) Color(0xFFD8D8D8) else Color(0xFF76532D)),
-                    shadowElevation = 10.dp
+                    color = Color(0xFF21170F),
+                    shape = RoundedCornerShape(23.dp),
+                    border = BorderStroke(1.dp, Color(0xFFB78335).copy(alpha = .78f)),
+                    shadowElevation = 16.dp
                 ) {
-                    Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 3.dp, vertical = 4.dp),
-                        horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().height(70.dp).padding(horizontal = 5.dp, vertical = 5.dp),
+                        horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
                         listOf("خانه", "پیام‌ها", "فروشگاه", "رتبه‌بندی", "حساب کاربری").forEach { item ->
                             val targetPage = when (item) {
                                 "حساب کاربری" -> "پروفایل"
@@ -360,31 +364,14 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                                 else -> item
                             }
                             val selected = page == targetPage || (page == "اتاق بازی" && targetPage == "خانه")
-                            val activeColor = if (lightTheme) Color(0xFF9A6500) else Color(0xFFFFD34D)
-                            val idleColor = if (lightTheme) Color(0xFF666A72) else Color(0xFFC5B49B)
-                            Column(
-                                Modifier.weight(1f).fillMaxHeight().clickable { page = targetPage }.padding(vertical = 3.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Icon(
-                                    when (targetPage) {
-                                        "خانه" -> Icons.Default.Home
-                                        "چت" -> Icons.Default.ChatBubbleOutline
-                                        "فروشگاه" -> Icons.Default.Storefront
-                                        "رتبه‌بندی" -> Icons.Default.EmojiEvents
-                                        else -> Icons.Default.Person
-                                    },
-                                    contentDescription = item,
-                                    tint = if (selected) activeColor else idleColor,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                                Text(item, color = if (selected) activeColor else idleColor,
-                                    fontSize = 9.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                    maxLines = 1, modifier = Modifier.padding(top = 4.dp))
-                                if (selected) Box(Modifier.padding(top = 3.dp).width(17.dp).height(2.dp)
-                                    .background(activeColor, RoundedCornerShape(2.dp)))
+                            val navIcon = when (targetPage) {
+                                "خانه" -> Icons.Default.Home
+                                "چت" -> Icons.Default.ChatBubbleOutline
+                                "فروشگاه" -> Icons.Default.Storefront
+                                "رتبه‌بندی" -> Icons.Default.EmojiEvents
+                                else -> Icons.Default.Person
                             }
+                            GoldenNavItem(item, navIcon, selected, Modifier.weight(1f)) { page = targetPage }
                         }
                     }
                 }
@@ -529,6 +516,49 @@ private fun TicTacToeTestPage(onBack: () -> Unit) {
             Surface(color=if(MaterialTheme.colorScheme.background.luminance() > .5f) Color(0xFFFFF0D2) else Color(0xFF3A2B20),shape=RoundedCornerShape(12.dp)) { Icon(icon,null,tint=Gold,modifier=Modifier.padding(8.dp).size(23.dp)) }
             Column(Modifier.weight(1f).padding(horizontal=7.dp)) { Text(title,color=MaterialTheme.colorScheme.onSurface,fontWeight=FontWeight.Bold,fontSize=13.sp); Text(subtitle,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.65f),fontSize=9.sp,maxLines=2) }
             Icon(Icons.Default.ChevronLeft,null,tint=Gold,modifier=Modifier.size(19.dp))
+        }
+    }
+}
+
+
+@Composable
+private fun GoldenNavItem(
+    title: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val tint by animateColorAsState(
+        if (selected) Color(0xFFFFD45C) else Color(0xFFBDA98D),
+        animationSpec = spring(stiffness = 520f),
+        label = "navTint"
+    )
+    val scale by animateFloatAsState(
+        if (selected) 1.055f else 1f,
+        animationSpec = spring(dampingRatio = .62f, stiffness = 420f),
+        label = "navScale"
+    )
+    Column(
+        modifier.graphicsLayer { scaleX = scale; scaleY = scale }
+            .fillMaxHeight()
+            .clickable(onClick = onClick)
+            .background(
+                if (selected) Brush.verticalGradient(listOf(Color(0xFF59401F), Color(0xFF382515)))
+                else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)),
+                RoundedCornerShape(16.dp)
+            )
+            .padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(icon, contentDescription = title, tint = tint, modifier = Modifier.size(if (selected) 24.dp else 21.dp))
+        Text(title, color = tint, fontSize = 9.sp,
+            fontWeight = if (selected) FontWeight.Black else FontWeight.Medium,
+            maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+        if (selected) {
+            Spacer(Modifier.height(3.dp))
+            Box(Modifier.width(18.dp).height(2.dp).background(Color(0xFFFFD45C), RoundedCornerShape(4.dp)))
         }
     }
 }
