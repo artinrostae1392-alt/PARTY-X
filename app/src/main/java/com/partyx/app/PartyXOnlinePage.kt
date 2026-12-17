@@ -15,6 +15,7 @@ import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,7 +32,7 @@ import kotlinx.coroutines.delay
 import org.json.JSONObject
 
 private val OnlineGold = Color(0xFFFFC928)
-private val OnlinePanel = Color(0xFF2A1D12)
+private val OnlinePanel = Color(0xFF302115)
 private val OnlineCream = Color(0xFFFFF6E5)
 private val OnlineMuted = Color(0xFFC5B49B)
 
@@ -77,6 +78,8 @@ private fun ProfileStatCard(label: String, value: String, accent: Color, modifie
 
 @Composable
 fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}, onProfileUpdated: (JSONObject) -> Unit = {}, lightTheme: Boolean = false, onThemeChanged: (Boolean) -> Unit = {}, musicEnabled: Boolean = true, onMusicChanged: (Boolean) -> Unit = {}, musicVolume: Float = 0.28f, onMusicVolumeChanged: (Float) -> Unit = {}, onOpenUpdates: () -> Unit = {}, onGameMatched: (String, String) -> Unit = { _, _ -> }, onOpenGuide: (String) -> Unit = {}) {
+    var pageEntrance by remember(page) { mutableFloatStateOf(0f) }
+    LaunchedEffect(page) { pageEntrance = 0f; delay(25); pageEntrance = 1f }
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
     val username = PartyXApi.username(context)
@@ -223,7 +226,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     val textColor = if (lightTheme) Color(0xFF24211D) else OnlineCream
     val mutedColor = if (lightTheme) Color(0xFF77736A) else OnlineMuted
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 3.dp, vertical = 7.dp)
+        Modifier.fillMaxWidth().graphicsLayer { alpha = pageEntrance; translationY = (1f - pageEntrance) * 18f }.padding(horizontal = 3.dp, vertical = 7.dp)
             .background(
                 if (lightTheme) Brush.verticalGradient(listOf(Color(0xFF2A1D12), Color(0xFF17110B)))
                 else Brush.verticalGradient(listOf(Color(0xFF2A1D12), Color(0xFF17110B), Color(0xFF17110B))),
