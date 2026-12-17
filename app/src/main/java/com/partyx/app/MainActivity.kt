@@ -152,8 +152,11 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
             try { playerProfile = PartyXApi.request(context, "/api/profile") }
             catch (_: Exception) { playerProfile = null }
             while (authenticated) {
-                try { PartyXApi.request(context, "/api/presence/heartbeat", JSONObject()) } catch (_: Exception) { }
-                delay(30_000)
+                try {
+                    PartyXApi.request(context, "/api/presence/heartbeat", JSONObject())
+                    playerProfile = PartyXApi.request(context, "/api/profile")
+                } catch (_: Exception) { }
+                delay(15_000)
             }
         }
     }
@@ -208,6 +211,20 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
         PartyXAuthPage(onAuthenticated = { serverUnavailable=""; serverCheckComplete=true; authenticated = true }, connectionMessage = serverUnavailable)
         return
     }
+    if (page == "اتاق بازی") {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            PartyXGameSessionPage(
+                game = matchedGameName,
+                matchId = matchedGameId,
+                onBack = { page = "خانه" },
+                musicEnabled = musicEnabled,
+                musicVolume = musicVolume,
+                onMusicChanged = onMusicChanged,
+                onMusicVolumeChanged = onMusicVolumeChanged
+            )
+        }
+        return
+    }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         val pageBg = if (lightTheme) Color(0xFFF4F1E9) else Color(0xFF0B0E13)
         val cardBg = if (lightTheme) Color.White else Color(0xFF171C24)
@@ -234,10 +251,20 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                             Text(PartyXApi.username(context), color = primaryText, fontWeight = FontWeight.Black, fontSize = 13.sp, maxLines = 1)
                             Text(playerProfile?.let { "لول ${it.optInt("level", 1)}  •  ${it.optInt("xp")} XP" } ?: "در حال دریافت حساب...", color = secondaryText, fontSize = 10.sp)
                         }
-                        Surface(color = Gold.copy(alpha = .13f), shape = RoundedCornerShape(13.dp)) {
-                            Row(Modifier.padding(horizontal = 9.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.MonetizationOn, null, tint = Gold, modifier = Modifier.size(17.dp))
-                                Text(" ${playerProfile?.optInt("coins")?.toString() ?: "—"}", color = primaryText, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Surface(color = Gold.copy(alpha = .13f), shape = RoundedCornerShape(10.dp)) {
+                                Row(Modifier.padding(horizontal = 7.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.MonetizationOn, null, tint = Gold, modifier = Modifier.size(14.dp))
+                                    Text(" ${playerProfile?.optInt("coins")?.toString() ?: "—"}", color = primaryText, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Surface(color = Color(0xFF5D4AA5).copy(alpha = .22f), shape = RoundedCornerShape(8.dp)) {
+                                    Text("💎 ${playerProfile?.optInt("gems")?.toString() ?: "—"}", color = primaryText, fontWeight = FontWeight.Bold, fontSize = 9.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp))
+                                }
+                                Surface(color = Color(0xFF3E765A).copy(alpha = .22f), shape = RoundedCornerShape(8.dp)) {
+                                    Text("🏆 ${playerProfile?.optInt("trophies")?.toString() ?: "—"}", color = primaryText, fontWeight = FontWeight.Bold, fontSize = 9.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp))
+                                }
                             }
                         }
                         IconButton(onClick = { page = "چت" }) {
