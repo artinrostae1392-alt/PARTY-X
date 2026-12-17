@@ -1066,7 +1066,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 },enabled=endpointInput.isNotBlank(),modifier=Modifier.fillMaxWidth().padding(top=6.dp)) {
                     Icon(Icons.Default.Add,null); Text("  افزودن آدرس شخصی")
                 }
-                val allEndpoints=(listOf(PartyXApi.server(context))+PartyXApi.personalEndpoints(context)).distinct()
+                val allEndpoints=remember(endpointRefresh,serverUrl) { (listOf(PartyXApi.server(context))+PartyXApi.personalEndpoints(context)).distinct() }
                 allEndpoints.forEach { endpoint ->
                     val isCurrent=PartyXApi.server(context)==endpoint
                     val isBlocked=endpoint in blockedEndpointState
