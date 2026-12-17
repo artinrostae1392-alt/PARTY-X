@@ -19,6 +19,9 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.ExitToApp
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.window.Dialog
 import androidx.core.view.WindowCompat
