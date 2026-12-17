@@ -31,7 +31,7 @@ import kotlinx.coroutines.delay
 import org.json.JSONObject
 
 private val OnlineGold = Color(0xFFFFC928)
-private val OnlinePanel = Color(0xFF15171C)
+private val OnlinePanel = Color(0xFF2A1D12)
 private val OnlineCream = Color(0xFFF7F7F5)
 private val OnlineMuted = Color(0xFFA6A9B0)
 
@@ -50,7 +50,7 @@ private fun ProfileFrameAvatar(frameId: String, avatar: String, modifier: Modifi
             .shadow(if (neon) 15.dp else 7.dp, shape)
             .background(Brush.linearGradient(colors), shape)
             .padding(if (neon || gold) 3.dp else 2.dp)
-            .background(Color(0xFF15171C), RoundedCornerShape(20.dp))
+            .background(Color(0xFF2A1D12), RoundedCornerShape(20.dp))
             .border(1.dp, if (neon) Color(0xFFB7F7FF) else if (gold) Color(0xFFFFE8A3) else OnlineGold.copy(alpha = .35f), RoundedCornerShape(19.dp))
             .padding(5.dp),
         contentAlignment = Alignment.Center
@@ -64,7 +64,7 @@ private fun ProfileFrameAvatar(frameId: String, avatar: String, modifier: Modifi
 private fun ProfileStatCard(label: String, value: String, accent: Color, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
-        color = Color(0xFF1D2027),
+        color = Color(0xFF38291B),
         shape = RoundedCornerShape(14.dp),
         border = BorderStroke(1.dp, accent.copy(alpha = .32f))
     ) {
@@ -234,7 +234,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Surface(
-            color = if (lightTheme) Color.White else Color(0xFF15171C),
+            color = if (lightTheme) Color.White else Color(0xFF2A1D12),
             shape = RoundedCornerShape(15.dp),
             border = BorderStroke(1.dp, OnlineGold.copy(alpha = .48f)),
             shadowElevation = 4.dp,
@@ -242,7 +242,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         ) {
             Row(Modifier.background(Brush.horizontalGradient(
                 if (lightTheme) listOf(Color(0xFFF7F7F5), Color.White)
-                else listOf(Color(0xFF24221C), Color(0xFF17191E), Color(0xFF15171C))
+                else listOf(Color(0xFF24221C), Color(0xFF17191E), Color(0xFF2A1D12))
             )).padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                 Surface(color = OnlineGold.copy(alpha = .18f), shape = RoundedCornerShape(13.dp)) {
                     Icon(
@@ -426,7 +426,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             }
                         }
                         if(item.optString("type")=="profile_frame") {
-                            Row(Modifier.fillMaxWidth().padding(top=9.dp).background(Color(0xFF1D2027),RoundedCornerShape(13.dp)).padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Row(Modifier.fillMaxWidth().padding(top=9.dp).background(Color(0xFF38291B),RoundedCornerShape(13.dp)).padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
                                 ProfileFrameAvatar(id,selectedAvatar,Modifier.size(52.dp))
                                 Text("پیش‌نمایش قاب روی پروفایل",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(start=10.dp))
                             }
@@ -1035,7 +1035,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
                 Text("حساب: $username", color=textColor, modifier=Modifier.fillMaxWidth().padding(top=5.dp))
                 OutlinedButton(onClick=onOpenUpdates,modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Icon(Icons.Default.SystemUpdate,null); Text("  بررسی و دریافت آپدیت بازی") }
-                Surface(color=if(serverConnected) Color(0xFF173B2D) else panelColor,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,if(serverConnected) Color(0xFF55D99A) else mutedColor.copy(alpha=.35f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
+                Surface(color=if(serverConnected) Color(0xFF49351D) else panelColor,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,if(serverConnected) Color(0xFF55D99A) else mutedColor.copy(alpha=.35f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
                     Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
                         Icon(if(serverConnected) Icons.Default.CloudDone else Icons.Default.CloudOff,null,tint=if(serverConnected) Color(0xFF55D99A) else mutedColor)
                         Column(Modifier.weight(1f).padding(start=9.dp)) {
@@ -1262,7 +1262,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     val level = p.optInt("level",1)
                     val progress = (xp % 100) / 100f
                     Surface(color=panelColor,shape=RoundedCornerShape(22.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.58f)),shadowElevation=8.dp,modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
-                        Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF29251A),Color(0xFF1D2027),Color(0xFF15171C))),RoundedCornerShape(22.dp)).padding(16.dp)) {
+                        Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF29251A),Color(0xFF38291B),Color(0xFF2A1D12))),RoundedCornerShape(22.dp)).padding(16.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
                                 ProfileFrameAvatar(p.optString("equippedFrame"), selectedAvatar, Modifier.size(76.dp))
                                 Column(Modifier.weight(1f).padding(start=12.dp)) {
