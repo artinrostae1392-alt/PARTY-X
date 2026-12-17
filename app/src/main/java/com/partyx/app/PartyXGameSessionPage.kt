@@ -530,7 +530,8 @@ fun PartyXGameSessionPage(
                                         Text(if (cardColor == "وحشی") "وحشی" else cardColor, color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold)
                                         Surface(Modifier.align(Alignment.Center), shape = RoundedCornerShape(50), color = Color.White.copy(alpha = .18f)) {
                                             Text(when (face) {
-                                                "برعکس" -> "↻"
+                                                "برعکس" -> "↶"
+                                                "+2" -> "+۲"
                                                 "پرش" -> "⊘"
                                                 "تغییر رنگ" -> "W"
                                                 else -> face
