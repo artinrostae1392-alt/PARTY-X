@@ -31,7 +31,7 @@ private val PxGold = Color(0xFFFFC928)
 private val PxGoldDeep = Color(0xFFB87516)
 private val PxText = Color(0xFFFFF6E5)
 private val PxSub = Color(0xFFC5B49B)
-private val PxWood = Color(0xFF3B2818)
+private val PxWood = Color(0xFF49351D)
 
 private data class LobbyGame(val title:String,val symbol:String,val tint:Color,val deep:Color,val subtitle:String,val players:String)
 
@@ -75,8 +75,8 @@ fun PartyXReferenceHome(username:String, profile:JSONObject?, onSelectGame:(Stri
                 }
                 Row(horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                     HomeCurrency(Icons.Default.MonetizationOn,coins,PxGold,Modifier.weight(1f)){onOpenPage("فروشگاه")}
-                    HomeCurrency(Icons.Default.Diamond,gems,Color(0xFFD8B6FF),Modifier.weight(1f)){onOpenPage("فروشگاه")}
-                    HomeCurrency(Icons.Default.EmojiEvents,trophies,Color(0xFFFFB45C),Modifier.weight(1f)){onOpenPage("رتبه‌بندی")}
+                    HomeCurrency(Icons.Default.Diamond,gems,Color(0xFFFFD98A),Modifier.weight(1f)){onOpenPage("فروشگاه")}
+                    HomeCurrency(Icons.Default.EmojiEvents,trophies,Color(0xFFE7A34B),Modifier.weight(1f)){onOpenPage("رتبه‌بندی")}
                 }
             }
         }
