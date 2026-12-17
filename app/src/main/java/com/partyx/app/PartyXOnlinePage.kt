@@ -298,7 +298,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
                 Column(Modifier.weight(1f).padding(start = 11.dp)) {
                     Text(page, color = if (lightTheme) Color(0xFF24211D) else OnlineCream, fontSize = 17.sp, fontWeight = FontWeight.Black)
-                    Text("مرکز ${page} در PARTY X", color = if (lightTheme) Color(0xFF687181) else Color(0xFFC5B49B), fontSize = 10.sp)
+                    Text("مرکز ${page} در PARTY X", color = if (lightTheme) Color(0xFF687181) else Color(0xFF9AAAC5), fontSize = 10.sp)
                 }
                 if (busy) CircularProgressIndicator(modifier = Modifier.size(22.dp), color = OnlineGold, strokeWidth = 2.dp)
                 else Icon(Icons.Default.AutoAwesome, null, tint = OnlineGold.copy(alpha = .8f), modifier = Modifier.size(21.dp))
@@ -1063,7 +1063,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             }
             "تنظیمات" -> {
                 Surface(color=Color.Transparent, shape=RoundedCornerShape(26.dp), border=BorderStroke(1.dp,OnlineGold.copy(alpha=.58f)), shadowElevation=16.dp, modifier=Modifier.fillMaxWidth()) {
-                Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF493018),Color(0xFF17233B),Color(0xFF1E150E))),RoundedCornerShape(26.dp)).padding(16.dp)) {
+                Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF182A49),Color(0xFF17233B),Color(0xFF10182B))),RoundedCornerShape(26.dp)).padding(16.dp)) {
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Icon(Icons.Default.Dns,null,tint=OnlineGold,modifier=Modifier.size(25.dp))
                     Spacer(Modifier.width(8.dp))
@@ -1071,7 +1071,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
                 Text("حساب: $username", color=textColor, modifier=Modifier.fillMaxWidth().padding(top=5.dp))
                 OutlinedButton(onClick=onOpenUpdates,modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Icon(Icons.Default.SystemUpdate,null); Text("  بررسی و دریافت آپدیت بازی") }
-                Surface(color=if(serverConnected) Color(0xFF49351D) else panelColor,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,if(serverConnected) Color(0xFF55D99A) else mutedColor.copy(alpha=.35f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
+                Surface(color=if(serverConnected) Color(0xFF183B48) else panelColor,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,if(serverConnected) Color(0xFF55D99A) else mutedColor.copy(alpha=.35f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
                     Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
                         Icon(if(serverConnected) Icons.Default.CloudDone else Icons.Default.CloudOff,null,tint=if(serverConnected) Color(0xFF55D99A) else mutedColor)
                         Column(Modifier.weight(1f).padding(start=9.dp)) {
@@ -1324,7 +1324,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     }
                     val userWarnings=p.optJSONArray("warnings")
                     if(userWarnings!=null && userWarnings.length()>0) {
-                        Surface(color=Color(0xFF38223D),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFB58BFF).copy(alpha=.55f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
+                        Surface(color=Color(0xFF252044),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFB58BFF).copy(alpha=.55f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
                             Column(Modifier.padding(12.dp)) {
                                 Text("اخطارهای مدیریت",color=Color(0xFFD7C3FF),fontWeight=FontWeight.Bold,fontSize=13.sp)
                                 for(i in 0 until userWarnings.length()) {

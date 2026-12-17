@@ -243,12 +243,12 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
         return
     }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        val pageBg = if (lightTheme) Color(0xFFF4EBDD) else Color(0xFF17110B)
-        val cardBg = if (lightTheme) Color(0xFFFFF8EC) else Color(0xFF151F35)
-        val primaryText = if (lightTheme) Color(0xFF2B2116) else Color(0xFFF5F2EA)
-        val secondaryText = if (lightTheme) Color(0xFF8A755C) else Color(0xFFC5B49B)
+        val pageBg = if (lightTheme) Color(0xFF101A30) else Color(0xFF080D1C)
+        val cardBg = if (lightTheme) Color(0xFF18243B) else Color(0xFF151F35)
+        val primaryText = if (lightTheme) Color(0xFFF3F6FF) else Color(0xFFF5F2EA)
+        val secondaryText = if (lightTheme) Color(0xFF9AAAC5) else Color(0xFF9AAAC5)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(
-            if (lightTheme) Color(0xFF3A2919) else Color(0xFF342416),
+            if (lightTheme) Color(0xFF182A49) else Color(0xFF111A30),
             pageBg, if (lightTheme) Color(0xFF080D1C) else Color(0xFF080D1C)
         )))) {
             Column(Modifier.fillMaxSize().then(if (page == "اتاق بازی") Modifier else Modifier.padding(horizontal = 15.dp))) {
@@ -256,18 +256,18 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                     Surface(
                         color = Color(0xFF151F35),
                         shape = RoundedCornerShape(19.dp),
-                        border = BorderStroke(1.dp, Color(0xFFB78335).copy(alpha = .62f)),
+                        border = BorderStroke(1.dp, Color(0xFF4DE1E8).copy(alpha = .62f)),
                         shadowElevation = 10.dp,
                         modifier = Modifier.fillMaxWidth().padding(top = 9.dp, bottom = 7.dp)
                     ) {
                         Row(
-                            Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Color(0xFF493018), Color(0xFF0D1730))))
+                            Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Color(0xFF182A49), Color(0xFF0D1730))))
                                 .padding(horizontal = 10.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Surface(
                                 modifier = Modifier.size(37.dp).clickable { page = "خانه" },
-                                color = Color(0xFF5A3D1D), shape = RoundedCornerShape(12.dp),
+                                color = Color(0xFF1B2B49), shape = RoundedCornerShape(12.dp),
                                 border = BorderStroke(1.dp, Gold.copy(alpha = .45f))
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
@@ -294,7 +294,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                         if (resumeMatchId.isNotBlank() && System.currentTimeMillis() <= resumeMatchUntil) {
                             Surface(
                                 modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 9.dp).fillMaxWidth(),
-                                color = Color(0xFF24221C),
+                                color = Color(0xFF17233B),
                                 shape = RoundedCornerShape(17.dp),
                                 border = BorderStroke(1.dp, Gold.copy(alpha = .65f)),
                                 shadowElevation = 10.dp
@@ -338,10 +338,10 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                     modifier = Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 8.dp),
                     color = Color(0xFF17233B),
                     shape = RoundedCornerShape(24.dp),
-                    border = BorderStroke(1.dp, Color(0xFFD19A45).copy(alpha = .82f)),
+                    border = BorderStroke(1.dp, Color(0xFF4DE1E8).copy(alpha = .82f)),
                     shadowElevation = 19.dp
                 ) {
-                    Row(Modifier.fillMaxWidth().height(68.dp).background(Brush.verticalGradient(listOf(Color(0xFF3B2818),Color(0xFF1D140C)))).padding(horizontal = 6.dp, vertical = 5.dp),
+                    Row(Modifier.fillMaxWidth().height(68.dp).background(Brush.verticalGradient(listOf(Color(0xFF151F35),Color(0xFF10182B)))).padding(horizontal = 6.dp, vertical = 5.dp),
                         horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
                         listOf("خانه", "پیام‌ها", "فروشگاه", "رتبه‌بندی", "حساب کاربری").forEach { item ->
                             val targetPage = when (item) {

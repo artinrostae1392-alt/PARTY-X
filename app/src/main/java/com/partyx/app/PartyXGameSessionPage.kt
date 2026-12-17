@@ -206,7 +206,7 @@ fun PartyXGameSessionPage(
             dismissButton = { TextButton(onClick = { showLeaveConfirm = false }) { Text("ادامهٔ بازی") } })
     }
     val sessionAccent = when (game) { "دوز" -> Color(0xFF4DE1E8); "اسم و فامیل" -> Color(0xFFFF8A9B); "مافیا" -> Color(0xFFFF8A9B); "چهار در یک خط" -> Color(0xFF4DE1E8); else -> SessionGold }
-    val sessionDeep = when (game) { "دوز" -> Color(0xFF3A281B); "اسم و فامیل" -> Color(0xFF3A281B); "مافیا" -> Color(0xFF3B2117); "چهار در یک خط" -> Color(0xFF342719); else -> Color(0xFF071A2C) }
+    val sessionDeep = when (game) { "دوز" -> Color(0xFF12243D); "اسم و فامیل" -> Color(0xFF17233B); "مافیا" -> Color(0xFF2B2038); "چهار در یک خط" -> Color(0xFF102A3D); else -> Color(0xFF071A2C) }
     Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF182A49), Color(0xFF090F1E), Color(0xFF080C17))))
         .verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Surface(color = Color.Transparent, shape = RoundedCornerShape(25.dp),
@@ -284,7 +284,7 @@ fun PartyXGameSessionPage(
             Card(
                 modifier = Modifier.fillMaxWidth().padding(top = 22.dp),
                 shape = RoundedCornerShape(28.dp),
-                colors = CardDefaults.cardColors(containerColor = if (didWin) Color(0xFF183B2A) else if (isDraw) Color(0xFF49351D) else Color(0xFF3B2020)),
+                colors = CardDefaults.cardColors(containerColor = if (didWin) Color(0xFF183B2A) else if (isDraw) Color(0xFF183B48) else Color(0xFF3B2020)),
                 border = BorderStroke(1.5.dp, if (didWin) Color(0xFF55D98A) else if (isDraw) Color(0xFF79B9FF) else Color(0xFFFF806D)),
                 elevation = CardDefaults.cardElevation(defaultElevation = 14.dp)
             ) {
@@ -331,7 +331,7 @@ fun PartyXGameSessionPage(
                     "voting", "vote" -> "رأی‌گیری"
                     else -> "آماده‌سازی مسابقه"
                 }
-                Surface(Modifier.fillMaxWidth().padding(top = 14.dp), color = Color(0xFF3B2818),
+                Surface(Modifier.fillMaxWidth().padding(top = 14.dp), color = Color(0xFF151F35),
                     shape = RoundedCornerShape(22.dp), border = BorderStroke(1.dp, Color(0xFFE05C67).copy(alpha = .55f))) {
                     Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("MAFIA • CITY", color = Color(0xFFE8757E), fontSize = 10.sp, fontWeight = FontWeight.Black)
@@ -361,7 +361,7 @@ fun PartyXGameSessionPage(
                         Surface(Modifier.fillMaxWidth().padding(vertical = 4.dp), color = Color(0xFF20334F),
                             shape = RoundedCornerShape(15.dp), border = BorderStroke(1.dp, Color(0xFF76532D).copy(alpha = .4f))) {
                             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Surface(color = Color(0xFF49351D), shape = RoundedCornerShape(12.dp)) {
+                                Surface(color = Color(0xFF183B48), shape = RoundedCornerShape(12.dp)) {
                                     Text(player.take(1).uppercase(), color = Color(0xFFE8757E), fontWeight = FontWeight.Black,
                                         modifier = Modifier.padding(horizontal = 13.dp, vertical = 10.dp))
                                 }
@@ -403,7 +403,7 @@ fun PartyXGameSessionPage(
                             Text(playerX, color = SessionCream, fontSize = 12.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
                             Text(if (currentTurn == "X" && result.isEmpty()) "نوبت او" else "●", color = if (currentTurn == "X" && result.isEmpty()) SessionGold else SessionMuted, fontSize = 10.sp)
                         }
-                        Surface(color = Color(0xFF49351D), shape = RoundedCornerShape(12.dp)) {
+                        Surface(color = Color(0xFF183B48), shape = RoundedCornerShape(12.dp)) {
                             Text("VS", color = SessionCream, fontWeight = FontWeight.Black, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
                         }
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -415,7 +415,7 @@ fun PartyXGameSessionPage(
                 }
                 Surface(
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                    color = if (result == "draw") Color(0xFF49351D) else if (result.isNotEmpty()) Color(0xFF49351D) else Color(0xFF20334F),
+                    color = if (result == "draw") Color(0xFF183B48) else if (result.isNotEmpty()) Color(0xFF183B48) else Color(0xFF20334F),
                     shape = RoundedCornerShape(16.dp),
                     border = BorderStroke(1.dp, if (result.isNotEmpty()) Color(0xFF52D69B).copy(alpha = .5f) else SessionGold.copy(alpha = .25f))
                 ) {
@@ -602,7 +602,7 @@ fun PartyXGameSessionPage(
                                 Text("UNO", color = SessionCream, fontSize = 25.sp, fontWeight = FontWeight.Black)
                                 Text("بازی کارت گروهی", color = SessionMuted, fontSize = 10.sp)
                             }
-                            Surface(shape = RoundedCornerShape(50.dp), color = if (myTurn) SessionGold.copy(alpha = .18f) else Color(0xFF49351D)) {
+                            Surface(shape = RoundedCornerShape(50.dp), color = if (myTurn) SessionGold.copy(alpha = .18f) else Color(0xFF183B48)) {
                                 Text(if (result == "won") "پایان بازی" else if (myTurn) "نوبت تو" else "نوبت $currentPlayer",
                                     color = if (myTurn) SessionGold else SessionCream, fontSize = 11.sp, fontWeight = FontWeight.Bold,
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
