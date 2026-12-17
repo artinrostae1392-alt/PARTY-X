@@ -10,6 +10,8 @@ import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.runtime.*
+import androidx.compose.animation.core.*
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -37,6 +39,8 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") 
     var server by remember { mutableStateOf(PartyXApi.server(context)) }
     var message by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    val logoMotion = rememberInfiniteTransition(label = "authLogo")
+    val logoScale by logoMotion.animateFloat(initialValue = 1f, targetValue = 1.045f, animationSpec = infiniteRepeatable(animation = tween(1450, easing = FastOutSlowInEasing), repeatMode = RepeatMode.Reverse), label = "logoScale")
     val gold = Color(0xFFFFC928)
     val cream = Color(0xFFFFF5E3)
     Column(
@@ -48,14 +52,15 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") 
         verticalArrangement = Arrangement.Center
     ) {
         Surface(
-            color = Color(0xFF3B2A1A),
+            modifier = Modifier.graphicsLayer { scaleX = logoScale; scaleY = logoScale },
+            color = Color(0xFF493018),
             shape = RoundedCornerShape(25.dp),
             border = BorderStroke(1.dp, gold.copy(alpha = .8f)),
             shadowElevation = 14.dp
         ) {
             Icon(Icons.Default.EmojiEvents, contentDescription=null, tint=gold, modifier=Modifier.padding(17.dp).size(48.dp))
         }
-        Text("PARTY X", color=Color.White, fontSize=38.sp, fontWeight=FontWeight.Black, modifier=Modifier.padding(top = 8.dp))
+        Text("PARTY X", color=Color(0xFFFFF2D2), fontSize=38.sp, fontWeight=FontWeight.Black, modifier=Modifier.padding(top = 8.dp))
         Text("به دنیای رقابت‌های گروهی خوش آمدی", color=cream.copy(alpha = .86f), fontSize=13.sp)
         if(connectionMessage.isNotBlank()) {
             Surface(
