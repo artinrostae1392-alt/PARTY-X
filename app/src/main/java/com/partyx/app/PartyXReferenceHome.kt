@@ -12,6 +12,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,6 +44,8 @@ private data class LobbyGame(val title:String,val symbol:String,val tint:Color,v
 
 @Composable
 fun PartyXReferenceHome(username:String, profile:JSONObject?, onSelectGame:(String)->Unit, onOpenPage:(String)->Unit, activeEndpoint:String = "") {
+    var introProgress by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(Unit) { introProgress = 0f; delay(35); introProgress = 1f }
     val games = listOf(
         LobbyGame("دوز","✕  ◯",Color(0xFFFFD45C),Color(0xFF543514),"رقابت سریع دونفره","۲ بازیکن"),
         LobbyGame("اسم و فامیل","ش",Color(0xFFFFC45B),Color(0xFF634018),"سرعت و خلاقیت","۲ تا ۸ بازیکن"),
@@ -54,10 +63,10 @@ fun PartyXReferenceHome(username:String, profile:JSONObject?, onSelectGame:(Stri
     val level=(profile?.optInt("level",1)?:1).coerceAtLeast(1)
     val trophies=profile?.let { (if(it.has("trophies")) it.optInt("trophies") else it.optInt("wins")).toString() } ?: "—"
 
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF342213),PxBg,Color(0xFF100B07))))
+    Column(Modifier.fillMaxSize().graphicsLayer { alpha = introProgress; translationY = (1f - introProgress) * 22f }.background(Brush.verticalGradient(listOf(Color(0xFF493018),PxBg,Color(0xFF100B07))))
         .verticalScroll(rememberScrollState()).padding(start=14.dp,end=14.dp,top=12.dp,bottom=18.dp),
         verticalArrangement=Arrangement.spacedBy(14.dp)) {
-        Surface(color=Color(0xFF2D2015),shape=RoundedCornerShape(24.dp),
+        Surface(color=Color(0xFF302115),shape=RoundedCornerShape(24.dp),
             border=BorderStroke(1.dp,Color(0xFF9B6A32).copy(alpha=.75f)),
             modifier=Modifier.fillMaxWidth(), shadowElevation=9.dp) {
             Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(11.dp)) {
@@ -101,8 +110,8 @@ fun PartyXReferenceHome(username:String, profile:JSONObject?, onSelectGame:(Stri
         games.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                 pair.forEach { game ->
-                    Surface(Modifier.weight(1f).height(174.dp).shadow(8.dp,RoundedCornerShape(22.dp)).clickable{onSelectGame(game.title)},
-                        color=Color.Transparent,shape=RoundedCornerShape(22.dp),border=BorderStroke(1.3.dp,Color(0xFF9A6A34))) {
+                    Surface(Modifier.weight(1f).height(174.dp).shadow(12.dp,RoundedCornerShape(22.dp)).clickable{onSelectGame(game.title)},
+                        color=Color.Transparent,shape=RoundedCornerShape(22.dp),border=BorderStroke(1.3.dp,Color(0xFFFFC45B).copy(alpha=.72f))) {
                         Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(game.deep,Color(0xFF342416),Color(0xFF21170F))))) {
                             Box(Modifier.align(Alignment.TopEnd).offset(x=18.dp,y=(-22).dp).size(105.dp).clip(CircleShape).background(game.tint.copy(alpha=.12f)))
                             Column(Modifier.fillMaxSize().padding(11.dp),verticalArrangement=Arrangement.SpaceBetween) {
