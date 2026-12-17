@@ -1091,6 +1091,22 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                     }
                                     Text(statusLabel,color=statusColor,fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
                                 }
+                                TextButton(
+                                    onClick={
+                                        scope.launch {
+                                            val reachable=PartyXApi.probeEndpoint(endpoint)
+                                            endpointStatuses=endpointStatuses + (endpoint to reachable)
+                                            if(reachable && !isBlocked) {
+                                                PartyXApi.saveServer(context,endpoint)
+                                                serverUrl=endpoint
+                                                runRequest("/api/profile") { profile=it; serverConnected=true; response="اتصال با این IP برقرار شد و به‌عنوان سرور فعال انتخاب شد." }
+                                            } else {
+                                                response=if(isBlocked) "ابتدا این IP را فعال کن." else "این IP در دسترس نیست؛ آدرس دیگری را انتخاب کن."
+                                            }
+                                        }
+                                    },
+                                    enabled=!isCurrent && !isBlocked
+                                ) { Text(if(isCurrent) "فعال" else "انتخاب",color=if(isCurrent) Color(0xFF42A5F5) else OnlineGold,fontSize=10.sp) }
                                 TextButton(onClick={
                                     val next=!isBlocked
                                     PartyXApi.setEndpointBlocked(context,endpoint,next)
