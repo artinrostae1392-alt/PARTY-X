@@ -169,12 +169,15 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
     }
     if(!serverCheckComplete) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            Box(Modifier.fillMaxSize().background(Deep).padding(24.dp),contentAlignment=Alignment.Center) {
-                Column(horizontalAlignment=Alignment.CenterHorizontally) {
-                    CircularProgressIndicator(color=Gold)
-                    Text("در حال بررسی اتصال به سرور...",color=Cream,fontSize=15.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=18.dp))
+            PartyXLoadingPage(
+                currentEndpoint = PartyXApi.server(context),
+                onApplyEndpoint = { endpoint ->
+                    PartyXApi.saveServer(context, endpoint)
+                    serverUnavailable = ""
+                    serverCheckComplete = false
+                    retryServerCheck++
                 }
-            }
+            )
         }
         return
     }
