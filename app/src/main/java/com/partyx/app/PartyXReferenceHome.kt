@@ -49,10 +49,11 @@ fun PartyXReferenceHome(username:String, profile:JSONObject?, onSelectGame:(Stri
     )
     val filters=listOf("همه","سریع","استراتژی","کلمات","گروهی")
     val shown=if(filter=="همه") games else games.filter{it.group==filter}
-    val coins=profile?.optInt("coins")?:0
-    val gems=profile?.optInt("gems")?:0
+    // Do not display a fake zero while the account profile is still loading.
+    val coins=profile?.optInt("coins")?.toString() ?: "—"
+    val gems=profile?.optInt("gems")?.toString() ?: "—"
     val level=(profile?.optInt("level",1)?:1).coerceAtLeast(1)
-    val trophies=profile?.optInt("trophies")?:profile?.optInt("wins")?:0
+    val trophies=profile?.let { (if (it.has("trophies")) it.optInt("trophies") else it.optInt("wins")).toString() } ?: "—"
 
     Column(Modifier.fillMaxSize().background(PxBg).verticalScroll(rememberScrollState()).padding(start=18.dp,end=18.dp,top=14.dp,bottom=22.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically) {
