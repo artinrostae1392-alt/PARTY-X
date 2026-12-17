@@ -254,31 +254,28 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
             Column(Modifier.fillMaxSize().then(if (page == "اتاق بازی") Modifier else Modifier.padding(horizontal = 15.dp))) {
                 if (page != "خانه" && page != "اتاق بازی") {
                     Surface(
-                        color = Color(0xFF151F35),
-                        shape = RoundedCornerShape(19.dp),
-                        border = BorderStroke(1.dp, Color(0xFF4DE1E8).copy(alpha = .62f)),
-                        shadowElevation = 10.dp,
-                        modifier = Modifier.fillMaxWidth().padding(top = 9.dp, bottom = 7.dp)
+                        color=Color.Transparent,
+                        shape=RoundedCornerShape(22.dp),
+                        border=BorderStroke(1.dp,Color(0xFF4DE1E8).copy(alpha=.20f)),
+                        modifier=Modifier.fillMaxWidth().padding(top=10.dp,bottom=9.dp)
                     ) {
                         Row(
-                            Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Color(0xFF182A49), Color(0xFF0D1730))))
-                                .padding(horizontal = 10.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                            Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF182A49),Color(0xFF111B31),Color(0xFF151B36))))
+                                .padding(horizontal=13.dp,vertical=12.dp),
+                            verticalAlignment=Alignment.CenterVertically
                         ) {
                             Surface(
-                                modifier = Modifier.size(37.dp).clickable { page = "خانه" },
-                                color = Color(0xFF1B2B49), shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.dp, Gold.copy(alpha = .45f))
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Default.ArrowForward, null, tint = Gold, modifier = Modifier.size(19.dp))
-                                }
+                                modifier=Modifier.size(42.dp).clickable { page="خانه" },
+                                color=Color(0xFF1E3556),shape=RoundedCornerShape(14.dp),
+                                border=BorderStroke(1.dp,Color(0xFF4DE1E8).copy(alpha=.35f))
+                            ) { Box(contentAlignment=Alignment.Center) { Icon(Icons.Default.ArrowForward,null,tint=Color(0xFF4DE1E8),modifier=Modifier.size(20.dp)) } }
+                            Column(Modifier.weight(1f).padding(horizontal=12.dp)) {
+                                Text(page,color=Cream,fontWeight=FontWeight.Black,fontSize=17.sp,maxLines=1)
+                                Text("فضای اختصاصی تو در PARTY X",color=Muted,fontSize=9.sp,maxLines=1)
                             }
-                            Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                                Text(page, color = Cream, fontWeight = FontWeight.Black, fontSize = 14.sp, maxLines = 1)
-                                Text("سالن بازی آنلاین  •  PARTY X", color = Muted, fontSize = 8.sp, maxLines = 1)
+                            Surface(color=Color(0xFF9B83FF).copy(alpha=.12f),shape=RoundedCornerShape(12.dp)) {
+                                Icon(Icons.Default.AutoAwesome,null,tint=Color(0xFFB7A7FF),modifier=Modifier.padding(10.dp).size(19.dp))
                             }
-                            Icon(Icons.Default.AutoAwesome, null, tint = Gold.copy(alpha = .8f), modifier = Modifier.size(19.dp))
                         }
                     }
                 }
@@ -336,12 +333,12 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                 }
                 if (page != "اتاق بازی") Surface(
                     modifier = Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 8.dp),
-                    color = Color(0xFF17233B),
-                    shape = RoundedCornerShape(24.dp),
-                    border = BorderStroke(1.dp, Color(0xFF4DE1E8).copy(alpha = .82f)),
-                    shadowElevation = 19.dp
+                    color = Color(0xFF101A2D),
+                    shape = RoundedCornerShape(26.dp),
+                    border = BorderStroke(1.dp, Color(0xFF4DE1E8).copy(alpha = .24f)),
+                    shadowElevation = 15.dp
                 ) {
-                    Row(Modifier.fillMaxWidth().height(68.dp).background(Brush.verticalGradient(listOf(Color(0xFF151F35),Color(0xFF10182B)))).padding(horizontal = 6.dp, vertical = 5.dp),
+                    Row(Modifier.fillMaxWidth().height(72.dp).background(Brush.verticalGradient(listOf(Color(0xFF16233C),Color(0xFF0D1527)))).padding(horizontal = 7.dp, vertical = 6.dp),
                         horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
                         listOf("خانه", "پیام‌ها", "فروشگاه", "رتبه‌بندی", "حساب کاربری").forEach { item ->
                             val targetPage = when (item) {
@@ -530,7 +527,7 @@ private fun PartyXNavItem(
             .fillMaxHeight()
             .clickable(onClick = onClick)
             .background(
-                if (selected) Brush.verticalGradient(listOf(Color(0xFF59401F), Color(0xFF382515)))
+                if (selected) Brush.verticalGradient(listOf(Color(0xFF254F70), Color(0xFF26345C)))
                 else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)),
                 RoundedCornerShape(16.dp)
             )
