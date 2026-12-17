@@ -113,6 +113,8 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
     var serverCheckComplete by remember { mutableStateOf(false) }
     var retryServerCheck by remember { mutableIntStateOf(0) }
     LaunchedEffect(retryServerCheck) {
+        // Keep the currently selected endpoint when it is healthy; only fail over when it stops responding.
+        PartyXApi.selectFirstWorkingEndpoint(context)
         val manifest = withContext(Dispatchers.IO) {
             try {
                 val base = PartyXApi.server(context).trim().removeSuffix("/")
