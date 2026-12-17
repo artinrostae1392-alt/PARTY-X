@@ -49,12 +49,12 @@ import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
 
-private val Gold = Color(0xFFFFC928)
-private val Gold2 = Color(0xFFB87516)
-private val Deep = Color(0xFF1B140D)
-private val Panel = Color(0xFF302216)
-private val Cream = Color(0xFFFFF5E3)
-private val Muted = Color(0xFFC5B49B)
+private val Gold = Color(0xFF4DE1E8)
+private val Gold2 = Color(0xFF9B83FF)
+private val Deep = Color(0xFF080D1C)
+private val Panel = Color(0xFF151F35)
+private val Cream = Color(0xFFF3F6FF)
+private val Muted = Color(0xFF9AAAC5)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -71,7 +71,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(musicVolume) { music.setVolume(musicVolume) }
             DisposableEffect(Unit) { onDispose { music.release() } }
             MaterialTheme(
-                colorScheme = if (lightTheme) lightColorScheme(primary = Color(0xFF9A610F), background = Color(0xFFF5EBDD), surface = Color(0xFFFFFAF1))
+                colorScheme = if (lightTheme) lightColorScheme(primary = Color(0xFF087F91), background = Color(0xFFF1F5FC), surface = Color(0xFFFFFFFF))
                     else darkColorScheme(primary = Gold, background = Deep, surface = Panel)
             ) {
                 PartyXApp(
