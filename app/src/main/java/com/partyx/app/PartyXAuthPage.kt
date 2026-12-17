@@ -62,7 +62,7 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") 
 
     Column(
         Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF182A49), Color(0xFF0D1730), Color(0xFF080D1C))))
+            .background(Brush.verticalGradient(listOf(Color(0xFF101A32), Color(0xFF090F1E), Color(0xFF070B16))))
             .verticalScroll(rememberScrollState())
             .padding(horizontal=20.dp, vertical=22.dp),
         horizontalAlignment=Alignment.CenterHorizontally
@@ -83,17 +83,18 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") 
         }
         Text("PARTY X",color=AuthCream,fontSize=35.sp,fontWeight=FontWeight.Black,letterSpacing=1.5.sp,modifier=Modifier.padding(top=7.dp))
         Text("ONLINE GAME ARENA",color=Color(0xFF9B83FF),fontSize=8.sp,fontWeight=FontWeight.Bold,letterSpacing=2.sp)
-        Text("بازی خوب، با جمع خوب شروع می‌شود",color=AuthMuted,fontSize=11.sp,modifier=Modifier.padding(top=7.dp))
+        Text("یک رقابت تازه منتظرته",color=AuthMuted,fontSize=12.sp,modifier=Modifier.padding(top=8.dp))
+        Surface(color=Color(0xFF121D32),shape=RoundedCornerShape(50.dp),border=BorderStroke(1.dp,Color(0xFF9B83FF).copy(alpha=.35f))) { Row(Modifier.padding(horizontal=13.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically){ Icon(Icons.Default.Shield,null,tint=Color(0xFF9B83FF),modifier=Modifier.size(13.dp)); Text("  ورود امن با کد بازیابی",color=AuthMuted,fontSize=9.sp) } }
         Spacer(Modifier.height(22.dp))
 
         Surface(
             modifier=Modifier.fillMaxWidth(),
-            color=Color.Transparent, shape=RoundedCornerShape(27.dp),
-            border=BorderStroke(1.dp,AuthGold.copy(alpha=.48f)), shadowElevation=18.dp
+            color=Color.Transparent, shape=RoundedCornerShape(30.dp),
+            border=BorderStroke(1.dp,Color(0xFF9B83FF).copy(alpha=.38f)), shadowElevation=22.dp
         ) {
             Column(
                 Modifier.background(Brush.verticalGradient(listOf(Color(0xFF1A2A47),Color(0xFF151F35),Color(0xFF10182B))),RoundedCornerShape(27.dp))
-                    .padding(17.dp).animateContentSize(),
+                    .padding(19.dp).animateContentSize(),
                 verticalArrangement=Arrangement.spacedBy(12.dp)
             ) {
                 Text(if(mode=="ورود") "ورود به حساب" else "ساخت حساب جدید",color=AuthCream,fontSize=21.sp,fontWeight=FontWeight.Black)
@@ -131,7 +132,7 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") 
                         label={Text("کد بازیابی")},leadingIcon={Icon(Icons.Default.VpnKey,null)},
                         visualTransformation=if(showRecovery) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon={IconButton(onClick={showRecovery=!showRecovery}){Icon(if(showRecovery) Icons.Default.VisibilityOff else Icons.Default.Visibility,null)}},
-                        shape=RoundedCornerShape(14.dp),
+                        shape=RoundedCornerShape(17.dp),
                         colors=authFieldColors()
                     )
                 }
@@ -143,7 +144,7 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") 
                         leadingIcon={Icon(Icons.Default.Lock,null)},
                         visualTransformation=if(showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon={IconButton(onClick={showPassword=!showPassword}){Icon(if(showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,null)}},
-                        shape=RoundedCornerShape(14.dp),colors=authFieldColors()
+                        shape=RoundedCornerShape(17.dp),colors=authFieldColors()
                     )
                 }
                 if(mode=="ساخت اکانت") {
@@ -205,9 +206,9 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") 
                         (mode=="ورود" || !usePassword || password.length>=8) &&
                         (mode!="ورود" || recoveryCode.isNotBlank()) &&
                         ((mode!="ورود" || !needsTwoFactor) || password.isNotBlank()),
-                    modifier=Modifier.fillMaxWidth().height(51.dp),
+                    modifier=Modifier.fillMaxWidth().height(56.dp),
                     colors=ButtonDefaults.buttonColors(containerColor=AuthGold,contentColor=Color(0xFF071A2C),disabledContainerColor=Color(0xFF273653)),
-                    shape=RoundedCornerShape(15.dp)
+                    shape=RoundedCornerShape(18.dp)
                 ) {
                     if(busy) CircularProgressIndicator(modifier=Modifier.size(19.dp),strokeWidth=2.dp,color=Color(0xFF071A2C))
                     else {
@@ -261,7 +262,7 @@ private fun AuthInput(value:String,onValueChange:(String)->Unit,label:String,ico
 
 @Composable
 private fun authFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor=AuthGold, unfocusedBorderColor=Color(0xFF526A8C),
+    focusedBorderColor=AuthGold, unfocusedBorderColor=Color(0xFF354B70),
     focusedLabelColor=AuthGold, unfocusedLabelColor=AuthMuted,
     cursorColor=AuthGold, focusedTextColor=AuthCream, unfocusedTextColor=AuthCream,
     focusedLeadingIconColor=AuthGold, unfocusedLeadingIconColor=AuthMuted,
