@@ -102,9 +102,9 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
     var activeGame by remember { mutableStateOf("مافیا") }
     var matchedGameName by remember { mutableStateOf("مافیا") }
     var matchedGameId by remember { mutableStateOf("") }
-    var resumeMatchId by remember { mutableStateOf("") }
-    var resumeMatchGame by remember { mutableStateOf("") }
-    var resumeMatchUntil by remember { mutableLongStateOf(0L) }
+    var resumeMatchId by remember { mutableStateOf(context.getSharedPreferences("partyx_match_resume", android.content.Context.MODE_PRIVATE).getString("matchId", "") ?: "") }
+    var resumeMatchGame by remember { mutableStateOf(context.getSharedPreferences("partyx_match_resume", android.content.Context.MODE_PRIVATE).getString("game", "") ?: "") }
+    var resumeMatchUntil by remember { mutableLongStateOf(context.getSharedPreferences("partyx_match_resume", android.content.Context.MODE_PRIVATE).getLong("until", 0L)) }
     var page by remember { mutableStateOf("خانه") }
     var selectedGame by remember { mutableStateOf<String?>(null) }
     var playerProfile by remember { mutableStateOf<JSONObject?>(null) }
