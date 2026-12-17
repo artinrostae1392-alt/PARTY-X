@@ -59,7 +59,8 @@ fun PartyXGameSessionPage(
     musicEnabled: Boolean = true,
     musicVolume: Float = 0.28f,
     onMusicChanged: (Boolean) -> Unit = {},
-    onMusicVolumeChanged: (Float) -> Unit = {}
+    onMusicVolumeChanged: (Float) -> Unit = {},
+    onProfileUpdated: (JSONObject) -> Unit = {}
 ) {
     val context = LocalContext.current
     val activity = context as? Activity
@@ -107,6 +108,7 @@ fun PartyXGameSessionPage(
                     val finished = freshState.optString("result").isNotBlank()
                     if (finished && !finishHandled) {
                         PartyXApi.request(context, "/api/game/finish", JSONObject().put("matchId", matchId))
+                        onProfileUpdated(PartyXApi.request(context, "/api/profile"))
                         finishHandled = true
                     }
                 } catch (_: Exception) {
