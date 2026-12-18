@@ -229,6 +229,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     "password_required" -> "برای این تغییر، رمز فعلی حساب را وارد کن."
                     "wrong_password" -> "رمز فعلی درست نیست؛ دوباره بررسی کن."
                     "maintenance_mode" -> "سرور موقتاً در حالت تعمیر است."
+                    "endpoint_session_mismatch" -> "یکی از آدرس‌های سرور نشست را نمی‌شناسد و آدرس‌های دیگر پاسخ‌گو نیستند؛ اتصال و فهرست IPها را بررسی کن."
                     else -> "خطا: ${result.optString("error")}"
                 } else {
                     serverConnected = true
