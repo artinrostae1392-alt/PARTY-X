@@ -146,9 +146,21 @@ fun PartyXGameSessionPage(
                         finishHandled = true
                     }
                 } catch (_: Exception) {
-                    connectionError = "ارتباط با مسابقه قطع شد؛ در حال تلاش دوباره..."
+                    connectionError = "ارتباط با مسابقه قطع شد؛ در حال یافتن آدرس فعال سرور..."
+                    try {
+                        val recoveredEndpoint = PartyXApi.selectFirstWorkingEndpoint(context)
+                        if (recoveredEndpoint != null) {
+                            val recoveredState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
+                            if (!recoveredState.has("error")) {
+                                onlineState = recoveredState
+                                connectionError = ""
+                            }
+                        }
+                    } catch (_: Exception) {
+                        connectionError = "سرور هنوز در دسترس نیست؛ اتصال مجدد خودکار ادامه دارد..."
+                    }
                 }
-                delay(PartyXApi.gamePollIntervalMs(context))
+                delay(if (connectionError.isNotBlank()) 900L else PartyXApi.gamePollIntervalMs(context))
             }
         }
     }
