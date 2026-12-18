@@ -883,10 +883,10 @@ fun PartyXGameSessionPage(
                                     scaleY = .78f + .22f * dealProgress
                                 }.clickable(
                                     enabled = canPlayThisCard) {
-                                    if (cardColor == "وحشی" || cardColor == "ویژه") {
-                                        pendingWildCard = card
-                                    } else if (face == "روح" || face == "ایکس‌ری" || face == "هدف") {
+                                    if (face == "روح" || face == "ایکس‌ری" || face == "هدف") {
                                         pendingTargetCard = card
+                                    } else if (cardColor == "وحشی" || cardColor == "ویژه") {
+                                        pendingWildCard = card
                                     } else {
                                         actionBusy = true
                                         scope.launch {
@@ -963,6 +963,13 @@ fun PartyXGameSessionPage(
                                 "ایکس‌ری" -> "بازیکنی را انتخاب کن تا یک کارت از دستش فقط به تو نشان داده شود."
                                 else -> "بازیکنی را برای دریافت ۴ کارت جریمه انتخاب کن."
                             }, color = SessionGold, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
+                            Text("رنگ ادامهٔ بازی را هم انتخاب کن:", color = SessionMuted, fontSize = 9.sp, modifier = Modifier.padding(top = 5.dp, bottom = 4.dp))
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                colors.forEach { colorName ->
+                                    FilterChip(selected = wildColor == colorName, onClick = { wildColor = colorName },
+                                        label = { Text(colorName, fontSize = 9.sp) })
+                                }
+                            }
                             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                                 players?.let { list -> for (p in 0 until list.length()) {
                                     val targetName = list.optString(p)
