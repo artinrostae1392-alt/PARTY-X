@@ -278,8 +278,17 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             text={Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally) {
                 Surface(Modifier.fillMaxWidth(),color=Color(0xFF111D33),shape=RoundedCornerShape(20.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.4f))) {
                     Column(Modifier.padding(18.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                        if(item.optString("type")=="profile_frame") ProfileFrameAvatar(item.optString("id"),selectedAvatar,selectedAvatarUri,Modifier.size(96.dp))
-                        else Surface(color=OnlineGold.copy(alpha=.13f),shape=RoundedCornerShape(22.dp)) { Text(item.optString("preview","✨"),fontSize=58.sp,modifier=Modifier.padding(22.dp)) }
+                        when(item.optString("type")) {
+                            "profile_frame" -> ProfileFrameAvatar(item.optString("id"),selectedAvatar,selectedAvatarUri,Modifier.size(96.dp))
+                            "game_theme" -> {
+                                val sampleAccent = when(item.optString("id")) { "game_theme_violet" -> Color(0xFF9B83FF); "game_theme_sunset" -> Color(0xFFFFB45C); "game_theme_forest" -> Color(0xFF63D69A); "game_theme_rose" -> Color(0xFFFF6FAE); "game_theme_ocean" -> Color(0xFF78A9FF); else -> Color(0xFF4DE1E8) }
+                                Surface(Modifier.fillMaxWidth(.86f),color=Color(0xFF17243A),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,sampleAccent),shadowElevation=8.dp) {
+                                    Column(Modifier.padding(13.dp)) { Text(item.optString("name"),color=sampleAccent,fontWeight=FontWeight.Black); Row(Modifier.fillMaxWidth().padding(top=9.dp),horizontalArrangement=Arrangement.spacedBy(7.dp)) { repeat(3) { Surface(Modifier.weight(1f).height(27.dp),color=sampleAccent.copy(alpha=.18f),shape=RoundedCornerShape(8.dp),border=BorderStroke(1.dp,sampleAccent.copy(alpha=.7f))) {} } } }
+                                }
+                            }
+                            "profile_background" -> Surface(Modifier.fillMaxWidth(.86f).height(82.dp),color=Color(0xFF17243A),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,OnlineGold),shadowElevation=8.dp) { Box(Modifier.fillMaxSize().background(Brush.linearGradient(when(item.optString("id")) { "profile_background_aurora" -> listOf(Color(0xFF173B43),Color(0xFF31506C),Color(0xFF30234F)); "profile_background_galaxy" -> listOf(Color(0xFF281C4C),Color(0xFF182B50),Color(0xFF4A285C)); else -> listOf(Color(0xFF10182E),Color(0xFF27365B),Color(0xFF17233B)) }),RoundedCornerShape(16.dp)),contentAlignment=Alignment.Center) { Text("PARTY X",color=Color.White,fontWeight=FontWeight.Black) } }
+                            else -> Surface(color=OnlineGold.copy(alpha=.13f),shape=RoundedCornerShape(22.dp)) { Text(item.optString("preview","✨"),fontSize=58.sp,modifier=Modifier.padding(22.dp)) }
+                        }
                         Text(item.optString("name"),color=OnlineCream,fontWeight=FontWeight.Black,fontSize=14.sp,modifier=Modifier.padding(top=10.dp))
                         Text(when(item.optString("type")) { "game_theme" -> "پوسته هماهنگ برای تمام بازی‌ها"; "profile_background" -> "پس‌زمینه کارت بازیکن"; "profile_frame" -> "قاب نمایشی تصویر پروفایل"; else -> "نمای نمونه این آیتم در PARTY X" },color=OnlineMuted,fontSize=10.sp,textAlign=TextAlign.Center)
                     }
@@ -1682,8 +1691,14 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     val xp = p.optInt("xp")
                     val level = p.optInt("level",1)
                     val progress = (xp % 100) / 100f
+                    val profileBackdrop = when(p.optString("equippedProfileBackground")) {
+                        "profile_background_midnight" -> listOf(Color(0xFF10182E),Color(0xFF27365B),Color(0xFF17233B))
+                        "profile_background_aurora" -> listOf(Color(0xFF173B43),Color(0xFF31506C),Color(0xFF30234F))
+                        "profile_background_galaxy" -> listOf(Color(0xFF281C4C),Color(0xFF182B50),Color(0xFF4A285C))
+                        else -> listOf(Color(0xFF17243A),Color(0xFF17243A),Color(0xFF111B2D))
+                    }
                     Surface(color=panelColor,shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.58f)),shadowElevation = 6.dp,modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
-                        Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF17243A),Color(0xFF17243A),Color(0xFF111B2D))),RoundedCornerShape(16.dp)).padding(16.dp)) {
+                        Column(Modifier.fillMaxWidth().background(Brush.linearGradient(profileBackdrop),RoundedCornerShape(16.dp)).padding(16.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
                                 ProfileFrameAvatar(p.optString("equippedFrame"), selectedAvatar, selectedAvatarUri, Modifier.size(76.dp))
                                 Column(Modifier.weight(1f).padding(start=12.dp)) {
