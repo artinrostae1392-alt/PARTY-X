@@ -1119,7 +1119,9 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         Triple("guardian","🛡️","نگهبان فولادی"),
                         Triple("archer","🏹","کماندار"),
                         Triple("golem","🗿","غول سنگی"),
-                        Triple("spark","⚡","جرقه")
+                        Triple("spark","⚡","جرقه"),
+                        Triple("assassin","🗡️","آدمکش سایه"),
+                        Triple("bomber","💣","بمب‌انداز")
                     )
                     creatures.forEach { (id,emoji,name) ->
                         val level=levels?.optInt(id,1) ?: 1
