@@ -1126,7 +1126,7 @@ private fun LudoArenaBoard(players: List<String>, pieces: JSONObject, modifier: 
         for (c in 13 downTo 1) add(14 to c)
         for (r in 13 downTo 1) add(r to 0)
     }
-    val lane = listOf((1..6).map { it to 7 },(7..13).map { 7 to it },(13 downTo 8).map { it to 7 },(6 downTo 1).map { 7 to it })
+    val lane = listOf((1..6).map { it to 7 },(13 downTo 8).map { 7 to it },(13 downTo 8).map { it to 7 },(1..6).map { 7 to it })
     val colors = listOf(Color(0xFF35C978),Color(0xFFFFC247),Color(0xFF4A9DFF),Color(0xFFFF596B))
     val bases = listOf(Color(0xFF174A39),Color(0xFF59451D),Color(0xFF1C3D65),Color(0xFF5A2937))
     val tokenCells = HashMap<Pair<Int,Int>,MutableList<Int>>()
