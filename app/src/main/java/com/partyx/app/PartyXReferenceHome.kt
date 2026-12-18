@@ -82,7 +82,7 @@ fun PartyXReferenceHome(
                 shape = CircleShape,
                 color = PxPanelSoft,
                 border = BorderStroke(1.5.dp, PxBlue)
-            ) {
+            , shadowElevation = 6.dp) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(initial, color = PxBlue, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                 }
@@ -94,7 +94,7 @@ fun PartyXReferenceHome(
             shape = RoundedCornerShape(20.dp),
             color = PxPanel,
             border = BorderStroke(1.dp, Color.White.copy(alpha = .07f))
-        ) {
+        , shadowElevation = 6.dp) {
             Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -189,7 +189,7 @@ fun PartyXReferenceHome(
                         shape = RoundedCornerShape(17.dp),
                         color = PxPanel,
                         border = BorderStroke(1.dp, Color.White.copy(alpha = .07f))
-                    ) {
+                    , shadowElevation = 6.dp) {
                         Row(
                             Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 11.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -197,7 +197,7 @@ fun PartyXReferenceHome(
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
                                 color = game.tint.copy(alpha = .12f)
-                            ) {
+                            , shadowElevation = 6.dp) {
                                 Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) {
                                     Text(game.symbol, color = game.tint, fontSize = if (game.symbol.length > 2) 12.sp else 23.sp, fontWeight = FontWeight.Bold)
                                 }
@@ -217,7 +217,7 @@ fun PartyXReferenceHome(
             Modifier.fillMaxWidth().clickable { onOpenPage("تنظیمات") },
             color = PxPanel,
             shape = RoundedCornerShape(14.dp)
-        ) {
+        , shadowElevation = 6.dp) {
             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.CloudDone, null, tint = PxBlue, modifier = Modifier.size(18.dp))
                 Column(Modifier.weight(1f).padding(horizontal = 9.dp)) {
@@ -237,7 +237,7 @@ private fun HomeIconButton(icon: androidx.compose.ui.graphics.vector.ImageVector
         Modifier.size(38.dp).clickable(onClick = onClick),
         color = PxPanel,
         shape = CircleShape
-    ) {
+    , shadowElevation = 6.dp) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = label, tint = PxWhite, modifier = Modifier.size(18.dp))
         }
@@ -257,7 +257,7 @@ private fun HomeStat(
         modifier.clickable(onClick = onClick),
         color = PxPanelSoft,
         shape = RoundedCornerShape(12.dp)
-    ) {
+    , shadowElevation = 6.dp) {
         Row(
             Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -284,7 +284,7 @@ private fun HomeShortcut(
         modifier.clickable(onClick = onClick),
         color = PxPanel,
         shape = RoundedCornerShape(13.dp)
-    ) {
+    , shadowElevation = 6.dp) {
         Column(
             Modifier.padding(vertical = 11.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
