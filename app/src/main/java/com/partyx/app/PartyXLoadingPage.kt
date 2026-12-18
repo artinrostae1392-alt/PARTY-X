@@ -38,7 +38,6 @@ fun PartyXLoadingPage(
     val gold = Color(0xFF4DE1E8)
     val cream = Color(0xFFF3F6FF)
     val muted = Color(0xFF9AAAC5)
-    var showConnection by remember { mutableStateOf(false) }
     var endpoint by remember(currentEndpoint) { mutableStateOf(currentEndpoint) }
     var hint by remember { mutableStateOf("") }
     var dots by remember { mutableIntStateOf(0) }
@@ -66,19 +65,19 @@ fun PartyXLoadingPage(
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 Row(
-                    Modifier.clip(CircleShape).clickable { showConnection = !showConnection }
+                    Modifier.clip(CircleShape)
                         .background(Color(0xFF17233B).copy(alpha = .68f))
                         .border(1.dp, gold.copy(alpha = .24f), CircleShape)
                         .padding(horizontal = 11.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(Icons.Default.Tune, null, tint = muted, modifier = Modifier.size(14.dp))
-                    Text("اتصال", color = muted, fontSize = 9.sp, modifier = Modifier.padding(start = 5.dp))
+                    Text("تنظیم IP سرور", color = muted, fontSize = 9.sp, modifier = Modifier.padding(start = 5.dp))
                 }
             }
 
             AnimatedVisibility(
-                visible = showConnection,
+                visible = true,
                 enter = fadeIn() + expandVertically(),
                 exit = fadeOut() + shrinkVertically()
             ) {
@@ -116,7 +115,6 @@ fun PartyXLoadingPage(
                             if ((value.startsWith("http://") || value.startsWith("https://")) && value.length >= 12) {
                                 onApplyEndpoint(value)
                                 hint = "آدرس ذخیره شد؛ در حال بررسی اتصال..."
-                                showConnection = false
                             } else hint = "آدرس معتبر نیست؛ با http:// یا https:// وارد کن."
                         },
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
