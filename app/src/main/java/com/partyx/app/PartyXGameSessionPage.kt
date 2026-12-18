@@ -206,7 +206,7 @@ fun PartyXGameSessionPage(
             }) { Text("خروج موقت", color = Color(0xFFD94A4A)) } },
             dismissButton = { TextButton(onClick = { showLeaveConfirm = false }) { Text("ادامهٔ بازی") } })
     }
-    val sessionAccent = when (game) { "دوز" -> Color(0xFF4DE1E8); "اسم و فامیل" -> Color(0xFFFF8A9B); "مافیا" -> Color(0xFFFF8A9B); "چهار در یک خط" -> Color(0xFF4DE1E8); else -> SessionGold }
+    val sessionAccent = SessionGold
     val sessionDeep = when (game) { "دوز" -> Color(0xFF12243D); "اسم و فامیل" -> Color(0xFF17233B); "مافیا" -> Color(0xFF2B2038); "چهار در یک خط" -> Color(0xFF102A3D); else -> Color(0xFF071A2C) }
     Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF101A2D), Color(0xFF080D19))))
         .verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
