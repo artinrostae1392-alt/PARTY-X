@@ -497,40 +497,67 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     }
                 }
                 val visibleItems = shop.filter { shopCategory=="همه" || it.optString("category")==shopCategory || (shopCategory=="پروفایل" && it.optString("type").startsWith("profile_")) }
-                visibleItems.forEach { item ->
+                Text("پیشنهادهای ویژه",color=textColor,fontWeight=FontWeight.Black,fontSize=17.sp,modifier=Modifier.fillMaxWidth().padding(top=15.dp,bottom=7.dp))
+                visibleItems.forEachIndexed { index,item ->
                     val id=item.optString("id")
                     val inventory=profile?.optJSONArray("inventory")
                     val owned=inventory?.let { a -> (0 until a.length()).any { a.optString(it)==id } } ?: false
                     val gemPrice=item.optInt("gemPrice")
                     val price=item.optInt("price")
                     val preview=item.optString("preview","✨")
+                    val type=item.optString("type")
+                    val rareColor=if(gemPrice>0) Color(0xFFB58BFF) else when(index%3) { 0 -> Color(0xFF55DCE8); 1 -> Color(0xFFFFC46B); else -> Color(0xFF72D7A5) }
                     Column(
-                        Modifier.fillMaxWidth().padding(vertical=5.dp)
-                            .shadow(11.dp, RoundedCornerShape(16.dp))
-                            .background(Brush.linearGradient(listOf(Color(0xFF25395B),Color(0xFF1B2944),Color(0xFF121D32))),RoundedCornerShape(16.dp))
-                            .border(1.dp,if(gemPrice>0) Color(0xFF9B83FF).copy(alpha=.48f) else Color(0xFF4DE1E8).copy(alpha=.30f),RoundedCornerShape(16.dp))
-                            .padding(12.dp)
+                        Modifier.fillMaxWidth().padding(vertical=8.dp)
+                            .graphicsLayer { rotationX=2.5f; cameraDistance=18f*density }
+                            .shadow(18.dp,RoundedCornerShape(22.dp))
+                            .background(Brush.linearGradient(listOf(Color(0xFF344D75),Color(0xFF1D3153),Color(0xFF111C31))),RoundedCornerShape(22.dp))
+                            .border(1.4.dp,rareColor.copy(alpha=.68f),RoundedCornerShape(22.dp))
+                            .padding(11.dp)
                     ) {
-                        Row(verticalAlignment=Alignment.CenterVertically) {
-                            Surface(color=Color(0xFF1B2944),shape=RoundedCornerShape(15.dp),shadowElevation=5.dp) { Text(preview,fontSize=30.sp,modifier=Modifier.padding(12.dp)) }
-                            Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
-                                Text(item.optString("name"),color=textColor,fontWeight=FontWeight.Black,fontSize=12.sp)
-                                Text(item.optString("category","آیتم تزئینی"),color=mutedColor,fontSize=10.sp)
-                                Text(if(gemPrice>0) "💎 $gemPrice جم" else "🪙 $price سکه",color=if(gemPrice>0) Color(0xFF9B83FF) else OnlineGold,fontWeight=FontWeight.Bold,fontSize=11.sp,modifier=Modifier.padding(top=3.dp))
+                        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                            Surface(color=rareColor.copy(alpha=.16f),shape=RoundedCornerShape(50.dp),border=BorderStroke(1.dp,rareColor.copy(alpha=.6f))) {
+                                Text(if(gemPrice>0) "ویژه" else "معمولی",color=rareColor,fontSize=9.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(horizontal=10.dp,vertical=5.dp))
                             }
-                            Column(horizontalAlignment=Alignment.End) {
-                                TextButton(onClick={previewShopItem=JSONObject(item.toString())},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp)) { Icon(Icons.Default.Visibility,null,tint=OnlineGold,modifier=Modifier.size(15.dp)); Text("پیش‌نمایش",fontSize=9.sp) }
-                                Button(onClick={runRequest("/api/shop/buy",JSONObject().put("itemId",id)) { result -> profile=result.optJSONObject("profile") ?: profile; profile?.let(onProfileUpdated); response="خرید ${item.optString("name")} انجام شد." }},enabled=!busy && !owned && (if(gemPrice>0) gemsNow>=gemPrice else coinsNow>=price),contentPadding=PaddingValues(horizontal=10.dp,vertical=3.dp)) { Text(if(owned) "دارد" else "خرید",fontSize=10.sp,fontWeight=FontWeight.Black) }
+                            Spacer(Modifier.weight(1f))
+                            Text(if(owned) "در کلکسیون تو" else item.optString("category","آیتم تزئینی"),color=mutedColor,fontSize=9.sp)
+                        }
+                        Box(
+                            Modifier.fillMaxWidth().padding(top=9.dp).height(126.dp)
+                                .background(Brush.linearGradient(listOf(rareColor.copy(alpha=.22f),Color(0xFF182944),Color(0xFF0D1729))),RoundedCornerShape(18.dp))
+                                .border(1.dp,rareColor.copy(alpha=.28f),RoundedCornerShape(18.dp)),
+                            contentAlignment=Alignment.Center
+                        ) {
+                            when(type) {
+                                "profile_frame" -> ProfileFrameAvatar(id,selectedAvatar,selectedAvatarUri,Modifier.size(88.dp).graphicsLayer { rotationY=10f; shadowElevation=14f })
+                                "profile_background" -> Box(Modifier.fillMaxWidth(.82f).height(83.dp).graphicsLayer { rotationX=7f; shadowElevation=12f }.background(Brush.linearGradient(when(id) { "profile_background_aurora" -> listOf(Color(0xFF174B4D),Color(0xFF527A9A),Color(0xFF563B78)); "profile_background_galaxy" -> listOf(Color(0xFF38235F),Color(0xFF172B57),Color(0xFF70426F)); else -> listOf(Color(0xFF111A36),Color(0xFF435B83),Color(0xFF1A2C50)) }),RoundedCornerShape(16.dp)),contentAlignment=Alignment.Center) { Text("PARTY X",color=Color.White,fontWeight=FontWeight.Black,fontSize=18.sp) }
+                                "game_theme" -> {
+                                    val swatch=when(id) { "game_theme_violet" -> Color(0xFF9B83FF); "game_theme_sunset" -> Color(0xFFFFB45C); "game_theme_forest" -> Color(0xFF63D69A); "game_theme_rose" -> Color(0xFFFF6FAE); "game_theme_ocean" -> Color(0xFF78A9FF); else -> Color(0xFF4DE1E8) }
+                                    Row(horizontalArrangement=Arrangement.spacedBy(9.dp),verticalAlignment=Alignment.CenterVertically) {
+                                        repeat(3) { tile -> Surface(Modifier.size(width=54.dp,height=67.dp).graphicsLayer { rotationY=(tile-1)*-9f; rotationX=8f; shadowElevation=13f },color=Color(0xFF1B2944),shape=RoundedCornerShape(13.dp),border=BorderStroke(1.4.dp,swatch.copy(alpha=.8f))) { Box(contentAlignment=Alignment.Center) { Text(if(tile==0) "X" else if(tile==1) "O" else "✦",color=swatch,fontSize=22.sp,fontWeight=FontWeight.Black) } } }
+                                    }
+                                }
+                                else -> Text(preview,fontSize=62.sp,modifier=Modifier.graphicsLayer { rotationY=12f; rotationX=7f; shadowElevation=18f })
                             }
                         }
-                        Surface(Modifier.fillMaxWidth().padding(top=8.dp).clickable { previewShopItem=JSONObject(item.toString()) },color=Color(0xFF101A2D),shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.18f))) {
-                            Row(Modifier.padding(10.dp),verticalAlignment=Alignment.CenterVertically) { Text(preview,fontSize=25.sp); Column(Modifier.weight(1f).padding(horizontal=10.dp)) { Text("نمای نمونه محصول",color=textColor,fontWeight=FontWeight.Bold,fontSize=10.sp); Text("برای دیدن جزئیات لمس کن",color=mutedColor,fontSize=9.sp) }; Icon(Icons.Default.OpenInFull,null,tint=OnlineGold,modifier=Modifier.size(17.dp)) }
-                        }
-                        if(item.optString("type")=="profile_frame") {
-                            Row(Modifier.fillMaxWidth().padding(top=9.dp).background(Color(0xFF1B2944),RoundedCornerShape(13.dp)).padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
-                                ProfileFrameAvatar(id,selectedAvatar,selectedAvatarUri,Modifier.size(52.dp))
-                                Text("پیش‌نمایش قاب روی پروفایل",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(start=10.dp))
+                        Text(item.optString("name"),color=Color(0xFFF3F6FF),fontWeight=FontWeight.Black,fontSize=15.sp,modifier=Modifier.fillMaxWidth().padding(top=11.dp))
+                        Text(when(type) { "game_theme" -> "پوسته هماهنگ برای ظاهر تمام بازی‌ها"; "profile_frame" -> "قاب نمایشی برای تصویر پروفایل"; "profile_background" -> "پس‌زمینه اختصاصی کارت بازیکن"; else -> "آیتم تزئینی PARTY X" },color=Color(0xFFB7C7E2),fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
+                        Row(Modifier.fillMaxWidth().padding(top=10.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(if(gemPrice>0) "💎 $gemPrice جم" else "🪙 $price سکه",color=rareColor,fontWeight=FontWeight.Black,fontSize=14.sp)
+                                if(owned) Text("قبلاً خریداری شده",color=Color(0xFF72D7A5),fontSize=9.sp)
                             }
+                            Button(
+                                onClick={runRequest("/api/shop/buy",JSONObject().put("itemId",id)) { result ->
+                                    profile=result.optJSONObject("profile") ?: profile
+                                    profile?.let(onProfileUpdated)
+                                    response="خرید \${item.optString("name")} انجام شد."
+                                }},
+                                enabled=!busy && !owned && (if(gemPrice>0) gemsNow>=gemPrice else coinsNow>=price),
+                                contentPadding=PaddingValues(horizontal=18.dp,vertical=7.dp),
+                                colors=ButtonDefaults.buttonColors(containerColor=rareColor,contentColor=Color(0xFF101A2D),disabledContainerColor=Color(0xFF273653),disabledContentColor=Color(0xFF9AAAC5)),
+                                shape=RoundedCornerShape(13.dp)
+                            ) { Text(if(owned) "خریداری‌شده" else "دریافت آیتم",fontWeight=FontWeight.Black,fontSize=11.sp) }
                         }
                     }
                 }
