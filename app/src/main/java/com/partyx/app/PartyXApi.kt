@@ -126,19 +126,44 @@ object PartyXApi {
     }
 
     suspend fun selectFirstWorkingEndpoint(context: Context): String? = withContext(Dispatchers.IO) {
+        // First refresh the full official list from the currently selected address.
+        // Then probe every saved/official candidate instead of trusting only the
+        // address shown in the connection field.
         refreshOfficialEndpoints(context)
         val endpoints = candidateEndpoints(context)
         for (endpoint in endpoints) {
-            val alive = try {
-                val connection = (URL("$endpoint/health").openConnection() as HttpURLConnection).apply {
+            var healthOk = false
+            var configOk = false
+            try {
+                val health = (URL("$endpoint/health").openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 1800
+                    readTimeout = 1800
+                    requestMethod = "GET"
+                }
+                try { healthOk = health.responseCode in 200..299 } finally { health.disconnect() }
+                if (!healthOk) continue
+
+                // A live web server is not necessarily a working PARTY X server.
+                // Verify its game API before switching the selected endpoint.
+                val config = (URL("$endpoint/api/config").openConnection() as HttpURLConnection).apply {
                     connectTimeout = 2200
                     readTimeout = 2200
                     requestMethod = "GET"
+                    setRequestProperty("Accept", "application/json")
                 }
-                try { connection.responseCode in 200..299 } finally { connection.disconnect() }
-            } catch (_: Exception) { false }
-            if (alive) {
+                try {
+                    if (config.responseCode in 200..299) {
+                        val body = config.inputStream.bufferedReader().use { it.readText() }
+                        configOk = body.isNotBlank() && body.trim().startsWith("{")
+                    }
+                } finally { config.disconnect() }
+            } catch (_: Exception) {
+                configOk = false
+            }
+            if (healthOk && configOk) {
                 saveServer(context, endpoint)
+                // Refresh the official list from the endpoint that actually works.
+                refreshOfficialEndpoints(context, endpoint)
                 return@withContext endpoint
             }
         }
