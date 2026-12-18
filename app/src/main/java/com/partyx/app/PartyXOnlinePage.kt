@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import org.json.JSONObject
+import org.json.JSONArray
 
 private val OnlineGold = Color(0xFF4DE1E8)
 private val OnlinePanel = Color(0xFF151F35)
@@ -1725,9 +1726,9 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(if(twoFactorEnabled) "فعال است" else "غیرفعال است", color=textColor)
-                        Text("پس از کد بازیابی، رمز دومرحله‌ای هم لازم می‌شود.", color=mutedColor, fontSize=10.sp)
+                        Text("پس از کد بازیابی، رمز دومرحله‌ای هم لازم می‌شود. رمز فعلی را در کادر پایین وارد کن و سپس این گزینه را تغییر بده.", color=mutedColor, fontSize=10.sp)
                     }
-                    Switch(checked=twoFactorEnabled, onCheckedChange={enabled ->
+                    Switch(checked=twoFactorEnabled, enabled=!busy && (!passwordEnabled || currentPassword.isNotBlank()), onCheckedChange={enabled ->
                         runRequest("/api/auth/two-factor",JSONObject().put("enabled",enabled).put("password",currentPassword)) { result ->
                             twoFactorEnabled=result.optBoolean("twoFactorEnabled")
                             response=if(twoFactorEnabled) "رمز دومرحله‌ای فعال شد." else "رمز دومرحله‌ای غیرفعال شد."
