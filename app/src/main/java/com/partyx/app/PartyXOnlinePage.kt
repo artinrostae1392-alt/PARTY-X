@@ -106,7 +106,12 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
     val username = PartyXApi.username(context)
-    val avatarOptions = listOf("🦊","🐼","🐯","🦁","🐸","🐵","🐺","🐻","🐨","🐰","🐲","🦄","🐙","🦉","🦋","🐢","🦖","🐬","🦈","🤖")
+    val profilePresetGroups = listOf(
+        "فانتزی" to listOf("جادوگر" to "🧙", "اژدهای آتشین" to "🐉", "شوالیه" to "🛡️", "ققنوس" to "🔥", "پری جنگل" to "🧚"),
+        "رقابتی و حرفه‌ای" to listOf("قهرمان" to "🏆", "نینجا" to "🥷", "فرمانده" to "🎖️", "شکارچی" to "🎯", "سلطان بازی" to "👑"),
+        "فضایی و آینده‌نگر" to listOf("فضانورد" to "👨‍🚀", "ربات نئون" to "🤖", "بیگانه" to "👽", "سایبر" to "🦾", "کهکشانی" to "🌌"),
+        "مینیمال" to listOf("روباه" to "🦊", "پاندا" to "🐼", "گربه" to "🐱", "خرگوش" to "🐰", "کوالا" to "🐨")
+    )
     val profilePrefs = remember(context) { context.getSharedPreferences("partyx_profile", Context.MODE_PRIVATE) }
     var selectedAvatar by remember(context) { mutableStateOf(profilePrefs.getString("avatar", "🦊") ?: "🦊") }
     var selectedAvatarUri by remember(context) { mutableStateOf(profilePrefs.getString("avatar_uri", "") ?: "") }
@@ -1799,21 +1804,33 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             profilePrefs.edit().remove("avatar_uri").apply()
                         }) { Text("حذف عکس و استفاده از آواتار",color=OnlineMuted,fontSize=10.sp) }
                     }
-                    Text("یا یکی از آواتارهای آماده را انتخاب کن:",color=mutedColor,fontSize=10.sp,modifier=Modifier.fillMaxWidth().padding(top=8.dp,bottom=7.dp))
-                    avatarOptions.chunked(5).forEach { avatarRow ->
-                        Row(Modifier.fillMaxWidth().padding(vertical=3.dp),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                            avatarRow.forEach { avatar ->
-                                Surface(
-                                    modifier=Modifier.weight(1f).aspectRatio(1f).clickable {
-                                        selectedAvatar=avatar
-                                        profilePrefs.edit().putString("avatar",avatar).remove("avatar_uri").apply(); selectedAvatarUri=""
-                                    },
-                                    color=if(selectedAvatar==avatar) OnlineGold.copy(alpha=.24f) else panelColor,
-                                    shape=RoundedCornerShape(13.dp),
-                                    border=BorderStroke(if(selectedAvatar==avatar) 2.dp else 1.dp,if(selectedAvatar==avatar) OnlineGold else mutedColor.copy(alpha=.25f))
-                                , shadowElevation = 5.dp) { Box(contentAlignment=Alignment.Center) { Text(avatar,fontSize=25.sp) } }
+                    Text("۲۰ پروفایل اختصاصی",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=8.dp,bottom=3.dp))
+                    Text("یکی را انتخاب کن؛ انتخابت روی همین دستگاه ذخیره می‌شود.",color=mutedColor,fontSize=10.sp,modifier=Modifier.fillMaxWidth().padding(bottom=7.dp))
+                    profilePresetGroups.forEach { (category, presets) ->
+                        Text(category,color=textColor,fontWeight=FontWeight.Bold,fontSize=12.sp,modifier=Modifier.fillMaxWidth().padding(top=9.dp,bottom=5.dp))
+                        presets.chunked(2).forEach { presetRow ->
+                            Row(Modifier.fillMaxWidth().padding(vertical=3.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                presetRow.forEach { (presetName, avatar) ->
+                                    val selected = selectedAvatar == avatar && selectedAvatarUri.isBlank()
+                                    Surface(
+                                        modifier=Modifier.weight(1f).height(76.dp).clickable {
+                                            selectedAvatar=avatar
+                                            selectedAvatarUri=""
+                                            profilePrefs.edit().putString("avatar",avatar).remove("avatar_uri").apply()
+                                        },
+                                        color=if(selected) OnlineGold.copy(alpha=.17f) else panelColor,
+                                        shape=RoundedCornerShape(15.dp),
+                                        border=BorderStroke(if(selected) 2.dp else 1.dp,if(selected) OnlineGold else mutedColor.copy(alpha=.24f)),
+                                        shadowElevation=if(selected) 8.dp else 3.dp
+                                    ) {
+                                        Column(Modifier.fillMaxSize().padding(7.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
+                                            Text(avatar,fontSize=27.sp)
+                                            Text(presetName,color=if(selected) OnlineGold else textColor,fontSize=10.sp,fontWeight=if(selected) FontWeight.Bold else FontWeight.Medium,maxLines=1)
+                                        }
+                                    }
+                                }
+                                if(presetRow.size==1) Spacer(Modifier.weight(1f))
                             }
-                            repeat(5-avatarRow.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
                     Text("آیتم‌های خریداری‌شده",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=16.dp,bottom=6.dp))
