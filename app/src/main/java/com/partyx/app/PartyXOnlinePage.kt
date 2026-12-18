@@ -276,16 +276,20 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Surface(
-            color = Color.Transparent,
-            shape = RoundedCornerShape(16.dp),
-            border = BorderStroke(1.dp, Color(0xFF9B83FF).copy(alpha = .30f)),
+            color = panelColor,
+            shape = RoundedCornerShape(18.dp),
+            border = BorderStroke(1.dp, OnlineGold.copy(alpha = .24f)),
             shadowElevation = 0.dp,
-            modifier = Modifier.fillMaxWidth().padding(bottom = 15.dp)
+            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
         ) {
-            Row(Modifier.background(Brush.horizontalGradient(
-                listOf(Color(0xFF1B3153), Color(0xFF17233B), Color(0xFF111A2E))
-            )).padding(horizontal = 13.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Surface(color = OnlineGold.copy(alpha = .18f), shape = RoundedCornerShape(13.dp)) {
+            Row(
+                Modifier.padding(horizontal = 13.dp, vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    color = OnlineGold.copy(alpha = .12f),
+                    shape = RoundedCornerShape(13.dp)
+                ) {
                     Icon(
                         when (page) {
                             "رتبه‌بندی" -> Icons.Default.EmojiEvents
@@ -298,15 +302,35 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             "بازی عمومی" -> Icons.Default.SportsEsports
                             else -> Icons.Default.Apps
                         },
-                        null, tint = OnlineGold, modifier = Modifier.padding(10.dp).size(25.dp)
+                        null,
+                        tint = OnlineGold,
+                        modifier = Modifier.padding(10.dp).size(23.dp)
                     )
                 }
-                Column(Modifier.weight(1f).padding(start = 11.dp)) {
-                    Text(page, color = OnlineCream, fontSize = 17.sp, fontWeight = FontWeight.Black)
-                    Text("فضای اختصاصی ${page} در PARTY X", color = OnlineMuted, fontSize = 10.sp)
+                Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                    Text(page, color = textColor, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text("بخش آنلاین PARTY X", color = mutedColor, fontSize = 10.sp)
                 }
-                if (busy) CircularProgressIndicator(modifier = Modifier.size(22.dp), color = OnlineGold, strokeWidth = 2.dp)
-                else Icon(Icons.Default.AutoAwesome, null, tint = OnlineGold.copy(alpha = .8f), modifier = Modifier.size(21.dp))
+                if (busy) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(19.dp),
+                        color = OnlineGold,
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Surface(
+                        color = Color(0xFF55D99A).copy(alpha = .12f),
+                        shape = RoundedCornerShape(50.dp)
+                    ) {
+                        Row(
+                            Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.CheckCircle, null, tint = Color(0xFF55D99A), modifier = Modifier.size(13.dp))
+                            Text("آماده", color = Color(0xFF55D99A), fontSize = 9.sp, modifier = Modifier.padding(start = 4.dp))
+                        }
+                    }
+                }
             }
         }
         when (page) {
@@ -1551,6 +1575,24 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 Text("برای استفاده از امکانات آنلاین، اتصال سرور را از تنظیمات انجام بده.", color=textColor)
             }
         }
-        if (response.isNotBlank()) Text(response, color=if(response.contains("برقرار شد") || response.contains("ساخته شد") || response.contains("اضافه شد")) Color(0xFF65D88A) else textColor, fontSize=12.sp, modifier=Modifier.padding(top=12.dp))
+        if (response.isNotBlank()) {
+            val responseSuccess = response.contains("برقرار شد") || response.contains("ساخته شد") || response.contains("اضافه شد") || response.contains("ثبت شد") || response.contains("انجام شد")
+            Surface(
+                color = (if (responseSuccess) Color(0xFF55D99A) else Color(0xFF9B83FF)).copy(alpha = .10f),
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, (if (responseSuccess) Color(0xFF55D99A) else Color(0xFF9B83FF)).copy(alpha = .28f)),
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
+            ) {
+                Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        if (responseSuccess) Icons.Default.CheckCircle else Icons.Default.Info,
+                        null,
+                        tint = if (responseSuccess) Color(0xFF55D99A) else Color(0xFFB7A5FF),
+                        modifier = Modifier.size(17.dp)
+                    )
+                    Text(response, color = textColor, fontSize = 11.sp, modifier = Modifier.padding(start = 8.dp))
+                }
+            }
+        }
     }
 }
