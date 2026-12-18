@@ -101,7 +101,7 @@ private fun ProfileStatCard(label: String, value: String, accent: Color, modifie
 }
 
 @Composable
-fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}, onProfileUpdated: (JSONObject) -> Unit = {}, lightTheme: Boolean = false, onThemeChanged: (Boolean) -> Unit = {}, musicEnabled: Boolean = true, onMusicChanged: (Boolean) -> Unit = {}, musicVolume: Float = 0.32f, onMusicVolumeChanged: (Float) -> Unit = {}, soundEffectsEnabled: Boolean = true, onSoundEffectsChanged: (Boolean) -> Unit = {}, soundEffectsVolume: Float = 0.65f, onSoundEffectsVolumeChanged: (Float) -> Unit = {}, visualEffectsEnabled: Boolean = true, onVisualEffectsChanged: (Boolean) -> Unit = {}, onOpenUpdates: () -> Unit = {}, onGameMatched: (String, String) -> Unit = { _, _ -> }, onOpenGuide: (String) -> Unit = {}) {
+fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}, onProfileUpdated: (JSONObject) -> Unit = {}, lightTheme: Boolean = false, onThemeChanged: (Boolean) -> Unit = {}, musicEnabled: Boolean = true, onMusicChanged: (Boolean) -> Unit = {}, musicVolume: Float = 0.32f, onMusicVolumeChanged: (Float) -> Unit = {}, soundEffectsEnabled: Boolean = true, onSoundEffectsChanged: (Boolean) -> Unit = {}, soundEffectsVolume: Float = 0.65f, onSoundEffectsVolumeChanged: (Float) -> Unit = {}, visualEffectsEnabled: Boolean = true, onVisualEffectsChanged: (Boolean) -> Unit = {}, onPlayUiSound: () -> Unit = {}, onOpenUpdates: () -> Unit = {}, onGameMatched: (String, String) -> Unit = { _, _ -> }, onOpenGuide: (String) -> Unit = {}) {
     var pageEntrance by remember(page) { mutableFloatStateOf(0f) }
     LaunchedEffect(page, visualEffectsEnabled) {
         if (visualEffectsEnabled) {
@@ -1642,7 +1642,10 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 Text("افکت‌های صوتی", color=textColor, fontWeight=FontWeight.Bold)
                                 Text("صدای کلیک، تأیید و رویدادهای رابط کاربری.", color=mutedColor, fontSize=10.sp)
                             }
-                            Switch(checked=soundEffectsEnabled,onCheckedChange=onSoundEffectsChanged)
+                            Row(verticalAlignment=Alignment.CenterVertically) {
+                                TextButton(onClick=onPlayUiSound,enabled=soundEffectsEnabled) { Text("تست صدا",color=OnlineGold) }
+                                Switch(checked=soundEffectsEnabled,onCheckedChange=onSoundEffectsChanged)
+                            }
                         }
                         Text("بلندی افکت‌ها: ${(soundEffectsVolume * 100).toInt()}٪",color=mutedColor,fontSize=10.sp)
                         Slider(value=soundEffectsVolume,onValueChange=onSoundEffectsVolumeChanged,enabled=soundEffectsEnabled,valueRange=0f..1f)
