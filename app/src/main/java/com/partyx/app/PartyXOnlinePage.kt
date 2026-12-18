@@ -110,6 +110,10 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     val profilePrefs = remember(context) { context.getSharedPreferences("partyx_profile", Context.MODE_PRIVATE) }
     var selectedAvatar by remember(context) { mutableStateOf(profilePrefs.getString("avatar", "🦊") ?: "🦊") }
     var selectedAvatarUri by remember(context) { mutableStateOf(profilePrefs.getString("avatar_uri", "") ?: "") }
+    var globalAccent by remember(context) { mutableLongStateOf(profilePrefs.getLong("global_accent", 0xFF4DE1E8L)) }
+    val accentChoices = listOf(0xFF4DE1E8L,0xFF9B83FFL,0xFFFFB45CL,0xFF63D69AL,0xFFFF6FAEL,0xFF78A9FFL)
+    val accentColors = accentChoices.map { Color(it) }
+    var previewShopItem by remember { mutableStateOf<JSONObject?>(null) }
     val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             runCatching {
@@ -269,6 +273,19 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         }
     }
 
+    previewShopItem?.let { item ->
+        AlertDialog(onDismissRequest={previewShopItem=null},title={Text("پیش‌نمایش ${item.optString("name")}",fontWeight=FontWeight.Black)},
+            text={Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally) {
+                Surface(Modifier.fillMaxWidth(),color=Color(0xFF111D33),shape=RoundedCornerShape(20.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.4f))) {
+                    Column(Modifier.padding(18.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                        if(item.optString("type")=="profile_frame") ProfileFrameAvatar(item.optString("id"),selectedAvatar,selectedAvatarUri,Modifier.size(96.dp))
+                        else Surface(color=OnlineGold.copy(alpha=.13f),shape=RoundedCornerShape(22.dp)) { Text(item.optString("preview","✨"),fontSize=58.sp,modifier=Modifier.padding(22.dp)) }
+                        Text(item.optString("name"),color=OnlineCream,fontWeight=FontWeight.Black,fontSize=14.sp,modifier=Modifier.padding(top=10.dp))
+                        Text(when(item.optString("type")) { "game_theme" -> "پوسته هماهنگ برای تمام بازی‌ها"; "profile_background" -> "پس‌زمینه کارت بازیکن"; "profile_frame" -> "قاب نمایشی تصویر پروفایل"; else -> "نمای نمونه این آیتم در PARTY X" },color=OnlineMuted,fontSize=10.sp,textAlign=TextAlign.Center)
+                    }
+                }
+            }},confirmButton={TextButton(onClick={previewShopItem=null}){Text("بستن")}})
+    }
     if(confirmRecoveryChange) AlertDialog(
         onDismissRequest={confirmRecoveryChange=false},
         title={Text("تغییر کد بازیابی؟")},
@@ -283,6 +300,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         }) { Text("تغییر کد") } },
         dismissButton={ TextButton(onClick={confirmRecoveryChange=false}) { Text("انصراف") } }
     )
+    val OnlineGold = Color(globalAccent)
     val panelColor = if (lightTheme) Color(0xFFFFFFFF) else OnlinePanel
     val textColor = if (lightTheme) Color(0xFF202B40) else OnlineCream
     val mutedColor = if (lightTheme) Color(0xFF65758E) else OnlineMuted
@@ -425,7 +443,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 val coinsNow = profile?.optInt("coins") ?: 0
                 val gemsNow = profile?.optInt("gems") ?: 0
                 var shopCategory by remember { mutableStateOf("همه") }
-                val categories = listOf("همه", "ایموجی", "قاب", "نشان", "چت", "ویژه")
+                val categories = listOf("همه","پروفایل","پوسته بازی","قاب","نشان","ایموجی","چت","ویژه")
                 Surface(
                     color=panelColor,
                     shape=RoundedCornerShape(16.dp),
@@ -477,13 +495,22 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                     }
                 }
+                Surface(Modifier.fillMaxWidth().padding(top=12.dp),color=Color(0xFF182640),shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.34f)),shadowElevation=9.dp) {
+                    Column(Modifier.padding(13.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
+                        Row(verticalAlignment=Alignment.CenterVertically) { Icon(Icons.Default.Palette,null,tint=OnlineGold,modifier=Modifier.size(22.dp)); Column(Modifier.weight(1f).padding(start=8.dp)) { Text("مرکز شخصی‌سازی",color=textColor,fontWeight=FontWeight.Black,fontSize=15.sp); Text("ظاهر پروفایل و همه بازی‌ها در یک بخش",color=mutedColor,fontSize=10.sp) } }
+                        Row(verticalAlignment=Alignment.CenterVertically) { ProfileFrameAvatar(profile?.optString("equippedFrame") ?: "",selectedAvatar,selectedAvatarUri,Modifier.size(54.dp)); Column(Modifier.weight(1f).padding(horizontal=10.dp)) { Text("تصویر پروفایل",color=textColor,fontWeight=FontWeight.Bold,fontSize=11.sp); Text(if(selectedAvatarUri.isBlank()) "آواتار آماده" else "عکس شخصی انتخاب‌شده",color=mutedColor,fontSize=9.sp) }; TextButton(onClick={ selectedAvatarUri=""; profilePrefs.edit().remove("avatar_uri").apply(); response="عکس پروفایل حذف شد و آواتار آماده جایگزین شد." },enabled=selectedAvatarUri.isNotBlank()) { Text("حذف عکس",fontSize=10.sp,color=Color(0xFFFF8B8B)) } }
+                        Text("رنگ اصلی همه بازی‌ها",color=textColor,fontWeight=FontWeight.Bold,fontSize=11.sp)
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(9.dp)) { accentColors.forEachIndexed { index,color -> Surface(Modifier.weight(1f).aspectRatio(1f).clickable { globalAccent=accentChoices[index]; profilePrefs.edit().putLong("global_accent",globalAccent).apply(); response="رنگ اصلی ذخیره شد." },color=color,shape=CircleShape,border=BorderStroke(if(globalAccent==accentChoices[index]) 3.dp else 1.dp,Color.White),shadowElevation=5.dp) {} } }
+                        Text("پوسته‌های خریداری‌شده را فعال کن؛ رنگ انتخابی در تمام مسابقه‌ها مشترک است.",color=mutedColor,fontSize=9.sp)
+                    }
+                }
                 Text("ویترین آیتم‌ها", color=textColor, fontWeight=FontWeight.Black, fontSize=17.sp, modifier=Modifier.fillMaxWidth().padding(top=16.dp,bottom=8.dp))
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                     categories.forEach { category ->
                         FilterChip(selected=shopCategory==category,onClick={shopCategory=category},label={Text(category,fontSize=10.sp)},colors=FilterChipDefaults.filterChipColors(selectedContainerColor=OnlineGold,selectedLabelColor=Color.Black))
                     }
                 }
-                val visibleItems = shop.filter { shopCategory=="همه" || it.optString("category")==shopCategory }
+                val visibleItems = shop.filter { shopCategory=="همه" || it.optString("category")==shopCategory || (shopCategory=="پروفایل" && it.optString("type").startsWith("profile_")) }
                 visibleItems.forEach { item ->
                     val id=item.optString("id")
                     val inventory=profile?.optJSONArray("inventory")
@@ -499,23 +526,19 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             .padding(12.dp)
                     ) {
                         Row(verticalAlignment=Alignment.CenterVertically) {
-                            Surface(color=if(gemPrice>0) Color(0xFF1B2944) else Color(0xFF1B2944),shape=RoundedCornerShape(15.dp)) {
-                                Text(preview,fontSize=29.sp,modifier=Modifier.padding(10.dp))
-                            }
+                            Surface(color=Color(0xFF1B2944),shape=RoundedCornerShape(15.dp),shadowElevation=5.dp) { Text(preview,fontSize=30.sp,modifier=Modifier.padding(12.dp)) }
                             Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
                                 Text(item.optString("name"),color=textColor,fontWeight=FontWeight.Black,fontSize=12.sp)
                                 Text(item.optString("category","آیتم تزئینی"),color=mutedColor,fontSize=10.sp)
                                 Text(if(gemPrice>0) "💎 $gemPrice جم" else "🪙 $price سکه",color=if(gemPrice>0) Color(0xFF9B83FF) else OnlineGold,fontWeight=FontWeight.Bold,fontSize=11.sp,modifier=Modifier.padding(top=3.dp))
                             }
-                            Button(onClick={
-                                runRequest("/api/shop/buy",JSONObject().put("itemId",id)) { result ->
-                                    profile=result.optJSONObject("profile") ?: profile
-                                    profile?.let(onProfileUpdated)
-                                    response="خرید ${item.optString("name")} انجام شد."
-                                }
-                            },enabled=!busy && !owned && (if(gemPrice>0) gemsNow>=gemPrice else coinsNow>=price),contentPadding=PaddingValues(horizontal=12.dp,vertical=4.dp),colors=ButtonDefaults.buttonColors(containerColor=OnlineGold,contentColor=Color(0xFF071A2C),disabledContainerColor=Color(0xFF273653),disabledContentColor=OnlineMuted)) {
-                                Text(if(owned) "دارد" else "خرید",fontSize=10.sp,fontWeight=FontWeight.Black)
+                            Column(horizontalAlignment=Alignment.End) {
+                                TextButton(onClick={previewShopItem=JSONObject(item.toString())},contentPadding=PaddingValues(horizontal=4.dp,vertical=0.dp)) { Icon(Icons.Default.Visibility,null,tint=OnlineGold,modifier=Modifier.size(15.dp)); Text("پیش‌نمایش",fontSize=9.sp) }
+                                Button(onClick={runRequest("/api/shop/buy",JSONObject().put("itemId",id)) { result -> profile=result.optJSONObject("profile") ?: profile; profile?.let(onProfileUpdated); response="خرید ${item.optString("name")} انجام شد." }},enabled=!busy && !owned && (if(gemPrice>0) gemsNow>=gemPrice else coinsNow>=price),contentPadding=PaddingValues(horizontal=10.dp,vertical=3.dp)) { Text(if(owned) "دارد" else "خرید",fontSize=10.sp,fontWeight=FontWeight.Black) }
                             }
+                        }
+                        Surface(Modifier.fillMaxWidth().padding(top=8.dp).clickable { previewShopItem=JSONObject(item.toString()) },color=Color(0xFF101A2D),shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.18f))) {
+                            Row(Modifier.padding(10.dp),verticalAlignment=Alignment.CenterVertically) { Text(preview,fontSize=25.sp); Column(Modifier.weight(1f).padding(horizontal=10.dp)) { Text("نمای نمونه محصول",color=textColor,fontWeight=FontWeight.Bold,fontSize=10.sp); Text("برای دیدن جزئیات لمس کن",color=mutedColor,fontSize=9.sp) }; Icon(Icons.Default.OpenInFull,null,tint=OnlineGold,modifier=Modifier.size(17.dp)) }
                         }
                         if(item.optString("type")=="profile_frame") {
                             Row(Modifier.fillMaxWidth().padding(top=9.dp).background(Color(0xFF1B2944),RoundedCornerShape(13.dp)).padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
@@ -1766,10 +1789,11 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         val equipped = if(isFrame) p.optString("equippedFrame") == itemId else if(isBadge) p.optString("equippedBadge") == itemId else false
                         Row(Modifier.fillMaxWidth().padding(vertical=4.dp).background(panelColor,RoundedCornerShape(12.dp)).border(1.dp,OnlineGold.copy(alpha=.20f),RoundedCornerShape(12.dp)).padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
                             Text("✦  " + when(itemId) { "frame_gold" -> "قاب طلایی"; "frame_neon" -> "قاب نئون"; "badge_champion" -> "نشان قهرمان"; "badge_veteran" -> "نشان بازیکن باسابقه"; else -> itemId },color=textColor,modifier=Modifier.weight(1f),fontSize=11.sp)
-                            if(isFrame || isBadge) OutlinedButton(onClick={
+                            if(isFrame || isBadge || itemId.startsWith("game_theme_") || itemId.startsWith("profile_background_")) OutlinedButton(onClick={
                                 runRequest("/api/profile/equip",JSONObject().put("itemId",itemId)) { result ->
                                     profile=result.optJSONObject("profile") ?: profile
                                     profile?.let(onProfileUpdated)
+                                    if(itemId.startsWith("game_theme_")) { val accent=when(itemId) { "game_theme_violet" -> 0xFF9B83FFL; "game_theme_sunset" -> 0xFFFFB45CL; "game_theme_forest" -> 0xFF63D69AL; "game_theme_rose" -> 0xFFFF6FAEL; "game_theme_ice" -> 0xFF4DE1E8L; else -> 0xFF78A9FFL }; globalAccent=accent; profilePrefs.edit().putLong("global_accent",accent).apply() }
                                     response="آیتم روی پروفایلت فعال شد."
                                 }
                             },enabled=!busy && !equipped,contentPadding=PaddingValues(horizontal=9.dp,vertical=2.dp)) { Text(if(equipped) "فعال" else "استفاده",fontSize=10.sp) }
