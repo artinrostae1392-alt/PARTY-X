@@ -130,19 +130,19 @@ fun PartyXLoadingPage(
             }
 
             Spacer(Modifier.weight(1f))
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(210.dp)) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(176.dp)) {
                 Box(
-                    Modifier.size(194.dp).graphicsLayer { scaleX = orbit; scaleY = orbit }
+                    Modifier.size(164.dp).graphicsLayer { scaleX = orbit; scaleY = orbit }
                         .border(1.dp, gold.copy(alpha = .20f), CircleShape)
                 )
                 Box(
-                    Modifier.size(160.dp).graphicsLayer { scaleX = glow; scaleY = glow }
+                    Modifier.size(138.dp).graphicsLayer { scaleX = glow; scaleY = glow }
                         .border(1.dp, gold.copy(alpha = .32f), CircleShape)
                 )
                 Box(
-                    Modifier.size(122.dp).shadow(22.dp, RoundedCornerShape(34.dp))
+                    Modifier.size(108.dp).shadow(22.dp, RoundedCornerShape(24.dp))
                         .background(Brush.linearGradient(listOf(Color(0xFF9B83FF), Color(0xFF4DE1E8), Color(0xFF151F35))), RoundedCornerShape(34.dp))
-                        .padding(3.dp).background(Color(0xFF10182B), RoundedCornerShape(31.dp)),
+                        .padding(3.dp).background(Color(0xFF10182B), RoundedCornerShape(22.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -151,7 +151,7 @@ fun PartyXLoadingPage(
                     }
                 }
                 CircularProgressIndicator(
-                    modifier = Modifier.size(207.dp),
+                    modifier = Modifier.size(178.dp),
                     color = gold,
                     trackColor = gold.copy(alpha = .10f),
                     strokeWidth = 2.dp
@@ -164,7 +164,7 @@ fun PartyXLoadingPage(
             }
             Text("ONLINE GAME ARENA", color = Color(0xFF9B83FF), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
             Spacer(Modifier.height(30.dp))
-            Surface(color=Color(0xFF111D33),shape=RoundedCornerShape(22.dp),border=BorderStroke(1.dp,Color(0xFF4DE1E8).copy(alpha=.24f)),modifier=Modifier.fillMaxWidth().padding(horizontal=8.dp)) { Column(Modifier.padding(horizontal=18.dp,vertical=16.dp),horizontalAlignment=Alignment.CenterHorizontally) { Text("در حال آماده‌سازی دنیای بازی$dots", color = cream, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center); Text("بررسی سرور و دریافت اطلاعات اولیه", color = muted, fontSize = 10.sp, modifier = Modifier.padding(top = 7.dp)); LinearProgressIndicator(modifier=Modifier.fillMaxWidth().padding(top=14.dp),color=gold,trackColor=gold.copy(alpha=.12f)) } }
+            Surface(color=Color(0xFF111D33),shape=RoundedCornerShape(17.dp),border=BorderStroke(1.dp,Color(0xFF4DE1E8).copy(alpha=.24f)),modifier=Modifier.fillMaxWidth().padding(horizontal=8.dp)) { Column(Modifier.padding(horizontal=18.dp,vertical=16.dp),horizontalAlignment=Alignment.CenterHorizontally) { Text("در حال آماده‌سازی دنیای بازی$dots", color = cream, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center); Text("بررسی سرور و دریافت اطلاعات اولیه", color = muted, fontSize = 10.sp, modifier = Modifier.padding(top = 7.dp)); LinearProgressIndicator(modifier=Modifier.fillMaxWidth().padding(top=14.dp),color=gold,trackColor=gold.copy(alpha=.12f)) } }
             Spacer(Modifier.weight(1f))
             Text("PLAY TOGETHER  •  PARTY X", color = Color(0xFF7186A8), fontSize = 8.sp, letterSpacing = 1.5.sp)
         }
