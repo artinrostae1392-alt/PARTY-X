@@ -174,8 +174,14 @@ object PartyXApi {
     fun saveLightTheme(context: Context, enabled: Boolean) { prefs(context).edit().putBoolean("light_theme", enabled).apply() }
     fun isMusicEnabled(context: Context): Boolean = prefs(context).getBoolean("music_enabled", true)
     fun saveMusicEnabled(context: Context, enabled: Boolean) { prefs(context).edit().putBoolean("music_enabled", enabled).apply() }
-    fun musicVolume(context: Context): Float = prefs(context).getFloat("music_volume", 0.28f)
+    fun musicVolume(context: Context): Float = prefs(context).getFloat("music_volume", 0.32f).coerceIn(0f, 1f)
     fun saveMusicVolume(context: Context, value: Float) { prefs(context).edit().putFloat("music_volume", value.coerceIn(0f, 1f)).apply() }
+    fun areSoundEffectsEnabled(context: Context): Boolean = prefs(context).getBoolean("sound_effects_enabled", true)
+    fun saveSoundEffectsEnabled(context: Context, enabled: Boolean) { prefs(context).edit().putBoolean("sound_effects_enabled", enabled).apply() }
+    fun soundEffectsVolume(context: Context): Float = prefs(context).getFloat("sound_effects_volume", 0.65f).coerceIn(0f, 1f)
+    fun saveSoundEffectsVolume(context: Context, value: Float) { prefs(context).edit().putFloat("sound_effects_volume", value.coerceIn(0f, 1f)).apply() }
+    fun areVisualEffectsEnabled(context: Context): Boolean = prefs(context).getBoolean("visual_effects_enabled", true)
+    fun saveVisualEffectsEnabled(context: Context, enabled: Boolean) { prefs(context).edit().putBoolean("visual_effects_enabled", enabled).apply() }
     fun performanceLevel(context: Context): Int = prefs(context).getInt("performance_level", 3).coerceIn(1, 5)
     fun savePerformanceLevel(context: Context, value: Int) { prefs(context).edit().putInt("performance_level", value.coerceIn(1, 5)).apply() }
     fun gamePollIntervalMs(context: Context): Long = when (performanceLevel(context)) { 1 -> 2500L; 2 -> 1800L; 3 -> 1200L; 4 -> 950L; else -> 750L }
@@ -208,6 +214,10 @@ object PartyXApi {
     suspend fun request(context: Context, path: String, data: JSONObject? = null): JSONObject = requestInternal(context, path, data, true)
 
     private suspend fun requestInternal(context: Context, path: String, data: JSONObject?, authenticated: Boolean): JSONObject = withContext(Dispatchers.IO) {
+        if (authenticated && token(context).isBlank()) {
+            clearSession(context)
+            return@withContext JSONObject().put("error", "unauthorized")
+        }
         var lastError: Exception? = null
         repeat(3) { round ->
             val endpoints = candidateEndpoints(context)
