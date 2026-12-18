@@ -71,7 +71,8 @@ fun PartyXGameSessionPage(
     musicVolume: Float = 0.28f,
     onMusicChanged: (Boolean) -> Unit = {},
     onMusicVolumeChanged: (Float) -> Unit = {},
-    onProfileUpdated: (JSONObject) -> Unit = {}
+    onProfileUpdated: (JSONObject) -> Unit = {},
+    onPlayUiSound: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val SessionGold = remember { Color(context.getSharedPreferences("partyx_profile", android.content.Context.MODE_PRIVATE).getLong("global_accent", 0xFF4DE1E8L)) }
@@ -109,6 +110,12 @@ fun PartyXGameSessionPage(
         )
     }
     var onlineState by remember(matchId) { mutableStateOf<JSONObject?>(null) }
+    var lastSoundEventCount by remember(matchId) { mutableIntStateOf(-1) }
+    val currentEventCount = onlineState?.optJSONArray("events")?.length() ?: 0
+    LaunchedEffect(matchId, currentEventCount) {
+        if (lastSoundEventCount >= 0 && currentEventCount > lastSoundEventCount) onPlayUiSound()
+        lastSoundEventCount = currentEventCount
+    }
     var connectionError by remember(matchId) { mutableStateOf("") }
     var actionBusy by remember(matchId) { mutableStateOf(false) }
     var finishHandled by remember(matchId) { mutableStateOf(false) }
