@@ -1786,9 +1786,9 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         val itemId = inventory.optString(index)
                         val isFrame = itemId.startsWith("frame_")
                         val isBadge = itemId.startsWith("badge_")
-                        val equipped = if(isFrame) p.optString("equippedFrame") == itemId else if(isBadge) p.optString("equippedBadge") == itemId else false
+                        val equipped = if(isFrame) p.optString("equippedFrame") == itemId else if(isBadge) p.optString("equippedBadge") == itemId else if(itemId.startsWith("game_theme_")) p.optString("equippedGameTheme") == itemId else if(itemId.startsWith("profile_background_")) p.optString("equippedProfileBackground") == itemId else false
                         Row(Modifier.fillMaxWidth().padding(vertical=4.dp).background(panelColor,RoundedCornerShape(12.dp)).border(1.dp,OnlineGold.copy(alpha=.20f),RoundedCornerShape(12.dp)).padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
-                            Text("✦  " + when(itemId) { "frame_gold" -> "قاب طلایی"; "frame_neon" -> "قاب نئون"; "badge_champion" -> "نشان قهرمان"; "badge_veteran" -> "نشان بازیکن باسابقه"; else -> itemId },color=textColor,modifier=Modifier.weight(1f),fontSize=11.sp)
+                            Text("✦  " + when(itemId) { "frame_gold" -> "قاب طلایی"; "frame_neon" -> "قاب نئون"; "frame_royal" -> "قاب سلطنتی"; "frame_spectrum" -> "قاب طیف رنگی"; "badge_champion" -> "نشان قهرمان"; "badge_veteran" -> "نشان بازیکن باسابقه"; "game_theme_ice" -> "پوسته یخی"; "game_theme_violet" -> "پوسته بنفش"; "game_theme_sunset" -> "پوسته غروب"; "game_theme_forest" -> "پوسته جنگل"; "game_theme_rose" -> "پوسته رز"; "game_theme_ocean" -> "پوسته اقیانوس"; "profile_background_midnight" -> "پس‌زمینه نیمه‌شب"; "profile_background_aurora" -> "پس‌زمینه شفق"; "profile_background_galaxy" -> "پس‌زمینه کهکشانی"; else -> itemId },color=textColor,modifier=Modifier.weight(1f),fontSize=11.sp)
                             if(isFrame || isBadge || itemId.startsWith("game_theme_") || itemId.startsWith("profile_background_")) OutlinedButton(onClick={
                                 runRequest("/api/profile/equip",JSONObject().put("itemId",itemId)) { result ->
                                     profile=result.optJSONObject("profile") ?: profile
