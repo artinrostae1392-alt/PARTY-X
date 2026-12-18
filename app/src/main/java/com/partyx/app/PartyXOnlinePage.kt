@@ -493,6 +493,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     val preview=item.optString("preview","✨")
                     Column(
                         Modifier.fillMaxWidth().padding(vertical=5.dp)
+                            .shadow(11.dp, RoundedCornerShape(16.dp))
                             .background(Brush.linearGradient(listOf(Color(0xFF25395B),Color(0xFF1B2944),Color(0xFF121D32))),RoundedCornerShape(16.dp))
                             .border(1.dp,if(gemPrice>0) Color(0xFF9B83FF).copy(alpha=.48f) else Color(0xFF4DE1E8).copy(alpha=.30f),RoundedCornerShape(16.dp))
                             .padding(12.dp)
@@ -548,7 +549,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 Surface(
                     color = panelColor,
                     shape = RoundedCornerShape(20.dp),
-                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .24f)),
+                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .30f)),
+                    shadowElevation = 11.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(Modifier.padding(16.dp)) {
@@ -906,7 +908,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     LazyColumn(Modifier.fillMaxWidth().heightIn(max=330.dp)) {
                         items(groupMessages) { item ->
                             Row(Modifier.fillMaxWidth(),horizontalArrangement=if(item.optString("sender").equals(username,true)) Arrangement.End else Arrangement.Start) {
-                                Column(Modifier.widthIn(max=270.dp).padding(vertical=3.dp).background(panelColor,RoundedCornerShape(13.dp)).padding(10.dp)) {
+                                Column(Modifier.widthIn(max=270.dp).padding(vertical=3.dp).shadow(7.dp,RoundedCornerShape(13.dp)).background(panelColor,RoundedCornerShape(13.dp)).padding(10.dp)) {
                                     Text(item.optString("text"),color=textColor,fontSize=13.sp)
                                     Text("@${item.optString("sender")}",color=mutedColor,fontSize=9.sp)
                                 }
@@ -1431,7 +1433,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
                 Text("حساب: $username", color=textColor, modifier=Modifier.fillMaxWidth().padding(top=5.dp))
                 OutlinedButton(onClick=onOpenUpdates,modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Icon(Icons.Default.SystemUpdate,null); Text("  بررسی و دریافت آپدیت بازی") }
-                Surface(color=if(serverConnected) Color(0xFF183B48) else panelColor,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,if(serverConnected) Color(0xFF55D99A) else mutedColor.copy(alpha=.35f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
+                Surface(color=if(serverConnected) Color(0xFF183B48) else panelColor,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,if(serverConnected) Color(0xFF55D99A) else mutedColor.copy(alpha=.35f)),shadowElevation=7.dp,modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
                     Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
                         Icon(if(serverConnected) Icons.Default.CloudDone else Icons.Default.CloudOff,null,tint=if(serverConnected) Color(0xFF55D99A) else mutedColor)
                         Column(Modifier.weight(1f).padding(start=9.dp)) {
@@ -1467,7 +1469,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     val isCurrent=PartyXApi.server(context)==endpoint
                     val isBlocked=endpoint in blockedEndpointState
                     val tested=endpointStatuses[endpoint]
-                    Surface(color=panelColor,shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,if(isCurrent) Color(0xFF4DE1E8) else mutedColor.copy(alpha=.25f)),modifier=Modifier.fillMaxWidth().padding(top=7.dp)) {
+                    Surface(color=panelColor,shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,if(isCurrent) Color(0xFF4DE1E8) else mutedColor.copy(alpha=.25f)),shadowElevation=6.dp,modifier=Modifier.fillMaxWidth().padding(top=7.dp)) {
                         Column(Modifier.padding(10.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
@@ -1535,7 +1537,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     }
                 },modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Icon(Icons.Default.Refresh,null); Text("  بررسی وضعیت همه آدرس‌ها") }
                 Text("آدرس‌هایی که گزینه «وصل نشو» برایشان فعال شود، تا زمان فعال‌سازی دوباره در انتخاب خودکار شرکت نمی‌کنند.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=6.dp))
-                Surface(color=panelColor,shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.25f)),modifier=Modifier.fillMaxWidth().padding(top=12.dp)) {
+                Surface(color=panelColor,shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.30f)),shadowElevation=9.dp,modifier=Modifier.fillMaxWidth().padding(top=12.dp)) {
                     Column(Modifier.padding(14.dp)) {
                         Row(verticalAlignment=Alignment.CenterVertically) {
                             Icon(Icons.Default.Palette,null,tint=OnlineGold,modifier=Modifier.size(20.dp))
