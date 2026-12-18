@@ -260,7 +260,17 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     val mutedColor = if (lightTheme) Color(0xFF65758E) else OnlineMuted
     Column(
         Modifier.fillMaxWidth().graphicsLayer { alpha = pageEntrance; translationY = (1f - pageEntrance) * 7f }
-            .padding(horizontal = 2.dp, vertical = 7.dp),
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        Color(0xFF101A2E).copy(alpha = if (lightTheme) .035f else .34f),
+                        Color(0xFF151F35).copy(alpha = if (lightTheme) .015f else .16f),
+                        Color.Transparent
+                    )
+                ),
+                RoundedCornerShape(22.dp)
+            )
+            .padding(horizontal = 9.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Surface(
@@ -291,7 +301,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
                 Column(Modifier.weight(1f).padding(start = 11.dp)) {
                     Text(page, color = OnlineCream, fontSize = 17.sp, fontWeight = FontWeight.Black)
-                    Text("مرکز ${page} در PARTY X", color = OnlineMuted, fontSize = 10.sp)
+                    Text("فضای اختصاصی ${page} در PARTY X", color = OnlineMuted, fontSize = 10.sp)
                 }
                 if (busy) CircularProgressIndicator(modifier = Modifier.size(22.dp), color = OnlineGold, strokeWidth = 2.dp)
                 else Icon(Icons.Default.AutoAwesome, null, tint = OnlineGold.copy(alpha = .8f), modifier = Modifier.size(21.dp))
@@ -719,7 +729,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
-                        Modifier.background(Brush.linearGradient(listOf(Color(0xFF17233B), Color(0xFF121D32), Color(0xFF282014))))
+                        Modifier.background(Brush.linearGradient(listOf(Color(0xFF17233B), Color(0xFF121D32), Color(0xFF25234A))))
                             .padding(horizontal = 15.dp, vertical = 17.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
