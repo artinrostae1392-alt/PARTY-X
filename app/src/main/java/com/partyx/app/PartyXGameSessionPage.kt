@@ -1438,7 +1438,101 @@ fun PartyXGameSessionPage(
                 }
             }
         }
+        if (game != "اونو") {
+            GameMatchChat(matchId = matchId, myName = myName) { message -> connectionError = message }
+        }
 
+    }
+}
+
+@Composable
+private fun GameMatchChat(matchId: String, myName: String, onError: (String) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var messages by remember(matchId) { mutableStateOf(JSONArray()) }
+    var draft by remember(matchId) { mutableStateOf("") }
+    var sending by remember(matchId) { mutableStateOf(false) }
+    LaunchedEffect(matchId) {
+        while (true) {
+            try {
+                val response = PartyXApi.request(context, "/api/game/chat", JSONObject().put("matchId", matchId))
+                if (!response.has("error")) messages = response.optJSONArray("messages") ?: JSONArray()
+            } catch (_: Exception) { }
+            delay(2200)
+        }
+    }
+    Surface(
+        Modifier.fillMaxWidth().padding(top = 14.dp),
+        color = Color(0xFF121923),
+        shape = RoundedCornerShape(17.dp),
+        border = BorderStroke(1.dp, Color(0xFF56677D).copy(alpha = .65f)),
+        shadowElevation = 12.dp
+    ) {
+        Column(Modifier.padding(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Forum, null, tint = SessionGold, modifier = Modifier.size(19.dp))
+                Text("گفت‌وگوی همین مسابقه", color = SessionCream, fontWeight = FontWeight.Black,
+                    fontSize = 14.sp, modifier = Modifier.padding(start = 7.dp))
+                Spacer(Modifier.weight(1f))
+                Text("${messages.length()} پیام", color = SessionMuted, fontSize = 9.sp)
+            }
+            Column(
+                Modifier.fillMaxWidth().heightIn(min = 40.dp, max = 180.dp)
+                    .verticalScroll(rememberScrollState()).padding(top = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                for (index in 0 until messages.length()) {
+                    val message = messages.optJSONObject(index) ?: continue
+                    val mine = message.optString("username") == myName
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
+                        Surface(
+                            color = if (mine) Color(0xFF234A48) else Color(0xFF273244),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, if (mine) Color(0xFF4DE1E8).copy(alpha = .4f) else Color.White.copy(alpha = .08f))
+                        ) {
+                            Column(Modifier.padding(horizontal = 10.dp, vertical = 7.dp)) {
+                                Text(if (mine) "تو" else message.optString("username"), color = SessionGold,
+                                    fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                Text(message.optString("text"), color = SessionCream, fontSize = 11.sp)
+                            }
+                        }
+                    }
+                }
+                if (messages.length() == 0) Text("هنوز پیامی در این مسابقه ارسال نشده.", color = SessionMuted, fontSize = 10.sp)
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = draft, onValueChange = { draft = it.take(240) },
+                    modifier = Modifier.weight(1f),
+                    placeholder = { Text("پیام به بازیکنان همین مسابقه…", fontSize = 10.sp) },
+                    singleLine = true,
+                    textStyle = androidx.compose.ui.text.TextStyle(fontSize = 11.sp)
+                )
+                IconButton(
+                    onClick = {
+                        val text = draft.trim()
+                        if (text.isNotBlank() && !sending) {
+                            sending = true
+                            scope.launch {
+                                try {
+                                    val response = PartyXApi.request(context, "/api/game/chat",
+                                        JSONObject().put("matchId", matchId).put("text", text))
+                                    if (response.has("error")) onError("ارسال پیام انجام نشد؛ فقط بازیکنان همین مسابقه اجازهٔ چت دارند.")
+                                    else {
+                                        draft = ""
+                                        messages = response.optJSONArray("messages") ?: messages
+                                    }
+                                } catch (_: Exception) { onError("ارسال پیام ناموفق بود.") }
+                                finally { sending = false }
+                            }
+                        }
+                    },
+                    enabled = draft.isNotBlank() && !sending
+                ) { Icon(Icons.Default.Send, contentDescription = "ارسال پیام", tint = SessionGold) }
+            }
+            Text("این گفت‌وگو فقط برای اعضای همین مسابقه قابل مشاهده است.", color = SessionMuted,
+                fontSize = 9.sp, modifier = Modifier.padding(top = 4.dp))
+        }
     }
 }
 
