@@ -1178,10 +1178,12 @@ fun PartyXGameSessionPage(
                                 laneUnits.forEach { unit ->
                                     val own=unit.optString("owner")==me
                                     val emoji=when(unit.optString("unit")) { "guardian"->"🛡️"; "archer"->"🏹"; "golem"->"🗿"; else->"⚡" }
+                                    val progress=(unit.optDouble("position",0.0)/6.0).toFloat().coerceIn(0f,1f)
                                     Surface(color=if(own) Color(0xFF1D4B3A) else Color(0xFF512C3A),shape=RoundedCornerShape(11.dp),border=BorderStroke(1.dp,if(own) Color(0xFF58D69A) else Color(0xFFFF718B))) {
-                                        Column(Modifier.padding(7.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                                        Column(Modifier.width(76.dp).padding(7.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                                             Text(emoji,fontSize=21.sp)
                                             Text("HP " + unit.optInt("hp"),color=SessionCream,fontSize=8.sp)
+                                            LinearProgressIndicator(progress={progress},modifier=Modifier.fillMaxWidth().padding(top=3.dp).height(4.dp),color=if(own) Color(0xFF58D69A) else Color(0xFFFF718B),trackColor=Color.White.copy(alpha=.12f))
                                             Text(if(own) "تو" else "حریف",color=SessionMuted,fontSize=8.sp)
                                         }
                                     }
