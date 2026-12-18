@@ -108,13 +108,13 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
         }.start()
     }
 
-    Column(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(androidx.compose.ui.graphics.Color(0xFF101B32),androidx.compose.ui.graphics.Color(0xFF080D1C)))).padding(horizontal=18.dp, vertical=14.dp), verticalArrangement=Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(androidx.compose.ui.graphics.Color(0xFF101A2D),androidx.compose.ui.graphics.Color(0xFF080D19)))).padding(horizontal=18.dp, vertical=14.dp), verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
             Surface(color=androidx.compose.ui.graphics.Color(0xFF172A49),shape=RoundedCornerShape(16.dp),border=androidx.compose.foundation.BorderStroke(1.dp,gold.copy(alpha=.35f))) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.SystemUpdate,null,tint=gold,modifier=Modifier.padding(12.dp).size(25.dp)) }
             Column(Modifier.weight(1f).padding(start=12.dp)) { Text("مرکز به‌روزرسانی",color=cream,fontSize=21.sp,fontWeight=FontWeight.Black); Text("مدیریت نسخه و دریافت امن",color=androidx.compose.ui.graphics.Color(0xFF9AAAC5),fontSize=10.sp) }
             if(!mandatory) TextButton(onClick=onBack,enabled=!busy) { Text("بازگشت") }
         }
-        Surface(color=androidx.compose.ui.graphics.Color(0xFF151F35),shape=RoundedCornerShape(24.dp),border=androidx.compose.foundation.BorderStroke(1.dp,gold.copy(alpha=.25f)),shadowElevation=8.dp) {
+        Surface(color=androidx.compose.ui.graphics.Color(0xFF151F35),shape=RoundedCornerShape(18.dp),border=androidx.compose.foundation.BorderStroke(1.dp,gold.copy(alpha=.25f)),shadowElevation=0.dp) {
             Column(Modifier.padding(17.dp),verticalArrangement=Arrangement.spacedBy(11.dp)) {
                 Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) { Text("نسخه نصب‌شده",color=androidx.compose.ui.graphics.Color(0xFF9AAAC5),fontSize=11.sp); Spacer(Modifier.weight(1f)); Text("v${BuildConfig.VERSION_NAME}",color=gold,fontSize=15.sp,fontWeight=FontWeight.Black) }
                 Text("کد نسخه: ${BuildConfig.VERSION_CODE}",color=cream,fontSize=10.sp)
@@ -125,7 +125,7 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
             }
         }
         updateInfo?.let { info ->
-            Surface(color=androidx.compose.ui.graphics.Color(0xFF151F35),shape=RoundedCornerShape(22.dp),border=androidx.compose.foundation.BorderStroke(1.dp,androidx.compose.ui.graphics.Color(0xFF9B83FF).copy(alpha=.32f))) {
+            Surface(color=androidx.compose.ui.graphics.Color(0xFF151F35),shape=RoundedCornerShape(17.dp),border=androidx.compose.foundation.BorderStroke(1.dp,androidx.compose.ui.graphics.Color(0xFF9B83FF).copy(alpha=.32f))) {
                 Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
                     Text("نسخه ${info.optString("versionName")}  •  کد ${info.optInt("versionCode")}",color=gold,fontSize=14.sp,fontWeight=FontWeight.Black)
                     Text(info.optString("notes").ifBlank{"توضیحی برای این نسخه ثبت نشده است."},color=cream,fontSize=12.sp)
