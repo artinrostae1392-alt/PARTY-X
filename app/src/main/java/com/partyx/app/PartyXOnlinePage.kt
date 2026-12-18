@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.unit.dp
@@ -141,6 +142,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     var serverConnected by remember { mutableStateOf(false) }
     var performanceLevel by remember(context) { mutableIntStateOf(PartyXApi.performanceLevel(context)) }
     var clans by remember { mutableStateOf(listOf<JSONObject>()) }
+    var clanSearch by remember { mutableStateOf("") }
     var selectedClan by remember { mutableStateOf<JSONObject?>(null) }
     var clanMessages by remember { mutableStateOf(listOf<JSONObject>()) }
     var clanName by remember { mutableStateOf("") }
