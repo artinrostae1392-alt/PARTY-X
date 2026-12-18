@@ -211,8 +211,8 @@ fun PartyXGameSessionPage(
     Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF101A2D), Color(0xFF080D19))))
         .verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Surface(color = Color.Transparent, shape = RoundedCornerShape(18.dp),
-            border = BorderStroke(1.dp, sessionAccent.copy(alpha = .38f)), shadowElevation = 0.dp,
-            modifier = Modifier.fillMaxWidth()) {
+            border = BorderStroke(1.dp, sessionAccent.copy(alpha = .52f)), shadowElevation = 16.dp,
+            modifier = Modifier.fillMaxWidth().graphicsLayer { rotationX=1.8f; cameraDistance=22f*density }) {
             Row(Modifier.background(Brush.linearGradient(listOf(Color(0xFF17243A), Color(0xFF111B2D))), RoundedCornerShape(18.dp))
                 .padding(horizontal = 15.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
