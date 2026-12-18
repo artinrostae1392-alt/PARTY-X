@@ -14,6 +14,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.MenuBook
@@ -21,6 +22,8 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.ExitToApp
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.window.Dialog
@@ -895,12 +898,12 @@ fun PartyXGameSessionPage(
                                             finally { actionBusy = false }
                                         }
                                     }
-                                }, color = (if (cardColor == "ویژه") Color(0xFF111318) else colorValues[cardColor] ?: Color(0xFF9B83FF)).copy(alpha = if (canPlayThisCard) 1f else .58f), shape = RoundedCornerShape(13.dp),
-                                    border = BorderStroke(if (card == drawnCard && haveDrawn) 3.dp else if (cardColor == "ویژه") 2.dp else 1.5.dp,
+                                }, color = (if (cardColor == "ویژه" || cardColor == "وحشی") Color(0xFF111318) else colorValues[cardColor] ?: Color(0xFF9B83FF)).copy(alpha = if (canPlayThisCard) 1f else .58f), shape = RoundedCornerShape(13.dp),
+                                    border = BorderStroke(if (card == drawnCard && haveDrawn) 3.dp else if (cardColor == "ویژه" || cardColor == "وحشی") 2.dp else 1.5.dp,
                                         if (card == drawnCard && haveDrawn) SessionGold else if (canPlayThisCard) Color.White.copy(alpha = .8f) else Color.White.copy(alpha = .25f)), shadowElevation = if (canPlayThisCard) 8.dp else 1.dp) {
                                     Box(Modifier.fillMaxSize().padding(6.dp)) {
                                         Text(if (cardColor == "وحشی") "وحشی" else if (cardColor == "ویژه") "ویژه • تغییر رنگ" else cardColor, color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold)
-                                        Surface(Modifier.align(Alignment.Center), shape = RoundedCornerShape(50), color = if (cardColor == "ویژه") Color(0xFF30343C) else Color.White.copy(alpha = .18f), shadowElevation = 7.dp) {
+                                        Surface(Modifier.align(Alignment.Center), shape = RoundedCornerShape(50), color = if (cardColor == "ویژه" || cardColor == "وحشی") Color(0xFF30343C) else Color.White.copy(alpha = .18f), shadowElevation = 7.dp) {
                                             Text(when (face) {
                                                 "برعکس" -> "↶"
                                                 "+2" -> "+۲"
