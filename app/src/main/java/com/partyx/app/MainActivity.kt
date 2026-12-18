@@ -375,6 +375,7 @@ fun PartyXApp(
                             onMusicChanged = onMusicChanged,
                             onMusicVolumeChanged = onMusicVolumeChanged,
                             onProfileUpdated = { playerProfile = it },
+                            onPlayUiSound = onPlayUiSound,
                             onBack = { page = "خانه" }
                         )
                     }
