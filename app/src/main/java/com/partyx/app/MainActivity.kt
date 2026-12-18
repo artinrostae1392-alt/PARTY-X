@@ -161,14 +161,32 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
     }
     LaunchedEffect(authenticated) {
         if (authenticated) {
-            try { playerProfile = PartyXApi.request(context, "/api/profile") }
-            catch (_: Exception) { playerProfile = null }
+            try {
+                val initialProfile = PartyXApi.request(context, "/api/profile")
+                if (initialProfile.optString("error") == "unauthorized") {
+                    PartyXApi.clearSession(context)
+                    authenticated = false
+                    return@LaunchedEffect
+                }
+                playerProfile = initialProfile
+            } catch (_: Exception) { playerProfile = null }
             while (authenticated) {
                 try {
-                    PartyXApi.request(context, "/api/presence/heartbeat", JSONObject())
-                    playerProfile = PartyXApi.request(context, "/api/profile")
+                    val heartbeat = PartyXApi.request(context, "/api/presence/heartbeat", JSONObject())
+                    if (heartbeat.optString("error") == "unauthorized") {
+                        PartyXApi.clearSession(context)
+                        authenticated = false
+                        break
+                    }
+                    val latestProfile = PartyXApi.request(context, "/api/profile")
+                    if (latestProfile.optString("error") == "unauthorized") {
+                        PartyXApi.clearSession(context)
+                        authenticated = false
+                        break
+                    }
+                    playerProfile = latestProfile
                 } catch (_: Exception) { }
-                delay(15_000)
+                if (authenticated) delay(15_000)
             }
         }
     }
