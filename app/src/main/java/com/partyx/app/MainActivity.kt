@@ -64,12 +64,17 @@ class MainActivity : ComponentActivity() {
             var lightTheme by remember { mutableStateOf(PartyXApi.isLightTheme(context)) }
             var musicEnabled by remember { mutableStateOf(PartyXApi.isMusicEnabled(context)) }
             var musicVolume by remember { mutableFloatStateOf(PartyXApi.musicVolume(context)) }
+            var soundEffectsEnabled by remember { mutableStateOf(PartyXApi.areSoundEffectsEnabled(context)) }
+            var soundEffectsVolume by remember { mutableFloatStateOf(PartyXApi.soundEffectsVolume(context)) }
+            var visualEffectsEnabled by remember { mutableStateOf(PartyXApi.areVisualEffectsEnabled(context)) }
             val music = remember { PartyXMusic() }
+            val soundEffects = remember { PartyXSoundEffects() }
             LaunchedEffect(musicEnabled) {
                 if (musicEnabled) music.start() else music.stop()
             }
             LaunchedEffect(musicVolume) { music.setVolume(musicVolume) }
-            DisposableEffect(Unit) { onDispose { music.release() } }
+            LaunchedEffect(soundEffectsVolume) { soundEffects.setVolume(soundEffectsVolume) }
+            DisposableEffect(Unit) { onDispose { music.release(); soundEffects.release() } }
             MaterialTheme(
                 colorScheme = if (lightTheme) lightColorScheme(primary = Color(0xFF087F91), background = Color(0xFFF1F5FC), surface = Color(0xFFFFFFFF))
                     else darkColorScheme(primary = Gold, background = Deep, surface = Panel)
@@ -78,9 +83,16 @@ class MainActivity : ComponentActivity() {
                     lightTheme = lightTheme,
                     musicEnabled = musicEnabled,
                     musicVolume = musicVolume,
+                    soundEffectsEnabled = soundEffectsEnabled,
+                    soundEffectsVolume = soundEffectsVolume,
+                    visualEffectsEnabled = visualEffectsEnabled,
                     onThemeChanged = { lightTheme = it; PartyXApi.saveLightTheme(context, it) },
                     onMusicChanged = { musicEnabled = it; PartyXApi.saveMusicEnabled(context, it) },
-                    onMusicVolumeChanged = { musicVolume = it; PartyXApi.saveMusicVolume(context, it) }
+                    onMusicVolumeChanged = { musicVolume = it; PartyXApi.saveMusicVolume(context, it) },
+                    onSoundEffectsChanged = { soundEffectsEnabled = it; PartyXApi.saveSoundEffectsEnabled(context, it) },
+                    onSoundEffectsVolumeChanged = { soundEffectsVolume = it; PartyXApi.saveSoundEffectsVolume(context, it) },
+                    onVisualEffectsChanged = { visualEffectsEnabled = it; PartyXApi.saveVisualEffectsEnabled(context, it) },
+                    onPlayUiSound = { if (soundEffectsEnabled) soundEffects.click() }
                 )
             }
         }
@@ -100,7 +112,21 @@ private val games = listOf(
 )
 
 @Composable
-fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, onThemeChanged: (Boolean) -> Unit, onMusicChanged: (Boolean) -> Unit, onMusicVolumeChanged: (Float) -> Unit) {
+fun PartyXApp(
+    lightTheme: Boolean,
+    musicEnabled: Boolean,
+    musicVolume: Float,
+    soundEffectsEnabled: Boolean,
+    soundEffectsVolume: Float,
+    visualEffectsEnabled: Boolean,
+    onThemeChanged: (Boolean) -> Unit,
+    onMusicChanged: (Boolean) -> Unit,
+    onMusicVolumeChanged: (Float) -> Unit,
+    onSoundEffectsChanged: (Boolean) -> Unit,
+    onSoundEffectsVolumeChanged: (Float) -> Unit,
+    onVisualEffectsChanged: (Boolean) -> Unit,
+    onPlayUiSound: () -> Unit
+) {
     val context = LocalContext.current
     var authenticated by remember { mutableStateOf(PartyXApi.token(context).isNotBlank()) }
     var activeGame by remember { mutableStateOf("مافیا") }
@@ -119,6 +145,13 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
     var serverUnavailable by remember { mutableStateOf("") }
     var serverCheckComplete by remember { mutableStateOf(false) }
     var retryServerCheck by remember { mutableIntStateOf(0) }
+    var lastSoundPage by remember { mutableStateOf(page) }
+    LaunchedEffect(page) {
+        if (lastSoundPage != page) {
+            if (soundEffectsEnabled) onPlayUiSound()
+            lastSoundPage = page
+        }
+    }
     LaunchedEffect(retryServerCheck) {
         // Scan every known endpoint and only continue startup after a real PARTY X API responds.
         val activeEndpoint = PartyXApi.selectFirstWorkingEndpoint(context)
@@ -351,7 +384,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                     }
                 } else {
                     Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 12.dp)) {
-                        PartyXOnlinePage(page, context, activeGame, onLogout = { authenticated = false }, onProfileUpdated = { playerProfile = it }, lightTheme = lightTheme, onThemeChanged = onThemeChanged, musicEnabled = musicEnabled, onMusicChanged = onMusicChanged, musicVolume = musicVolume, onMusicVolumeChanged = onMusicVolumeChanged, onOpenUpdates = { page = "آپدیت" }, onGameMatched = { matchedGame, matchId -> if (matchedGame.isBlank()) { page = "خانه" } else { matchedGameName = matchedGame; matchedGameId = matchId; activeGame = matchedGame; page = "اتاق بازی" } }, onOpenGuide = { guideGame -> if (guideGame.isBlank()) page = "خانه" else { activeGame = guideGame; page = "راهنمای بازی" } })
+                        PartyXOnlinePage(page, context, activeGame, onLogout = { authenticated = false }, onProfileUpdated = { playerProfile = it }, lightTheme = lightTheme, onThemeChanged = onThemeChanged, musicEnabled = musicEnabled, onMusicChanged = onMusicChanged, musicVolume = musicVolume, onMusicVolumeChanged = onMusicVolumeChanged, soundEffectsEnabled = soundEffectsEnabled, onSoundEffectsChanged = onSoundEffectsChanged, soundEffectsVolume = soundEffectsVolume, onSoundEffectsVolumeChanged = onSoundEffectsVolumeChanged, visualEffectsEnabled = visualEffectsEnabled, onVisualEffectsChanged = onVisualEffectsChanged, onOpenUpdates = { page = "آپدیت" }, onGameMatched = { matchedGame, matchId -> if (matchedGame.isBlank()) { page = "خانه" } else { matchedGameName = matchedGame; matchedGameId = matchId; activeGame = matchedGame; page = "اتاق بازی" } }, onOpenGuide = { guideGame -> if (guideGame.isBlank()) page = "خانه" else { activeGame = guideGame; page = "راهنمای بازی" } })
                     }
                 }
                 if (page != "اتاق بازی") Surface(
