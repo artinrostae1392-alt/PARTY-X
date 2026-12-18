@@ -708,16 +708,16 @@ fun PartyXGameSessionPage(
                     }
                 }
                 Surface(Modifier.fillMaxWidth().padding(top = 8.dp), shape = RoundedCornerShape(17.dp),
-                    color = Color(0xFF151F35), border = BorderStroke(1.dp, Color(0xFF353C49)), shadowElevation = 7.dp) {
+                    color = Color(0xFF10251F), border = BorderStroke(1.dp, Color(0xFF3B806C).copy(alpha=.7f)), shadowElevation = 10.dp) {
                     Column(Modifier.padding(14.dp)) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("UNO", color = SessionCream, fontSize = 25.sp, fontWeight = FontWeight.Black)
-                                Text("بازی کارت گروهی", color = SessionMuted, fontSize = 10.sp)
+                                Text("UNO", color = Color(0xFFFFF8E8), fontSize = 28.sp, fontWeight = FontWeight.Black)
+                                Text("120 کارت • بازی گروهی", color = Color(0xFF9FC7B8), fontSize = 10.sp)
                             }
-                            Surface(shape = RoundedCornerShape(50.dp), color = if (myTurn) SessionGold.copy(alpha = .18f) else Color(0xFF183B48), shadowElevation = 7.dp) {
+                            Surface(shape = RoundedCornerShape(50.dp), color = if (myTurn) Color(0xFFB7F36B) else Color(0xFF203D35), shadowElevation = 7.dp) {
                                 Text(if (result == "won") "پایان بازی" else if (myTurn) "نوبت تو" else "نوبت $currentPlayer",
-                                    color = if (myTurn) SessionGold else SessionCream, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                                    color = if (myTurn) Color(0xFF173021) else Color(0xFFD8EDE3), fontSize = 11.sp, fontWeight = FontWeight.Bold,
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
                             }
                         }
@@ -728,10 +728,10 @@ fun PartyXGameSessionPage(
                                     val playerName = list.optString(i)
                                     val active = playerName == currentPlayer && result.isEmpty()
                                     val turnCardColor by animateColorAsState(
-                                        targetValue = if (active) Color(0xFF3B3320) else Color(0xFF242933),
+                                        targetValue = if (active) Color(0xFF285B46) else Color(0xFF19362F),
                                         animationSpec = tween(360), label = "uno-turn-card-$i")
                                     val turnBorderColor by animateColorAsState(
-                                        targetValue = if (active) SessionGold.copy(alpha = .95f) else Color(0xFF3A414D),
+                                        targetValue = if (active) Color(0xFFB7F36B) else Color(0xFF35564B),
                                         animationSpec = tween(360), label = "uno-turn-border-$i")
                                     val turnScale by animateFloatAsState(
                                         targetValue = if (active) 1.035f else 1f,
@@ -740,10 +740,10 @@ fun PartyXGameSessionPage(
                                         color = turnCardColor,
                                         border = BorderStroke(1.dp, turnBorderColor), shadowElevation = 7.dp) {
                                         Column(Modifier.padding(vertical = 8.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Text(if (playerName == me) "تو" else playerName, color = if (active) SessionGold else SessionCream,
+                                            Text(if (playerName == me) "تو" else playerName, color = if (active) Color(0xFFDBFFAD) else Color(0xFFE4F1EB),
                                                 fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                                             val playerCardCount = handCounts?.optInt(playerName, 0) ?: 0
-                                            Text("$playerCardCount کارت", color = SessionMuted, fontSize = 9.sp)
+                                            Text("$playerCardCount کارت", color = Color(0xFFA8C6B9), fontSize = 9.sp)
                                             Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                                                 for (cardIndex in 0 until minOf(playerCardCount, 7)) {
                                                     var backVisible by remember(matchId, playerName, cardIndex) { mutableStateOf(false) }
@@ -771,14 +771,14 @@ fun PartyXGameSessionPage(
                         val discardProgress by animateFloatAsState(targetValue = if (discardVisible) 1f else .72f,
                             animationSpec = tween(300), label = "uno-discard-enter")
                         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("کارت روی زمین", color = SessionMuted, fontSize = 10.sp)
-                            Surface(Modifier.padding(top = 7.dp).width(92.dp).height(126.dp).graphicsLayer {
+                            Text("میز بازی", color = Color(0xFFA8C6B9), fontSize = 11.sp, fontWeight=FontWeight.Bold)
+                            Surface(Modifier.padding(top = 7.dp).width(100.dp).height(138.dp).graphicsLayer {
                                 scaleX = discardProgress
                                 scaleY = discardProgress
                                 rotationZ = (1f - discardProgress) * -10f
                             }, shape = RoundedCornerShape(16.dp),
                                 color = colorValues[topParts.firstOrNull()] ?: Color(0xFF9B83FF),
-                                border = BorderStroke(3.dp, Color.White.copy(alpha = .9f)), shadowElevation = 0.dp) {
+                                border = BorderStroke(3.dp, Color(0xFFFFFDF4)), shadowElevation = 14.dp) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Surface(shape = RoundedCornerShape(50), color = Color.White.copy(alpha = .18f), shadowElevation = 7.dp) {
                                         Text(when (topParts.getOrElse(1) { "" }) {
@@ -828,7 +828,7 @@ fun PartyXGameSessionPage(
                             fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
                         if (hand?.length() == 1) Text("UNO! فقط یک کارت باقی مانده است.", color = SessionGold,
                             fontWeight = FontWeight.Black, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
-                        Text("دست تو  •  ${hand?.length() ?: 0} کارت", color = SessionCream, fontSize = 13.sp,
+                        Text("کارت‌های تو  •  ${hand?.length() ?: 0} کارت", color = Color(0xFFE5F4EB), fontSize = 14.sp,
                             fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 15.dp, bottom = 8.dp))
                         if (canCallUno || canCatchUno) {
                             Row(Modifier.fillMaxWidth().padding(bottom = 9.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -868,7 +868,7 @@ fun PartyXGameSessionPage(
                                 LaunchedEffect(matchId, card) { delay(i * 75L); dealVisible = true }
                                 val dealProgress by animateFloatAsState(targetValue = if (dealVisible) 1f else 0f,
                                     animationSpec = tween(320), label = "uno-deal-$i")
-                                Surface(Modifier.width(76.dp).height(108.dp).graphicsLayer {
+                                Surface(Modifier.width(70.dp).height(102.dp).graphicsLayer {
                                     alpha = dealProgress
                                     translationY = (1f - dealProgress) * 42f
                                     scaleX = .78f + .22f * dealProgress
@@ -887,9 +887,9 @@ fun PartyXGameSessionPage(
                                             finally { actionBusy = false }
                                         }
                                     }
-                                }, color = (colorValues[cardColor] ?: Color(0xFF9B83FF)).copy(alpha = if (canPlayThisCard) 1f else .58f), shape = RoundedCornerShape(17.dp),
+                                }, color = (colorValues[cardColor] ?: Color(0xFF9B83FF)).copy(alpha = if (canPlayThisCard) 1f else .58f), shape = RoundedCornerShape(14.dp),
                                     border = BorderStroke(if (card == drawnCard && haveDrawn) 3.dp else 1.5.dp,
-                                        if (card == drawnCard && haveDrawn) SessionGold else if (canPlayThisCard) Color.White.copy(alpha = .8f) else Color.White.copy(alpha = .25f)), shadowElevation = if (canPlayThisCard) 3.dp else 0.dp) {
+                                        if (card == drawnCard && haveDrawn) SessionGold else if (canPlayThisCard) Color.White.copy(alpha = .8f) else Color.White.copy(alpha = .25f)), shadowElevation = if (canPlayThisCard) 8.dp else 1.dp) {
                                     Box(Modifier.fillMaxSize().padding(6.dp)) {
                                         Text(if (cardColor == "وحشی") "وحشی" else if (cardColor == "ویژه") "ویژه" else cardColor, color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold)
                                         Surface(Modifier.align(Alignment.Center), shape = RoundedCornerShape(50), color = Color.White.copy(alpha = .18f), shadowElevation = 7.dp) {
@@ -1063,8 +1063,8 @@ fun PartyXGameSessionPage(
                             fontSize = 15.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 12.dp))
                         if (connectionError.isNotBlank()) Text(connectionError, color = Color(0xFFFF8A9B), fontSize = 11.sp,
                             modifier = Modifier.padding(top = 8.dp))
-                        Text("کارت هم‌رنگ یا هم‌شماره بازی کن. +۲ و +۴ را می‌توان با سپر دفع کرد؛ روح، هدف و ایکس‌ری اثر ویژه دارند. وقتی یک کارت باقی ماند، UNO را اعلام کن.",
-                            color = SessionMuted, fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
+                        Text("کارت هم‌رنگ یا هم‌شماره را انتخاب کن. کارت‌های ویژه قوانین جداگانه دارند؛ با یک کارت باقی‌مانده، UNO را اعلام کن.",
+                            color = Color(0xFF9FC7B8), fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
                     }
                 }
             }
