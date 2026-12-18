@@ -255,7 +255,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                 if (page != "خانه" && page != "اتاق بازی") {
                     Surface(
                         color=Color.Transparent,
-                        shape=RoundedCornerShape(22.dp),
+                        shape=RoundedCornerShape(17.dp),
                         border=BorderStroke(1.dp,Color(0xFF4DE1E8).copy(alpha=.20f)),
                         modifier=Modifier.fillMaxWidth().padding(top=10.dp,bottom=9.dp)
                     ) {
@@ -294,7 +294,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                                 color = Color(0xFF17233B),
                                 shape = RoundedCornerShape(17.dp),
                                 border = BorderStroke(1.dp, Gold.copy(alpha = .65f)),
-                                shadowElevation = 10.dp
+                                shadowElevation = 0.dp
                             ) {
                                 Row(Modifier.clickable {
                                     matchedGameId = resumeMatchId
@@ -334,11 +334,11 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
                 if (page != "اتاق بازی") Surface(
                     modifier = Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 8.dp),
                     color = Color(0xFF101A2D),
-                    shape = RoundedCornerShape(26.dp),
+                    shape = RoundedCornerShape(20.dp),
                     border = BorderStroke(1.dp, Color(0xFF4DE1E8).copy(alpha = .24f)),
-                    shadowElevation = 15.dp
+                    shadowElevation = 0.dp
                 ) {
-                    Row(Modifier.fillMaxWidth().height(72.dp).background(Brush.verticalGradient(listOf(Color(0xFF16233C),Color(0xFF0D1527)))).padding(horizontal = 7.dp, vertical = 6.dp),
+                    Row(Modifier.fillMaxWidth().height(72.dp).background(Brush.verticalGradient(listOf(Color(0xFF17243A),Color(0xFF111B2D)))).padding(horizontal = 7.dp, vertical = 6.dp),
                         horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
                         listOf("خانه", "پیام‌ها", "فروشگاه", "رتبه‌بندی", "حساب کاربری").forEach { item ->
                             val targetPage = when (item) {
@@ -489,12 +489,12 @@ private fun TicTacToeTestPage(onBack: () -> Unit) {
     Icon(image, null, tint=tint, modifier=Modifier.size(21.dp))
 }
 @Composable private fun ActionTile(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, color: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Surface(color = color.copy(alpha=.88f), shape = RoundedCornerShape(17.dp), modifier = modifier.height(68.dp).clickable(onClick=onClick), border = BorderStroke(1.dp, Gold.copy(alpha=.45f)), shadowElevation = 9.dp) {
+    Surface(color = color.copy(alpha=.88f), shape = RoundedCornerShape(17.dp), modifier = modifier.height(68.dp).clickable(onClick=onClick), border = BorderStroke(1.dp, Gold.copy(alpha=.45f)), shadowElevation = 0.dp) {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) { Icon(icon,null,tint=Color.White,modifier=Modifier.size(25.dp)); Spacer(Modifier.height(3.dp)); Text(title, color=Color.White, fontWeight=FontWeight.Bold, fontSize=11.sp) }
     }
 }
 @Composable private fun InfoPanel(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Surface(color=MaterialTheme.colorScheme.surface, shape=RoundedCornerShape(17.dp), modifier=modifier.height(82.dp).clickable(onClick=onClick), border=BorderStroke(1.dp,Gold.copy(alpha=.35f)), shadowElevation=6.dp) {
+    Surface(color=MaterialTheme.colorScheme.surface, shape=RoundedCornerShape(17.dp), modifier=modifier.height(82.dp).clickable(onClick=onClick), border=BorderStroke(1.dp,Gold.copy(alpha=.35f)), shadowElevation=0.dp) {
         Row(Modifier.fillMaxSize().padding(9.dp), verticalAlignment=Alignment.CenterVertically) {
             Surface(color=if(MaterialTheme.colorScheme.background.luminance() > .5f) Color(0xFF243654) else Color(0xFF182A49),shape=RoundedCornerShape(12.dp)) { Icon(icon,null,tint=Gold,modifier=Modifier.padding(8.dp).size(23.dp)) }
             Column(Modifier.weight(1f).padding(horizontal=7.dp)) { Text(title,color=MaterialTheme.colorScheme.onSurface,fontWeight=FontWeight.Bold,fontSize=13.sp); Text(subtitle,color=MaterialTheme.colorScheme.onSurface.copy(alpha=.65f),fontSize=9.sp,maxLines=2) }
