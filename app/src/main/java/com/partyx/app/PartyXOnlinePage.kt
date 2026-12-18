@@ -107,10 +107,10 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     val clipboard = LocalClipboardManager.current
     val username = PartyXApi.username(context)
     val profilePresetGroups = listOf(
-        "فانتزی" to listOf("جادوگر" to "🧙", "اژدهای آتشین" to "🐉", "شوالیه" to "🛡️", "ققنوس" to "🔥", "پری جنگل" to "🧚"),
-        "رقابتی و حرفه‌ای" to listOf("قهرمان" to "🏆", "نینجا" to "🥷", "فرمانده" to "🎖️", "شکارچی" to "🎯", "سلطان بازی" to "👑"),
-        "فضایی و آینده‌نگر" to listOf("فضانورد" to "👨‍🚀", "ربات نئون" to "🤖", "بیگانه" to "👽", "سایبر" to "🦾", "کهکشانی" to "🌌"),
-        "مینیمال" to listOf("روباه" to "🦊", "پاندا" to "🐼", "گربه" to "🐱", "خرگوش" to "🐰", "کوالا" to "🐨")
+        "فانتزی" to listOf(Triple("جادوگر", "🧙", 0xFF9B83FFL), Triple("اژدهای آتشین", "🐉", 0xFFFF7043L), Triple("شوالیه", "🛡️", 0xFF78909CL), Triple("ققنوس", "🔥", 0xFFFF5252L), Triple("پری جنگل", "🧚", 0xFF66BB6AL)),
+        "رقابتی و حرفه‌ای" to listOf(Triple("قهرمان", "🏆", 0xFFFFC107L), Triple("نینجا", "🥷", 0xFF546E7AL), Triple("فرمانده", "🎖️", 0xFF42A5F5L), Triple("شکارچی", "🎯", 0xFFEF5350L), Triple("سلطان بازی", "👑", 0xFFFFB300L)),
+        "فضایی و آینده‌نگر" to listOf(Triple("فضانورد", "👨‍🚀", 0xFF4DD0E1L), Triple("ربات نئون", "🤖", 0xFF00E5FFL), Triple("بیگانه", "👽", 0xFF76FF03L), Triple("سایبر", "🦾", 0xFF7C4DFFL), Triple("کهکشانی", "🌌", 0xFFAB47BCL)),
+        "مینیمال" to listOf(Triple("روباه", "🦊", 0xFFFF8A65L), Triple("پاندا", "🐼", 0xFF90A4AEL), Triple("گربه", "🐱", 0xFFFFCA28L), Triple("خرگوش", "🐰", 0xFFEC9BC8L), Triple("کوالا", "🐨", 0xFF80CBC4L))
     )
     val profilePrefs = remember(context) { context.getSharedPreferences("partyx_profile", Context.MODE_PRIVATE) }
     var selectedAvatar by remember(context) { mutableStateOf(profilePrefs.getString("avatar", "🦊") ?: "🦊") }
@@ -1810,22 +1810,26 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         Text(category,color=textColor,fontWeight=FontWeight.Bold,fontSize=12.sp,modifier=Modifier.fillMaxWidth().padding(top=9.dp,bottom=5.dp))
                         presets.chunked(2).forEach { presetRow ->
                             Row(Modifier.fillMaxWidth().padding(vertical=3.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                                presetRow.forEach { (presetName, avatar) ->
+                                presetRow.forEach { preset ->
+                                    val presetName = preset.first
+                                    val avatar = preset.second
+                                    val presetColor = Color(preset.third)
                                     val selected = selectedAvatar == avatar && selectedAvatarUri.isBlank()
                                     Surface(
                                         modifier=Modifier.weight(1f).height(76.dp).clickable {
                                             selectedAvatar=avatar
                                             selectedAvatarUri=""
-                                            profilePrefs.edit().putString("avatar",avatar).remove("avatar_uri").apply()
+                                            globalAccent = preset.third
+                                            profilePrefs.edit().putString("avatar",avatar).putLong("global_accent",preset.third).remove("avatar_uri").apply()
                                         },
-                                        color=if(selected) OnlineGold.copy(alpha=.17f) else panelColor,
+                                        color=if(selected) presetColor.copy(alpha=.19f) else panelColor,
                                         shape=RoundedCornerShape(15.dp),
-                                        border=BorderStroke(if(selected) 2.dp else 1.dp,if(selected) OnlineGold else mutedColor.copy(alpha=.24f)),
+                                        border=BorderStroke(if(selected) 2.dp else 1.dp,if(selected) presetColor else mutedColor.copy(alpha=.24f)),
                                         shadowElevation=if(selected) 8.dp else 3.dp
                                     ) {
                                         Column(Modifier.fillMaxSize().padding(7.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
                                             Text(avatar,fontSize=27.sp)
-                                            Text(presetName,color=if(selected) OnlineGold else textColor,fontSize=10.sp,fontWeight=if(selected) FontWeight.Bold else FontWeight.Medium,maxLines=1)
+                                            Text(presetName,color=if(selected) presetColor else textColor,fontSize=10.sp,fontWeight=if(selected) FontWeight.Bold else FontWeight.Medium,maxLines=1)
                                         }
                                     }
                                 }
