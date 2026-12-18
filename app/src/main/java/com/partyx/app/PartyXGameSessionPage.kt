@@ -1177,7 +1177,7 @@ fun PartyXGameSessionPage(
                                 if(laneUnits.isEmpty()) Text("هنوز موجودی در این مسیر نیست",color=SessionMuted,fontSize=10.sp)
                                 laneUnits.forEach { unit ->
                                     val own=unit.optString("owner")==me
-                                    val emoji=when(unit.optString("unit")) { "guardian"->"🛡️"; "archer"->"🏹"; "golem"->"🗿"; else->"⚡" }
+                                    val emoji=when(unit.optString("unit")) { "guardian"->"🛡️"; "archer"->"🏹"; "golem"->"🗿"; "assassin"->"🗡️"; "bomber"->"💣"; else->"⚡" }
                                     val progress=(unit.optDouble("position",0.0)/6.0).toFloat().coerceIn(0f,1f)
                                     Surface(color=if(own) Color(0xFF1D4B3A) else Color(0xFF512C3A),shape=RoundedCornerShape(11.dp),border=BorderStroke(1.dp,if(own) Color(0xFF58D69A) else Color(0xFFFF718B))) {
                                         Column(Modifier.width(76.dp).padding(7.dp),horizontalAlignment=Alignment.CenterHorizontally) {
@@ -1198,7 +1198,9 @@ fun PartyXGameSessionPage(
                     Triple("guardian","🛡️ نگهبان",unitCosts?.optInt("guardian",3) ?: 3),
                     Triple("archer","🏹 کماندار",unitCosts?.optInt("archer",4) ?: 4),
                     Triple("golem","🗿 غول سنگی",unitCosts?.optInt("golem",6) ?: 6),
-                    Triple("spark","⚡ جرقه",unitCosts?.optInt("spark",2) ?: 2)
+                    Triple("spark","⚡ جرقه",unitCosts?.optInt("spark",2) ?: 2),
+                    Triple("assassin","🗡️ آدمکش",unitCosts?.optInt("assassin",3) ?: 3),
+                    Triple("bomber","💣 بمب‌انداز",unitCosts?.optInt("bomber",5) ?: 5)
                 )
                 creatureChoices.chunked(2).forEach { pair ->
                     Row(Modifier.fillMaxWidth().padding(top=7.dp),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
