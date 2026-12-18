@@ -101,7 +101,7 @@ private fun ProfileStatCard(label: String, value: String, accent: Color, modifie
 }
 
 @Composable
-fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}, onProfileUpdated: (JSONObject) -> Unit = {}, lightTheme: Boolean = false, onThemeChanged: (Boolean) -> Unit = {}, musicEnabled: Boolean = true, onMusicChanged: (Boolean) -> Unit = {}, musicVolume: Float = 0.32f, onMusicVolumeChanged: (Float) -> Unit = {}, soundEffectsEnabled: Boolean = true, onSoundEffectsChanged: (Boolean) -> Unit = {}, soundEffectsVolume: Float = 0.65f, onSoundEffectsVolumeChanged: (Float) -> Unit = {}, visualEffectsEnabled: Boolean = true, onVisualEffectsChanged: (Boolean) -> Unit = {}, onPlayUiSound: () -> Unit = {}, onOpenUpdates: () -> Unit = {}, onGameMatched: (String, String) -> Unit = { _, _ -> }, onOpenGuide: (String) -> Unit = {}) {
+fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}, onProfileUpdated: (JSONObject) -> Unit = {}, lightTheme: Boolean = false, onThemeChanged: (Boolean) -> Unit = {}, musicEnabled: Boolean = true, onMusicChanged: (Boolean) -> Unit = {}, musicVolume: Float = 0.32f, onMusicVolumeChanged: (Float) -> Unit = {}, soundEffectsEnabled: Boolean = true, onSoundEffectsChanged: (Boolean) -> Unit = {}, soundEffectsVolume: Float = 0.65f, onSoundEffectsVolumeChanged: (Float) -> Unit = {}, visualEffectsEnabled: Boolean = true, onVisualEffectsChanged: (Boolean) -> Unit = {}, onPlayUiSound: () -> Unit = {}, onOpenUpdates: () -> Unit = {}, onGameMatched: (String, String) -> Unit = { _, _ -> }, onOpenGuide: (String) -> Unit = {}, onStartEventGame: () -> Unit = {}) {
     var pageEntrance by remember(page) { mutableFloatStateOf(0f) }
     LaunchedEffect(page, visualEffectsEnabled) {
         if (visualEffectsEnabled) {
@@ -147,6 +147,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     var busy by remember { mutableStateOf(false) }
     var rows by remember { mutableStateOf(listOf<JSONObject>()) }
     var shop by remember { mutableStateOf(listOf<JSONObject>()) }
+    var creatureEventData by remember { mutableStateOf<JSONObject?>(null) }
     var profile by remember { mutableStateOf<JSONObject?>(null) }
     var recoveryCode by remember { mutableStateOf("") }
     var showRecoveryCode by remember { mutableStateOf(false) }
@@ -262,6 +263,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     }
 
     LaunchedEffect(page) {
+        if (page == "رویدادها") runRequest("/api/events/status") { creatureEventData = it }
         if (page == "رتبه‌بندی") runRequest("/api/leaderboard") { result ->
             val array = result.optJSONArray("players")
             rows = if (array == null) emptyList() else (0 until array.length()).map { array.getJSONObject(it) }
@@ -1079,6 +1081,60 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             }
                         }
                     }
+                }
+            }
+            "رویدادها" -> {
+                val event = creatureEventData?.optJSONObject("event")
+                val playerEvent = creatureEventData?.optJSONObject("profile")
+                val levels = playerEvent?.optJSONObject("unitLevels")
+                val eventEnabled = event?.optBoolean("enabled",true) ?: true
+                val currency = playerEvent?.optInt("currency",0) ?: 0
+                val currencyName = event?.optString("currencyName","جوهر") ?: "جوهر"
+                val baseCost = event?.optInt("upgradeBaseCost",25) ?: 25
+                Column(verticalArrangement=Arrangement.spacedBy(11.dp)) {
+                    Surface(color=Color.Transparent,shape=RoundedCornerShape(22.dp),border=BorderStroke(1.dp,Color(0xFFB58BFF).copy(alpha=.5f)),modifier=Modifier.fillMaxWidth(),shadowElevation=12.dp) {
+                        Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFF342B63),Color(0xFF162E4B),Color(0xFF102E3C)))).padding(16.dp)) {
+                            Text(event?.optString("title","نبرد موجودات") ?: "نبرد موجودات",color=Color.White,fontSize=22.sp,fontWeight=FontWeight.Black)
+                            Text("سه مسیر نبرد • چهار نوع موجود • ارتقای دائمی",color=Color(0xFFD8D5FF),fontSize=11.sp,modifier=Modifier.padding(top=4.dp))
+                            Row(Modifier.fillMaxWidth().padding(top=13.dp),verticalAlignment=Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("موجودی اختصاصی تو",color=Color(0xFFC9C6E8),fontSize=10.sp)
+                                    Text("$currency $currencyName",color=Color(0xFFFFD978),fontSize=23.sp,fontWeight=FontWeight.Black)
+                                }
+                                Surface(color=if(eventEnabled) Color(0xFF1E624D) else Color(0xFF643B42),shape=RoundedCornerShape(12.dp)) {
+                                    Text(if(eventEnabled) "● رویداد فعال" else "رویداد غیرفعال",color=Color.White,fontSize=10.sp,modifier=Modifier.padding(horizontal=11.dp,vertical=8.dp))
+                                }
+                            }
+                            Button(onClick=onStartEventGame,enabled=eventEnabled && !busy,modifier=Modifier.fillMaxWidth().padding(top=12.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFB58BFF),contentColor=Color(0xFF17132D))) {
+                                Icon(Icons.Default.SportsEsports,null)
+                                Text("  ورود به نبرد آنلاین",fontWeight=FontWeight.Black)
+                            }
+                        }
+                    }
+                    Text("ارتقای موجودات",color=OnlineGold,fontSize=17.sp,fontWeight=FontWeight.Black)
+                    val creatures=listOf(
+                        Triple("guardian","🛡️","نگهبان فولادی"),
+                        Triple("archer","🏹","کماندار"),
+                        Triple("golem","🗿","غول سنگی"),
+                        Triple("spark","⚡","جرقه")
+                    )
+                    creatures.forEach { (id,emoji,name) ->
+                        val level=levels?.optInt(id,1) ?: 1
+                        val cost=baseCost*level
+                        Surface(color=panelColor,shape=RoundedCornerShape(17.dp),border=BorderStroke(1.dp,Color(0xFFB58BFF).copy(alpha=.22f)),modifier=Modifier.fillMaxWidth(),shadowElevation=6.dp) {
+                            Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
+                                Text(emoji,fontSize=31.sp)
+                                Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
+                                    Text(name,color=textColor,fontWeight=FontWeight.Bold,fontSize=13.sp)
+                                    Text("سطح $level  •  هزینه ارتقا: $cost $currencyName",color=mutedColor,fontSize=10.sp)
+                                }
+                                OutlinedButton(onClick={
+                                    runRequest("/api/events/upgrade",JSONObject().put("unit",id)) { creatureEventData=JSONObject(creatureEventData?.toString() ?: "{}").put("profile",it.optJSONObject("profile") ?: JSONObject()); response=name + " به سطح " + (level+1) + " ارتقا یافت." }
+                                },enabled=eventEnabled && !busy && level<20 && currency>=cost,contentPadding=PaddingValues(horizontal=10.dp,vertical=5.dp)) { Text(if(level>=20) "حداکثر" else "ارتقا",fontSize=10.sp) }
+                            }
+                        }
+                    }
+                    Text("با برد و حتی شرکت در مسابقه، $currencyName مخصوص همین رویداد می‌گیری. این پول از سکه و جم اصلی جداست.",color=mutedColor,fontSize=10.sp)
                 }
             }
             "بازی عمومی" -> {
