@@ -120,11 +120,16 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
     var serverCheckComplete by remember { mutableStateOf(false) }
     var retryServerCheck by remember { mutableIntStateOf(0) }
     LaunchedEffect(retryServerCheck) {
-        // Keep the currently selected endpoint when it is healthy; only fail over when it stops responding.
-        PartyXApi.selectFirstWorkingEndpoint(context)
+        // Scan every known endpoint and only continue startup after a real PARTY X API responds.
+        val activeEndpoint = PartyXApi.selectFirstWorkingEndpoint(context)
+        if (activeEndpoint == null) {
+            serverUnavailable = PartyXApi.connectionHint(context)
+            serverCheckComplete = true
+            return@LaunchedEffect
+        }
         val manifest = withContext(Dispatchers.IO) {
             try {
-                val base = PartyXApi.server(context).trim().removeSuffix("/")
+                val base = activeEndpoint.trim().removeSuffix("/")
                 if(base.length < 9) null else {
                     val connection = (URL(base + "/update/latest.json").openConnection() as HttpURLConnection).apply { connectTimeout=2500; readTimeout=2500 }
                     val result = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
@@ -143,7 +148,7 @@ fun PartyXApp(lightTheme: Boolean, musicEnabled: Boolean, musicVolume: Float, on
         }
         val serverConfig = withContext(Dispatchers.IO) {
             try {
-                val base = PartyXApi.server(context).trim().removeSuffix("/")
+                val base = activeEndpoint.trim().removeSuffix("/")
                 val connection = (URL(base + "/api/config").openConnection() as HttpURLConnection).apply { connectTimeout=2500; readTimeout=2500 }
                 val result = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
                 connection.disconnect()
