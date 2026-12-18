@@ -1761,20 +1761,6 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             }
                         }
                     }
-                    if(p.optString("equippedFrame").isNotBlank()) {
-                        OutlinedButton(onClick={
-                            runRequest("/api/profile/frame/reset",JSONObject()) { result ->
-                                profile=result.optJSONObject("profile") ?: profile
-                                profile?.let(onProfileUpdated)
-                                response="قاب پروفایل به حالت اولیه برگشت."
-                            }
-                        },enabled=!busy,modifier=Modifier.fillMaxWidth().padding(top=9.dp),colors=ButtonDefaults.outlinedButtonColors(contentColor=OnlineGold)) {
-                            Icon(Icons.Default.RestartAlt,null)
-                            Text("  بازگشت به قاب اولیه")
-                        }
-                    } else {
-                        Text("قاب اولیه فعال است.",color=mutedColor,fontSize=10.sp,modifier=Modifier.fillMaxWidth().padding(top=8.dp))
-                    }
                     Text("ویرایش حساب کاربری",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=16.dp,bottom=6.dp))
                     OutlinedTextField(value=editDisplayName,onValueChange={editDisplayName=it.take(30)},label={Text("نام نمایشی")},singleLine=true,modifier=Modifier.fillMaxWidth())
                     OutlinedTextField(value=editUsername,onValueChange={editUsername=it.filter { ch -> ch.isLetterOrDigit() || ch=='_' }.take(20)},label={Text("نام کاربری یکتا (بدون @)")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=7.dp))
@@ -1789,7 +1775,31 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             response="اطلاعات حساب ذخیره شد."
                         }
                     },enabled=!busy && editDisplayName.trim().length>=2 && editUsername.trim().length>=3,modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Text("ذخیره تغییرات حساب") }
-                    Text("تصویر پروفایل",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=16.dp,bottom=6.dp))
+                    Surface(
+                        color=panelColor,
+                        shape=RoundedCornerShape(18.dp),
+                        border=BorderStroke(1.dp,OnlineGold.copy(alpha=.34f)),
+                        shadowElevation=8.dp,
+                        modifier=Modifier.fillMaxWidth().padding(top=16.dp)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(13.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                            Text("مرکز شخصی‌سازی پروفایل",color=OnlineGold,fontWeight=FontWeight.Black,fontSize=16.sp)
+                            Text("آواتار، قاب نئون و طلایی، نشان‌ها و پس‌زمینه کارت بازیکن را از همین بخش مدیریت کن.",color=mutedColor,fontSize=10.sp)
+                            if(p.optString("equippedFrame").isNotBlank()) {
+                                OutlinedButton(onClick={
+                                    runRequest("/api/profile/frame/reset",JSONObject()) { result ->
+                                        profile=result.optJSONObject("profile") ?: profile
+                                        profile?.let(onProfileUpdated)
+                                        response="قاب پروفایل به حالت اولیه برگشت."
+                                    }
+                                },enabled=!busy,modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.outlinedButtonColors(contentColor=OnlineGold)) {
+                                    Icon(Icons.Default.RestartAlt,null)
+                                    Text("  بازگشت به قاب اولیه")
+                                }
+                            } else {
+                                Text("قاب اولیه فعال است.",color=mutedColor,fontSize=10.sp)
+                            }
+                            Text("تصویر پروفایل",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=5.dp,bottom=2.dp))
                     Row(Modifier.fillMaxWidth().background(panelColor,RoundedCornerShape(16.dp)).border(1.dp,OnlineGold.copy(alpha=.28f),RoundedCornerShape(16.dp)).padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
                         ProfileFrameAvatar(p.optString("equippedFrame"),selectedAvatar,selectedAvatarUri,Modifier.size(62.dp))
                         Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
@@ -1819,8 +1829,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                         modifier=Modifier.weight(1f).height(76.dp).clickable {
                                             selectedAvatar=avatar
                                             selectedAvatarUri=""
-                                            globalAccent = preset.third
-                                            profilePrefs.edit().putString("avatar",avatar).putLong("global_accent",preset.third).remove("avatar_uri").apply()
+                                            profilePrefs.edit().putString("avatar",avatar).remove("avatar_uri").apply()
                                         },
                                         color=if(selected) presetColor.copy(alpha=.19f) else panelColor,
                                         shape=RoundedCornerShape(15.dp),
@@ -1851,10 +1860,11 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 runRequest("/api/profile/equip",JSONObject().put("itemId",itemId)) { result ->
                                     profile=result.optJSONObject("profile") ?: profile
                                     profile?.let(onProfileUpdated)
-                                    if(itemId.startsWith("game_theme_")) { val accent=when(itemId) { "game_theme_violet" -> 0xFF9B83FFL; "game_theme_sunset" -> 0xFFFFB45CL; "game_theme_forest" -> 0xFF63D69AL; "game_theme_rose" -> 0xFFFF6FAEL; "game_theme_ice" -> 0xFF4DE1E8L; else -> 0xFF78A9FFL }; globalAccent=accent; profilePrefs.edit().putLong("global_accent",accent).apply() }
                                     response="آیتم روی پروفایلت فعال شد."
                                 }
                             },enabled=!busy && !equipped,contentPadding=PaddingValues(horizontal=9.dp,vertical=2.dp)) { Text(if(equipped) "فعال" else "استفاده",fontSize=10.sp) }
+                        }
+                    }
                         }
                     }
                     Button(onClick={runRequest("/api/profile"){profile=it;onProfileUpdated(it)}},modifier=Modifier.fillMaxWidth().padding(top=12.dp)) { Text("به‌روزرسانی پروفایل") }
