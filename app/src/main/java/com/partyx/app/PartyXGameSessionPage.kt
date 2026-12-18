@@ -74,6 +74,7 @@ fun PartyXGameSessionPage(
     onProfileUpdated: (JSONObject) -> Unit = {}
 ) {
     val context = LocalContext.current
+    val SessionGold = remember { Color(context.getSharedPreferences("partyx_profile", android.content.Context.MODE_PRIVATE).getLong("global_accent", 0xFF4DE1E8L)) }
     val activity = context as? Activity
     val scope = rememberCoroutineScope()
     var showMatchSettings by remember(matchId) { mutableStateOf(false) }
