@@ -184,11 +184,9 @@ object PartyXApi {
 
     private suspend fun requestInternal(context: Context, path: String, data: JSONObject?, authenticated: Boolean): JSONObject = withContext(Dispatchers.IO) {
         var lastError: Exception? = null
-        var attempted = linkedSetOf<String>()
         repeat(3) { round ->
-            val endpoints = candidateEndpoints(context).filterNot { it in attempted }
+            val endpoints = candidateEndpoints(context)
             for (endpoint in endpoints) {
-                attempted.add(endpoint)
                 var connection: HttpURLConnection? = null
                 try {
                     connection = (URL(endpoint + path).openConnection() as HttpURLConnection).apply {
@@ -218,9 +216,7 @@ object PartyXApi {
                 }
             }
             // Refresh the cached server list and probe known alternatives after a network change.
-            for (source in candidateEndpoints(context)) {
-                if (source !in attempted) refreshOfficialEndpoints(context, source)
-            }
+            for (source in endpoints) refreshOfficialEndpoints(context, source)
             if (round < 2) delay(350L * (round + 1))
         }
         throw (lastError ?: IllegalStateException("No available server endpoint"))
