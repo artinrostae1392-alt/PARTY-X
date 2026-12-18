@@ -742,7 +742,20 @@ fun PartyXGameSessionPage(
                                         Column(Modifier.padding(vertical = 8.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                             Text(if (playerName == me) "تو" else playerName, color = if (active) SessionGold else SessionCream,
                                                 fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                                            Text("${handCounts?.optInt(playerName, 0) ?: 0} کارت", color = SessionMuted, fontSize = 9.sp)
+                                            val playerCardCount = handCounts?.optInt(playerName, 0) ?: 0
+                                            Text("$playerCardCount کارت", color = SessionMuted, fontSize = 9.sp)
+                                            Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                for (cardIndex in 0 until minOf(playerCardCount, 7)) {
+                                                    val dealProgress by animateFloatAsState(targetValue = 1f,
+                                                        animationSpec = tween(280, delayMillis = i * 430 + cardIndex * 65),
+                                                        label = "uno-deal-player-$i-$cardIndex")
+                                                    Surface(Modifier.width(7.dp).height(11.dp).graphicsLayer {
+                                                        alpha = dealProgress
+                                                        translationY = (1f - dealProgress) * 15f
+                                                    }, shape = RoundedCornerShape(2.dp), color = Color(0xFF293A56),
+                                                        border = BorderStroke(1.dp, SessionGold.copy(alpha = .8f))) {}
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -870,6 +883,12 @@ fun PartyXGameSessionPage(
                                                 "+2" -> "+۲"
                                                 "پرش" -> "⊘"
                                                 "تغییر رنگ" -> "W"
+                                                "روح" -> "👻"
+                                                "ایکس‌ری" -> "👁"
+                                                "هدف" -> "◎"
+                                                "سپر" -> "🛡"
+                                                "سفید" -> "✦"
+                                                "+4" -> "+۴"
                                                 else -> face
                                             }, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Black,
                                                 modifier = Modifier.padding(horizontal = 7.dp, vertical = 5.dp))
