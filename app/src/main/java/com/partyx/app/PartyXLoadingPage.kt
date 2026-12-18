@@ -38,6 +38,7 @@ fun PartyXLoadingPage(
     val gold = Color(0xFF4DE1E8)
     val cream = Color(0xFFF3F6FF)
     val muted = Color(0xFF9AAAC5)
+    var showConnection by remember { mutableStateOf(false) }
     var endpoint by remember(currentEndpoint) { mutableStateOf(currentEndpoint) }
     var hint by remember { mutableStateOf("") }
     var dots by remember { mutableIntStateOf(0) }
@@ -65,7 +66,7 @@ fun PartyXLoadingPage(
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 Row(
-                    Modifier.clip(CircleShape)
+                    Modifier.clip(CircleShape).clickable { showConnection = !showConnection }
                         .background(Color(0xFF17233B).copy(alpha = .68f))
                         .border(1.dp, gold.copy(alpha = .24f), CircleShape)
                         .padding(horizontal = 11.dp, vertical = 7.dp),
@@ -77,7 +78,7 @@ fun PartyXLoadingPage(
             }
 
             AnimatedVisibility(
-                visible = true,
+                visible = showConnection,
                 enter = fadeIn() + expandVertically(),
                 exit = fadeOut() + shrinkVertically()
             ) {
@@ -115,6 +116,7 @@ fun PartyXLoadingPage(
                             if ((value.startsWith("http://") || value.startsWith("https://")) && value.length >= 12) {
                                 onApplyEndpoint(value)
                                 hint = "آدرس ذخیره شد؛ در حال بررسی اتصال..."
+                                showConnection = false
                             } else hint = "آدرس معتبر نیست؛ با http:// یا https:// وارد کن."
                         },
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
