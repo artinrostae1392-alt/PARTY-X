@@ -219,6 +219,7 @@ object PartyXApi {
             return@withContext JSONObject().put("error", "unauthorized")
         }
         var lastError: Exception? = null
+        var unauthorizedResult: String? = null
         repeat(3) { round ->
             val endpoints = candidateEndpoints(context)
             for (endpoint in endpoints) {
@@ -239,13 +240,15 @@ object PartyXApi {
                     val status = connection.responseCode
                     val stream = if (status in 200..299) connection.inputStream else connection.errorStream
                     val result = stream?.bufferedReader()?.use { it.readText() } ?: "{}"
+                    if (authenticated && status == HttpURLConnection.HTTP_UNAUTHORIZED) {
+                        // A reachable endpoint may be an old phone/IP instance. Try every
+                        // saved endpoint before deciding that this account session is invalid.
+                        unauthorizedResult = result
+                        continue
+                    }
                     if (status in 200..299) {
                         saveServer(context, endpoint)
                         if (path == "/api/profile" || path == "/api/config") refreshOfficialEndpoints(context, endpoint)
-                    } else if (authenticated && status == HttpURLConnection.HTTP_UNAUTHORIZED) {
-                        // The server may have reset its session table. Do not leave a stale
-                        // local login token active while account features are failing.
-                        clearSession(context)
                     }
                     return@withContext JSONObject(result)
                 } catch (e: Exception) {
@@ -257,6 +260,10 @@ object PartyXApi {
             // Refresh the cached server list and probe known alternatives after a network change.
             for (source in endpoints) refreshOfficialEndpoints(context, source)
             if (round < 2) delay(350L * (round + 1))
+        }
+        if (unauthorizedResult != null) {
+            clearSession(context)
+            return@withContext JSONObject(unauthorizedResult!!)
         }
         throw (lastError ?: IllegalStateException("No available server endpoint"))
     }
