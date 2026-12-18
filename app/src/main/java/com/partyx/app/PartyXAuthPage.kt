@@ -70,8 +70,8 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") 
         Box(contentAlignment=Alignment.Center, modifier=Modifier.size(96.dp)) {
             Box(Modifier.size(108.dp).clip(CircleShape).background(AuthGold.copy(alpha=.08f)))
             Surface(
-                modifier=Modifier.size(78.dp).shadow(18.dp, RoundedCornerShape(18.dp)),
-                color=Color.Transparent, shape=RoundedCornerShape(18.dp),
+                modifier=Modifier.size(78.dp),
+                color=Color.Transparent, shape=RoundedCornerShape(16.dp),
                 border=BorderStroke(1.5.dp, AuthGold)
             ) {
                 Box(Modifier.background(Brush.linearGradient(listOf(Color(0xFF9B83FF),Color(0xFF4DE1E8),Color(0xFF151F35)))).padding(3.dp)
@@ -88,11 +88,11 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") 
 
         Surface(
             modifier=Modifier.fillMaxWidth(),
-            color=Color.Transparent, shape=RoundedCornerShape(20.dp),
+            color=Color.Transparent, shape=RoundedCornerShape(16.dp),
             border=BorderStroke(1.dp,Color(0xFF9B83FF).copy(alpha=.38f)), shadowElevation=0.dp
         ) {
             Column(
-                Modifier.background(Brush.verticalGradient(listOf(Color(0xFF17243A),Color(0xFF111B2D))),RoundedCornerShape(20.dp))
+                Modifier.background(Brush.verticalGradient(listOf(Color(0xFF17243A),Color(0xFF111B2D))),RoundedCornerShape(16.dp))
                     .padding(19.dp).animateContentSize(),
                 verticalArrangement=Arrangement.spacedBy(12.dp)
             ) {
@@ -207,7 +207,7 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") 
                         ((mode!="ورود" || !needsTwoFactor) || password.isNotBlank()),
                     modifier=Modifier.fillMaxWidth().height(56.dp),
                     colors=ButtonDefaults.buttonColors(containerColor=AuthGold,contentColor=Color(0xFF071A2C),disabledContainerColor=Color(0xFF273653)),
-                    shape=RoundedCornerShape(18.dp)
+                    shape=RoundedCornerShape(16.dp)
                 ) {
                     if(busy) CircularProgressIndicator(modifier=Modifier.size(19.dp),strokeWidth=2.dp,color=Color(0xFF071A2C))
                     else {

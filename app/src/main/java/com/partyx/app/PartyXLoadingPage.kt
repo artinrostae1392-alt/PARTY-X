@@ -84,9 +84,9 @@ fun PartyXLoadingPage(
             ) {
                 Column(
                     Modifier.fillMaxWidth().padding(top = 8.dp)
-                        .shadow(14.dp, RoundedCornerShape(18.dp))
-                        .background(Color(0xFF151F35), RoundedCornerShape(18.dp))
-                        .border(1.dp, gold.copy(alpha = .40f), RoundedCornerShape(18.dp))
+                        
+                        .background(Color(0xFF151F35), RoundedCornerShape(16.dp))
+                        .border(1.dp, gold.copy(alpha = .40f), RoundedCornerShape(16.dp))
                         .padding(13.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -140,9 +140,9 @@ fun PartyXLoadingPage(
                         .border(1.dp, gold.copy(alpha = .32f), CircleShape)
                 )
                 Box(
-                    Modifier.size(108.dp).shadow(22.dp, RoundedCornerShape(24.dp))
+                    Modifier.size(108.dp)
                         .background(Brush.linearGradient(listOf(Color(0xFF9B83FF), Color(0xFF4DE1E8), Color(0xFF151F35))), RoundedCornerShape(34.dp))
-                        .padding(3.dp).background(Color(0xFF10182B), RoundedCornerShape(22.dp)),
+                        .padding(3.dp).background(Color(0xFF10182B), RoundedCornerShape(16.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {

@@ -117,7 +117,7 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
             Column(Modifier.weight(1f).padding(start=12.dp)) { Text("مرکز به‌روزرسانی",color=cream,fontSize=21.sp,fontWeight=FontWeight.Black); Text("مدیریت نسخه و دریافت امن",color=androidx.compose.ui.graphics.Color(0xFF9AAAC5),fontSize=10.sp) }
             if(!mandatory) TextButton(onClick=onBack,enabled=!busy) { Text("بازگشت") }
         }
-        Surface(color=androidx.compose.ui.graphics.Color(0xFF151F35),shape=RoundedCornerShape(18.dp),border=androidx.compose.foundation.BorderStroke(1.dp,gold.copy(alpha=.25f)),shadowElevation=0.dp) {
+        Surface(color=androidx.compose.ui.graphics.Color(0xFF151F35),shape=RoundedCornerShape(16.dp),border=androidx.compose.foundation.BorderStroke(1.dp,gold.copy(alpha=.25f)),shadowElevation=0.dp) {
             Column(Modifier.padding(17.dp),verticalArrangement=Arrangement.spacedBy(11.dp)) {
                 Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) { Text("نسخه نصب‌شده",color=androidx.compose.ui.graphics.Color(0xFF9AAAC5),fontSize=11.sp); Spacer(Modifier.weight(1f)); Text("v${BuildConfig.VERSION_NAME}",color=gold,fontSize=15.sp,fontWeight=FontWeight.Black) }
                 Text("کد نسخه: ${BuildConfig.VERSION_CODE}",color=cream,fontSize=10.sp)
@@ -138,7 +138,7 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
             }
         }
         if(busy || downloadProgress>0f) {
-            Surface(color=androidx.compose.ui.graphics.Color(0xFF151F35),shape=RoundedCornerShape(18.dp),modifier=Modifier.fillMaxWidth()) { Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) { LinearProgressIndicator(progress={downloadProgress},modifier=Modifier.fillMaxWidth()); Text(if(totalBytes>0) "دانلود: ${(downloadProgress*100).toInt()}٪ • ${downloadedBytes/1024} از ${totalBytes/1024} کیلوبایت" else "دریافت فایل: ${downloadedBytes/1024} کیلوبایت",color=cream,fontSize=11.sp) } }
+            Surface(color=androidx.compose.ui.graphics.Color(0xFF151F35),shape=RoundedCornerShape(16.dp),modifier=Modifier.fillMaxWidth()) { Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) { LinearProgressIndicator(progress={downloadProgress},modifier=Modifier.fillMaxWidth()); Text(if(totalBytes>0) "دانلود: ${(downloadProgress*100).toInt()}٪ • ${downloadedBytes/1024} از ${totalBytes/1024} کیلوبایت" else "دریافت فایل: ${downloadedBytes/1024} کیلوبایت",color=cream,fontSize=11.sp) } }
         }
         if(status.isNotBlank()) Surface(color=androidx.compose.ui.graphics.Color(0xFF172A49),shape=RoundedCornerShape(15.dp),modifier=Modifier.fillMaxWidth()) { Text(status,color=cream,fontSize=11.sp,modifier=Modifier.padding(13.dp)) }
         Text("نصب نهایی نیازمند تأیید اندروید است و فقط با امضای سازگار با نسخه فعلی انجام می‌شود.",color=androidx.compose.ui.graphics.Color(0xFF8293B0),fontSize=10.sp)
