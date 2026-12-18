@@ -142,7 +142,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     var endpointStatuses by remember { mutableStateOf<Map<String, Boolean?>>(emptyMap()) }
     var blockedEndpointState by remember { mutableStateOf(PartyXApi.blockedEndpoints(context)) }
     var code by remember { mutableStateOf("") }
-    var game by remember { mutableStateOf(selectedGame.ifBlank { "مافیا" }) }
+    var game by remember(selectedGame) { mutableStateOf(selectedGame.ifBlank { "مافیا" }) }
     var response by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var rows by remember { mutableStateOf(listOf<JSONObject>()) }
