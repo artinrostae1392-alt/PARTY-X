@@ -378,6 +378,88 @@ fun PartyXGameSessionPage(
                     color = SessionMuted, fontSize = 10.sp, textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 12.dp))
             }
+            "منچ" -> {
+                val playersArray = onlineState?.optJSONArray("players")
+                val players = (0 until (playersArray?.length() ?: 0)).map { playersArray?.optString(it).orEmpty() }
+                val turnIndex = onlineState?.optInt("turnIndex", 0) ?: 0
+                val currentPlayer = players.getOrNull(turnIndex).orEmpty()
+                val myIndex = players.indexOf(myName)
+                val pieces = onlineState?.optJSONObject("pieces") ?: JSONObject()
+                val myPieces = pieces.optJSONArray(myName) ?: org.json.JSONArray()
+                val dice = onlineState?.optInt("dice", 0) ?: 0
+                val rolled = onlineState?.optBoolean("rolled", false) ?: false
+                val ludoResult = onlineState?.optString("result", "") ?: ""
+                val ludoWinner = onlineState?.optString("winner", "") ?: ""
+                val myTurn = myIndex >= 0 && myIndex == turnIndex && ludoResult.isBlank()
+                val colors = listOf(Color(0xFF35C978), Color(0xFFFFC247), Color(0xFF4A9DFF), Color(0xFFFF596B))
+                val colorNames = listOf("سبز", "زرد", "آبی", "قرمز")
+                Surface(Modifier.fillMaxWidth().padding(top=12.dp),color=Color(0xFF17243A),shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,Color(0xFF4DE1E8).copy(alpha=.35f)),shadowElevation=9.dp) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text("مسابقه منچ",color=SessionCream,fontSize=18.sp,fontWeight=FontWeight.Black)
+                        Text("۲ تا ۴ بازیکن واقعی • صفحه بازی زنده",color=SessionMuted,fontSize=10.sp,modifier=Modifier.padding(top=2.dp))
+                        Row(Modifier.fillMaxWidth().padding(top=10.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                            players.forEachIndexed { index, player ->
+                                Surface(Modifier.weight(1f),color=colors[index%4].copy(alpha=if(index==turnIndex).24f else .09f),shape=RoundedCornerShape(12.dp),border=BorderStroke(if(index==turnIndex)2.dp else 1.dp,colors[index%4].copy(alpha=.65f))) {
+                                    Column(Modifier.padding(7.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                                        Text(colorNames[index%4],color=colors[index%4],fontSize=9.sp,fontWeight=FontWeight.Bold)
+                                        Text(if(player==myName) "تو" else player.take(9),color=SessionCream,fontSize=10.sp,fontWeight=FontWeight.Bold,maxLines=1)
+                                        Text(if(index==turnIndex) "نوبت" else "●",color=if(index==turnIndex) colors[index%4] else SessionMuted,fontSize=9.sp)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                LudoArenaBoard(players,pieces,Modifier.fillMaxWidth().padding(top=12.dp))
+                Surface(Modifier.fillMaxWidth().padding(top=12.dp),color=Color(0xFF17243A),shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,SessionGold.copy(alpha=.28f)),shadowElevation=8.dp) {
+                    Column(Modifier.padding(12.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                        Text(when {
+                            ludoResult=="won" -> if(ludoWinner==myName) "تو برنده شدی!" else "برنده: $ludoWinner"
+                            myTurn && rolled -> "تاس: $dice • مهره قابل حرکت را انتخاب کن"
+                            myTurn -> "نوبت توست • تاس را بینداز"
+                            else -> "نوبت $currentPlayer"
+                        },color=if(ludoResult=="won") Color(0xFF55D99A) else SessionCream,fontWeight=FontWeight.Black,fontSize=15.sp,textAlign=TextAlign.Center)
+                        Text(if(dice in 1..6) listOf("","⚀","⚁","⚂","⚃","⚄","⚅")[dice] else "🎲",fontSize=45.sp,modifier=Modifier.padding(vertical=5.dp))
+                        Button(onClick={
+                            actionBusy=true
+                            scope.launch {
+                                try {
+                                    val response=PartyXApi.request(context,"/api/game/action",JSONObject().put("matchId",matchId).put("action",JSONObject().put("type","roll_dice")))
+                                    if(response.has("error")) connectionError="تاس قابل استفاده نیست: ${response.optString("error")}"
+                                    onlineState=PartyXApi.request(context,"/api/game/state",JSONObject().put("matchId",matchId))
+                                } catch(_:Exception) { connectionError="پرتاب تاس ثبت نشد؛ اتصال را بررسی کن." }
+                                finally { actionBusy=false }
+                            }
+                        },enabled=myTurn && !rolled && !actionBusy && ludoResult.isBlank(),colors=ButtonDefaults.buttonColors(containerColor=SessionGold,contentColor=Color(0xFF071A2C)),shape=RoundedCornerShape(14.dp),modifier=Modifier.fillMaxWidth()) { Text("پرتاب تاس",fontWeight=FontWeight.Black) }
+                        Text("مهره‌ها",color=SessionGold,fontWeight=FontWeight.Bold,fontSize=12.sp,modifier=Modifier.fillMaxWidth().padding(top=12.dp,bottom=6.dp))
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                            for(pieceIndex in 0..3) {
+                                val position=myPieces.optInt(pieceIndex,-1)
+                                val canMove=rolled && (if(position<0) dice==6 else position+dice<=57)
+                                Surface(Modifier.weight(1f).clickable(enabled=myTurn && canMove && !actionBusy) {
+                                    actionBusy=true
+                                    scope.launch {
+                                        try {
+                                            val response=PartyXApi.request(context,"/api/game/action",JSONObject().put("matchId",matchId).put("action",JSONObject().put("type","move_piece").put("piece",pieceIndex)))
+                                            if(response.has("error")) connectionError="حرکت انجام نشد: ${response.optString("error")}"
+                                            onlineState=PartyXApi.request(context,"/api/game/state",JSONObject().put("matchId",matchId))
+                                        } catch(_:Exception) { connectionError="حرکت مهره ثبت نشد." }
+                                        finally { actionBusy=false }
+                                    }
+                                },color=if(canMove) colors.getOrElse(myIndex){SessionGold}.copy(alpha=.22f) else Color(0xFF202D43),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,if(canMove) colors.getOrElse(myIndex){SessionGold} else SessionMuted.copy(alpha=.25f)),shadowElevation=if(canMove) 6.dp else 1.dp) {
+                                    Column(Modifier.padding(vertical=8.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                                        Text("●",color=colors.getOrElse(myIndex){SessionGold},fontSize=19.sp)
+                                        Text(if(position<0) "خانه" else if(position==57) "پایان" else "گام ${position+1}",color=SessionCream,fontSize=8.sp)
+                                    }
+                                }
+                            }
+                        }
+                        if(onlineState?.optString("lastMessage").orEmpty().isNotBlank()) Text(onlineState?.optString("lastMessage").orEmpty(),color=SessionMuted,fontSize=10.sp,modifier=Modifier.padding(top=8.dp))
+                        if(connectionError.isNotBlank()) Text(connectionError,color=Color(0xFFFF8A9B),fontSize=10.sp,modifier=Modifier.padding(top=7.dp))
+                    }
+                }
+                if(ludoResult=="won") Button(onClick=onBack,modifier=Modifier.fillMaxWidth().padding(top=12.dp)) { Text("بازگشت به بازی‌ها") }
+            }
             "دوز" -> {
                 val board = onlineState?.optJSONArray("board")
                 val currentTurn = onlineState?.optString("turn", "X") ?: "X"
@@ -1033,5 +1115,79 @@ fun PartyXGameSessionPage(
             }
         }
 
+    }
+}
+
+@Composable
+private fun LudoArenaBoard(players: List<String>, pieces: JSONObject, modifier: Modifier = Modifier) {
+    val track = buildList<Pair<Int,Int>> {
+        for (c in 1..13) add(0 to c)
+        for (r in 1..13) add(r to 14)
+        for (c in 13 downTo 1) add(14 to c)
+        for (r in 13 downTo 1) add(r to 0)
+    }
+    val lane = listOf((1..6).map { it to 7 },(7..13).map { 7 to it },(13 downTo 8).map { it to 7 },(6 downTo 1).map { 7 to it })
+    val colors = listOf(Color(0xFF35C978),Color(0xFFFFC247),Color(0xFF4A9DFF),Color(0xFFFF596B))
+    val bases = listOf(Color(0xFF174A39),Color(0xFF59451D),Color(0xFF1C3D65),Color(0xFF5A2937))
+    val tokenCells = HashMap<Pair<Int,Int>,MutableList<Int>>()
+    players.forEachIndexed { playerIndex, player ->
+        val arr=pieces.optJSONArray(player) ?: org.json.JSONArray()
+        for(piece in 0 until 4) {
+            val pos=arr.optInt(piece,-1)
+            val cell=when {
+                pos<0 -> when(playerIndex%4) {
+                    0 -> (2+piece/2*2) to (2+piece%2*2)
+                    1 -> (2+piece/2*2) to (10+piece%2*2)
+                    2 -> (10+piece/2*2) to (10+piece%2*2)
+                    else -> (10+piece/2*2) to (2+piece%2*2)
+                }
+                pos>=52 -> lane[playerIndex%4][(pos-52).coerceIn(0,5)]
+                else -> track[((playerIndex*13)+pos)%52]
+            }
+            tokenCells.getOrPut(cell){mutableListOf()}.add(playerIndex)
+        }
+    }
+    Surface(modifier,color=Color(0xFF101A2D),shape=RoundedCornerShape(20.dp),border=BorderStroke(1.dp,Color(0xFF4DE1E8).copy(alpha=.42f)),shadowElevation=14.dp) {
+        Column(Modifier.padding(7.dp).graphicsLayer { rotationX=5f; cameraDistance=25f*density }) {
+            for(row in 0..14) {
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(1.dp)) {
+                    for(col in 0..14) {
+                        val cell=row to col
+                        val pathIndex=track.indexOf(cell)
+                        val homeLaneIndex=lane.indexOfFirst { cell in it }
+                        val baseIndex=when {
+                            row<=5 && col<=5 -> 0
+                            row<=5 && col>=9 -> 1
+                            row>=9 && col>=9 -> 2
+                            row>=9 && col<=5 -> 3
+                            else -> -1
+                        }
+                        val bg=when {
+                            baseIndex>=0 -> bases[baseIndex]
+                            homeLaneIndex>=0 -> colors[homeLaneIndex].copy(alpha=.68f)
+                            pathIndex>=0 -> Color(0xFFF0EBDD)
+                            row in 6..8 && col in 6..8 -> Color(0xFF253D58)
+                            else -> Color(0xFF14233A)
+                        }
+                        val tokens=tokenCells[cell]
+                        Box(Modifier.weight(1f).aspectRatio(1f).background(bg,RoundedCornerShape(2.dp)),contentAlignment=Alignment.Center) {
+                            if(row==7 && col==7) Text("✦",fontSize=10.sp,color=Color(0xFFFFE08A))
+                            if(!tokens.isNullOrEmpty()) Row(horizontalArrangement=Arrangement.spacedBy(0.dp),verticalAlignment=Alignment.CenterVertically) {
+                                tokens.take(4).forEach { p -> Box(Modifier.size(if(tokens.size>2) 6.dp else 8.dp).background(colors[p%4],CircleShape)) }
+                            }
+                            if(pathIndex>=0 && pathIndex%13==0 && tokens.isNullOrEmpty()) Box(Modifier.size(5.dp).background(Color(0xFF718096),CircleShape))
+                        }
+                    }
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(top=7.dp),horizontalArrangement=Arrangement.SpaceEvenly) {
+                listOf("سبز","زرد","آبی","قرمز").forEachIndexed { index,name ->
+                    Row(verticalAlignment=Alignment.CenterVertically) {
+                        Box(Modifier.size(7.dp).background(colors[index],CircleShape))
+                        Text(" $name",color=Color(0xFFB7C7E2),fontSize=8.sp)
+                    }
+                }
+            }
+        }
     }
 }
