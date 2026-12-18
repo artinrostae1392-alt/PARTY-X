@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -112,36 +113,65 @@ fun PartyXReferenceHome(
             }
         }
 
+        // Private room is the single featured action on the home screen.
         Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            color = Color(0xFF172A43),
-            border = BorderStroke(1.dp, PxBlue.copy(alpha = .20f))
+            modifier = Modifier.fillMaxWidth()
+                .shadow(16.dp, RoundedCornerShape(23.dp), clip = false)
+                .clickable { onOpenPage("اتاق خصوصی") },
+            shape = RoundedCornerShape(23.dp),
+            color = Color.Transparent,
+            border = BorderStroke(1.dp, PxBlue.copy(alpha = .48f)),
+            shadowElevation = 0.dp
         ) {
-            Row(
-                Modifier.padding(horizontal = 16.dp, vertical = 15.dp),
-                verticalAlignment = Alignment.CenterVertically
+            Box(
+                Modifier.background(
+                    Brush.linearGradient(
+                        listOf(Color(0xFF243E61), Color(0xFF172B49), Color(0xFF30265B))
+                    )
+                )
             ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("آماده‌ای؟", color = PxWhite, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    Text("بازی رو انتخاب کن و وارد رقابت شو", color = PxMuted, fontSize = 11.sp)
-                    Spacer(Modifier.height(3.dp))
-                    Button(
-                        onClick = { onSelectGame("دوز") },
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = PxBlue, contentColor = PxNight),
-                        contentPadding = PaddingValues(horizontal = 15.dp, vertical = 8.dp)
-                    ) {
-                        Icon(Icons.Default.Bolt, null, modifier = Modifier.size(17.dp))
-                        Spacer(Modifier.width(5.dp))
-                        Text("شروع سریع", fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                    }
-                }
-                Surface(
-                    shape = RoundedCornerShape(17.dp),
-                    color = PxBlue.copy(alpha = .10f)
+                Box(
+                    Modifier.align(Alignment.TopEnd).size(132.dp)
+                        .background(
+                            Brush.radialGradient(listOf(PxBlue.copy(alpha = .24f), Color.Transparent))
+                        )
+                )
+                Row(
+                    Modifier.padding(horizontal = 17.dp, vertical = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.SportsEsports, null, tint = PxBlue, modifier = Modifier.padding(17.dp).size(38.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("اتاق خصوصی دوستان", color = PxWhite, fontSize = 19.sp, fontWeight = FontWeight.Black)
+                        Text("اتاق بساز، کدت رو بفرست و با دوستات بازی کن", color = Color(0xFFC1D0E8), fontSize = 10.sp)
+                        Spacer(Modifier.height(3.dp))
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = PxBlue,
+                            shadowElevation = 7.dp
+                        ) {
+                            Row(
+                                Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("ورود به اتاق خصوصی", color = PxNight, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.width(7.dp))
+                                Icon(Icons.Default.ArrowBack, null, tint = PxNight, modifier = Modifier.size(15.dp))
+                            }
+                        }
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = Color(0xFF0D1A31).copy(alpha = .72f),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = .13f)),
+                        shadowElevation = 12.dp
+                    ) {
+                        Icon(
+                            Icons.Default.MeetingRoom,
+                            null,
+                            tint = PxBlue,
+                            modifier = Modifier.padding(17.dp).size(39.dp)
+                        )
+                    }
                 }
             }
         }
@@ -181,13 +211,6 @@ fun PartyXReferenceHome(
                     }
                 }
             }
-        }
-
-        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            HomeShortcut(Icons.Default.Lock, "اتاق خصوصی", Modifier.weight(1f)) { onOpenPage("اتاق خصوصی") }
-            HomeShortcut(Icons.Default.Storefront, "فروشگاه", Modifier.weight(1f)) { onOpenPage("فروشگاه") }
-            HomeShortcut(Icons.Default.Groups, "کلن", Modifier.weight(1f)) { onOpenPage("کلن") }
-            HomeShortcut(Icons.Default.Leaderboard, "رتبه‌ها", Modifier.weight(1f)) { onOpenPage("رتبه‌بندی") }
         }
 
         Surface(
