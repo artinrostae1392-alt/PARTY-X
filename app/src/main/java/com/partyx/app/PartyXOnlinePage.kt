@@ -179,6 +179,9 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     "invalid_code", "inactive_code" -> "کد نا معتبر است."
                     "already_used" -> "این کد قبلاً برای این حساب استفاده شده است."
                     "room_not_found" -> "اتاقی با این کد پیدا نشد."
+                    "host_only" -> "فقط میزبان اتاق می‌تواند بازی را شروع کند."
+                    "not_enough_players" -> "تعداد بازیکنان برای شروع بازی کافی نیست."
+                    "players_not_ready" -> "همه بازیکنان باید آماده شوند."
                     "clan_name_invalid" -> "نام کلن باید حداقل ۳ حرف داشته باشد."
                     "clan_name_taken" -> "این نام کلن قبلاً انتخاب شده است."
                     "clan_not_found" -> "کلنی با این کد پیدا نشد."
@@ -1210,7 +1213,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             Icon(if(privateRoomReady) Icons.Default.HourglassEmpty else Icons.Default.CheckCircle,null)
                             Text(if(privateRoomReady) "  لغو آمادگی" else "  من آماده‌ام")
                         }
-                        val allReady = players.length() >= if (room.optString("game") == "مافیا") 5 else 2 &&
+                        val allReady = players.length() >= (if (room.optString("game") == "مافیا") 5 else 2) &&
                             (0 until players.length()).all { playerIndex ->
                                 (0 until readyPlayers.length()).any { readyPlayers.optString(it) == players.optString(playerIndex) }
                             }
