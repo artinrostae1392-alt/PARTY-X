@@ -1191,19 +1191,20 @@ fun PartyXGameSessionPage(
                     }
                 }
                 Text("انتخاب موجود برای اعزام",color=SessionCream,fontSize=16.sp,fontWeight=FontWeight.Black,modifier=Modifier.fillMaxWidth().padding(top=14.dp))
+                val unitCosts=onlineState?.optJSONObject("unitCosts")
                 val creatureChoices=listOf(
-                    Triple("guardian","🛡️ نگهبان","۳ انرژی"),
-                    Triple("archer","🏹 کماندار","۴ انرژی"),
-                    Triple("golem","🗿 غول سنگی","۶ انرژی"),
-                    Triple("spark","⚡ جرقه","۲ انرژی")
+                    Triple("guardian","🛡️ نگهبان",unitCosts?.optInt("guardian",3) ?: 3),
+                    Triple("archer","🏹 کماندار",unitCosts?.optInt("archer",4) ?: 4),
+                    Triple("golem","🗿 غول سنگی",unitCosts?.optInt("golem",6) ?: 6),
+                    Triple("spark","⚡ جرقه",unitCosts?.optInt("spark",2) ?: 2)
                 )
                 creatureChoices.chunked(2).forEach { pair ->
                     Row(Modifier.fillMaxWidth().padding(top=7.dp),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                         pair.forEach { (id,label,cost) ->
-                            Button(onClick={deployCreature(id)},enabled=!actionBusy && energy>=when(id){"guardian"->3;"archer"->4;"golem"->6;else->2},modifier=Modifier.weight(1f),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF2D2852),contentColor=SessionCream,disabledContainerColor=Color(0xFF202A3A))) {
+                            Button(onClick={deployCreature(id)},enabled=!actionBusy && energy>=cost,modifier=Modifier.weight(1f),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF2D2852),contentColor=SessionCream,disabledContainerColor=Color(0xFF202A3A))) {
                                 Column(horizontalAlignment=Alignment.CenterHorizontally) {
                                     Text(label,fontSize=10.sp,fontWeight=FontWeight.Bold)
-                                    Text(cost,fontSize=8.sp,color=Color(0xFFFFD978))
+                                    Text(cost.toString() + " انرژی",fontSize=8.sp,color=Color(0xFFFFD978))
                                 }
                             }
                         }
