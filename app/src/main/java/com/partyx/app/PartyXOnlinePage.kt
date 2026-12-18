@@ -1136,82 +1136,164 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }, enabled=!busy && code.isNotBlank(), modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Text(if(busy) "در حال بررسی..." else "ثبت کد") }
             }
             "اتاق خصوصی" -> {
-                Surface(
-                    color = panelColor,
-                    shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .42f)),
-                    shadowElevation = 0.dp,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        Modifier.background(Brush.linearGradient(listOf(Color(0xFF17233B), Color(0xFF121D32), Color(0xFF282014))))
-                            .padding(15.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                val privateGames = listOf("مافیا", "دوز", "منچ", "UNO", "اسم و فامیل", "چهار در یک خط", "دار کلمات", "نقاشی و حدس")
+                var roomMode by remember { mutableStateOf("ساخت اتاق") }
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Surface(
+                        color = Color.Transparent,
+                        shape = RoundedCornerShape(22.dp),
+                        border = BorderStroke(1.dp, Color(0xFF4DE1E8).copy(alpha = .30f)),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Surface(color = OnlineGold.copy(alpha = .16f), shape = RoundedCornerShape(15.dp)) {
-                            Icon(Icons.Default.MeetingRoom, null, tint = OnlineGold, modifier = Modifier.padding(12.dp).size(30.dp))
-                        }
-                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                            Text("اتاق اختصاصی", color = OnlineCream, fontSize = 19.sp, fontWeight = FontWeight.Black)
-                            Text("فقط با دعوت دوستان وارد مسابقه شو", color = OnlineMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 3.dp))
-                        }
-                    }
-                }
-                Surface(
-                    color = panelColor,
-                    shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .24f)),
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
-                ) {
-                    Column(Modifier.padding(14.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.AddCircle, null, tint = OnlineGold, modifier = Modifier.size(21.dp))
-                            Text("  ساخت اتاق جدید", color = OnlineGold, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        }
-                        Text("بازی موردنظر را انتخاب یا نام آن را وارد کن.", color = mutedColor, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
-                        OutlinedTextField(value=game,onValueChange={game=it},label={Text("نام بازی")},singleLine=true,modifier=Modifier.fillMaxWidth())
-                        Button(onClick={
-                            runRequest("/api/rooms/create", JSONObject().put("game", game)) { result ->
-                                code = result.optString("code")
-                                response = "اتاق ساخته شد. کد ورود: $code"
+                        Row(
+                            Modifier.background(Brush.linearGradient(listOf(Color(0xFF193A58), Color(0xFF202448), Color(0xFF151F35))))
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Surface(color = Color(0xFF4DE1E8).copy(alpha = .13f), shape = RoundedCornerShape(16.dp)) {
+                                Icon(Icons.Default.MeetingRoom, null, tint = Color(0xFF4DE1E8), modifier = Modifier.padding(13.dp).size(31.dp))
                             }
-                        }, enabled=!busy && game.isNotBlank(), modifier=Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                            Icon(Icons.Default.Add, null)
-                            Text("  ساخت اتاق خصوصی")
-                        }
-                    }
-                }
-                Surface(
-                    color = panelColor,
-                    shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .24f)),
-                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
-                ) {
-                    Column(Modifier.padding(14.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.VpnKey, null, tint = OnlineGold, modifier = Modifier.size(21.dp))
-                            Text("  ورود با کد دعوت", color = OnlineGold, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        }
-                        Text("کد شش‌رقمی اتاق دوستت را وارد کن.", color = mutedColor, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
-                        OutlinedTextField(value=code,onValueChange={code=it.filter(Char::isDigit).take(6)},label={Text("کد اتاق")},singleLine=true,modifier=Modifier.fillMaxWidth())
-                        Button(onClick={
-                            runRequest("/api/rooms/join", JSONObject().put("code", code)) { result ->
-                                response = "وارد اتاق ${result.optString("code")} شدی. بازی: ${result.optString("game")}"
+                            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                                Text("اتاق خصوصی دوستان", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Black)
+                                Text("اتاق بساز، کد را بفرست و با دوستانت بازی کن.", color = Color(0xFFB7C7E2), fontSize = 11.sp, modifier = Modifier.padding(top = 5.dp))
                             }
-                        }, enabled=!busy && code.length==6, modifier=Modifier.fillMaxWidth().padding(top=8.dp)) {
-                            Icon(Icons.Default.Login, null)
-                            Text("  ورود به اتاق")
                         }
                     }
-                }
-                Surface(
-                    color = Color(0xFF142B36),
-                    shape = RoundedCornerShape(13.dp),
-                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
-                ) {
-                    Row(Modifier.padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Info, null, tint = Color(0xFF75D9C2), modifier = Modifier.size(18.dp))
-                        Text("بازی خصوصی روی سکه و جام رتبه‌بندی تأثیری ندارد.", color = mutedColor, fontSize = 10.sp, modifier = Modifier.padding(start = 8.dp))
+                    Row(
+                        Modifier.fillMaxWidth().background(Color(0xFF101A2D), RoundedCornerShape(15.dp)).padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        listOf("ساخت اتاق", "ورود با کد").forEach { tab ->
+                            val active = roomMode == tab
+                            Surface(
+                                color = if (active) Color(0xFF263D5D) else Color.Transparent,
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.weight(1f).clickable { roomMode = tab }
+                            ) {
+                                Row(Modifier.padding(vertical = 11.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(if (tab == "ساخت اتاق") Icons.Default.AddCircle else Icons.Default.VpnKey, null, tint = if (active) Color(0xFF4DE1E8) else mutedColor, modifier = Modifier.size(17.dp))
+                                    Text(tab, color = if (active) Color.White else mutedColor, fontSize = 12.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, modifier = Modifier.padding(start = 6.dp))
+                                }
+                            }
+                        }
+                    }
+                    if (roomMode == "ساخت اتاق") {
+                        Surface(
+                            color = panelColor,
+                            shape = RoundedCornerShape(19.dp),
+                            border = BorderStroke(1.dp, Color(0xFF4DE1E8).copy(alpha = .24f)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(Modifier.padding(15.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.SportsEsports, null, tint = Color(0xFF4DE1E8), modifier = Modifier.size(21.dp))
+                                    Text("  انتخاب بازی", color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                }
+                                Text("بازی اتاقت را مشخص کن؛ بعد کد دعوت ساخته می‌شود.", color = mutedColor, fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp, bottom = 11.dp))
+                                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    privateGames.chunked(2).forEach { pair ->
+                                        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                            pair.forEach { option ->
+                                                val chosen = game == option
+                                                Surface(
+                                                    color = if (chosen) Color(0xFF25445E) else Color(0xFF1B2942),
+                                                    shape = RoundedCornerShape(12.dp),
+                                                    border = BorderStroke(1.dp, if (chosen) Color(0xFF4DE1E8) else Color(0xFF34435D)),
+                                                    modifier = Modifier.weight(1f).clickable { game = option }
+                                                ) {
+                                                    Row(Modifier.padding(horizontal = 9.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                                                        if (chosen) Icon(Icons.Default.CheckCircle, null, tint = Color(0xFF4DE1E8), modifier = Modifier.size(14.dp).padding(end = 2.dp))
+                                                        Text(option, color = if (chosen) Color.White else mutedColor, fontSize = 11.sp, fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium)
+                                                    }
+                                                }
+                                            }
+                                            if (pair.size == 1) Spacer(Modifier.weight(1f))
+                                        }
+                                    }
+                                }
+                                Button(
+                                    onClick = {
+                                        runRequest("/api/rooms/create", JSONObject().put("game", game)) { result ->
+                                            code = result.optString("code")
+                                            response = "اتاق ساخته شد. کد دعوت را برای دوستانت بفرست."
+                                        }
+                                    },
+                                    enabled = !busy && game.isNotBlank(),
+                                    modifier = Modifier.fillMaxWidth().padding(top = 13.dp),
+                                    shape = RoundedCornerShape(13.dp)
+                                ) {
+                                    Icon(Icons.Default.Add, null)
+                                    Text("  ساخت اتاق برای ${game}")
+                                }
+                            }
+                        }
+                        if (code.length == 6) {
+                            Surface(
+                                color = Color(0xFF172B43),
+                                shape = RoundedCornerShape(18.dp),
+                                border = BorderStroke(1.dp, Color(0xFF4DE1E8).copy(alpha = .45f)),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(Modifier.padding(15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text("کد دعوت اتاق تو", color = mutedColor, fontSize = 11.sp)
+                                    Text(code, color = Color(0xFF4DE1E8), fontSize = 31.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(vertical = 7.dp))
+                                    OutlinedButton(
+                                        onClick = { clipboard.setText(AnnotatedString(code)); response = "کد اتاق کپی شد." },
+                                        shape = RoundedCornerShape(12.dp)
+                                    ) {
+                                        Icon(Icons.Default.ContentCopy, null, modifier = Modifier.size(16.dp))
+                                        Text("  کپی کد دعوت")
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        Surface(
+                            color = panelColor,
+                            shape = RoundedCornerShape(19.dp),
+                            border = BorderStroke(1.dp, Color(0xFF9B83FF).copy(alpha = .28f)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(Modifier.padding(15.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.VpnKey, null, tint = Color(0xFFB7A5FF), modifier = Modifier.size(21.dp))
+                                    Text("  ورود به اتاق دوستت", color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                }
+                                Text("کد شش‌رقمی را از میزبان بگیر و اینجا وارد کن.", color = mutedColor, fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp, bottom = 12.dp))
+                                OutlinedTextField(
+                                    value = code,
+                                    onValueChange = { code = it.filter(Char::isDigit).take(6) },
+                                    label = { Text("کد ۶ رقمی اتاق") },
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(13.dp)
+                                )
+                                Text("${code.length} از ۶ رقم", color = mutedColor, fontSize = 10.sp, modifier = Modifier.align(Alignment.End).padding(top = 4.dp))
+                                Button(
+                                    onClick = {
+                                        runRequest("/api/rooms/join", JSONObject().put("code", code)) { result ->
+                                            response = "وارد اتاق ${result.optString("code")} شدی. بازی: ${result.optString("game")}"
+                                        }
+                                    },
+                                    enabled = !busy && code.length == 6,
+                                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                                    shape = RoundedCornerShape(13.dp)
+                                ) {
+                                    Icon(Icons.Default.Login, null)
+                                    Text("  ورود به اتاق")
+                                }
+                            }
+                        }
+                    }
+                    Surface(
+                        color = Color(0xFF142B36),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Info, null, tint = Color(0xFF75D9C2), modifier = Modifier.size(18.dp))
+                            Text("اتاق خصوصی فقط با کد دعوت قابل دسترسی است؛ بازی خصوصی روی سکه و جام رتبه‌بندی تأثیری ندارد.", color = mutedColor, fontSize = 10.sp, modifier = Modifier.padding(start = 8.dp))
+                        }
                     }
                 }
             }
