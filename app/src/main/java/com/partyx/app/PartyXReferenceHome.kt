@@ -176,6 +176,25 @@ fun PartyXReferenceHome(
             }
         }
 
+        Surface(
+            modifier = Modifier.fillMaxWidth().clickable { onOpenPage("رویدادها") },
+            shape = RoundedCornerShape(21.dp),
+            color = Color.Transparent,
+            border = BorderStroke(1.dp, Color(0xFFB58BFF).copy(alpha=.55f)),
+            shadowElevation = 13.dp
+        ) {
+            Row(Modifier.background(Brush.linearGradient(listOf(Color(0xFF30265B), Color(0xFF182B4A), Color(0xFF12394A)))).padding(15.dp),verticalAlignment=Alignment.CenterVertically) {
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                    Text("رویداد ویژه • نبرد موجودات",color=PxWhite,fontSize=16.sp,fontWeight=FontWeight.Black)
+                    Text("موجوداتت را ارتقا بده و از سه مسیر به برج حریف حمله کن.",color=Color(0xFFD4D4F5),fontSize=10.sp)
+                    Text("ورود به رویداد  ←",color=Color(0xFFBDAEFF),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                }
+                Surface(color=Color(0xFFB58BFF).copy(alpha=.16f),shape=RoundedCornerShape(17.dp),border=BorderStroke(1.dp,Color(0xFFB58BFF).copy(alpha=.45f))) {
+                    Text("🐉",fontSize=34.sp,modifier=Modifier.padding(12.dp))
+                }
+            }
+        }
+
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("بازی‌ها", color = PxWhite, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Text("۸ بازی", color = PxMuted, fontSize = 11.sp)
