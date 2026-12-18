@@ -57,26 +57,25 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") 
     var showRecovery by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
-    val motion = rememberInfiniteTransition(label = "authNeonMotion")
-    val logoScale by motion.animateFloat(1f, 1.035f, infiniteRepeatable(tween(1600, easing=FastOutSlowInEasing), RepeatMode.Reverse), label="logoPulse")
+    
 
     Column(
         Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF101A32), Color(0xFF090F1E), Color(0xFF070B16))))
+            .background(Brush.verticalGradient(listOf(Color(0xFF101A2D), Color(0xFF080D19))))
             .verticalScroll(rememberScrollState())
             .padding(horizontal=20.dp, vertical=22.dp),
         horizontalAlignment=Alignment.CenterHorizontally
     ) {
         Spacer(Modifier.height(8.dp))
-        Box(contentAlignment=Alignment.Center, modifier=Modifier.size(112.dp).graphicsLayer { scaleX=logoScale; scaleY=logoScale }) {
+        Box(contentAlignment=Alignment.Center, modifier=Modifier.size(96.dp)) {
             Box(Modifier.size(108.dp).clip(CircleShape).background(AuthGold.copy(alpha=.08f)))
             Surface(
-                modifier=Modifier.size(78.dp).shadow(18.dp, RoundedCornerShape(25.dp)),
-                color=Color.Transparent, shape=RoundedCornerShape(25.dp),
+                modifier=Modifier.size(78.dp).shadow(18.dp, RoundedCornerShape(18.dp)),
+                color=Color.Transparent, shape=RoundedCornerShape(18.dp),
                 border=BorderStroke(1.5.dp, AuthGold)
             ) {
                 Box(Modifier.background(Brush.linearGradient(listOf(Color(0xFF9B83FF),Color(0xFF4DE1E8),Color(0xFF151F35)))).padding(3.dp)
-                    .background(Color(0xFF10182B),RoundedCornerShape(22.dp)),contentAlignment=Alignment.Center) {
+                    .background(Color(0xFF10182B),RoundedCornerShape(17.dp)),contentAlignment=Alignment.Center) {
                     Icon(Icons.Default.EmojiEvents,null,tint=AuthGold,modifier=Modifier.size(42.dp))
                 }
             }
@@ -89,11 +88,11 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "") 
 
         Surface(
             modifier=Modifier.fillMaxWidth(),
-            color=Color.Transparent, shape=RoundedCornerShape(30.dp),
-            border=BorderStroke(1.dp,Color(0xFF9B83FF).copy(alpha=.38f)), shadowElevation=22.dp
+            color=Color.Transparent, shape=RoundedCornerShape(20.dp),
+            border=BorderStroke(1.dp,Color(0xFF9B83FF).copy(alpha=.38f)), shadowElevation=0.dp
         ) {
             Column(
-                Modifier.background(Brush.verticalGradient(listOf(Color(0xFF1A2A47),Color(0xFF151F35),Color(0xFF10182B))),RoundedCornerShape(27.dp))
+                Modifier.background(Brush.verticalGradient(listOf(Color(0xFF17243A),Color(0xFF111B2D))),RoundedCornerShape(20.dp))
                     .padding(19.dp).animateContentSize(),
                 verticalArrangement=Arrangement.spacedBy(12.dp)
             ) {
