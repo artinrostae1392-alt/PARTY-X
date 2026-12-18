@@ -1133,7 +1133,7 @@ fun PartyXGameSessionPage(
                 val myTower=towers?.optInt(me,900) ?: 900
                 val enemyTower=towers?.optInt(enemy,900) ?: 900
                 val units=onlineState?.optJSONArray("units") ?: JSONArray()
-                val maxTower=900
+                val maxTower=onlineState?.optInt("towerMax",900) ?: 900
                 fun deployCreature(unit:String) {
                     if(actionBusy || resultCode.isNotBlank()) return
                     actionBusy=true
