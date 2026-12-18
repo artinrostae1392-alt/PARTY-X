@@ -746,9 +746,13 @@ fun PartyXGameSessionPage(
                                             Text("$playerCardCount کارت", color = SessionMuted, fontSize = 9.sp)
                                             Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                                                 for (cardIndex in 0 until minOf(playerCardCount, 7)) {
-                                                    val dealProgress by animateFloatAsState(targetValue = 1f,
-                                                        animationSpec = tween(280, delayMillis = i * 430 + cardIndex * 65),
-                                                        label = "uno-deal-player-$i-$cardIndex")
+                                                    var backVisible by remember(matchId, playerName, cardIndex) { mutableStateOf(false) }
+                                                    LaunchedEffect(matchId, playerName, cardIndex) {
+                                                        delay((i * 430 + cardIndex * 65).toLong())
+                                                        backVisible = true
+                                                    }
+                                                    val dealProgress by animateFloatAsState(targetValue = if (backVisible) 1f else 0f,
+                                                        animationSpec = tween(280), label = "uno-deal-player-$i-$cardIndex")
                                                     Surface(Modifier.width(7.dp).height(11.dp).graphicsLayer {
                                                         alpha = dealProgress
                                                         translationY = (1f - dealProgress) * 15f
@@ -762,9 +766,17 @@ fun PartyXGameSessionPage(
                             }
                         }
                         Spacer(Modifier.height(15.dp))
+                        var discardVisible by remember(matchId, topCard) { mutableStateOf(false) }
+                        LaunchedEffect(matchId, topCard) { discardVisible = true }
+                        val discardProgress by animateFloatAsState(targetValue = if (discardVisible) 1f else .72f,
+                            animationSpec = tween(300), label = "uno-discard-enter")
                         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text("کارت روی زمین", color = SessionMuted, fontSize = 10.sp)
-                            Surface(Modifier.padding(top = 7.dp).width(92.dp).height(126.dp), shape = RoundedCornerShape(16.dp),
+                            Surface(Modifier.padding(top = 7.dp).width(92.dp).height(126.dp).graphicsLayer {
+                                scaleX = discardProgress
+                                scaleY = discardProgress
+                                rotationZ = (1f - discardProgress) * -10f
+                            }, shape = RoundedCornerShape(16.dp),
                                 color = colorValues[topParts.firstOrNull()] ?: Color(0xFF9B83FF),
                                 border = BorderStroke(3.dp, Color.White.copy(alpha = .9f)), shadowElevation = 0.dp) {
                                 Box(contentAlignment = Alignment.Center) {
@@ -852,7 +864,10 @@ fun PartyXGameSessionPage(
                                 val playableByDraw = !haveDrawn || card == drawnCard
                                 val matchesDiscard = cardColor == "وحشی" || cardColor == "ویژه" || cardColor == currentColor || face == topFace
                                 val canPlayThisCard = myTurn && result.isEmpty() && !actionBusy && playableByDraw && matchesDiscard && face != "سپر"
-                                val dealProgress by animateFloatAsState(targetValue = 1f, animationSpec = tween(380, delayMillis = i * 75), label = "uno-deal-$i")
+                                var dealVisible by remember(matchId, card) { mutableStateOf(false) }
+                                LaunchedEffect(matchId, card) { delay(i * 75L); dealVisible = true }
+                                val dealProgress by animateFloatAsState(targetValue = if (dealVisible) 1f else 0f,
+                                    animationSpec = tween(320), label = "uno-deal-$i")
                                 Surface(Modifier.width(76.dp).height(108.dp).graphicsLayer {
                                     alpha = dealProgress
                                     translationY = (1f - dealProgress) * 42f
