@@ -882,6 +882,14 @@ fun PartyXGameSessionPage(
                         if (pendingWildCard.isNotBlank()) {
                             Text("رنگ جدید را انتخاب کن تا کارت وحشی بازی شود", color = SessionGold,
                                 fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
+                            if (pendingWildCard.endsWith("|سفید")) {
+                                Text("قانون کارت سفید", color = SessionMuted, fontSize = 10.sp, modifier = Modifier.padding(bottom = 5.dp))
+                                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    listOf("فقط تغییر رنگ" to "تغییر_رنگ", "همه +۱" to "همه_یک_کارت", "پرش" to "پرش", "برعکس" to "برعکس").forEach { (label, value) ->
+                                        FilterChip(selected = selectedWhiteRule == value, onClick = { selectedWhiteRule = value }, label = { Text(label, fontSize = 9.sp) })
+                                    }
+                                }
+                            }
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                                 colors.forEach { color ->
                                     Surface(Modifier.weight(1f).height(42.dp).clickable(enabled = !actionBusy) {
@@ -889,9 +897,11 @@ fun PartyXGameSessionPage(
                                         val chosenCard = pendingWildCard
                                         actionBusy = true
                                         scope.launch {
-                                            try { sendUnoAction(JSONObject().put("type", "play_card").put("card", chosenCard)
-                                                .put("wildColor", color)) }
-                                            catch (_: Exception) { connectionError = "ارتباط برقرار نشد؛ دوباره تلاش کن." }
+                                            try {
+                                                val payload = JSONObject().put("type", "play_card").put("card", chosenCard).put("wildColor", color)
+                                                if (chosenCard.endsWith("|سفید")) payload.put("whiteRule", selectedWhiteRule)
+                                                sendUnoAction(payload)
+                                            } catch (_: Exception) { connectionError = "ارتباط برقرار نشد؛ دوباره تلاش کن." }
                                             finally { actionBusy = false; pendingWildCard = "" }
                                         }
                                     }, shape = RoundedCornerShape(11.dp), color = colorValues[color]!!,
@@ -904,6 +914,56 @@ fun PartyXGameSessionPage(
                                 }
                             }
                             TextButton(onClick = { pendingWildCard = "" }) { Text("انصراف از انتخاب رنگ") }
+                        }
+                        if (pendingTargetCard.isNotBlank()) {
+                            Text(when (pendingTargetCard.substringAfter("|")) {
+                                "روح" -> "کسی را انتخاب کن که کمترین کارت را دارد."
+                                "ایکس‌ری" -> "بازیکنی را انتخاب کن تا یک کارت از دستش فقط به تو نشان داده شود."
+                                else -> "بازیکنی را برای دریافت ۴ کارت جریمه انتخاب کن."
+                            }, color = SessionGold, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
+                            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                players?.let { list -> for (p in 0 until list.length()) {
+                                    val targetName = list.optString(p)
+                                    if (targetName != me) {
+                                        OutlinedButton(onClick = {
+                                            val selected = pendingTargetCard
+                                            actionBusy = true
+                                            scope.launch {
+                                                try { sendUnoAction(JSONObject().put("type", "play_card").put("card", selected).put("target", targetName)) }
+                                                catch (_: Exception) { connectionError = "کارت ویژه اجرا نشد." }
+                                                finally { actionBusy = false; pendingTargetCard = "" }
+                                            }
+                                        }, enabled = !actionBusy) { Text(targetName, fontSize = 10.sp) }
+                                    }
+                                } }
+                            }
+                            TextButton(onClick = { pendingTargetCard = "" }) { Text("انصراف") }
+                        }
+                        if (privatePeek != null) {
+                            Surface(Modifier.fillMaxWidth().padding(top = 8.dp), color = Color(0xFF25364A), shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.dp, SessionGold)) {
+                                Text("کارت دیده‌شده از ${privatePeek.optString("target")}: ${privatePeek.optString("card")}",
+                                    color = SessionCream, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.padding(11.dp))
+                            }
+                        }
+                        if (canAnswerDrawTwo) {
+                            Surface(Modifier.fillMaxWidth().padding(top = 10.dp), color = Color(0xFF3B2B1D),
+                                shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, SessionGold), shadowElevation = 7.dp) {
+                                Column(Modifier.padding(12.dp)) {
+                                    Text("کارت +۲ روی تو بازی شده", color = SessionGold, fontWeight = FontWeight.Black, fontSize = 14.sp)
+                                    Text("دو کارت بردار یا با کارت سپر دفاع کن.", color = SessionCream, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+                                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Button(onClick = {
+                                            actionBusy = true
+                                            scope.launch { try { sendUnoAction(JSONObject().put("type", "accept_draw_two")) } finally { actionBusy = false } }
+                                        }, enabled = !actionBusy, modifier = Modifier.weight(1f)) { Text("برداشتن +۲") }
+                                        OutlinedButton(onClick = {
+                                            actionBusy = true
+                                            scope.launch { try { sendUnoAction(JSONObject().put("type", "play_shield")) } finally { actionBusy = false } }
+                                        }, enabled = !actionBusy, modifier = Modifier.weight(1f)) { Text("دفاع با سپر") }
+                                    }
+                                }
+                            }
                         }
                         if (canAnswerChallenge) {
                             Surface(Modifier.fillMaxWidth().padding(top = 10.dp), color = Color(0xFF3B2B1D),
@@ -932,6 +992,14 @@ fun PartyXGameSessionPage(
                                             colors = ButtonDefaults.buttonColors(containerColor = SessionGold, contentColor = Color(0xFF151F35))) {
                                             Text("قبول +۴")
                                         }
+                                        OutlinedButton(onClick = {
+                                            actionBusy = true
+                                            scope.launch {
+                                                try { sendUnoAction(JSONObject().put("type", "play_shield")) }
+                                                catch (_: Exception) { connectionError = "دفاع با سپر انجام نشد." }
+                                                finally { actionBusy = false }
+                                            }
+                                        }, enabled = !actionBusy, modifier = Modifier.weight(1f)) { Text("دفاع با سپر") }
                                     }
                                 }
                             }
@@ -961,7 +1029,7 @@ fun PartyXGameSessionPage(
                             fontSize = 15.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 12.dp))
                         if (connectionError.isNotBlank()) Text(connectionError, color = Color(0xFFFF8A9B), fontSize = 11.sp,
                             modifier = Modifier.padding(top = 8.dp))
-                        Text("کارت هم‌رنگ یا هم‌شماره بازی کن. +۲ حریف بعدی را مجبور به برداشتن دو کارت و از دست دادن نوبت می‌کند؛ برگردون جهت بازی را عوض می‌کند. وقتی یک کارت باقی ماند، UNO را اعلام کن.",
+                        Text("کارت هم‌رنگ یا هم‌شماره بازی کن. +۲ و +۴ را می‌توان با سپر دفع کرد؛ روح، هدف و ایکس‌ری اثر ویژه دارند. وقتی یک کارت باقی ماند، UNO را اعلام کن.",
                             color = SessionMuted, fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
                     }
                 }
