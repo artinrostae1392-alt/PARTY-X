@@ -556,7 +556,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 onClick={runRequest("/api/shop/buy",JSONObject().put("itemId",id)) { result ->
                                     profile=result.optJSONObject("profile") ?: profile
                                     profile?.let(onProfileUpdated)
-                                    response="خرید \${item.optString("name")} انجام شد."
+                                    response="خرید ${item.optString("name")} انجام شد."
                                 }},
                                 enabled=!busy && !owned && (if(gemPrice>0) gemsNow>=gemPrice else coinsNow>=price),
                                 contentPadding=PaddingValues(horizontal=18.dp,vertical=7.dp),
