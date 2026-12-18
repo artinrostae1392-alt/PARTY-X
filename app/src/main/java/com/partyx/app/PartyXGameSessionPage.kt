@@ -120,6 +120,7 @@ fun PartyXGameSessionPage(
     var actionBusy by remember(matchId) { mutableStateOf(false) }
     var finishHandled by remember(matchId) { mutableStateOf(false) }
     var pendingWildCard by remember(matchId) { mutableStateOf("") }
+    var selectedCreatureLane by remember(matchId) { mutableIntStateOf(1) }
 
     LaunchedEffect(matchId) {
         if (matchId.isNotBlank()) {
@@ -1121,6 +1122,95 @@ fun PartyXGameSessionPage(
                 val usedText = if (used == null) "" else (0 until used.length()).joinToString("، ") { used.optString(it) }
                 if (usedText.isNotBlank()) Text("حرف‌های استفاده‌شده: $usedText", color = SessionMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 10.dp))
                 Text("همهٔ بازیکنان به‌صورت مشترک کلمه را حدس می‌زنند؛ هر حدس اشتباه یک فرصت کم می‌کند.", color = SessionMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 12.dp), textAlign = TextAlign.Center)
+            }
+            "نبرد موجودات" -> {
+                val playerList=onlineState?.optJSONArray("players")
+                val me=PartyXApi.username(context)
+                val enemy=(0 until (playerList?.length() ?: 0)).map { playerList!!.optString(it) }.firstOrNull { it!=me }.orEmpty()
+                val energy=onlineState?.optJSONObject("energy")?.optInt(me,10) ?: 10
+                val towers=onlineState?.optJSONObject("towers")
+                val myTower=towers?.optInt(me,900) ?: 900
+                val enemyTower=towers?.optInt(enemy,900) ?: 900
+                val units=onlineState?.optJSONArray("units") ?: JSONArray()
+                val maxTower=900
+                fun deployCreature(unit:String) {
+                    if(actionBusy || resultCode.isNotBlank()) return
+                    actionBusy=true
+                    scope.launch {
+                        try {
+                            val sent=PartyXApi.request(context,"/api/game/action",JSONObject().put("matchId",matchId).put("action",JSONObject().put("type","deploy_unit").put("unit",unit).put("lane",selectedCreatureLane)))
+                            if(sent.has("error")) connectionError=when(sent.optString("error")) {
+                                "energy_low" -> "انرژی کافی نیست؛ کمی صبر کن."
+                                "unit_cap" -> "تعداد موجودات هم‌زمان به سقف رسیده است."
+                                "event_disabled" -> "این رویداد توسط مدیر سرور غیرفعال شده است."
+                                else -> "اعزام موجود انجام نشد."
+                            }
+                            onlineState=PartyXApi.request(context,"/api/game/state",JSONObject().put("matchId",matchId))
+                        } catch(_:Exception) { connectionError="اتصال نبرد قطع شد؛ دوباره تلاش می‌کنیم." }
+                        finally { actionBusy=false }
+                    }
+                }
+                Text("🏰  برج تو: $myTower",color=Color(0xFF70DFA8),fontSize=16.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(top=12.dp))
+                LinearProgressIndicator(progress={myTower.toFloat().coerceIn(0f,maxTower.toFloat())/maxTower},modifier=Modifier.fillMaxWidth().padding(top=5.dp),color=Color(0xFF58D69A),trackColor=SessionMuted.copy(alpha=.2f))
+                Text("برج حریف: $enemyTower",color=Color(0xFFFF8B9D),fontSize=15.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(top=12.dp))
+                LinearProgressIndicator(progress={enemyTower.toFloat().coerceIn(0f,maxTower.toFloat())/maxTower},modifier=Modifier.fillMaxWidth().padding(top=5.dp),color=Color(0xFFFF718B),trackColor=SessionMuted.copy(alpha=.2f))
+                Surface(color=Color(0xFF182B49),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,Color(0xFFB58BFF).copy(alpha=.35f)),modifier=Modifier.fillMaxWidth().padding(top=12.dp)) {
+                    Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("انرژی اعزام",color=SessionMuted,fontSize=10.sp)
+                            Text("$energy / 10",color=Color(0xFFFFD978),fontSize=22.sp,fontWeight=FontWeight.Black)
+                        }
+                        Text("هر چند ثانیه بازیابی می‌شود",color=SessionMuted,fontSize=9.sp)
+                    }
+                }
+                Text("سه مسیر نبرد",color=SessionCream,fontSize=16.sp,fontWeight=FontWeight.Black,modifier=Modifier.fillMaxWidth().padding(top=13.dp))
+                for(lane in 0..2) {
+                    val laneUnits=(0 until units.length()).mapNotNull { units.optJSONObject(it) }.filter { it.optInt("lane")==lane }
+                    Surface(color=if(selectedCreatureLane==lane) Color(0xFF2D2852) else Color(0xFF14233A),shape=RoundedCornerShape(15.dp),border=BorderStroke(if(selectedCreatureLane==lane) 2.dp else 1.dp,if(selectedCreatureLane==lane) Color(0xFFB58BFF) else SessionGold.copy(alpha=.2f)),modifier=Modifier.fillMaxWidth().padding(top=7.dp).clickable { selectedCreatureLane=lane }) {
+                        Column(Modifier.padding(11.dp)) {
+                            Row(verticalAlignment=Alignment.CenterVertically) {
+                                Text("مسیر " + (lane+1),color=SessionCream,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
+                                Text(if(selectedCreatureLane==lane) "انتخاب شده" else "انتخاب مسیر",color=if(selectedCreatureLane==lane) Color(0xFFD4C8FF) else SessionMuted,fontSize=9.sp)
+                            }
+                            Row(Modifier.fillMaxWidth().padding(top=7.dp),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                                if(laneUnits.isEmpty()) Text("هنوز موجودی در این مسیر نیست",color=SessionMuted,fontSize=10.sp)
+                                laneUnits.forEach { unit ->
+                                    val own=unit.optString("owner")==me
+                                    val emoji=when(unit.optString("unit")) { "guardian"->"🛡️"; "archer"->"🏹"; "golem"->"🗿"; else->"⚡" }
+                                    Surface(color=if(own) Color(0xFF1D4B3A) else Color(0xFF512C3A),shape=RoundedCornerShape(11.dp),border=BorderStroke(1.dp,if(own) Color(0xFF58D69A) else Color(0xFFFF718B))) {
+                                        Column(Modifier.padding(7.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                                            Text(emoji,fontSize=21.sp)
+                                            Text("HP " + unit.optInt("hp"),color=SessionCream,fontSize=8.sp)
+                                            Text(if(own) "تو" else "حریف",color=SessionMuted,fontSize=8.sp)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Text("انتخاب موجود برای اعزام",color=SessionCream,fontSize=16.sp,fontWeight=FontWeight.Black,modifier=Modifier.fillMaxWidth().padding(top=14.dp))
+                val creatureChoices=listOf(
+                    Triple("guardian","🛡️ نگهبان","۳ انرژی"),
+                    Triple("archer","🏹 کماندار","۴ انرژی"),
+                    Triple("golem","🗿 غول سنگی","۶ انرژی"),
+                    Triple("spark","⚡ جرقه","۲ انرژی")
+                )
+                creatureChoices.chunked(2).forEach { pair ->
+                    Row(Modifier.fillMaxWidth().padding(top=7.dp),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                        pair.forEach { (id,label,cost) ->
+                            Button(onClick={deployCreature(id)},enabled=!actionBusy && energy>=when(id){"guardian"->3;"archer"->4;"golem"->6;else->2},modifier=Modifier.weight(1f),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF2D2852),contentColor=SessionCream,disabledContainerColor=Color(0xFF202A3A))) {
+                                Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                                    Text(label,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                    Text(cost,fontSize=8.sp,color=Color(0xFFFFD978))
+                                }
+                            }
+                        }
+                        if(pair.size==1) Spacer(Modifier.weight(1f))
+                    }
+                }
+                Text("موجودات تو با سطح ارتقای فعلی اعزام می‌شوند. برای ارتقا و دریافت ارز رویداد به بخش «رویدادها» برگرد.",color=SessionMuted,fontSize=10.sp,modifier=Modifier.padding(top=10.dp),textAlign=TextAlign.Center)
+                if(connectionError.isNotBlank()) Text(connectionError,color=Color(0xFFFF9A83),fontSize=11.sp,modifier=Modifier.padding(top=8.dp))
             }
             else -> {
                 Card(Modifier.fillMaxWidth().padding(top = 20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF151F35)), border = BorderStroke(1.dp, SessionGold.copy(alpha = .35f))) {
