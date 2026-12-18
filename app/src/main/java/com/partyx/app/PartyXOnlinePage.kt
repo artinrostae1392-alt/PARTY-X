@@ -145,6 +145,9 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     var clanSearch by remember { mutableStateOf("") }
     var selectedClan by remember { mutableStateOf<JSONObject?>(null) }
     var clanMessages by remember { mutableStateOf(listOf<JSONObject>()) }
+    var privateRoomData by remember { mutableStateOf<JSONObject?>(null) }
+    var privateRoomActive by remember { mutableStateOf(false) }
+    var privateRoomReady by remember { mutableStateOf(false) }
     var clanName by remember { mutableStateOf("") }
     var clanInviteCode by remember { mutableStateOf("") }
     var messageDraft by remember { mutableStateOf("") }
@@ -205,6 +208,22 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 serverConnected = false
                 response = "اتصال برقرار نشد. آدرس سرور و روشن بودن برنامه سرور را بررسی کن."
             } finally { busy = false }
+        }
+    }
+
+    LaunchedEffect(page, code, privateRoomActive) {
+        if (page == "اتاق خصوصی" && privateRoomActive && code.length == 6) {
+            while (true) {
+                try {
+                    val latest = PartyXApi.request(context, "/api/rooms/info", JSONObject().put("code", code))
+                    if (!latest.has("error")) {
+                        privateRoomData = latest
+                        val ready = latest.optJSONArray("ready") ?: org.json.JSONArray()
+                        privateRoomReady = (0 until ready.length()).any { ready.optString(it) == username }
+                    }
+                } catch (_: Exception) { }
+                delay(1800)
+            }
         }
     }
 
@@ -1136,6 +1155,70 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }, enabled=!busy && code.isNotBlank(), modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Text(if(busy) "در حال بررسی..." else "ثبت کد") }
             }
             "اتاق خصوصی" -> {
+                if (privateRoomActive && privateRoomData != null) {
+                    val room = privateRoomData!!
+                    val players = room.optJSONArray("players") ?: org.json.JSONArray()
+                    val readyPlayers = room.optJSONArray("ready") ?: org.json.JSONArray()
+                    val hostName = room.optString("host")
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Surface(color = Color(0xFF172B43), shape = RoundedCornerShape(22.dp), border = BorderStroke(1.dp, Color(0xFF4DE1E8).copy(alpha=.45f)), modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(17.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(Icons.Default.MeetingRoom, null, tint = Color(0xFF4DE1E8), modifier = Modifier.size(34.dp))
+                                Text("لابی اتاق خصوصی", color = Color.White, fontWeight = FontWeight.Black, fontSize = 20.sp, modifier = Modifier.padding(top=7.dp))
+                                Text("بازی: ${room.optString("game", game)}", color = Color(0xFFB7C7E2), fontSize = 12.sp)
+                                Text(code, color = Color(0xFF4DE1E8), fontSize = 30.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(vertical=7.dp))
+                                OutlinedButton(onClick={ clipboard.setText(AnnotatedString(code)); response="کد دعوت کپی شد." }) {
+                                    Icon(Icons.Default.ContentCopy,null); Text("  کپی کد دعوت")
+                                }
+                            }
+                        }
+                        Surface(color=panelColor,shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.25f)),modifier=Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(14.dp)) {
+                                Row(verticalAlignment=Alignment.CenterVertically) {
+                                    Text("بازیکنان اتاق",color=textColor,fontWeight=FontWeight.Bold,fontSize=15.sp,modifier=Modifier.weight(1f))
+                                    Text("${players.length()} نفر",color=OnlineGold,fontSize=11.sp)
+                                }
+                                Spacer(Modifier.height(8.dp))
+                                for (i in 0 until players.length()) {
+                                    val playerName=players.optString(i)
+                                    val ready=(0 until readyPlayers.length()).any { readyPlayers.optString(it)==playerName }
+                                    Row(Modifier.fillMaxWidth().padding(vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
+                                        Surface(color=OnlineGold.copy(alpha=.13f),shape=CircleShape) {
+                                            Icon(Icons.Default.Person,null,tint=OnlineGold,modifier=Modifier.padding(8.dp).size(18.dp))
+                                        }
+                                        Column(Modifier.weight(1f).padding(start=9.dp)) {
+                                            Text(playerName,color=textColor,fontWeight=FontWeight.SemiBold,fontSize=12.sp)
+                                            Text(if(playerName==hostName) "میزبان" else "بازیکن",color=mutedColor,fontSize=10.sp)
+                                        }
+                                        Text(if(ready) "آماده" else "در انتظار",color=if(ready) Color(0xFF55D99A) else mutedColor,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                    }
+                                    if(i < players.length()-1) Divider(color=mutedColor.copy(alpha=.15f))
+                                }
+                                Text("وضعیت آمادگی هر بازیکن به‌صورت خودکار به‌روز می‌شود.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=7.dp))
+                            }
+                        }
+                        Button(onClick={
+                            runRequest("/api/rooms/ready",JSONObject().put("code",code).put("ready",!privateRoomReady)) { result ->
+                                privateRoomData=result
+                                privateRoomReady=!privateRoomReady
+                            }
+                        },enabled=!busy,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=if(privateRoomReady) Color(0xFF43516B) else Color(0xFF167D83))) {
+                            Icon(if(privateRoomReady) Icons.Default.HourglassEmpty else Icons.Default.CheckCircle,null)
+                            Text(if(privateRoomReady) "  لغو آمادگی" else "  من آماده‌ام")
+                        }
+                        OutlinedButton(onClick={
+                            runRequest("/api/rooms/leave",JSONObject().put("code",code)) {
+                                privateRoomActive=false
+                                privateRoomReady=false
+                                privateRoomData=null
+                                code=""
+                                response="از اتاق خارج شدی."
+                            }
+                        },enabled=!busy,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(14.dp)) {
+                            Icon(Icons.Default.ExitToApp,null); Text("  خروج از اتاق")
+                        }
+                    }
+                } else {
                 val privateGames = listOf("مافیا", "دوز", "منچ", "UNO", "اسم و فامیل", "چهار در یک خط", "دار کلمات", "نقاشی و حدس")
                 var roomMode by remember { mutableStateOf("ساخت اتاق") }
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1215,6 +1298,9 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                     onClick = {
                                         runRequest("/api/rooms/create", JSONObject().put("game", game)) { result ->
                                             code = result.optString("code")
+                                            privateRoomData = result
+                                            privateRoomActive = true
+                                            privateRoomReady = false
                                             response = "اتاق ساخته شد. کد دعوت را برای دوستانت بفرست."
                                         }
                                     },
@@ -1272,6 +1358,11 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 Button(
                                     onClick = {
                                         runRequest("/api/rooms/join", JSONObject().put("code", code)) { result ->
+                                            code = result.optString("code")
+                                            privateRoomData = result
+                                            privateRoomActive = true
+                                            val readyList = result.optJSONArray("ready") ?: org.json.JSONArray()
+                                            privateRoomReady = (0 until readyList.length()).any { readyList.optString(it) == username }
                                             response = "وارد اتاق ${result.optString("code")} شدی. بازی: ${result.optString("game")}"
                                         }
                                     },
@@ -1295,6 +1386,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             Text("اتاق خصوصی فقط با کد دعوت قابل دسترسی است؛ بازی خصوصی روی سکه و جام رتبه‌بندی تأثیری ندارد.", color = mutedColor, fontSize = 10.sp, modifier = Modifier.padding(start = 8.dp))
                         }
                     }
+                }
                 }
             }
             "تنظیمات" -> {
