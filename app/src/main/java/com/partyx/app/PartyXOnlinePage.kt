@@ -479,108 +479,233 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 },enabled=!busy && code.isNotBlank(),modifier=Modifier.fillMaxWidth().padding(top=6.dp)) { Text("ثبت کد جایزه") }
             }
             "کلن" -> {
+                val filteredClans = clans.filter {
+                    it.optString("name").contains(clanSearch, ignoreCase = true)
+                }
+                val activeClan = selectedClan
                 Surface(
                     color = panelColor,
-                    shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .42f)),
-                    shadowElevation = 0.dp,
+                    shape = RoundedCornerShape(20.dp),
+                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .24f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Row(
-                        Modifier.background(
-                            Brush.linearGradient(listOf(Color(0xFF17233B), Color(0xFF121D32), Color(0xFF282014)))
-                        ).padding(horizontal = 15.dp, vertical = 17.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Surface(color = OnlineGold.copy(alpha = .16f), shape = RoundedCornerShape(15.dp)) {
-                            Icon(Icons.Default.Groups, null, tint = OnlineGold, modifier = Modifier.padding(12.dp).size(30.dp))
-                        }
-                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                            Text("اتحاد بازیکنان", color = OnlineCream, fontSize = 19.sp, fontWeight = FontWeight.Black)
-                            Text("ساخت کلن، دعوت دوستان و گفت‌وگوی گروهی", color = OnlineMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 3.dp))
-                        }
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text(clans.size.toString(), color = OnlineGold, fontWeight = FontWeight.Black, fontSize = 20.sp)
-                            Text("عضویت", color = OnlineMuted, fontSize = 9.sp)
-                        }
-                    }
-                }
-                if (selectedClan != null) {
-                    val clan = selectedClan!!
-                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { selectedClan = null; clanMessages = emptyList() }) { Text("بازگشت") }
-                        Text(clan.optString("name"), color = textColor, fontWeight = FontWeight.Bold)
-                    }
-                    Text("کد دعوت: ${clan.optString("inviteCode", clan.optString("id"))}", color = OnlineGold, fontSize = 12.sp)
-                    LazyColumn(Modifier.fillMaxWidth().heightIn(max = 300.dp).padding(top = 8.dp)) {
-                        items(clanMessages) { item ->
-                            Column(Modifier.fillMaxWidth().padding(vertical = 3.dp).background(panelColor, RoundedCornerShape(12.dp)).border(1.dp, OnlineGold.copy(alpha=.20f), RoundedCornerShape(12.dp)).padding(10.dp)) {
-                                Text(item.optString("sender"), color = OnlineGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                                Text(item.optString("text"), color = textColor, fontSize = 13.sp)
+                    Column(Modifier.padding(16.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Surface(color = OnlineGold.copy(alpha = .14f), shape = RoundedCornerShape(15.dp)) {
+                                Icon(Icons.Default.Groups, null, tint = OnlineGold, modifier = Modifier.padding(12.dp).size(27.dp))
+                            }
+                            Column(Modifier.weight(1f).padding(start = 11.dp)) {
+                                Text("کلن‌های PARTY X", color = textColor, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                                Text("دوستانت را جمع کن، گفتگو کن و با هم بازی کن", color = mutedColor, fontSize = 11.sp)
+                            }
+                            Surface(color = OnlineGold.copy(alpha = .12f), shape = CircleShape) {
+                                Text("${clans.size}", color = OnlineGold, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
                             }
                         }
-                    }
-                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        OutlinedTextField(value = messageDraft, onValueChange = { messageDraft = it.take(1000) }, label = { Text("پیام کلن") }, modifier = Modifier.weight(1f), maxLines = 3)
-                        IconButton(enabled = !busy && messageDraft.isNotBlank(), onClick = {
-                            val id = clan.optString("id")
-                            runRequest("/api/clans/messages", JSONObject().put("clanId", id).put("text", messageDraft)) {
-                                messageDraft = ""
-                                runRequest("/api/clans/messages", JSONObject().put("clanId", id)) { fresh ->
-                                    val arr = fresh.optJSONArray("messages")
-                                    clanMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                        if (activeClan == null) {
+                            Spacer(Modifier.height(15.dp))
+                            OutlinedTextField(
+                                value = clanSearch,
+                                onValueChange = { clanSearch = it },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                shape = RoundedCornerShape(15.dp),
+                                leadingIcon = { Icon(Icons.Default.Search, null, tint = mutedColor) },
+                                placeholder = { Text("جست‌وجوی کلن‌های من") }
+                            )
+                            Spacer(Modifier.height(12.dp))
+                            Surface(color = OnlineGold.copy(alpha = .09f), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+                                Column(Modifier.padding(14.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(Icons.Default.AddCircle, null, tint = OnlineGold)
+                                        Text("ساخت کلن جدید", color = textColor, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp))
+                                    }
+                                    Text("یک نام انتخاب کن و گروه خودت را بساز.", color = mutedColor, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+                                    OutlinedTextField(
+                                        value = clanName,
+                                        onValueChange = { clanName = it.take(24) },
+                                        label = { Text("نام کلن") },
+                                        singleLine = true,
+                                        shape = RoundedCornerShape(14.dp),
+                                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                                    )
+                                    Button(
+                                        onClick = {
+                                            runRequest("/api/clans/create", JSONObject().put("name", clanName)) { result ->
+                                                selectedClan = result
+                                                clanInviteCode = result.optString("inviteCode")
+                                                clanName = ""
+                                                clans = clans + result
+                                            }
+                                        },
+                                        enabled = !busy && clanName.trim().length >= 3,
+                                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                        shape = RoundedCornerShape(13.dp)
+                                    ) {
+                                        Icon(Icons.Default.Groups, null)
+                                        Text("  ساخت کلن")
+                                    }
                                 }
                             }
-                        }) { Icon(Icons.Default.Send, null, tint = OnlineGold) }
-                    }
-                    TextButton(onClick = {
-                        runRequest("/api/clans/messages", JSONObject().put("clanId", clan.optString("id"))) { fresh ->
-                            val arr = fresh.optJSONArray("messages")
-                            clanMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
-                        }
-                    }) { Text("تازه‌سازی پیام‌ها") }
-                } else {
-                    Text("کلن بساز یا با کد دعوت وارد کلن دوستانت شو.", color = mutedColor, fontSize = 11.sp, modifier = Modifier.padding(top = 5.dp))
-                    OutlinedTextField(value = clanName, onValueChange = { clanName = it.take(24) }, label = { Text("نام کلن جدید") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
-                    Button(onClick = {
-                        runRequest("/api/clans/create", JSONObject().put("name", clanName)) { result ->
-                            selectedClan = result
-                            clanInviteCode = result.optString("inviteCode")
-                            clanName = ""
-                            clans = clans + result
-                        }
-                    }, enabled = !busy && clanName.trim().length >= 3, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
-                        Icon(Icons.Default.Add, null); Text("  ساخت کلن")
-                    }
-                    Divider(Modifier.padding(vertical = 12.dp), color = mutedColor.copy(alpha = .35f))
-                    OutlinedTextField(value = clanInviteCode, onValueChange = { clanInviteCode = it.filter(Char::isDigit).take(6) }, label = { Text("کد دعوت ۶ رقمی") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedButton(onClick = {
-                        runRequest("/api/clans/join", JSONObject().put("code", clanInviteCode)) { result ->
-                            selectedClan = result
-                            runRequest("/api/clans/list") { fresh ->
-                                val arr = fresh.optJSONArray("clans")
-                                clans = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
-                            }
-                        }
-                    }, enabled = !busy && clanInviteCode.length == 6, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) { Text("ورود به کلن") }
-                    Text("کلن‌های عضو‌شده", color = OnlineGold, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().padding(top = 14.dp))
-                    if (clans.isEmpty()) Text("هنوز عضو هیچ کلنی نیستی.", color = mutedColor, modifier = Modifier.padding(8.dp))
-                    clans.forEach { clan ->
-                        Surface(color = panelColor, shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, OnlineGold.copy(alpha = .25f)), modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
-                            Row(Modifier.clickable {
-                                selectedClan = clan
-                                runRequest("/api/clans/messages", JSONObject().put("clanId", clan.optString("id"))) { fresh ->
-                                    val arr = fresh.optJSONArray("messages")
-                                    clanMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                            Spacer(Modifier.height(10.dp))
+                            Surface(color = panelColor, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, mutedColor.copy(alpha = .22f)), modifier = Modifier.fillMaxWidth()) {
+                                Column(Modifier.padding(14.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(Icons.Default.Key, null, tint = OnlineGold)
+                                        Text("ورود با کد دعوت", color = textColor, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp))
+                                    }
+                                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+                                        OutlinedTextField(
+                                            value = clanInviteCode,
+                                            onValueChange = { clanInviteCode = it.filter(Char::isDigit).take(6) },
+                                            label = { Text("کد ۶ رقمی") },
+                                            singleLine = true,
+                                            shape = RoundedCornerShape(14.dp),
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        Spacer(Modifier.width(8.dp))
+                                        Button(
+                                            onClick = {
+                                                runRequest("/api/clans/join", JSONObject().put("code", clanInviteCode)) { result ->
+                                                    selectedClan = result
+                                                    runRequest("/api/clans/list") { fresh ->
+                                                        val arr = fresh.optJSONArray("clans")
+                                                        clans = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                                                    }
+                                                }
+                                            },
+                                            enabled = !busy && clanInviteCode.length == 6,
+                                            shape = RoundedCornerShape(13.dp)
+                                        ) { Text("ورود") }
+                                    }
                                 }
-                            }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.Shield, null, tint = OnlineGold)
-                                Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
-                                    Text(clan.optString("name"), color = textColor, fontWeight = FontWeight.Bold)
+                            }
+                            Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text("کلن‌های من", color = textColor, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                Text("${filteredClans.size} کلن", color = mutedColor, fontSize = 10.sp)
+                            }
+                            if (filteredClans.isEmpty()) {
+                                Surface(color = panelColor, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, mutedColor.copy(alpha = .18f)), modifier = Modifier.fillMaxWidth()) {
+                                    Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Icon(Icons.Default.Groups, null, tint = mutedColor, modifier = Modifier.size(34.dp))
+                                        Text(if (clans.isEmpty()) "هنوز عضو کلنی نیستی" else "کلنی با این نام پیدا نشد", color = textColor, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
+                                        Text("با ساخت کلن یا دریافت کد دعوت شروع کن.", color = mutedColor, fontSize = 11.sp, textAlign = TextAlign.Center)
+                                    }
+                                }
+                            }
+                            filteredClans.forEach { clan ->
+                                val memberCount = clan.optJSONArray("members")?.length() ?: 1
+                                Surface(
+                                    color = panelColor,
+                                    shape = RoundedCornerShape(16.dp),
+                                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .22f)),
+                                    modifier = Modifier.fillMaxWidth().padding(top = 7.dp).clickable {
+                                        selectedClan = clan
+                                        runRequest("/api/clans/messages", JSONObject().put("clanId", clan.optString("id"))) { fresh ->
+                                            val arr = fresh.optJSONArray("messages")
+                                            clanMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                                        }
+                                    }
+                                ) {
+                                    Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Surface(color = OnlineGold.copy(alpha = .13f), shape = RoundedCornerShape(14.dp)) {
+                                            Icon(Icons.Default.Shield, null, tint = OnlineGold, modifier = Modifier.padding(12.dp).size(23.dp))
+                                        }
+                                        Column(Modifier.weight(1f).padding(horizontal = 11.dp)) {
+                                            Text(clan.optString("name"), color = textColor, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                            Text("$memberCount عضو  •  لمس برای ورود به گفتگو", color = mutedColor, fontSize = 10.sp, modifier = Modifier.padding(top = 3.dp))
+                                        }
+                                        Icon(Icons.Default.ChevronLeft, null, tint = mutedColor)
+                                    }
+                                }
+                            }
+                        } else {
+                            val clan = activeClan
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
+                                IconButton(onClick = { selectedClan = null; clanMessages = emptyList() }) {
+                                    Icon(Icons.Default.ArrowBack, "بازگشت", tint = textColor)
+                                }
+                                Surface(color = OnlineGold.copy(alpha = .13f), shape = RoundedCornerShape(13.dp)) {
+                                    Icon(Icons.Default.Shield, null, tint = OnlineGold, modifier = Modifier.padding(10.dp).size(25.dp))
+                                }
+                                Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                                    Text(clan.optString("name"), color = textColor, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                                     Text("${clan.optJSONArray("members")?.length() ?: 1} عضو", color = mutedColor, fontSize = 10.sp)
                                 }
-                                Icon(Icons.Default.ChevronLeft, null, tint = OnlineGold)
+                                IconButton(enabled = !busy, onClick = {
+                                    runRequest("/api/clans/messages", JSONObject().put("clanId", clan.optString("id"))) { fresh ->
+                                        val arr = fresh.optJSONArray("messages")
+                                        clanMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                                    }
+                                }) { Icon(Icons.Default.Refresh, "تازه‌سازی", tint = OnlineGold) }
                             }
+                            Surface(color = OnlineGold.copy(alpha = .08f), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().padding(top = 9.dp)) {
+                                Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text("کد دعوت کلن", color = mutedColor, fontSize = 10.sp)
+                                        Text(clan.optString("inviteCode", clan.optString("id")), color = OnlineGold, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                    }
+                                    IconButton(onClick = { clipboard.setText(AnnotatedString(clan.optString("inviteCode", clan.optString("id")))); response = "کد دعوت کپی شد." }) {
+                                        Icon(Icons.Default.ContentCopy, "کپی کد", tint = OnlineGold)
+                                    }
+                                }
+                            }
+                            Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text("گفت‌وگوی کلن", color = textColor, fontWeight = FontWeight.Bold)
+                                Text("${clanMessages.size} پیام", color = mutedColor, fontSize = 10.sp)
+                            }
+                            if (clanMessages.isEmpty()) {
+                                Column(Modifier.fillMaxWidth().heightIn(min = 115.dp).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                                    Icon(Icons.Default.ChatBubbleOutline, null, tint = mutedColor, modifier = Modifier.size(30.dp))
+                                    Text("هنوز پیامی نیست؛ گفتگو را شروع کن.", color = mutedColor, fontSize = 11.sp, modifier = Modifier.padding(top = 8.dp))
+                                }
+                            } else {
+                                LazyColumn(
+                                    Modifier.fillMaxWidth().heightIn(min = 100.dp, max = 330.dp),
+                                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                                ) {
+                                    items(clanMessages) { item ->
+                                        val mine = item.optString("sender") == username
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.Start else Arrangement.End) {
+                                            Column(
+                                                Modifier.widthIn(max = 285.dp)
+                                                    .background(if (mine) OnlineGold.copy(alpha = .13f) else panelColor, RoundedCornerShape(15.dp))
+                                                    .border(1.dp, if (mine) OnlineGold.copy(alpha = .25f) else mutedColor.copy(alpha = .18f), RoundedCornerShape(15.dp))
+                                                    .padding(horizontal = 12.dp, vertical = 9.dp)
+                                            ) {
+                                                Text(if (mine) "تو" else item.optString("sender", "بازیکن"), color = OnlineGold, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                                                Text(item.optString("text"), color = textColor, fontSize = 13.sp, modifier = Modifier.padding(top = 3.dp))
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                OutlinedTextField(
+                                    value = messageDraft,
+                                    onValueChange = { messageDraft = it.take(1000) },
+                                    placeholder = { Text("پیام بنویس...") },
+                                    modifier = Modifier.weight(1f),
+                                    maxLines = 4,
+                                    shape = RoundedCornerShape(18.dp)
+                                )
+                                Spacer(Modifier.width(7.dp))
+                                FilledIconButton(
+                                    enabled = !busy && messageDraft.isNotBlank(),
+                                    onClick = {
+                                        val id = clan.optString("id")
+                                        runRequest("/api/clans/messages", JSONObject().put("clanId", id).put("text", messageDraft)) {
+                                            messageDraft = ""
+                                            runRequest("/api/clans/messages", JSONObject().put("clanId", id)) { fresh ->
+                                                val arr = fresh.optJSONArray("messages")
+                                                clanMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                                            }
+                                        }
+                                    },
+                                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = OnlineGold, contentColor = Color(0xFF080D1C))
+                                ) { Icon(Icons.Default.Send, "ارسال") }
+                            }
+                            Text("پیام‌ها با سرور همگام می‌شوند؛ برای دریافت پیام‌های تازه از تازه‌سازی استفاده کن.", color = mutedColor, fontSize = 9.sp, modifier = Modifier.padding(top = 7.dp))
                         }
                     }
                 }
