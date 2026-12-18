@@ -100,9 +100,15 @@ private fun ProfileStatCard(label: String, value: String, accent: Color, modifie
 }
 
 @Composable
-fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}, onProfileUpdated: (JSONObject) -> Unit = {}, lightTheme: Boolean = false, onThemeChanged: (Boolean) -> Unit = {}, musicEnabled: Boolean = true, onMusicChanged: (Boolean) -> Unit = {}, musicVolume: Float = 0.28f, onMusicVolumeChanged: (Float) -> Unit = {}, onOpenUpdates: () -> Unit = {}, onGameMatched: (String, String) -> Unit = { _, _ -> }, onOpenGuide: (String) -> Unit = {}) {
+fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}, onProfileUpdated: (JSONObject) -> Unit = {}, lightTheme: Boolean = false, onThemeChanged: (Boolean) -> Unit = {}, musicEnabled: Boolean = true, onMusicChanged: (Boolean) -> Unit = {}, musicVolume: Float = 0.32f, onMusicVolumeChanged: (Float) -> Unit = {}, soundEffectsEnabled: Boolean = true, onSoundEffectsChanged: (Boolean) -> Unit = {}, soundEffectsVolume: Float = 0.65f, onSoundEffectsVolumeChanged: (Float) -> Unit = {}, visualEffectsEnabled: Boolean = true, onVisualEffectsChanged: (Boolean) -> Unit = {}, onOpenUpdates: () -> Unit = {}, onGameMatched: (String, String) -> Unit = { _, _ -> }, onOpenGuide: (String) -> Unit = {}) {
     var pageEntrance by remember(page) { mutableFloatStateOf(0f) }
-    LaunchedEffect(page) { pageEntrance = 0f; delay(25); pageEntrance = 1f }
+    LaunchedEffect(page, visualEffectsEnabled) {
+        if (visualEffectsEnabled) {
+            pageEntrance = 0f
+            delay(25)
+            pageEntrance = 1f
+        } else pageEntrance = 1f
+    }
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
     val username = PartyXApi.username(context)
@@ -219,8 +225,14 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     "item_not_owned" -> "این آیتم در حساب تو نیست."
                     "item_not_equippable" -> "این آیتم قابل استفاده در پروفایل نیست."
                     "password_setup_required" -> "ابتدا یک رمز حداقل ۸ کاراکتری تنظیم کن."
+                    "password_required" -> "برای این تغییر، رمز فعلی حساب را وارد کن."
+                    "wrong_password" -> "رمز فعلی درست نیست؛ دوباره بررسی کن."
+                    "maintenance_mode" -> "سرور موقتاً در حالت تعمیر است."
                     else -> "خطا: ${result.optString("error")}"
-                } else onSuccess(result)
+                } else {
+                    serverConnected = true
+                    onSuccess(result)
+                }
             } catch (e: Exception) {
                 serverConnected = false
                 response = "اتصال برقرار نشد. آدرس سرور و روشن بودن برنامه سرور را بررسی کن."
@@ -1624,6 +1636,22 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                         Text("بلندی موسیقی: ${(musicVolume * 100).toInt()}٪", color = mutedColor, fontSize = 10.sp)
                         Slider(value = musicVolume, onValueChange = onMusicVolumeChanged, enabled = musicEnabled, valueRange = 0f..1f)
+                        Row(Modifier.fillMaxWidth().padding(top=5.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("افکت‌های صوتی", color=textColor, fontWeight=FontWeight.Bold)
+                                Text("صدای کلیک، تأیید و رویدادهای رابط کاربری.", color=mutedColor, fontSize=10.sp)
+                            }
+                            Switch(checked=soundEffectsEnabled,onCheckedChange=onSoundEffectsChanged)
+                        }
+                        Text("بلندی افکت‌ها: ${(soundEffectsVolume * 100).toInt()}٪",color=mutedColor,fontSize=10.sp)
+                        Slider(value=soundEffectsVolume,onValueChange=onSoundEffectsVolumeChanged,enabled=soundEffectsEnabled,valueRange=0f..1f)
+                        Row(Modifier.fillMaxWidth().padding(top=5.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("جلوه‌های حرکتی و بصری",color=textColor,fontWeight=FontWeight.Bold)
+                                Text("حرکت نرم بین صفحه‌ها و انیمیشن‌های رابط.",color=mutedColor,fontSize=10.sp)
+                            }
+                            Switch(checked=visualEffectsEnabled,onCheckedChange=onVisualEffectsChanged)
+                        }
                         Divider(Modifier.padding(vertical = 10.dp), color = mutedColor.copy(alpha = .25f))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
@@ -1639,6 +1667,41 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 Row(Modifier.fillMaxWidth().padding(top=14.dp,bottom=6.dp),verticalAlignment=Alignment.CenterVertically) {
                     Icon(Icons.Default.Security,null,tint=OnlineGold,modifier=Modifier.size(20.dp))
                     Text("امنیت حساب", color=OnlineGold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(start=8.dp))
+                }
+                OutlinedButton(onClick={
+                    scope.launch {
+                        busy=true
+                        try {
+                            val freshProfile=PartyXApi.request(context,"/api/profile")
+                            val freshShop=PartyXApi.request(context,"/api/shop")
+                            val freshSecurity=PartyXApi.request(context,"/api/auth/security")
+                            val authError=listOf(freshProfile,freshShop,freshSecurity).firstOrNull { it.optString("error")=="unauthorized" }
+                            if(authError!=null) {
+                                PartyXApi.clearSession(context)
+                                response="نشست ورود معتبر نیست؛ دوباره با کد بازیابی وارد شو."
+                                onLogout()
+                            } else if(listOf(freshProfile,freshShop,freshSecurity).any { it.has("error") }) {
+                                response="سرور پاسخ داد، اما یکی از سرویس‌های حساب یا فروشگاه خطا دارد."
+                            } else {
+                                profile=freshProfile
+                                onProfileUpdated(freshProfile)
+                                val items=freshShop.optJSONArray("items") ?: JSONArray()
+                                shop=(0 until items.length()).map { items.getJSONObject(it) }
+                                recoveryCode=freshSecurity.optString("recoveryCode")
+                                twoFactorEnabled=freshSecurity.optBoolean("twoFactorEnabled")
+                                passwordEnabled=freshSecurity.optBoolean("passwordEnabled")
+                                activeSessionCount=freshSecurity.optJSONArray("sessions")?.length() ?: 0
+                                serverConnected=true
+                                response="حساب، فروشگاه و تنظیمات امنیتی دوباره بارگذاری شدند."
+                            }
+                        } catch(e:Exception) {
+                            serverConnected=false
+                            response="بارگذاری دوباره ناموفق بود؛ آدرس سرور و روشن‌بودنش را بررسی کن."
+                        } finally { busy=false }
+                    }
+                },enabled=!busy,modifier=Modifier.fillMaxWidth()) {
+                    Icon(Icons.Default.Sync,null)
+                    Text("  بررسی و بارگذاری دوباره حساب و فروشگاه")
                 }
                 Text("کد بازیابی اختصاصی", color=textColor, fontSize=12.sp, modifier=Modifier.padding(top=8.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
@@ -1665,13 +1728,13 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         Text("پس از کد بازیابی، رمز دومرحله‌ای هم لازم می‌شود.", color=mutedColor, fontSize=10.sp)
                     }
                     Switch(checked=twoFactorEnabled, onCheckedChange={enabled ->
-                        runRequest("/api/auth/two-factor",JSONObject().put("enabled",enabled)) { result ->
+                        runRequest("/api/auth/two-factor",JSONObject().put("enabled",enabled).put("password",currentPassword)) { result ->
                             twoFactorEnabled=result.optBoolean("twoFactorEnabled")
                             response=if(twoFactorEnabled) "رمز دومرحله‌ای فعال شد." else "رمز دومرحله‌ای غیرفعال شد."
                         }
                     })
                 }
-                OutlinedTextField(value=currentPassword,onValueChange={currentPassword=it},label={Text("رمز فعلی (در صورت وجود)")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=6.dp))
+                OutlinedTextField(value=currentPassword,onValueChange={currentPassword=it},label={Text("رمز فعلی برای تأیید امنیت و تغییر رمز")},singleLine=true,visualTransformation=androidx.compose.ui.text.input.PasswordVisualTransformation(),modifier=Modifier.fillMaxWidth().padding(top=6.dp))
                 OutlinedTextField(value=newPassword,onValueChange={newPassword=it},label={Text("رمز جدید دومرحله‌ای؛ خالی = حذف رمز")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=6.dp))
                 Button(onClick={
                     runRequest("/api/auth/password",JSONObject().put("currentPassword",currentPassword).put("newPassword",newPassword)) {
