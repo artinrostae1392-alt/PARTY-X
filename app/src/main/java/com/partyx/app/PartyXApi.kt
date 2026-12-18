@@ -232,6 +232,10 @@ object PartyXApi {
                     if (status in 200..299) {
                         saveServer(context, endpoint)
                         if (path == "/api/profile" || path == "/api/config") refreshOfficialEndpoints(context, endpoint)
+                    } else if (authenticated && status == HttpURLConnection.HTTP_UNAUTHORIZED) {
+                        // The server may have reset its session table. Do not leave a stale
+                        // local login token active while account features are failing.
+                        clearSession(context)
                     }
                     return@withContext JSONObject(result)
                 } catch (e: Exception) {
