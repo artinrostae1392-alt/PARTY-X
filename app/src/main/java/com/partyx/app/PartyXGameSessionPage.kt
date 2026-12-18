@@ -57,7 +57,7 @@ private fun guideFor(game: String): GameGuide = when (game) {
     "منچ" -> GameGuide("مهره‌هایت را به خانهٔ پایانی برسان.", listOf("برای وارد کردن مهره به مسیر باید ۶ بیاوری.", "طبق عدد تاس حرکت کن.", "با رسیدن به خانهٔ مهرهٔ حریف، آن را به خانهٔ شروع برمی‌گردانی."), "تاس را بزن و مهرهٔ قابل حرکت را انتخاب کن.")
     "دار کلمات" -> GameGuide("کلمهٔ پنهان را پیش از تمام شدن فرصت حدس بزن.", listOf("هر بار یک حرف پیشنهاد بده.", "حرف درست در جای خودش نمایش داده می‌شود.", "با کامل شدن کلمه برنده می‌شوی."), "حرف‌ها را از صفحه‌کلید انتخاب کن.")
     "چهار در یک خط" -> GameGuide("چهار مهرهٔ هم‌رنگ را افقی، عمودی یا مورب کنار هم قرار بده.", listOf("بازیکنان به نوبت مهره می‌اندازند.", "مهره در پایین‌ترین خانهٔ خالی ستون می‌نشیند.", "اولین بازیکنی که چهار مهرهٔ پیوسته بسازد برنده است."), "ستون موردنظر را انتخاب کن.")
-    "اونو" -> GameGuide("زودتر از بقیه کارت‌هایت را تمام کن.", listOf("دستهٔ بازی ۶۰ کارت دارد: اعداد ۰ تا ۱۰ در چهار رنگ، به‌علاوهٔ کارت‌های +۲ و برگردون. از کارت +۲، حریف بعدی دو کارت می‌کشد و نوبتش رد می‌شود؛ کارت برگردون جهت نوبت‌ها را عوض می‌کند.", "کارت هم‌رنگ یا هم‌شماره با کارت وسط بازی کن.", "اگر کارت قابل بازی نداری، یک کارت تصادفی از دسته بکش؛ اگر قابل بازی بود می‌توانی آن را بازی کنی، وگرنه نوبت را رد کن.", "وقتی یک کارت باقی ماند، دکمهٔ اعلام UNO را بزن."), "کارت‌ها را لمس کن تا بازی شوند؛ رنگ کارت وحشی را قبل از انتخاب آن مشخص کن.")
+    "اونو" -> GameGuide("زودتر از بقیه کارت‌هایت را تمام کن.", listOf("دسته ۱۲۰ کارت دارد و در شروع به هر بازیکن ۷ کارت داده می‌شود.", "کارت‌های عددی چهار رنگ، پرش، برعکس، +۲، تغییر رنگ و +۴ وجود دارند.", "کارت‌های ویژه: روح، ایکس‌ری، هدف، سپر و سفید؛ هرکدام اثر جداگانه دارند.", "کارت هم‌رنگ یا هم‌شماره بازی کن؛ اگر کارت قابل بازی نداری، از دسته کارت بکش.", "وقتی یک کارت باقی ماند، دکمهٔ اعلام UNO را بزن."), "کارت‌ها را لمس کن تا بازی شوند؛ برای کارت‌های ویژه هدف یا رنگ را انتخاب کن.")
     "اسم و فامیل" -> GameGuide("برای حرف اعلام‌شده پاسخ‌های معتبر پیدا کن.", listOf("برای هر موضوع یک پاسخ بنویس.", "ربات اول حرف آغازین و ربات دوم معنی پاسخ را بررسی می‌کند.", "پاسخ معتبر ۱ امتیاز دارد؛ اگر حداقل یک نفر آن موضوع را خالی گذاشته باشد، پاسخ معتبر تو ۲ امتیاز می‌گیرد.", "اگر ربات اشتباه کرد، پاسخ ردشده را گزارش کن تا مدیر سرور بررسی کند.", "در پایان، جواب‌های همهٔ بازیکنان و امتیازها نمایش داده می‌شود."), "خانه‌های موضوعات را پر کن و در پایان پاسخ‌ها را ثبت کن.")
     "نقاشی و حدس" -> GameGuide("با نقاشی سرنخ بده و کلمهٔ مخفی را حدس بزن.", listOf("نقاش نباید خود کلمه را بنویسد.", "بقیه بازیکنان حدس خود را ارسال می‌کنند.", "حدس درست امتیاز می‌گیرد و نوبت نقاش عوض می‌شود."), "برای نقاشی از ابزار قلم استفاده کن و حدس را در کادر پیام بنویس.")
     else -> GameGuide("هدف بازی را از راهنمای آن دنبال کن.", listOf("نوبت‌ها را رعایت کن.", "قوانین بازی را پیش از حرکت بخوان.", "برای پایان مسابقه شرط برد را کامل کن."), "طبق دستورهای روی صفحه عمل کن.")
@@ -121,6 +121,7 @@ fun PartyXGameSessionPage(
     var actionBusy by remember(matchId) { mutableStateOf(false) }
     var finishHandled by remember(matchId) { mutableStateOf(false) }
     var pendingWildCard by remember(matchId) { mutableStateOf("") }
+    var pendingTargetCard by remember(matchId) { mutableStateOf("") }
     var selectedCreatureLane by remember(matchId) { mutableIntStateOf(1) }
 
     LaunchedEffect(matchId) {
@@ -668,7 +669,11 @@ fun PartyXGameSessionPage(
                 val drawnCard = onlineState?.optString("drawnCard", "") ?: ""
                 val haveDrawn = drawnBy == me && drawnCard.isNotBlank()
                 val pendingDrawFour = onlineState?.optJSONObject("pendingDrawFour")
+                val pendingDrawTwo = onlineState?.optJSONObject("pendingDrawTwo")
                 val canAnswerChallenge = pendingDrawFour?.optString("target") == me
+                val canAnswerDrawTwo = pendingDrawTwo?.optString("target") == me
+                var selectedWhiteRule by remember(matchId) { mutableStateOf("تغییر_رنگ") }
+                val privatePeek = onlineState?.optJSONObject("privatePeek")?.takeIf { it.optString("for") == me }
                 val topCard = onlineState?.optString("topCard", "") ?: ""
                 val topParts = topCard.split("|", limit = 2)
                 val topFace = topParts.getOrElse(1) { "" }
@@ -690,6 +695,10 @@ fun PartyXGameSessionPage(
                             "uno_call_not_available" -> "در حال حاضر نوبت اعلام اونو برای تو نیست."
                             "uno_catch_not_available" -> "فرصت گرفتن اونو تمام شده است."
                             "already_drew_this_turn" -> "این نوبت قبلاً کارت کشیده‌ای."
+                            "shield_not_in_hand" -> "کارت سپر در دستت نیست."
+                            "ghost_target_must_have_fewest" -> "کارت روح فقط بازیکنی را هدف می‌گیرد که کمترین کارت را دارد."
+                            "target_invalid" -> "بازیکن هدف معتبر نیست."
+                            "shield_only_defense" -> "سپر فقط برای دفاع در برابر +۲ و +۴ قابل استفاده است."
                             "not_your_turn" -> "الان نوبت تو نیست."
                             else -> "حرکت انجام نشد: ${response.optString("error")}"
                         }
@@ -760,6 +769,25 @@ fun PartyXGameSessionPage(
                             }
                             Text("رنگ فعال: $currentColor", color = colorValues[currentColor] ?: SessionCream, fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 7.dp))
+                            Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Surface(Modifier.width(42.dp).height(58.dp), shape = RoundedCornerShape(9.dp), color = Color(0xFF202C43),
+                                        border = BorderStroke(2.dp, SessionGold), shadowElevation = 9.dp) {
+                                        Box(contentAlignment = Alignment.Center) { Text("UNO", color = SessionGold, fontWeight = FontWeight.Black, fontSize = 10.sp) }
+                                    }
+                                    Text("دسته برداشت", color = SessionMuted, fontSize = 9.sp)
+                                    Text("${onlineState?.optInt("drawPileCount", 0) ?: 0} کارت", color = SessionCream, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                }
+                                Spacer(Modifier.width(24.dp))
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Surface(Modifier.width(42.dp).height(58.dp), shape = RoundedCornerShape(9.dp), color = Color(0xFF303849),
+                                        border = BorderStroke(1.dp, Color.White.copy(alpha=.55f)), shadowElevation = 5.dp) {
+                                        Box(contentAlignment = Alignment.Center) { Text("▤", color = SessionCream, fontSize = 22.sp) }
+                                    }
+                                    Text("کارت‌های بازی‌شده", color = SessionMuted, fontSize = 9.sp)
+                                    Text("${onlineState?.optInt("discardPileCount", 1) ?: 1} کارت", color = SessionCream, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                }
+                            }
                         }
                         if (lastActionMessage.isNotBlank()) {
                             Surface(Modifier.fillMaxWidth().padding(top = 10.dp), color = Color(0xFF2A251B),
@@ -809,12 +837,20 @@ fun PartyXGameSessionPage(
                                 val cardColor = parts.firstOrNull() ?: ""
                                 val face = parts.getOrElse(1) { "" }
                                 val playableByDraw = !haveDrawn || card == drawnCard
-                                val matchesDiscard = cardColor == "وحشی" || cardColor == currentColor || face == topFace
-                                val canPlayThisCard = myTurn && result.isEmpty() && !actionBusy && playableByDraw && matchesDiscard
-                                Surface(Modifier.width(76.dp).height(108.dp).clickable(
+                                val matchesDiscard = cardColor == "وحشی" || cardColor == "ویژه" || cardColor == currentColor || face == topFace
+                                val canPlayThisCard = myTurn && result.isEmpty() && !actionBusy && playableByDraw && matchesDiscard && face != "سپر"
+                                val dealProgress by animateFloatAsState(targetValue = 1f, animationSpec = tween(380, delayMillis = i * 75), label = "uno-deal-$i")
+                                Surface(Modifier.width(76.dp).height(108.dp).graphicsLayer {
+                                    alpha = dealProgress
+                                    translationY = (1f - dealProgress) * 42f
+                                    scaleX = .78f + .22f * dealProgress
+                                    scaleY = .78f + .22f * dealProgress
+                                }.clickable(
                                     enabled = canPlayThisCard) {
-                                    if (cardColor == "وحشی") {
+                                    if (cardColor == "وحشی" || (cardColor == "ویژه" && face == "سفید")) {
                                         pendingWildCard = card
+                                    } else if (face == "روح" || face == "ایکس‌ری" || face == "هدف") {
+                                        pendingTargetCard = card
                                     } else {
                                         actionBusy = true
                                         scope.launch {
@@ -827,7 +863,7 @@ fun PartyXGameSessionPage(
                                     border = BorderStroke(if (card == drawnCard && haveDrawn) 3.dp else 1.5.dp,
                                         if (card == drawnCard && haveDrawn) SessionGold else if (canPlayThisCard) Color.White.copy(alpha = .8f) else Color.White.copy(alpha = .25f)), shadowElevation = if (canPlayThisCard) 3.dp else 0.dp) {
                                     Box(Modifier.fillMaxSize().padding(6.dp)) {
-                                        Text(if (cardColor == "وحشی") "وحشی" else cardColor, color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                        Text(if (cardColor == "وحشی") "وحشی" else if (cardColor == "ویژه") "ویژه" else cardColor, color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold)
                                         Surface(Modifier.align(Alignment.Center), shape = RoundedCornerShape(50), color = Color.White.copy(alpha = .18f), shadowElevation = 7.dp) {
                                             Text(when (face) {
                                                 "برعکس" -> "↶"
