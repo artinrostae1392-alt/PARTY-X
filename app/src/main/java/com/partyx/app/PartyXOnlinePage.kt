@@ -220,6 +220,10 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         privateRoomData = latest
                         val ready = latest.optJSONArray("ready") ?: org.json.JSONArray()
                         privateRoomReady = (0 until ready.length()).any { ready.optString(it) == username }
+                        if (latest.optBoolean("started", false) && latest.optString("matchId").isNotBlank()) {
+                            privateRoomActive = false
+                            onGameMatched(latest.optString("game"), latest.optString("matchId"))
+                        }
                     }
                 } catch (_: Exception) { }
                 delay(1800)
@@ -1205,6 +1209,31 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         },enabled=!busy,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=if(privateRoomReady) Color(0xFF43516B) else Color(0xFF167D83))) {
                             Icon(if(privateRoomReady) Icons.Default.HourglassEmpty else Icons.Default.CheckCircle,null)
                             Text(if(privateRoomReady) "  لغو آمادگی" else "  من آماده‌ام")
+                        }
+                        val allReady = players.length() >= if (room.optString("game") == "مافیا") 5 else 2 &&
+                            (0 until players.length()).all { playerIndex ->
+                                (0 until readyPlayers.length()).any { readyPlayers.optString(it) == players.optString(playerIndex) }
+                            }
+                        if (username == hostName) {
+                            Button(
+                                onClick = {
+                                    runRequest("/api/rooms/start", JSONObject().put("code", code)) { result ->
+                                        if (result.optBoolean("success") && result.optString("matchId").isNotBlank()) {
+                                            privateRoomActive = false
+                                            onGameMatched(result.optString("game"), result.optString("matchId"))
+                                        }
+                                    }
+                                },
+                                enabled = !busy && allReady,
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6754C8))
+                            ) {
+                                Icon(Icons.Default.PlayArrow, null)
+                                Text(if (allReady) "  شروع بازی" else "  منتظر آمادگی همه بازیکنان")
+                            }
+                        } else {
+                            Text("برای شروع بازی، منتظر میزبان بمان.", color = mutedColor, fontSize = 11.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                         }
                         OutlinedButton(onClick={
                             runRequest("/api/rooms/leave",JSONObject().put("code",code)) {
