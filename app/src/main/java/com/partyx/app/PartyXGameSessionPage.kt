@@ -670,8 +670,8 @@ fun PartyXGameSessionPage(
                 val haveDrawn = drawnBy == me && drawnCard.isNotBlank()
                 val pendingDrawFour = onlineState?.optJSONObject("pendingDrawFour")
                 val pendingDrawTwo = onlineState?.optJSONObject("pendingDrawTwo")
-                val canAnswerChallenge = pendingDrawFour?.optString("target") == me
-                val canAnswerDrawTwo = pendingDrawTwo?.optString("target") == me
+                val canAnswerChallenge = false
+                val canAnswerDrawTwo = false
                 var selectedWhiteRule by remember(matchId) { mutableStateOf("تغییر_رنگ") }
                 val privatePeek = onlineState?.optJSONObject("privatePeek")?.takeIf { it.optString("for") == me }
                 val topCard = onlineState?.optString("topCard", "") ?: ""
@@ -971,7 +971,7 @@ fun PartyXGameSessionPage(
                                             val selected = pendingTargetCard
                                             actionBusy = true
                                             scope.launch {
-                                                try { sendUnoAction(JSONObject().put("type", "play_card").put("card", selected).put("target", targetName)) }
+                                                try { sendUnoAction(JSONObject().put("type", "play_card").put("card", selected).put("target", targetName).put("wildColor", wildColor)) }
                                                 catch (_: Exception) { connectionError = "کارت ویژه اجرا نشد." }
                                                 finally { actionBusy = false; pendingTargetCard = "" }
                                             }
@@ -993,7 +993,7 @@ fun PartyXGameSessionPage(
                                 shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, SessionGold), shadowElevation = 7.dp) {
                                 Column(Modifier.padding(12.dp)) {
                                     Text("کارت +۲ روی تو بازی شده", color = SessionGold, fontWeight = FontWeight.Black, fontSize = 14.sp)
-                                    Text("دو کارت بردار یا با کارت سپر دفاع کن.", color = SessionCream, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+                                    Text("دو کارت جریمه به‌صورت خودکار برداشته می‌شود؛ سپر قابلیت دفاعی ندارد.", color = SessionCream, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
                                     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         Button(onClick = {
                                             actionBusy = true
@@ -1012,7 +1012,7 @@ fun PartyXGameSessionPage(
                                 shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, SessionGold), shadowElevation = 7.dp) {
                                 Column(Modifier.padding(12.dp)) {
                                     Text("کارت +۴ بازی شده است", color = SessionGold, fontWeight = FontWeight.Black, fontSize = 14.sp)
-                                    Text("می‌توانی قانونی‌بودن کارت را به چالش بکشی یا ۴ کارت برداری.", color = SessionCream, fontSize = 11.sp,
+                                    Text("چهار کارت جریمه به‌صورت خودکار برداشته می‌شود و نوبت تو رد می‌شود.", color = SessionCream, fontSize = 11.sp,
                                         modifier = Modifier.padding(top = 4.dp))
                                     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         OutlinedButton(onClick = {
@@ -1124,7 +1124,7 @@ fun PartyXGameSessionPage(
                             }
                         }
 
-                        Text("کارت هم‌رنگ یا هم‌شماره را انتخاب کن. کارت‌های ویژه قوانین جداگانه دارند؛ با یک کارت باقی‌مانده، UNO را اعلام کن.",
+                        Text("کارت‌های ویژه با ظاهر مشکی طراحی شده‌اند و هنگام بازی رنگ ادامهٔ دست را انتخاب می‌کنی. کارت سپر یک کارت عادی است و قابلیت دفاع ندارد؛ جریمه‌های +۲ و +۴ خودکار اعمال می‌شوند."),
                             color = Color(0xFF9FC7B8), fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
                     }
                 }
