@@ -220,7 +220,6 @@ object PartyXApi {
         }
         var lastError: Exception? = null
         var unauthorizedResult: String? = null
-        var endpointUnavailable = false
         repeat(3) { round ->
             val endpoints = candidateEndpoints(context)
             for (endpoint in endpoints) {
@@ -254,7 +253,6 @@ object PartyXApi {
                     return@withContext JSONObject(result)
                 } catch (e: Exception) {
                     lastError = e
-                    endpointUnavailable = true
                 } finally {
                     connection?.disconnect()
                 }
@@ -263,12 +261,9 @@ object PartyXApi {
             for (source in endpoints) refreshOfficialEndpoints(context, source)
             if (round < 2) delay(350L * (round + 1))
         }
-        if (unauthorizedResult != null && !endpointUnavailable) {
+        if (unauthorizedResult != null) {
             clearSession(context)
             return@withContext JSONObject(unauthorizedResult!!)
-        }
-        if (unauthorizedResult != null && endpointUnavailable) {
-            return@withContext JSONObject().put("error", "endpoint_session_mismatch")
         }
         throw (lastError ?: IllegalStateException("No available server endpoint"))
     }
