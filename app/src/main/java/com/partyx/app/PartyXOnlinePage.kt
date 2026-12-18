@@ -183,6 +183,12 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             response = ""
             try {
                 val result = PartyXApi.request(context, path, body)
+                if (result.optString("error") == "unauthorized") {
+                    PartyXApi.clearSession(context)
+                    response = "نشست ورودت دیگر معتبر نیست؛ دوباره با کد بازیابی وارد شو."
+                    onLogout()
+                    return@launch
+                }
                 if (result.has("error")) response = when(result.optString("error")) {
                     "invalid_code", "inactive_code" -> "کد نا معتبر است."
                     "already_used" -> "این کد قبلاً برای این حساب استفاده شده است."
