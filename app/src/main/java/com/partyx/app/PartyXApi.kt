@@ -10,6 +10,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.delay
 
 object PartyXApi {
     private const val PREFS = "partyx_settings"
@@ -183,32 +184,44 @@ object PartyXApi {
 
     private suspend fun requestInternal(context: Context, path: String, data: JSONObject?, authenticated: Boolean): JSONObject = withContext(Dispatchers.IO) {
         var lastError: Exception? = null
-        for (endpoint in candidateEndpoints(context)) {
-            var connection: HttpURLConnection? = null
-            try {
-                connection = (URL(endpoint + path).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 5000
-                    readTimeout = 5000
-                    requestMethod = if (data == null) "GET" else "POST"
-                    setRequestProperty("Accept", "application/json")
-                    if (authenticated && token(context).isNotBlank()) setRequestProperty("Authorization", "Bearer " + token(context))
-                    if (data != null) {
-                        doOutput = true
-                        setRequestProperty("Content-Type", "application/json; charset=utf-8")
-                        outputStream.use { it.write(data.toString().toByteArray(Charsets.UTF_8)) }
+        var attempted = linkedSetOf<String>()
+        repeat(3) { round ->
+            val endpoints = candidateEndpoints(context).filterNot { it in attempted }
+            for (endpoint in endpoints) {
+                attempted.add(endpoint)
+                var connection: HttpURLConnection? = null
+                try {
+                    connection = (URL(endpoint + path).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 4500
+                        readTimeout = 5500
+                        requestMethod = if (data == null) "GET" else "POST"
+                        setRequestProperty("Accept", "application/json")
+                        if (authenticated && token(context).isNotBlank()) setRequestProperty("Authorization", "Bearer " + token(context))
+                        if (data != null) {
+                            doOutput = true
+                            setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                            outputStream.use { it.write(data.toString().toByteArray(Charsets.UTF_8)) }
+                        }
                     }
+                    val status = connection.responseCode
+                    val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+                    val result = stream?.bufferedReader()?.use { it.readText() } ?: "{}"
+                    if (status in 200..299) {
+                        saveServer(context, endpoint)
+                        if (path == "/api/profile" || path == "/api/config") refreshOfficialEndpoints(context, endpoint)
+                    }
+                    return@withContext JSONObject(result)
+                } catch (e: Exception) {
+                    lastError = e
+                } finally {
+                    connection?.disconnect()
                 }
-                val status = connection.responseCode
-                val stream = if (status in 200..299) connection.inputStream else connection.errorStream
-                val result = stream?.bufferedReader()?.use { it.readText() } ?: "{}"
-                saveServer(context, endpoint)
-                if (path == "/api/profile" || path == "/api/config") refreshOfficialEndpoints(context, endpoint)
-                return@withContext JSONObject(result)
-            } catch (e: Exception) {
-                lastError = e
-            } finally {
-                connection?.disconnect()
             }
+            // Refresh the cached server list and probe known alternatives after a network change.
+            for (source in candidateEndpoints(context)) {
+                if (source !in attempted) refreshOfficialEndpoints(context, source)
+            }
+            if (round < 2) delay(350L * (round + 1))
         }
         throw (lastError ?: IllegalStateException("No available server endpoint"))
     }
