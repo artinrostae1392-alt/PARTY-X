@@ -3,9 +3,12 @@ package com.partyx.app
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -55,7 +58,7 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
     }
 
     fun downloadAndInstall() {
-        val manifest = updateInfo ?: return
+        updateInfo ?: return
         busy = true
         downloadProgress = 0f
         downloadedBytes = 0L
