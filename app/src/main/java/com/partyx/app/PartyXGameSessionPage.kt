@@ -1455,18 +1455,25 @@ fun PartyXGameSessionPage(
                                             Text("🏰",fontSize=21.sp)
                                             Text("آبی",color=Color(0xFF70D9FF),fontSize=7.sp)
                                         }
-                                        Box(Modifier.weight(1f).padding(horizontal=6.dp).height(42.dp).background(Color(0xFF203A43),RoundedCornerShape(10.dp))) {
-                                            Row(Modifier.fillMaxSize().padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
-                                                val ordered=laneUnits.sortedBy { unit -> if(unit.optInt("side",0)==0) unit.optDouble("position") else 6.0-unit.optDouble("position") }
-                                                ordered.take(5).forEach { unit ->
+                                        BoxWithConstraints(Modifier.weight(1f).padding(horizontal=6.dp).height(48.dp).background(Brush.horizontalGradient(listOf(Color(0xFF203A43),Color(0xFF31505A),Color(0xFF203A43))),RoundedCornerShape(10.dp))) {
+                                            val trackWidth=maxWidth
+                                            Box(Modifier.fillMaxWidth().height(2.dp).align(Alignment.Center).background(Color(0xFF8BB9A8).copy(alpha=.35f)))
+                                            Box(Modifier.size(9.dp).align(Alignment.Center).background(Color(0xFFB4E5D6),CircleShape))
+                                            laneUnits.forEach { unit ->
+                                                key(unit.optString("id", unit.optString("owner")+"_"+unit.optString("unit")+"_"+unit.optDouble("position"))) {
                                                     val own=unit.optString("owner")==me
+                                                    val worldProgress=((if(unit.optInt("side",0)==0) unit.optDouble("position") else 6.0-unit.optDouble("position"))/6.0).toFloat().coerceIn(0f,1f)
+                                                    val animatedProgress by animateFloatAsState(targetValue=worldProgress,animationSpec=tween(durationMillis=1450,easing=FastOutSlowInEasing),label="unit-move")
                                                     val emoji=when(unit.optString("unit")) { "guardian"->"🛡️"; "archer"->"🏹"; "golem"->"🗿"; "assassin"->"🥷"; "bomber"->"💥"; else->"⚡" }
-                                                    Surface(color=if(own) Color(0xFF15516B) else Color(0xFF71394B),shape=CircleShape,border=BorderStroke(1.dp,if(own) Color(0xFF70D9FF) else Color(0xFFFF8B9D))) {
-                                                        Box(Modifier.size(27.dp),contentAlignment=Alignment.Center) { Text(emoji,fontSize=15.sp) }
+                                                    Column(Modifier.align(Alignment.CenterStart).offset(x=(trackWidth-30.dp)*animatedProgress).width(30.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                                                        Surface(color=if(own) Color(0xFF15516B) else Color(0xFF71394B),shape=CircleShape,border=BorderStroke(1.dp,if(own) Color(0xFF70D9FF) else Color(0xFFFF8B9D)),shadowElevation=7.dp) {
+                                                            Box(Modifier.size(27.dp),contentAlignment=Alignment.Center) { Text(emoji,fontSize=15.sp) }
+                                                        }
+                                                        val hp=unit.optInt("hp",1).coerceAtLeast(0)
+                                                        Box(Modifier.width(25.dp).height(3.dp).background(Color(0xFF522E3A),RoundedCornerShape(3.dp))) {
+                                                            Box(Modifier.fillMaxHeight().fillMaxWidth((hp.toFloat()/unit.optInt("maxHp",hp.coerceAtLeast(1)).coerceAtLeast(1)).coerceIn(0f,1f)).background(if(own) Color(0xFF70DFA8) else Color(0xFFFF718B),RoundedCornerShape(3.dp)))
+                                                        }
                                                     }
-                                                }
-                                                Surface(color=Color(0xFF477E83),shape=RoundedCornerShape(6.dp),border=BorderStroke(1.dp,Color(0xFFB4E5D6))) {
-                                                    Text("پل",color=Color.White,fontSize=8.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=7.dp,vertical=5.dp))
                                                 }
                                             }
                                         }
