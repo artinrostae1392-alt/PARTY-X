@@ -1187,14 +1187,14 @@ fun PartyXGameSessionPage(
                         confirmButton={TextButton(onClick={showTurnPrompt=false}){Text("شروع پاسخ‌گویی",color=Color(0xFFFF6BCB))}})
                 }
                 val letter = onlineState?.optString("letter", "م") ?: "م"
-                Surface(Modifier.fillMaxWidth().padding(top = 14.dp), color = Color(0xFF282316),
-                    shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, SessionGold.copy(alpha = .5f)), shadowElevation = 7.dp) {
+                Surface(Modifier.fillMaxWidth().padding(top = 14.dp), color = Color(0xFF2A1D3D),
+                    shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, sessionAccent.copy(alpha = .55f)), shadowElevation = 7.dp) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("حرف این دور", color = SessionMuted, fontSize = 10.sp)
                             Text("با «$letter» شروع کن", color = SessionCream, fontSize = 17.sp, fontWeight = FontWeight.Black)
                         }
-                        Surface(color = SessionGold, shape = RoundedCornerShape(15.dp), shadowElevation = 7.dp) {
+                        Surface(color = sessionAccent, shape = RoundedCornerShape(15.dp), shadowElevation = 9.dp) {
                             Text(letter, color = Color(0xFF211A0B), fontSize = 30.sp, fontWeight = FontWeight.Black,
                                 modifier = Modifier.padding(horizontal = 18.dp, vertical = 7.dp))
                         }
@@ -1228,13 +1228,13 @@ fun PartyXGameSessionPage(
                         singleLine = true,
                         enabled = myTurn && !alreadySubmitted && result.isEmpty() && !actionBusy,
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = SessionGold,
+                            focusedBorderColor = sessionAccent,
                             unfocusedBorderColor = Color(0xFF76532D),
-                            focusedLabelColor = SessionGold,
+                            focusedLabelColor = sessionAccent,
                             unfocusedLabelColor = SessionMuted,
                             focusedTextColor = SessionCream,
                             unfocusedTextColor = SessionCream,
-                            cursorColor = SessionGold
+                            cursorColor = sessionAccent
                         ),
                         shape = RoundedCornerShape(15.dp),
                         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
