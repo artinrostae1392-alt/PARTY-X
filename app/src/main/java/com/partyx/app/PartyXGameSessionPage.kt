@@ -491,16 +491,6 @@ fun PartyXGameSessionPage(
                 val result = onlineState?.optString("result", "") ?: ""
                 val players = onlineState?.optJSONArray("players")
                 val myName = PartyXApi.username(context)
-                val currentTurn = onlineState?.optString("currentTurn", "") ?: ""
-                val myTurn = currentTurn.isBlank() || currentTurn == myName
-                val turnRemaining = ((onlineState?.optLong("turnRemainingMs", 0L) ?: 0L) + 999L) / 1000L
-                var showTurnPrompt by remember(matchId, currentTurn) { mutableStateOf(myTurn && currentTurn.isNotBlank()) }
-                if (showTurnPrompt && myTurn && !alreadySubmitted && result.isEmpty()) {
-                    AlertDialog(onDismissRequest={showTurnPrompt=false},
-                        title={Text("نوبت شما",fontWeight=FontWeight.Black,color=Color(0xFFFF6BCB))},
-                        text={Text("زمان شما برای پاسخ‌دادن: " + turnRemaining + " ثانیه",color=SessionCream)},
-                        confirmButton={TextButton(onClick={showTurnPrompt=false}){Text("شروع پاسخ‌گویی",color=Color(0xFFFF6BCB))}})
-                }
                 val playerX = players?.optString(0, "بازیکن اول") ?: "در انتظار بازیکن..."
                 val playerO = players?.optString(1, "بازیکن دوم") ?: "در انتظار حریف واقعی..."
                 val myMark = when {
@@ -1186,6 +1176,16 @@ fun PartyXGameSessionPage(
                 val scores = onlineState?.optJSONObject("scores")
                 val myName = PartyXApi.username(context)
                 val alreadySubmitted = submissions?.has(myName) == true
+                val currentTurn = onlineState?.optString("currentTurn", "") ?: ""
+                val myTurn = currentTurn.isBlank() || currentTurn == myName
+                val turnRemaining = ((onlineState?.optLong("turnRemainingMs", 0L) ?: 0L) + 999L) / 1000L
+                var showTurnPrompt by remember(matchId, currentTurn) { mutableStateOf(myTurn && currentTurn.isNotBlank()) }
+                if (showTurnPrompt && myTurn && !alreadySubmitted && result.isEmpty()) {
+                    AlertDialog(onDismissRequest={showTurnPrompt=false},
+                        title={Text("نوبت شما",fontWeight=FontWeight.Black,color=Color(0xFFFF6BCB))},
+                        text={Text("زمان شما برای پاسخ‌دادن: " + turnRemaining + " ثانیه",color=SessionCream)},
+                        confirmButton={TextButton(onClick={showTurnPrompt=false}){Text("شروع پاسخ‌گویی",color=Color(0xFFFF6BCB))}})
+                }
                 val letter = onlineState?.optString("letter", "م") ?: "م"
                 Surface(Modifier.fillMaxWidth().padding(top = 14.dp), color = Color(0xFF282316),
                     shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, SessionGold.copy(alpha = .5f)), shadowElevation = 7.dp) {
