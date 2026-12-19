@@ -26,40 +26,30 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Prepare persistent signing key
+      - name: Require persistent release signing key
         env:
           KEYSTORE_B64: ${{ secrets.PARTY_X_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.PARTY_X_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.PARTY_X_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.PARTY_X_KEY_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
-            echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/party-x-release.jks"
-            echo "PARTY_X_KEYSTORE_FILE=$RUNNER_TEMP/party-x-release.jks" >> "$GITHUB_ENV"
-            echo "PARTY_X_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
-            echo "PARTY_X_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
-            echo "PARTY_X_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
-            echo "SIGNING_READY=true" >> "$GITHUB_ENV"
-          else
-            echo "SIGNING_READY=false" >> "$GITHUB_ENV"
-            echo "::warning::Signing secrets are not configured. Only a debug APK will be built; it cannot update a previously installed release build."
-          fi
-      - name: Build signed release APK (fallback to debug if signing key is invalid)
-        if: env.SIGNING_READY == 'true'
+          set -euo pipefail
+          test -n "$KEYSTORE_B64" || { echo "::error::Missing PARTY_X_KEYSTORE_BASE64"; exit 1; }
+          test -n "$KEYSTORE_PASSWORD" || { echo "::error::Missing PARTY_X_KEYSTORE_PASSWORD"; exit 1; }
+          test -n "$KEY_ALIAS" || { echo "::error::Missing PARTY_X_KEY_ALIAS"; exit 1; }
+          test -n "$KEY_PASSWORD" || { echo "::error::Missing PARTY_X_KEY_PASSWORD"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/party-x-release.jks"
+          test -s "$RUNNER_TEMP/party-x-release.jks"
+          keytool -list -keystore "$RUNNER_TEMP/party-x-release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          echo "PARTY_X_KEYSTORE_FILE=$RUNNER_TEMP/party-x-release.jks" >> "$GITHUB_ENV"
+          echo "PARTY_X_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "PARTY_X_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "PARTY_X_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+      - name: Build signed release APK
         run: |
-          if gradle assembleRelease; then
-            echo "BUILD_VARIANT=release" >> "$GITHUB_ENV"
-          else
-            echo "SIGNING_READY=false" >> "$GITHUB_ENV"
-            echo "::warning::Release signing failed. Building a debug APK for UI testing; it cannot update an installed release build."
-            gradle assembleDebug
-            echo "BUILD_VARIANT=debug" >> "$GITHUB_ENV"
-          fi
-      - name: Build debug APK (first setup only)
-        if: env.SIGNING_READY != 'true'
-        run: |
-          gradle assembleDebug
-          echo "BUILD_VARIANT=debug" >> "$GITHUB_ENV"
+          set -euo pipefail
+          gradle assembleRelease
+          echo "BUILD_VARIANT=release" >> "$GITHUB_ENV"
       - name: Package and verify APK
         run: |
           set -euo pipefail
