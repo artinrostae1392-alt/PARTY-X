@@ -50,8 +50,15 @@ private val OnlineMuted = Color(0xFF9AAAC5)
 @Composable
 private fun PartyXAvatarImage(avatarId: String, modifier: Modifier = Modifier) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val resourceId = remember(avatarId) {
-        context.resources.getIdentifier(avatarId, "drawable", context.packageName)
+    val drawableName = when (avatarId) {
+        "🧙" -> "avatar_01"; "🐉" -> "avatar_02"; "🛡️" -> "avatar_03"; "🔥" -> "avatar_04"; "🧚" -> "avatar_05"
+        "🏆" -> "avatar_06"; "🥷" -> "avatar_07"; "🎖️" -> "avatar_08"; "🎯" -> "avatar_09"; "👑" -> "avatar_10"
+        "👨‍🚀" -> "avatar_11"; "🤖" -> "avatar_12"; "👽" -> "avatar_13"; "🦾" -> "avatar_14"; "🌌" -> "avatar_15"
+        "🦊" -> "avatar_16"; "🐼" -> "avatar_17"; "🐱" -> "avatar_18"; "🐰" -> "avatar_19"; "🐨" -> "avatar_20"
+        else -> avatarId
+    }
+    val resourceId = remember(drawableName) {
+        context.resources.getIdentifier(drawableName, "drawable", context.packageName)
     }
     if (resourceId != 0) {
         Image(painter = painterResource(resourceId), contentDescription = "آواتار اختصاصی PARTY X", contentScale = ContentScale.Fit, modifier = modifier)
