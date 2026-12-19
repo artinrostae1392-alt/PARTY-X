@@ -1117,52 +1117,101 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 val currency = playerEvent?.optInt("currency",0) ?: 0
                 val currencyName = event?.optString("currencyName","جوهر") ?: "جوهر"
                 val baseCost = event?.optInt("upgradeBaseCost",25) ?: 25
-                Column(verticalArrangement=Arrangement.spacedBy(11.dp)) {
-                    Surface(color=Color.Transparent,shape=RoundedCornerShape(22.dp),border=BorderStroke(1.dp,Color(0xFFB58BFF).copy(alpha=.5f)),modifier=Modifier.fillMaxWidth(),shadowElevation=12.dp) {
-                        Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFF342B63),Color(0xFF162E4B),Color(0xFF102E3C)))).padding(16.dp)) {
-                            Text(event?.optString("title","نبرد موجودات") ?: "نبرد موجودات",color=Color.White,fontSize=22.sp,fontWeight=FontWeight.Black)
-                            Text("سه مسیر نبرد • چهار نوع موجود • ارتقای دائمی",color=Color(0xFFD8D5FF),fontSize=11.sp,modifier=Modifier.padding(top=4.dp))
+                val creatures=listOf(
+                    Triple("guardian","🛡️","نگهبان فولادی"),
+                    Triple("archer","🏹","کماندار"),
+                    Triple("golem","🗿","غول سنگی"),
+                    Triple("spark","⚡","جرقه"),
+                    Triple("assassin","🗡️","آدمکش سایه"),
+                    Triple("bomber","💣","بمب‌انداز")
+                )
+                Column(verticalArrangement=Arrangement.spacedBy(13.dp)) {
+                    Surface(color=Color.Transparent,shape=RoundedCornerShape(24.dp),border=BorderStroke(1.dp,Color(0xFFFFD36B).copy(alpha=.55f)),modifier=Modifier.fillMaxWidth(),shadowElevation=16.dp) {
+                        Column(Modifier.background(Brush.verticalGradient(listOf(Color(0xFF293F69),Color(0xFF172B49),Color(0xFF101A30)))).padding(16.dp)) {
+                            Row(verticalAlignment=Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("ARENA • PARTY X",color=Color(0xFFFFD36B),fontSize=10.sp,fontWeight=FontWeight.Black,letterSpacing=1.5.sp)
+                                    Text(event?.optString("title","نبرد موجودات") ?: "نبرد موجودات",color=Color.White,fontSize=24.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(top=4.dp))
+                                    Text("فصل نبرد • ارتش خودت را بساز",color=Color(0xFFC8D6F1),fontSize=11.sp,modifier=Modifier.padding(top=3.dp))
+                                }
+                                Surface(color=if(eventEnabled) Color(0xFF1E684E) else Color(0xFF643B42),shape=RoundedCornerShape(20.dp)) {
+                                    Text(if(eventEnabled) "● زنده" else "غیرفعال",color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=12.dp,vertical=8.dp))
+                                }
+                            }
+                            // Original three-lane arena preview, purely visual; live battle state remains server-authoritative.
+                            Surface(color=Color(0xFF0D2030),shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,Color(0xFF7DA6C8).copy(alpha=.35f)),modifier=Modifier.fillMaxWidth().padding(top=14.dp)) {
+                                Column(Modifier.padding(10.dp)) {
+                                    Row(verticalAlignment=Alignment.CenterVertically) {
+                                        Text("🏰",fontSize=25.sp)
+                                        Spacer(Modifier.weight(1f))
+                                        Text("میدان سه‌مسیره",color=Color(0xFFDCEBFF),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                                        Spacer(Modifier.weight(1f))
+                                        Text("🏰",fontSize=25.sp)
+                                    }
+                                    for(lane in 0..2) {
+                                        Row(Modifier.fillMaxWidth().padding(top=6.dp).height(25.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center) {
+                                            Box(Modifier.weight(1f).height(2.dp).background(Color(0xFF5E9E9B)))
+                                            Text(if(lane==0) "⚔️" else if(lane==1) "🛡️" else "✨",fontSize=14.sp,modifier=Modifier.padding(horizontal=9.dp))
+                                            Box(Modifier.weight(1f).height(2.dp).background(Color(0xFFB77C74)))
+                                        }
+                                    }
+                                    Text("پایگاه تو                                      پایگاه رقیب",color=Color(0xFF91A9C6),fontSize=9.sp,modifier=Modifier.fillMaxWidth().padding(top=5.dp),textAlign=TextAlign.Center)
+                                }
+                            }
                             Row(Modifier.fillMaxWidth().padding(top=13.dp),verticalAlignment=Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
-                                    Text("موجودی اختصاصی تو",color=Color(0xFFC9C6E8),fontSize=10.sp)
+                                    Text("موجودی رویداد",color=Color(0xFFC9D8F0),fontSize=10.sp)
                                     Text("$currency $currencyName",color=Color(0xFFFFD978),fontSize=23.sp,fontWeight=FontWeight.Black)
                                 }
-                                Surface(color=if(eventEnabled) Color(0xFF1E624D) else Color(0xFF643B42),shape=RoundedCornerShape(12.dp)) {
-                                    Text(if(eventEnabled) "● رویداد فعال" else "رویداد غیرفعال",color=Color.White,fontSize=10.sp,modifier=Modifier.padding(horizontal=11.dp,vertical=8.dp))
+                                Column(horizontalAlignment=Alignment.End) {
+                                    Text("ارتقای ارتش",color=Color(0xFFC9D8F0),fontSize=10.sp)
+                                    Text("${creatures.count { (id,_,_) -> (levels?.optInt(id,1) ?: 1)>1 }} / 6",color=Color.White,fontSize=18.sp,fontWeight=FontWeight.Black)
                                 }
                             }
-                            Button(onClick=onStartEventGame,enabled=eventEnabled && !busy,modifier=Modifier.fillMaxWidth().padding(top=12.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFB58BFF),contentColor=Color(0xFF17132D))) {
+                            Button(onClick=onStartEventGame,enabled=eventEnabled && !busy,modifier=Modifier.fillMaxWidth().padding(top=12.dp).height(50.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFFFD36B),contentColor=Color(0xFF202A42))) {
                                 Icon(Icons.Default.SportsEsports,null)
-                                Text("  ورود به نبرد آنلاین",fontWeight=FontWeight.Black)
+                                Text("  ورود به میدان نبرد",fontWeight=FontWeight.Black,fontSize=14.sp)
                             }
                         }
                     }
-                    Text("ارتقای موجودات",color=OnlineGold,fontSize=17.sp,fontWeight=FontWeight.Black)
-                    val creatures=listOf(
-                        Triple("guardian","🛡️","نگهبان فولادی"),
-                        Triple("archer","🏹","کماندار"),
-                        Triple("golem","🗿","غول سنگی"),
-                        Triple("spark","⚡","جرقه"),
-                        Triple("assassin","🗡️","آدمکش سایه"),
-                        Triple("bomber","💣","بمب‌انداز")
-                    )
-                    creatures.forEach { (id,emoji,name) ->
-                        val level=levels?.optInt(id,1) ?: 1
-                        val cost=baseCost*level
-                        Surface(color=panelColor,shape=RoundedCornerShape(17.dp),border=BorderStroke(1.dp,Color(0xFFB58BFF).copy(alpha=.22f)),modifier=Modifier.fillMaxWidth(),shadowElevation=6.dp) {
-                            Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
-                                Text(emoji,fontSize=31.sp)
-                                Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
-                                    Text(name,color=textColor,fontWeight=FontWeight.Bold,fontSize=13.sp)
-                                    Text("سطح $level  •  هزینه ارتقا: $cost $currencyName",color=mutedColor,fontSize=10.sp)
+                    Row(verticalAlignment=Alignment.CenterVertically) {
+                        Text("کارت‌های ارتش",color=OnlineGold,fontSize=18.sp,fontWeight=FontWeight.Black,modifier=Modifier.weight(1f))
+                        Text("۶ واحد قابل ارتقا",color=mutedColor,fontSize=10.sp)
+                    }
+                    creatures.chunked(2).forEach { pair ->
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                            pair.forEach { (id,emoji,name) ->
+                                val level=levels?.optInt(id,1) ?: 1
+                                val cost=baseCost*level
+                                Surface(color=panelColor,shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,if(level>=10) Color(0xFFFFD36B).copy(alpha=.65f) else Color(0xFF8A9FC4).copy(alpha=.24f)),modifier=Modifier.weight(1f),shadowElevation=9.dp) {
+                                    Column(Modifier.background(Brush.verticalGradient(listOf(Color(0xFF263754),panelColor))).padding(11.dp)) {
+                                        Row(verticalAlignment=Alignment.CenterVertically) {
+                                            Text(emoji,fontSize=27.sp)
+                                            Spacer(Modifier.weight(1f))
+                                            Surface(color=Color(0xFF3B4964),shape=RoundedCornerShape(8.dp)) {
+                                                Text("Lv.$level",color=Color(0xFFFFD978),fontSize=9.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(horizontal=7.dp,vertical=4.dp))
+                                            }
+                                        }
+                                        Text(name,color=textColor,fontWeight=FontWeight.Bold,fontSize=12.sp,modifier=Modifier.padding(top=7.dp))
+                                        Row(Modifier.fillMaxWidth().padding(top=7.dp),horizontalArrangement=Arrangement.spacedBy(3.dp)) {
+                                            repeat(5) { index -> Box(Modifier.weight(1f).height(4.dp).background(if(index < (level.coerceAtMost(5))) Color(0xFFFFC85A) else Color(0xFF53627A),RoundedCornerShape(4.dp))) }
+                                        }
+                                        Text("هزینه: $cost $currencyName",color=mutedColor,fontSize=9.sp,modifier=Modifier.padding(top=7.dp))
+                                        Button(onClick={
+                                            runRequest("/api/events/upgrade",JSONObject().put("unit",id)) { result ->
+                                                creatureEventData=JSONObject(creatureEventData?.toString() ?: "{}").put("profile",result.optJSONObject("profile") ?: JSONObject())
+                                                response="$name ارتقا یافت."
+                                            }
+                                        },enabled=eventEnabled && !busy && level<20 && currency>=cost,modifier=Modifier.fillMaxWidth().padding(top=6.dp),contentPadding=PaddingValues(horizontal=5.dp,vertical=4.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF344D75),contentColor=Color.White)) {
+                                            Text(if(level>=20) "حداکثر سطح" else "ارتقا",fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                        }
+                                    }
                                 }
-                                OutlinedButton(onClick={
-                                    runRequest("/api/events/upgrade",JSONObject().put("unit",id)) { creatureEventData=JSONObject(creatureEventData?.toString() ?: "{}").put("profile",it.optJSONObject("profile") ?: JSONObject()); response=name + " به سطح " + (level+1) + " ارتقا یافت." }
-                                },enabled=eventEnabled && !busy && level<20 && currency>=cost,contentPadding=PaddingValues(horizontal=10.dp,vertical=5.dp)) { Text(if(level>=20) "حداکثر" else "ارتقا",fontSize=10.sp) }
                             }
+                            if(pair.size==1) Spacer(Modifier.weight(1f))
                         }
                     }
-                    Text("با برد و حتی شرکت در مسابقه، $currencyName مخصوص همین رویداد می‌گیری. این پول از سکه و جم اصلی جداست.",color=mutedColor,fontSize=10.sp)
+                    Text("جوایز این رویداد با ارز اختصاصی خودش محاسبه می‌شوند و از سکه و جم اصلی جدا هستند.",color=mutedColor,fontSize=10.sp)
                 }
             }
             "بازی عمومی" -> {
