@@ -1138,20 +1138,20 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                     Text(if(eventEnabled) "● زنده" else "غیرفعال",color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=12.dp,vertical=8.dp))
                                 }
                             }
-                            // Original three-lane arena preview, purely visual; live battle state remains server-authoritative.
+                            // Two-lane arena preview; live battle state remains server-authoritative.
                             Surface(color=Color(0xFF0D2030),shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,Color(0xFF7DA6C8).copy(alpha=.35f)),modifier=Modifier.fillMaxWidth().padding(top=14.dp)) {
                                 Column(Modifier.padding(10.dp)) {
                                     Row(verticalAlignment=Alignment.CenterVertically) {
                                         Text("🏰",fontSize=25.sp)
                                         Spacer(Modifier.weight(1f))
-                                        Text("میدان سه‌مسیره",color=Color(0xFFDCEBFF),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                                        Text("میدان دو‌مسیره",color=Color(0xFFDCEBFF),fontSize=11.sp,fontWeight=FontWeight.Bold)
                                         Spacer(Modifier.weight(1f))
                                         Text("🏰",fontSize=25.sp)
                                     }
-                                    for(lane in 0..2) {
+                                    for(lane in 0..1) {
                                         Row(Modifier.fillMaxWidth().padding(top=6.dp).height(25.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center) {
                                             Box(Modifier.weight(1f).height(2.dp).background(Color(0xFF5E9E9B)))
-                                            Text(if(lane==0) "⚔️" else if(lane==1) "🛡️" else "✨",fontSize=14.sp,modifier=Modifier.padding(horizontal=9.dp))
+                                            Text(if(lane==0) "⚔️" else "🛡️",fontSize=14.sp,modifier=Modifier.padding(horizontal=9.dp))
                                             Box(Modifier.weight(1f).height(2.dp).background(Color(0xFFB77C74)))
                                         }
                                     }
