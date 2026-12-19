@@ -491,6 +491,16 @@ fun PartyXGameSessionPage(
                 val result = onlineState?.optString("result", "") ?: ""
                 val players = onlineState?.optJSONArray("players")
                 val myName = PartyXApi.username(context)
+                val currentTurn = onlineState?.optString("currentTurn", "") ?: ""
+                val myTurn = currentTurn.isBlank() || currentTurn == myName
+                val turnRemaining = ((onlineState?.optLong("turnRemainingMs", 0L) ?: 0L) + 999L) / 1000L
+                var showTurnPrompt by remember(matchId, currentTurn) { mutableStateOf(myTurn && currentTurn.isNotBlank()) }
+                if (showTurnPrompt && myTurn && !alreadySubmitted && result.isEmpty()) {
+                    AlertDialog(onDismissRequest={showTurnPrompt=false},
+                        title={Text("نوبت شما",fontWeight=FontWeight.Black,color=Color(0xFFFF6BCB))},
+                        text={Text("زمان شما برای پاسخ‌دادن: " + turnRemaining + " ثانیه",color=SessionCream)},
+                        confirmButton={TextButton(onClick={showTurnPrompt=false}){Text("شروع پاسخ‌گویی",color=Color(0xFFFF6BCB))}})
+                }
                 val playerX = players?.optString(0, "بازیکن اول") ?: "در انتظار بازیکن..."
                 val playerO = players?.optString(1, "بازیکن دوم") ?: "در انتظار حریف واقعی..."
                 val myMark = when {
@@ -1162,15 +1172,12 @@ fun PartyXGameSessionPage(
                 }
             }
             "اسم و فامیل" -> {
-                val categories = listOf("اسم" to "name", "فامیل" to "surname", "شهر" to "city", "کشور" to "country", "غذا" to "food", "حیوان" to "animal")
-                var nameAnswer by remember(matchId) { mutableStateOf("") }
-                var surnameAnswer by remember(matchId) { mutableStateOf("") }
-                var cityAnswer by remember(matchId) { mutableStateOf("") }
-                var countryAnswer by remember(matchId) { mutableStateOf("") }
-                var foodAnswer by remember(matchId) { mutableStateOf("") }
-                var animalAnswer by remember(matchId) { mutableStateOf("") }
+                val categories = onlineState?.optJSONArray("activeCategories")?.let { array ->
+                    (0 until array.length()).mapNotNull { index -> array.optJSONObject(index)?.let { it.optString("title") to it.optString("id") } }
+                }?.takeIf { it.isNotEmpty() } ?: listOf("اسم" to "name", "فامیل" to "surname", "شهر" to "city", "کشور" to "country", "غذا" to "food", "حیوان" to "animal")
+                var answerValues by remember(matchId) { mutableStateOf(mapOf("name" to "", "surname" to "", "city" to "", "country" to "", "food" to "", "animal" to "")) }
                 var botInputMessage by remember(matchId) { mutableStateOf("") }
-                val answers = listOf(nameAnswer, surnameAnswer, cityAnswer, countryAnswer, foodAnswer, animalAnswer)
+                val answers = categories.map { answerValues[it.second] ?: "" }
                 val result = onlineState?.optString("result", "") ?: ""
                 val submissions = onlineState?.optJSONObject("submissions")
                 val rawSubmissions = onlineState?.optJSONObject("rawSubmissions")
@@ -1195,6 +1202,13 @@ fun PartyXGameSessionPage(
                 }
                 Text("پاسخ هر موضوع را وارد کن؛ پس از ثبت همهٔ بازیکنان، امتیازها نمایش داده می‌شود.",
                     color = SessionMuted, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 10.dp))
+                Surface(color=Color(0xFF2A2340),shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,Color(0xFFFF6BCB).copy(alpha=.45f)),modifier=Modifier.fillMaxWidth().padding(bottom=8.dp)) {
+                    Column(Modifier.padding(11.dp)) {
+                        Text(if(myTurn) "نوبت شماست" else "نوبت بازیکن: " + currentTurn,color=Color(0xFFFF83D2),fontWeight=FontWeight.Black,fontSize=14.sp)
+                        Text("زمان باقی‌مانده: " + turnRemaining + " ثانیه",color=SessionCream,fontSize=12.sp)
+                        if(!myTurn) Text("تا پایان نوبت بازیکن فعلی صبر کن.",color=SessionMuted,fontSize=10.sp)
+                    }
+                }
                 categories.forEachIndexed { index, item ->
                     OutlinedTextField(
                         value = answers[index],
@@ -1204,29 +1218,15 @@ fun PartyXGameSessionPage(
                             val required = letter.replace("ي", "ی").replace("ك", "ک")
                             if (first != null && first != required) {
                                 botInputMessage = "ربات اول پاسخ «${item.first}» را حذف کرد؛ باید با «$letter» شروع شود."
-                                when (index) {
-                                    0 -> nameAnswer = ""
-                                    1 -> surnameAnswer = ""
-                                    2 -> cityAnswer = ""
-                                    3 -> countryAnswer = ""
-                                    4 -> foodAnswer = ""
-                                    5 -> animalAnswer = ""
-                                }
+                                answerValues = answerValues + (item.second to "")
                             } else {
                                 botInputMessage = ""
-                                when (index) {
-                                    0 -> nameAnswer = value.take(30)
-                                    1 -> surnameAnswer = value.take(30)
-                                    2 -> cityAnswer = value.take(30)
-                                    3 -> countryAnswer = value.take(30)
-                                    4 -> foodAnswer = value.take(30)
-                                    5 -> animalAnswer = value.take(30)
-                                }
+                                answerValues = answerValues + (item.second to value.take(30))
                             }
                         },
                         label = { Text(item.first) },
                         singleLine = true,
-                        enabled = !alreadySubmitted && result.isEmpty() && !actionBusy,
+                        enabled = myTurn && !alreadySubmitted && result.isEmpty() && !actionBusy,
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = SessionGold,
                             unfocusedBorderColor = Color(0xFF76532D),
