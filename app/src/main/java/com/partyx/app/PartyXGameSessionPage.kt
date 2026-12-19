@@ -1391,7 +1391,7 @@ fun PartyXGameSessionPage(
                                 else -> "اعزام موجود انجام نشد."
                             } else {
                                 creatureHandOffset=(creatureHandOffset+1)%6
-                                selectedCreatureUnit=creatureChoices[(creatureHandOffset+1)%6].first
+                                selectedCreatureUnit=creatureChoices[creatureHandOffset%6].first
                             }
                             onlineState=PartyXApi.request(context,"/api/game/state",JSONObject().put("matchId",matchId))
                         } catch(_:Exception) { connectionError="اتصال نبرد قطع شد؛ دوباره تلاش می‌کنیم." }
