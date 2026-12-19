@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -44,6 +45,21 @@ private val OnlineGold = Color(0xFF4DE1E8)
 private val OnlinePanel = Color(0xFF151F35)
 private val OnlineCream = Color(0xFFF3F6FF)
 private val OnlineMuted = Color(0xFF9AAAC5)
+
+
+@Composable
+private fun PartyXAvatarImage(avatarId: String, modifier: Modifier = Modifier) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val resourceId = remember(avatarId) {
+        context.resources.getIdentifier(avatarId, "drawable", context.packageName)
+    }
+    if (resourceId != 0) {
+        Image(painter = painterResource(resourceId), contentDescription = "آواتار اختصاصی PARTY X", contentScale = ContentScale.Fit, modifier = modifier)
+    } else {
+        Text("✦", modifier = modifier, color = OnlineGold, textAlign = TextAlign.Center)
+    }
+}
+
 
 @Composable
 private fun ProfileFrameAvatar(frameId: String, avatar: String, photoUri: String = "", modifier: Modifier = Modifier) {
@@ -79,7 +95,7 @@ private fun ProfileFrameAvatar(frameId: String, avatar: String, photoUri: String
                 modifier = Modifier.fillMaxSize()
             )
         } else {
-            Text(avatar, fontSize = 31.sp)
+            PartyXAvatarImage(avatar, Modifier.fillMaxSize())
         }
     }
 }
@@ -114,10 +130,10 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     val clipboard = LocalClipboardManager.current
     val username = PartyXApi.username(context)
     val profilePresetGroups = listOf(
-        "فانتزی" to listOf(Triple("جادوگر", "🧙", 0xFF9B83FFL), Triple("اژدهای آتشین", "🐉", 0xFFFF7043L), Triple("شوالیه", "🛡️", 0xFF78909CL), Triple("ققنوس", "🔥", 0xFFFF5252L), Triple("پری جنگل", "🧚", 0xFF66BB6AL)),
-        "رقابتی و حرفه‌ای" to listOf(Triple("قهرمان", "🏆", 0xFFFFC107L), Triple("نینجا", "🥷", 0xFF546E7AL), Triple("فرمانده", "🎖️", 0xFF42A5F5L), Triple("شکارچی", "🎯", 0xFFEF5350L), Triple("سلطان بازی", "👑", 0xFFFFB300L)),
-        "فضایی و آینده‌نگر" to listOf(Triple("فضانورد", "👨‍🚀", 0xFF4DD0E1L), Triple("ربات نئون", "🤖", 0xFF00E5FFL), Triple("بیگانه", "👽", 0xFF76FF03L), Triple("سایبر", "🦾", 0xFF7C4DFFL), Triple("کهکشانی", "🌌", 0xFFAB47BCL)),
-        "مینیمال" to listOf(Triple("روباه", "🦊", 0xFFFF8A65L), Triple("پاندا", "🐼", 0xFF90A4AEL), Triple("گربه", "🐱", 0xFFFFCA28L), Triple("خرگوش", "🐰", 0xFFEC9BC8L), Triple("کوالا", "🐨", 0xFF80CBC4L))
+        "فانتزی" to listOf(Triple("جادوگر", "avatar_01", 0xFF9B83FFL), Triple("اژدهای آتشین", "avatar_02", 0xFFFF7043L), Triple("شوالیه", "avatar_03", 0xFF78909CL), Triple("ققنوس", "avatar_04", 0xFFFF5252L), Triple("پری جنگل", "avatar_05", 0xFF66BB6AL)),
+        "رقابتی و حرفه‌ای" to listOf(Triple("قهرمان", "avatar_06", 0xFFFFC107L), Triple("نینجا", "avatar_07", 0xFF546E7AL), Triple("فرمانده", "avatar_08", 0xFF42A5F5L), Triple("شکارچی", "avatar_09", 0xFFEF5350L), Triple("سلطان بازی", "avatar_10", 0xFFFFB300L)),
+        "فضایی و آینده‌نگر" to listOf(Triple("فضانورد", "avatar_11", 0xFF4DD0E1L), Triple("ربات نئون", "avatar_12", 0xFF00E5FFL), Triple("بیگانه", "avatar_13", 0xFF76FF03L), Triple("سایبر", "avatar_14", 0xFF7C4DFFL), Triple("کهکشانی", "avatar_15", 0xFFAB47BCL)),
+        "مینیمال" to listOf(Triple("روباه", "avatar_16", 0xFFFF8A65L), Triple("پاندا", "avatar_17", 0xFF90A4AEL), Triple("گربه", "avatar_18", 0xFFFFCA28L), Triple("خرگوش", "avatar_19", 0xFFEC9BC8L), Triple("کوالا", "avatar_20", 0xFF80CBC4L))
     )
     val profilePrefs = remember(context) { context.getSharedPreferences("partyx_profile", Context.MODE_PRIVATE) }
     var selectedAvatar by remember(context) { mutableStateOf(profilePrefs.getString("avatar", "🦊") ?: "🦊") }
@@ -2021,7 +2037,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                         shadowElevation=if(selected) 8.dp else 3.dp
                                     ) {
                                         Column(Modifier.fillMaxSize().padding(7.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-                                            Text(avatar,fontSize=27.sp)
+                                            PartyXAvatarImage(avatar, Modifier.size(39.dp))
                                             Text(presetName,color=if(selected) presetColor else textColor,fontSize=10.sp,fontWeight=if(selected) FontWeight.Bold else FontWeight.Medium,maxLines=1)
                                         }
                                     }
