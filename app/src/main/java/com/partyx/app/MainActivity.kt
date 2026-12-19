@@ -146,7 +146,12 @@ fun PartyXApp(
     var serverCheckComplete by remember { mutableStateOf(false) }
     var retryServerCheck by remember { mutableIntStateOf(0) }
     var lastSoundPage by remember { mutableStateOf(page) }
-    // Navigation transitions stay silent to avoid native audio issues on some devices.
+    LaunchedEffect(page) {
+        if (lastSoundPage != page) {
+            if (soundEffectsEnabled) onPlayUiSound()
+            lastSoundPage = page
+        }
+    }
     LaunchedEffect(retryServerCheck) {
         // Scan every known endpoint and only continue startup after a real PARTY X API responds.
         val activeEndpoint = PartyXApi.selectFirstWorkingEndpoint(context)
@@ -564,9 +569,19 @@ private fun PartyXNavItem(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val tint = if (selected) Color(0xFF4DE1E8) else Color(0xFF9AAAC5)
+    val tint by animateColorAsState(
+        if (selected) Color(0xFF4DE1E8) else Color(0xFF9AAAC5),
+        animationSpec = spring(stiffness = 520f),
+        label = "navTint"
+    )
+    val scale by animateFloatAsState(
+        if (selected) 1.055f else 1f,
+        animationSpec = spring(dampingRatio = .62f, stiffness = 420f),
+        label = "navScale"
+    )
     Column(
-        modifier.fillMaxHeight()
+        modifier.graphicsLayer { scaleX = scale; scaleY = scale }
+            .fillMaxHeight()
             .clickable(onClick = onClick)
             .background(
                 if (selected) Brush.verticalGradient(listOf(Color(0xFF254F70), Color(0xFF26345C)))
