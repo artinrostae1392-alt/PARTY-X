@@ -1371,6 +1371,7 @@ fun PartyXGameSessionPage(
                 val me=PartyXApi.username(context)
                 val enemy=(0 until (playerList?.length() ?: 0)).map { playerList!!.optString(it) }.firstOrNull { it!=me }.orEmpty()
                 val energy=onlineState?.optJSONObject("energy")?.optInt(me,10) ?: 10
+                val maxEnergy=onlineState?.optInt("energyMax",10) ?: 10
                 val towers=onlineState?.optJSONObject("towers")
                 val myTower=towers?.optInt(me,900) ?: 900
                 val enemyTower=towers?.optInt(enemy,900) ?: 900
@@ -1435,7 +1436,6 @@ fun PartyXGameSessionPage(
                             val selected=selectedCreatureLane==lane
                             Surface(color=if(selected) Color(0xFF314A61) else Color(0xFF172A40),shape=RoundedCornerShape(14.dp),border=BorderStroke(if(selected) 2.dp else 1.dp,if(selected) Color(0xFFFFD978) else Color.White.copy(alpha=.10f)),modifier=Modifier.fillMaxWidth().padding(vertical=4.dp).clickable {
                                 selectedCreatureLane=lane
-                                if(selectedCreatureUnit.isNotBlank()) deployCreature(selectedCreatureUnit)
                             }) {
                                 Column(Modifier.padding(horizontal=9.dp,vertical=8.dp)) {
                                     Row(verticalAlignment=Alignment.CenterVertically) {
@@ -1470,8 +1470,8 @@ fun PartyXGameSessionPage(
                         Row(Modifier.fillMaxWidth().padding(top=10.dp),verticalAlignment=Alignment.CenterVertically) {
                             Text("⚡ انرژی",color=Color(0xFFFFD978),fontSize=12.sp,fontWeight=FontWeight.Black)
                             Spacer(Modifier.width(8.dp))
-                            LinearProgressIndicator(progress={energy/10f},modifier=Modifier.weight(1f).height(9.dp),color=Color(0xFFFFD978),trackColor=Color.White.copy(alpha=.12f))
-                            Text("  $energy/10",color=SessionCream,fontSize=12.sp,fontWeight=FontWeight.Bold)
+                            LinearProgressIndicator(progress={(energy.toFloat()/maxEnergy.coerceAtLeast(1)).coerceIn(0f,1f)},modifier=Modifier.weight(1f).height(9.dp),color=Color(0xFFFFD978),trackColor=Color.White.copy(alpha=.12f))
+                            Text("  $energy/$maxEnergy",color=SessionCream,fontSize=12.sp,fontWeight=FontWeight.Bold)
                         }
                     }
                 }
