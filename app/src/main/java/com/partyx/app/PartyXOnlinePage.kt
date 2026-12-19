@@ -1563,6 +1563,31 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                     }
                 }
+                Surface(
+                    color=panelColor,
+                    shape=RoundedCornerShape(17.dp),
+                    border=BorderStroke(1.dp,OnlineGold.copy(alpha=.42f)),
+                    shadowElevation=12.dp,
+                    modifier=Modifier.fillMaxWidth().padding(bottom=11.dp)
+                ) {
+                    Row(
+                        Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF1D3557),Color(0xFF17233B),Color(0xFF292447))))
+                            .padding(horizontal=14.dp,vertical=13.dp),
+                        verticalAlignment=Alignment.CenterVertically
+                    ) {
+                        Surface(color=OnlineGold.copy(alpha=.16f),shape=RoundedCornerShape(13.dp)) {
+                            Icon(Icons.Default.Info,null,tint=OnlineGold,modifier=Modifier.padding(10.dp).size(22.dp))
+                        }
+                        Column(Modifier.weight(1f).padding(start=11.dp)) {
+                            Text("نسخه برنامه",color=Color(0xFFF3F6FF),fontWeight=FontWeight.Bold,fontSize=13.sp)
+                            Text("نسخه ${BuildConfig.VERSION_NAME}",color=OnlineGold,fontWeight=FontWeight.Black,fontSize=17.sp)
+                            Text("کد نسخه: ${BuildConfig.VERSION_CODE}",color=Color(0xFFB7C7E2),fontSize=10.sp)
+                        }
+                        Surface(color=Color(0xFF55D99A).copy(alpha=.13f),shape=RoundedCornerShape(50.dp)) {
+                            Text("نصب‌شده",color=Color(0xFF72D7A5),fontSize=9.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=10.dp,vertical=6.dp))
+                        }
+                    }
+                }
                 Surface(color=Color.Transparent, shape=RoundedCornerShape(16.dp), border=BorderStroke(1.dp,OnlineGold.copy(alpha=.58f)), shadowElevation = 14.dp, modifier=Modifier.fillMaxWidth().graphicsLayer { rotationX=1.2f; cameraDistance=22f*density }) {
                 Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF182A49),Color(0xFF17233B),Color(0xFF10182B))),RoundedCornerShape(16.dp)).padding(16.dp)) {
                 Row(verticalAlignment=Alignment.CenterVertically) {
@@ -1858,10 +1883,10 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         "profile_background_galaxy" -> listOf(Color(0xFF281C4C),Color(0xFF182B50),Color(0xFF4A285C))
                         else -> listOf(Color(0xFF17243A),Color(0xFF17243A),Color(0xFF111B2D))
                     }
-                    Surface(color=panelColor,shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.58f)),shadowElevation = 6.dp,modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
+                    Surface(color=panelColor,shape=RoundedCornerShape(19.dp),border=BorderStroke(1.5.dp,OnlineGold.copy(alpha=.62f)),shadowElevation = 15.dp,modifier=Modifier.fillMaxWidth().padding(top=10.dp).graphicsLayer { rotationX=1.3f; cameraDistance=24f*density }) {
                         Column(Modifier.fillMaxWidth().background(Brush.linearGradient(profileBackdrop),RoundedCornerShape(16.dp)).padding(16.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
-                                ProfileFrameAvatar(p.optString("equippedFrame"), selectedAvatar, selectedAvatarUri, Modifier.size(76.dp))
+                                ProfileFrameAvatar(p.optString("equippedFrame"), selectedAvatar, selectedAvatarUri, Modifier.size(84.dp))
                                 Column(Modifier.weight(1f).padding(start=12.dp)) {
                                     Text(p.optString("displayName",p.optString("username")),color=textColor,fontWeight=FontWeight.Black,fontSize=18.sp)
                                     Text("@${p.optString("username")}",color=mutedColor,fontSize=11.sp)
@@ -1907,7 +1932,15 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             }
                         }
                     }
-                    Text("ویرایش حساب کاربری",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=16.dp,bottom=6.dp))
+                    Row(Modifier.fillMaxWidth().padding(top=18.dp,bottom=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                        Surface(color=OnlineGold.copy(alpha=.14f),shape=RoundedCornerShape(11.dp)) {
+                            Icon(Icons.Default.Edit,null,tint=OnlineGold,modifier=Modifier.padding(8.dp).size(18.dp))
+                        }
+                        Column(Modifier.padding(start=9.dp)) {
+                            Text("اطلاعات حساب کاربری",color=OnlineGold,fontWeight=FontWeight.Black,fontSize=15.sp)
+                            Text("نام نمایشی و شناسه یکتای خودت را مدیریت کن",color=mutedColor,fontSize=10.sp)
+                        }
+                    }
                     OutlinedTextField(value=editDisplayName,onValueChange={editDisplayName=it.take(30)},label={Text("نام نمایشی")},singleLine=true,modifier=Modifier.fillMaxWidth())
                     OutlinedTextField(value=editUsername,onValueChange={editUsername=it.filter { ch -> ch.isLetterOrDigit() || ch=='_' }.take(20)},label={Text("نام کاربری یکتا (بدون @)")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=7.dp))
                     Text("نام کاربری باید ۳ تا ۲۰ نویسه و فقط شامل حروف انگلیسی، عدد یا _ باشد؛ نام نمایشی می‌تواند تکراری باشد.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=4.dp))
