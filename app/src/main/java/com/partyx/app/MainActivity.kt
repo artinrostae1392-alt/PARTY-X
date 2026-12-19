@@ -340,7 +340,7 @@ fun PartyXApp(
                         PartyXReferenceHome(
                             username = PartyXApi.username(context),
                             profile = playerProfile,
-                            onSelectGame = { selected -> activeGame = selected; page = "بازی عمومی" },
+                            onSelectGame = { selected -> if (selected == "جنگ‌های جهانی") { startActivity(android.content.Intent(context, OpenFrontActivity::class.java)) } else { activeGame = selected; page = "بازی عمومی" } },
                             onOpenPage = { target -> page = target },
                             activeEndpoint = PartyXApi.server(context)
                         )
