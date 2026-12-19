@@ -718,9 +718,12 @@ fun PartyXGameSessionPage(
                         connectionError = ""
                     }
                 }
-                Surface(Modifier.fillMaxWidth().padding(top = 8.dp), shape = RoundedCornerShape(17.dp),
-                    color = Color(0xFF10251F), border = BorderStroke(1.dp, Color(0xFF3B806C).copy(alpha=.7f)), shadowElevation = 10.dp) {
-                    Column(Modifier.padding(14.dp)) {
+                Surface(Modifier.fillMaxWidth().padding(top = 8.dp), shape = RoundedCornerShape(22.dp),
+                    color = Color(0xFF0C1722), border = BorderStroke(1.5.dp, Color(0xFFD8B86A).copy(alpha=.72f)), shadowElevation = 18.dp) {
+                    Column(Modifier.fillMaxWidth().background(
+                        Brush.verticalGradient(listOf(Color(0xFF1A3440), Color(0xFF10252D), Color(0xFF0B1722))),
+                        RoundedCornerShape(22.dp)
+                    ).padding(14.dp)) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text("UNO", color = Color(0xFFFFF8E8), fontSize = 28.sp, fontWeight = FontWeight.Black)
@@ -783,24 +786,37 @@ fun PartyXGameSessionPage(
                             animationSpec = tween(300), label = "uno-discard-enter")
                         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text("میز بازی", color = Color(0xFFA8C6B9), fontSize = 11.sp, fontWeight=FontWeight.Bold)
-                            Surface(Modifier.padding(top = 7.dp).width(100.dp).height(138.dp).graphicsLayer {
+                            Surface(Modifier.padding(top = 7.dp).width(108.dp).height(148.dp).graphicsLayer {
                                 scaleX = discardProgress
                                 scaleY = discardProgress
-                                rotationZ = (1f - discardProgress) * -10f
-                            }, shape = RoundedCornerShape(16.dp),
-                                color = colorValues[topParts.firstOrNull()] ?: Color(0xFF9B83FF),
-                                border = BorderStroke(3.dp, Color(0xFFFFFDF4)), shadowElevation = 14.dp) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Surface(shape = RoundedCornerShape(50), color = Color.White.copy(alpha = .18f), shadowElevation = 7.dp) {
-                                        Text(when (topParts.getOrElse(1) { "" }) {
+                                rotationZ = (1f - discardProgress) * -18f
+                                translationY = (1f - discardProgress) * 28f
+                            }, shape = RoundedCornerShape(18.dp),
+                                color = if (topParts.firstOrNull() == "ویژه" || topParts.firstOrNull() == "وحشی") Color(0xFF17191F) else colorValues[topParts.firstOrNull()] ?: Color(0xFF9B83FF),
+                                border = BorderStroke(3.dp, Color(0xFFFFF4D6)), shadowElevation = 22.dp) {
+                                Box(Modifier.fillMaxSize().padding(7.dp), contentAlignment = Alignment.Center) {
+                                    Surface(Modifier.fillMaxSize(), shape = RoundedCornerShape(13.dp),
+                                        color = Color.White.copy(alpha=.08f), border = BorderStroke(1.dp, Color.White.copy(alpha=.42f))) {}
+                                    Text(topFace, color = Color.White.copy(alpha=.92f), fontSize = 10.sp, fontWeight = FontWeight.Black,
+                                        modifier = Modifier.align(Alignment.TopStart).padding(5.dp))
+                                    Surface(shape = RoundedCornerShape(50), color = Color.White.copy(alpha = .2f), shadowElevation = 10.dp) {
+                                        Text(when (topFace) {
                                                 "برعکس" -> "↶"
                                                 "+2" -> "+۲"
                                                 "پرش" -> "⊘"
                                                 "تغییر رنگ" -> "W"
-                                                else -> topParts.getOrElse(1) { "—" }
-                                            }, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Black,
-                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp).then(if (topFace == "برعکس") Modifier.rotate(directionRotation) else Modifier))
+                                                "روح" -> "👻"
+                                                "ایکس‌ری" -> "◉"
+                                                "هدف" -> "◎"
+                                                "سپر" -> "◇"
+                                                "سفید" -> "✦"
+                                                "+4" -> "+۴"
+                                                else -> topFace.ifBlank { "—" }
+                                            }, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Black,
+                                            modifier = Modifier.padding(horizontal = 15.dp, vertical = 11.dp).then(if (topFace == "برعکس") Modifier.rotate(directionRotation) else Modifier))
                                     }
+                                    Text(topFace, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.align(Alignment.BottomEnd).padding(5.dp))
                                 }
                             }
                             Text("رنگ فعال: $currentColor", color = colorValues[currentColor] ?: SessionCream, fontSize = 11.sp,
@@ -878,12 +894,16 @@ fun PartyXGameSessionPage(
                                 var dealVisible by remember(matchId, card) { mutableStateOf(false) }
                                 LaunchedEffect(matchId, card) { delay(i * 75L); dealVisible = true }
                                 val dealProgress by animateFloatAsState(targetValue = if (dealVisible) 1f else 0f,
-                                    animationSpec = tween(420, easing = FastOutSlowInEasing), label = "uno-deal-$i")
-                                Surface(Modifier.width(76.dp).height(112.dp).graphicsLayer {
+                                    animationSpec = tween(460, delayMillis = (i * 28).coerceAtMost(240), easing = FastOutSlowInEasing), label = "uno-deal-$i")
+                                val cardLift by animateFloatAsState(targetValue = if (canPlayThisCard) 1f else 0f,
+                                    animationSpec = tween(220), label = "uno-card-lift-$i")
+                                Surface(Modifier.width(82.dp).height(122.dp).graphicsLayer {
                                     alpha = dealProgress
-                                    translationY = (1f - dealProgress) * 42f
-                                    scaleX = .78f + .22f * dealProgress
-                                    scaleY = .78f + .22f * dealProgress
+                                    translationY = (1f - dealProgress) * 54f - cardLift * 8f
+                                    scaleX = (.78f + .22f * dealProgress) * (1f + cardLift * .035f)
+                                    scaleY = (.78f + .22f * dealProgress) * (1f + cardLift * .035f)
+                                    rotationZ = ((i - ((hand?.length() ?: 1) - 1) / 2f) * 1.15f).coerceIn(-7f, 7f)
+                                    cameraDistance = 18f * density
                                 }.clickable(
                                     enabled = canPlayThisCard) {
                                     if (face == "روح" || face == "ایکس‌ری" || face == "هدف") {
@@ -900,9 +920,11 @@ fun PartyXGameSessionPage(
                                     }
                                 }, color = (if (cardColor == "ویژه" || cardColor == "وحشی") Color(0xFF111318) else colorValues[cardColor] ?: Color(0xFF9B83FF)).copy(alpha = if (canPlayThisCard) 1f else .58f), shape = RoundedCornerShape(13.dp),
                                     border = BorderStroke(if (card == drawnCard && haveDrawn) 3.dp else if (cardColor == "ویژه" || cardColor == "وحشی") 2.dp else 1.5.dp,
-                                        if (card == drawnCard && haveDrawn) SessionGold else if (canPlayThisCard) Color.White.copy(alpha = .8f) else Color.White.copy(alpha = .25f)), shadowElevation = if (canPlayThisCard) 8.dp else 1.dp) {
+                                        if (card == drawnCard && haveDrawn) Color(0xFFFFD66B) else if (canPlayThisCard) Color.White.copy(alpha = .95f) else Color.White.copy(alpha = .22f)), shadowElevation = if (canPlayThisCard) 18.dp else 4.dp) {
                                     Box(Modifier.fillMaxSize().padding(6.dp)) {
-                                        Text(if (cardColor == "وحشی") "وحشی" else if (cardColor == "ویژه") "ویژه • تغییر رنگ" else cardColor, color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                        Surface(Modifier.fillMaxSize(), shape = RoundedCornerShape(10.dp),
+                                            color = Color.White.copy(alpha=.055f), border = BorderStroke(1.dp, Color.White.copy(alpha=.24f))) {}
+                                        Text(if (cardColor == "وحشی") "وحشی" else if (cardColor == "ویژه") "ویژه" else cardColor, color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Black)
                                         Surface(Modifier.align(Alignment.Center), shape = RoundedCornerShape(50), color = if (cardColor == "ویژه" || cardColor == "وحشی") Color(0xFF30343C) else Color.White.copy(alpha = .18f), shadowElevation = 7.dp) {
                                             Text(when (face) {
                                                 "برعکس" -> "↶"
