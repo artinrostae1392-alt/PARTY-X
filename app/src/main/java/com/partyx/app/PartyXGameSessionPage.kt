@@ -1423,16 +1423,35 @@ fun PartyXGameSessionPage(
                                 Text("⏱  %02d:%02d".format(remaining/60,remaining%60),color=Color(0xFFFFD978),fontWeight=FontWeight.Black,fontSize=15.sp,modifier=Modifier.padding(horizontal=11.dp,vertical=8.dp))
                             }
                         }
+                        val combat = onlineState?.optJSONObject("combatEvent")
+                        val combatKind = combat?.optString("kind").orEmpty()
+                        val combatAt = combat?.optLong("at", 0L) ?: 0L
+                        val combatFresh = combatAt > 0L && System.currentTimeMillis() - combatAt < 6500L
+                        if (combatFresh && combatKind.isNotBlank()) {
+                            val laneName = if ((combat?.optInt("lane") ?: 0) == 0) "مسیر چپ" else "مسیر راست"
+                            val destroyed = combatKind == "tower_destroyed"
+                            val message = when (combatKind) {
+                                "unit_hit" -> "⚔️ برخورد دو موجود در $laneName"
+                                "tower_hit" -> "💥 برج در $laneName ضربه خورد"
+                                "tower_destroyed" -> "🏚️ برج در $laneName نابود شد!"
+                                else -> ""
+                            }
+                            if (message.isNotBlank()) {
+                                Surface(color = if (destroyed) Color(0xFF542B38) else Color(0xFF263B50), shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, if (destroyed) Color(0xFFFF718B) else Color(0xFFFFD978).copy(alpha=.55f)), modifier = Modifier.fillMaxWidth().padding(top = 9.dp)) {
+                                    Text(message, color = SessionCream, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 11.dp, vertical = 9.dp), textAlign = TextAlign.Center)
+                                }
+                            }
+                        }
                         Row(Modifier.fillMaxWidth().padding(top=12.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                             (0..1).forEach { lane ->
                                 val enemyLaneHp=towers.optInt("${enemy}_lane$lane",maxTower)
                                 val myLaneHp=towers.optInt("${me}_lane$lane",maxTower)
                                 Column(Modifier.weight(1f).background(Color(0xFF17283B),RoundedCornerShape(12.dp)).padding(8.dp)) {
-                                    Text(if(lane==0) "🔴 برج چپ حریف" else "🔴 برج راست حریف",color=Color(0xFFFF8B9D),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                                    Text(if (enemyLaneHp <= 0) "🏚️ برج حریف نابود شد" else if(lane==0) "🔴 برج چپ حریف" else "🔴 برج راست حریف",color=if(enemyLaneHp<=0) Color(0xFFFF718B) else Color(0xFFFF8B9D),fontSize=9.sp,fontWeight=FontWeight.Bold)
                                     LinearProgressIndicator(progress={enemyLaneHp.toFloat().coerceIn(0f,maxTower.toFloat())/maxTower},modifier=Modifier.fillMaxWidth().padding(top=4.dp).height(6.dp),color=Color(0xFFFF718B),trackColor=Color.White.copy(alpha=.10f))
                                     Text("$enemyLaneHp / $maxTower",color=SessionMuted,fontSize=8.sp)
                                     Spacer(Modifier.height(6.dp))
-                                    Text(if(lane==0) "🔵 برج چپ تو" else "🔵 برج راست تو",color=Color(0xFF70DFA8),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                                    Text(if (myLaneHp <= 0) "🏚️ برج تو نابود شد" else if(lane==0) "🔵 برج چپ تو" else "🔵 برج راست تو",color=if(myLaneHp<=0) Color(0xFFFF718B) else Color(0xFF70DFA8),fontSize=9.sp,fontWeight=FontWeight.Bold)
                                     LinearProgressIndicator(progress={myLaneHp.toFloat().coerceIn(0f,maxTower.toFloat())/maxTower},modifier=Modifier.fillMaxWidth().padding(top=4.dp).height(6.dp),color=Color(0xFF58D69A),trackColor=Color.White.copy(alpha=.10f))
                                     Text("$myLaneHp / $maxTower",color=SessionMuted,fontSize=8.sp)
                                 }
