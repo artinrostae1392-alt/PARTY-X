@@ -26,7 +26,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Require persistent release signing key
+      - name: Validate persistent release signing key
         env:
           KEYSTORE_B64: ${{ secrets.PARTY_X_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.PARTY_X_KEYSTORE_PASSWORD }}
@@ -34,37 +34,47 @@ jobs:
           KEY_PASSWORD: ${{ secrets.PARTY_X_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          test -n "$KEYSTORE_B64" || { echo "::error::Missing PARTY_X_KEYSTORE_BASE64"; exit 1; }
-          test -n "$KEYSTORE_PASSWORD" || { echo "::error::Missing PARTY_X_KEYSTORE_PASSWORD"; exit 1; }
-          test -n "$KEY_ALIAS" || { echo "::error::Missing PARTY_X_KEY_ALIAS"; exit 1; }
-          test -n "$KEY_PASSWORD" || { echo "::error::Missing PARTY_X_KEY_PASSWORD"; exit 1; }
-          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/party-x-release.jks"
-          test -s "$RUNNER_TEMP/party-x-release.jks"
-          keytool -list -keystore "$RUNNER_TEMP/party-x-release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
-          echo "PARTY_X_KEYSTORE_FILE=$RUNNER_TEMP/party-x-release.jks" >> "$GITHUB_ENV"
-          echo "PARTY_X_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
-          echo "PARTY_X_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
-          echo "PARTY_X_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
-      - name: Build signed release APK
+          for name in KEYSTORE_B64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            test -n "${!name:-}" || { echo "::error::Missing required signing secret $name"; exit 1; }
+          done
+          KEYSTORE_FILE="$RUNNER_TEMP/party-x-release.jks"
+          printf '%s' "$KEYSTORE_B64" | tr -d '\r\n ' | base64 --decode > "$KEYSTORE_FILE"
+          test -s "$KEYSTORE_FILE"
+          keytool -list -keystore "$KEYSTORE_FILE" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          STORE_TYPE="$(keytool -list -keystore "$KEYSTORE_FILE" -storepass "$KEYSTORE_PASSWORD" -v 2>/dev/null | sed -n 's/^Keystore type: //p' | head -n1)"
+          if [ "$STORE_TYPE" = "PKCS12" ]; then
+            APKSIGNER_KEY_PASSWORD="$KEYSTORE_PASSWORD"
+          else
+            APKSIGNER_KEY_PASSWORD="$KEY_PASSWORD"
+          fi
+          {
+            echo "PARTY_X_KEYSTORE_FILE=$KEYSTORE_FILE"
+            echo "PARTY_X_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "PARTY_X_KEY_ALIAS=$KEY_ALIAS"
+            echo "APKSIGNER_KEY_PASSWORD=$APKSIGNER_KEY_PASSWORD"
+            echo "SIGNING_STORE_TYPE=$STORE_TYPE"
+          } >> "$GITHUB_ENV"
+      - name: Build unsigned release APK
         run: |
           set -euo pipefail
-          gradle assembleRelease
+          gradle --no-daemon clean assembleRelease
           echo "BUILD_VARIANT=release" >> "$GITHUB_ENV"
-      - name: Package and verify APK
+      - name: Sign and verify release APK
         run: |
           set -euo pipefail
           mkdir -p dist
-          if [ "$BUILD_VARIANT" = "release" ]; then
-            APK_PATH="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
-          else
-            APK_PATH="$(find app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)"
-          fi
+          APK_PATH="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
           test -n "$APK_PATH"
-          cp "$APK_PATH" dist/party-x.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
+            --ks "$PARTY_X_KEYSTORE_FILE" \
+            --ks-key-alias "$PARTY_X_KEY_ALIAS" \
+            --ks-pass env:PARTY_X_KEYSTORE_PASSWORD \
+            --key-pass env:APKSIGNER_KEY_PASSWORD \
+            --out dist/party-x.apk "$APK_PATH"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs dist/party-x.apk
           cd dist
           zip -X -9 party-x-apk.zip party-x.apk
           unzip -t party-x-apk.zip
-          unzip -l party-x-apk.zip
           sha256sum party-x-apk.zip party-x.apk > SHA256SUMS.txt
       - name: Upload ZIP for direct download
         continue-on-error: true
