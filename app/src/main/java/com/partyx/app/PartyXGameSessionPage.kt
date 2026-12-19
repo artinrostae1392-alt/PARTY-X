@@ -1483,15 +1483,16 @@ fun PartyXGameSessionPage(
                     }
                 }
                 val visibleHand=(0 until 4).map { creatureChoices[(creatureHandOffset+it)%creatureChoices.size] }
+                val nextHandCard=creatureChoices[(creatureHandOffset+4)%creatureChoices.size]
                 Row(Modifier.fillMaxWidth().padding(top=14.dp,bottom=7.dp),verticalAlignment=Alignment.CenterVertically) {
                     Text("دسته کارت‌ها",color=SessionCream,fontSize=14.sp,fontWeight=FontWeight.Black,modifier=Modifier.weight(1f))
-                    Text("۴ کارت در دست  •  " + (6-creatureHandOffset%6) + "/۶ چرخه",color=SessionMuted,fontSize=9.sp)
+                    Text("۴ کارت فعال  •  بعدی: ${nextHandCard.second.substringBefore(" ")}",color=SessionMuted,fontSize=9.sp)
                 }
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                     visibleHand.forEachIndexed { index, (id,label,cost) ->
                         val chosen=selectedCreatureUnit==id
                         val canUse=energy>=cost
-                        Surface(modifier=Modifier.weight(1f).height(112.dp).clickable(enabled=canUse && !actionBusy && resultCode.isBlank()) { selectedCreatureUnit=id },color=if(chosen) Color(0xFF4A3C25) else Color(0xFF17263B),shape=RoundedCornerShape(topStart=13.dp,topEnd=13.dp,bottomStart=19.dp,bottomEnd=19.dp),border=BorderStroke(if(chosen) 2.dp else 1.dp,if(chosen) Color(0xFFFFD978) else Color.White.copy(alpha=.13f)),shadowElevation=if(chosen) 11.dp else 4.dp) {
+                        Surface(modifier=Modifier.weight(1f).height(112.dp).clickable(enabled=canUse && !actionBusy && resultCode.isBlank()) { selectedCreatureUnit=id },color=if(chosen) Color(0xFF4A3C25) else Color(0xFF17263B),shape=RoundedCornerShape(topStart=13.dp,topEnd=13.dp,bottomStart=19.dp,bottomEnd=19.dp),border=BorderStroke(if(chosen) 2.dp else 1.dp,if(chosen) Color(0xFFFFD978) else Color.White.copy(alpha=.13f)),shadowElevation=if(chosen) 14.dp else 4.dp) {
                             Column(Modifier.fillMaxSize().padding(6.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.SpaceBetween) {
                                 Text(label.substringBefore(" "),fontSize=24.sp)
                                 Text(label.substringAfter(" "),color=if(chosen) Color(0xFFFFD978) else SessionCream,fontSize=9.sp,fontWeight=FontWeight.Bold,maxLines=1)
@@ -1502,8 +1503,13 @@ fun PartyXGameSessionPage(
                         }
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(top=5.dp),horizontalArrangement=Arrangement.Center) {
-                    Text("کارت بعدی پس از اعزام به انتهای دسته می‌رود",color=SessionMuted,fontSize=8.sp)
+                Row(Modifier.fillMaxWidth().padding(top=6.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center) {
+                    Surface(color=Color(0xFF26384B),shape=RoundedCornerShape(8.dp),border=BorderStroke(1.dp,Color.White.copy(alpha=.10f))) {
+                        Row(Modifier.padding(horizontal=9.dp,vertical=5.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Text("کارت بعدی",color=SessionMuted,fontSize=8.sp)
+                            Text("  ${nextHandCard.second}",color=SessionCream,fontSize=9.sp,fontWeight=FontWeight.Bold)
+                        }
+                    }
                 }
                 Button(onClick={deployCreature(selectedCreatureUnit)},enabled=!actionBusy && energy >= (creatureChoices.firstOrNull { it.first==selectedCreatureUnit }?.third ?: 99) && resultCode.isBlank(),modifier=Modifier.fillMaxWidth().padding(top=10.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFFFC857),contentColor=Color(0xFF1C2430))) {
                     Text("اعزام نیرو به مسیر ${selectedCreatureLane+1}",fontWeight=FontWeight.Black)
