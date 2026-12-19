@@ -51,8 +51,7 @@ fun PartyXReferenceHome(
         LobbyGame2("اسم و فامیل", "ش", "۲ تا ۸ نفر", Color(0xFFB49AFF)),
         LobbyGame2("چهار در یک خط", "●", "۲ نفر", Color(0xFF78B8FF)),
         LobbyGame2("دار کلمات", "ABC", "۲ تا ۸ نفر", Color(0xFF9B8BFF)),
-        LobbyGame2("نقاشی و حدس", "✎", "۲ تا ۸ نفر", Color(0xFFFF8BCB)),
-        LobbyGame2("جنگ‌های جهانی", "🌍", "آنلاین • OpenFront", Color(0xFF52DCE8))
+        LobbyGame2("نقاشی و حدس", "✎", "۲ تا ۸ نفر", Color(0xFFFF8BCB))
     )
     val coins = profile?.optInt("coins")?.toString() ?: "—"
     val gems = profile?.optInt("gems")?.toString() ?: "—"
