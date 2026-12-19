@@ -1391,6 +1391,7 @@ fun PartyXGameSessionPage(
                                 else -> "اعزام موجود انجام نشد."
                             } else {
                                 creatureHandOffset=(creatureHandOffset+1)%6
+                                selectedCreatureUnit=creatureChoices[(creatureHandOffset+1)%6].first
                             }
                             onlineState=PartyXApi.request(context,"/api/game/state",JSONObject().put("matchId",matchId))
                         } catch(_:Exception) { connectionError="اتصال نبرد قطع شد؛ دوباره تلاش می‌کنیم." }
@@ -1445,27 +1446,30 @@ fun PartyXGameSessionPage(
                                         Text("مسیر ${lane+1}",color=if(selected) Color(0xFFFFD978) else SessionCream,fontWeight=FontWeight.Bold,fontSize=11.sp,modifier=Modifier.weight(1f))
                                         Text(if(selected) "برای اعزام انتخاب شده" else "انتخاب مسیر",color=SessionMuted,fontSize=8.sp)
                                     }
-                                    Row(Modifier.fillMaxWidth().padding(top=6.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
-                                        Text("🏰",fontSize=20.sp)
-                                        if(laneUnits.isEmpty()) {
-                                            Box(Modifier.weight(1f).padding(horizontal=8.dp).height(24.dp).background(Color(0xFF20364A),RoundedCornerShape(50.dp)),contentAlignment=Alignment.Center) {
-                                                Text("مسیر آزاد",color=SessionMuted,fontSize=8.sp)
-                                            }
-                                        } else {
-                                            Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()).padding(horizontal=7.dp),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
-                                                laneUnits.forEach { unit ->
+                                    Row(Modifier.fillMaxWidth().padding(top=7.dp).heightIn(min=48.dp),verticalAlignment=Alignment.CenterVertically) {
+                                        Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                                            Text("🏰",fontSize=21.sp)
+                                            Text("آبی",color=Color(0xFF70D9FF),fontSize=7.sp)
+                                        }
+                                        Box(Modifier.weight(1f).padding(horizontal=6.dp).height(42.dp).background(Color(0xFF203A43),RoundedCornerShape(10.dp))) {
+                                            Row(Modifier.fillMaxSize().padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
+                                                val ordered=laneUnits.sortedBy { unit -> if(unit.optInt("side",0)==0) unit.optDouble("position") else 6.0-unit.optDouble("position") }
+                                                ordered.take(5).forEach { unit ->
                                                     val own=unit.optString("owner")==me
                                                     val emoji=when(unit.optString("unit")) { "guardian"->"🛡️"; "archer"->"🏹"; "golem"->"🗿"; "assassin"->"🥷"; "bomber"->"💥"; else->"⚡" }
-                                                    Surface(color=if(own) Color(0xFF1D6049) else Color(0xFF71394B),shape=RoundedCornerShape(9.dp),border=BorderStroke(1.dp,if(own) Color(0xFF70DFA8) else Color(0xFFFF8B9D))) {
-                                                        Column(Modifier.padding(horizontal=7.dp,vertical=4.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                                                            Text(emoji,fontSize=17.sp)
-                                                            Text("HP ${unit.optInt("hp")}",color=SessionCream,fontSize=7.sp)
-                                                        }
+                                                    Surface(color=if(own) Color(0xFF15516B) else Color(0xFF71394B),shape=CircleShape,border=BorderStroke(1.dp,if(own) Color(0xFF70D9FF) else Color(0xFFFF8B9D))) {
+                                                        Box(Modifier.size(27.dp),contentAlignment=Alignment.Center) { Text(emoji,fontSize=15.sp) }
                                                     }
+                                                }
+                                                Surface(color=Color(0xFF477E83),shape=RoundedCornerShape(6.dp),border=BorderStroke(1.dp,Color(0xFFB4E5D6))) {
+                                                    Text("پل",color=Color.White,fontSize=8.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=7.dp,vertical=5.dp))
                                                 }
                                             }
                                         }
-                                        Text("🏰",fontSize=20.sp)
+                                        Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                                            Text("🏰",fontSize=21.sp)
+                                            Text("قرمز",color=Color(0xFFFF9DA9),fontSize=7.sp)
+                                        }
                                     }
                                 }
                             }
