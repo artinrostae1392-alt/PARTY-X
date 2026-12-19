@@ -125,7 +125,14 @@ private fun ProfileStatCard(label: String, value: String, accent: Color, modifie
 
 @Composable
 fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}, onProfileUpdated: (JSONObject) -> Unit = {}, lightTheme: Boolean = false, onThemeChanged: (Boolean) -> Unit = {}, musicEnabled: Boolean = true, onMusicChanged: (Boolean) -> Unit = {}, musicVolume: Float = 0.32f, onMusicVolumeChanged: (Float) -> Unit = {}, soundEffectsEnabled: Boolean = true, onSoundEffectsChanged: (Boolean) -> Unit = {}, soundEffectsVolume: Float = 0.65f, onSoundEffectsVolumeChanged: (Float) -> Unit = {}, visualEffectsEnabled: Boolean = true, onVisualEffectsChanged: (Boolean) -> Unit = {}, onPlayUiSound: () -> Unit = {}, onOpenUpdates: () -> Unit = {}, onGameMatched: (String, String) -> Unit = { _, _ -> }, onOpenGuide: (String) -> Unit = {}, onStartEventGame: () -> Unit = {}) {
-    // Keep page transitions synchronous: avoid transient GPU layer animations on older Android devices.
+    var pageEntrance by remember(page) { mutableFloatStateOf(0f) }
+    LaunchedEffect(page, visualEffectsEnabled) {
+        if (visualEffectsEnabled) {
+            pageEntrance = 0f
+            delay(25)
+            pageEntrance = 1f
+        } else pageEntrance = 1f
+    }
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
     val username = PartyXApi.username(context)
@@ -336,7 +343,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     val textColor = if (lightTheme) Color(0xFF202B40) else OnlineCream
     val mutedColor = if (lightTheme) Color(0xFF65758E) else OnlineMuted
     Column(
-        Modifier.fillMaxWidth()
+        Modifier.fillMaxWidth().graphicsLayer { alpha = pageEntrance; translationY = (1f - pageEntrance) * 7f }
             .background(
                 Brush.verticalGradient(
                     listOf(
