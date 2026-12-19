@@ -83,6 +83,7 @@ fun PartyXGameSessionPage(
     val activity = context as? Activity
     val scope = rememberCoroutineScope()
     var showMatchSettings by remember(matchId) { mutableStateOf(false) }
+    var alternateNameFamilyTheme by remember(matchId) { mutableStateOf(false) }
     var showLeaveConfirm by remember(matchId) { mutableStateOf(false) }
     SideEffect {
         activity?.window?.let { window ->
@@ -203,6 +204,15 @@ fun PartyXGameSessionPage(
                 }
                 Text("میزان صدا: ${(musicVolume * 100).toInt()}٪", color = SessionCream, fontSize = 12.sp)
                 Slider(value = musicVolume, onValueChange = onMusicVolumeChanged, valueRange = 0f..1f)
+                if (game == "اسم و فامیل") {
+                    Text("تم اختصاصی اسم‌وفامیل", color = Color(0xFFFF83D2), fontWeight = FontWeight.Bold)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("صورتی", color = SessionMuted, fontSize = 11.sp)
+                        Switch(checked = alternateNameFamilyTheme, onCheckedChange = { alternateNameFamilyTheme = it })
+                        Text("بنفش", color = SessionMuted, fontSize = 11.sp)
+                    }
+                    Text("زمان هر نوبت از سرور: " + (onlineState?.optInt("turnSeconds", 35) ?: 35) + " ثانیه", color = SessionMuted, fontSize = 11.sp)
+                }
                 TextButton(onClick = { showLeaveConfirm = true; showMatchSettings = false }) { Text("خروج موقت از مسابقه", color = Color(0xFFD94A4A)) }
             } },
             confirmButton = { TextButton(onClick = { showMatchSettings = false }) { Text("بستن") } })
@@ -231,7 +241,7 @@ fun PartyXGameSessionPage(
             }) { Text("خروج موقت", color = Color(0xFFD94A4A)) } },
             dismissButton = { TextButton(onClick = { showLeaveConfirm = false }) { Text("ادامهٔ بازی") } })
     }
-    val sessionAccent = if (game == "اسم و فامیل") Color(0xFFFF6BCB) else SessionGold
+    val sessionAccent = if (game == "اسم و فامیل") { if (alternateNameFamilyTheme) Color(0xFF9B83FF) else Color(0xFFFF6BCB) } else SessionGold
     val sessionDeep = when (game) { "دوز" -> Color(0xFF12243D); "اسم و فامیل" -> Color(0xFF241A3A); "مافیا" -> Color(0xFF2B2038); "چهار در یک خط" -> Color(0xFF102A3D); else -> Color(0xFF071A2C) }
     Column(Modifier.fillMaxSize().background(Brush.verticalGradient(if(game=="اسم و فامیل") listOf(Color(0xFF25183D),Color(0xFF100F22),Color(0xFF080D19)) else listOf(Color(0xFF101A2D),Color(0xFF080D19))))
         .verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
