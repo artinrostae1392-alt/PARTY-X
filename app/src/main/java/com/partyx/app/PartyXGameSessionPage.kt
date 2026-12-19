@@ -1423,15 +1423,19 @@ fun PartyXGameSessionPage(
                                 Text("⏱  %02d:%02d".format(remaining/60,remaining%60),color=Color(0xFFFFD978),fontWeight=FontWeight.Black,fontSize=15.sp,modifier=Modifier.padding(horizontal=11.dp,vertical=8.dp))
                             }
                         }
-                        Row(Modifier.fillMaxWidth().padding(top=12.dp),verticalAlignment=Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text("🏰 برج حریف  •  $enemyTower",color=Color(0xFFFF8B9D),fontSize=12.sp,fontWeight=FontWeight.Bold)
-                                LinearProgressIndicator(progress={enemyTower.toFloat().coerceIn(0f,maxTower.toFloat())/maxTower},modifier=Modifier.fillMaxWidth().padding(top=5.dp).height(7.dp),color=Color(0xFFFF718B),trackColor=Color.White.copy(alpha=.10f))
-                            }
-                            Spacer(Modifier.width(10.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text("🏰 برج تو  •  $myTower",color=Color(0xFF70DFA8),fontSize=12.sp,fontWeight=FontWeight.Bold)
-                                LinearProgressIndicator(progress={myTower.toFloat().coerceIn(0f,maxTower.toFloat())/maxTower},modifier=Modifier.fillMaxWidth().padding(top=5.dp).height(7.dp),color=Color(0xFF58D69A),trackColor=Color.White.copy(alpha=.10f))
+                        Row(Modifier.fillMaxWidth().padding(top=12.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                            (0..1).forEach { lane ->
+                                val enemyLaneHp=towers.optInt("${enemy}_lane$lane",maxTower)
+                                val myLaneHp=towers.optInt("${me}_lane$lane",maxTower)
+                                Column(Modifier.weight(1f).background(Color(0xFF17283B),RoundedCornerShape(12.dp)).padding(8.dp)) {
+                                    Text(if(lane==0) "🔴 برج چپ حریف" else "🔴 برج راست حریف",color=Color(0xFFFF8B9D),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                                    LinearProgressIndicator(progress={enemyLaneHp.toFloat().coerceIn(0f,maxTower.toFloat())/maxTower},modifier=Modifier.fillMaxWidth().padding(top=4.dp).height(6.dp),color=Color(0xFFFF718B),trackColor=Color.White.copy(alpha=.10f))
+                                    Text("$enemyLaneHp / $maxTower",color=SessionMuted,fontSize=8.sp)
+                                    Spacer(Modifier.height(6.dp))
+                                    Text(if(lane==0) "🔵 برج چپ تو" else "🔵 برج راست تو",color=Color(0xFF70DFA8),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                                    LinearProgressIndicator(progress={myLaneHp.toFloat().coerceIn(0f,maxTower.toFloat())/maxTower},modifier=Modifier.fillMaxWidth().padding(top=4.dp).height(6.dp),color=Color(0xFF58D69A),trackColor=Color.White.copy(alpha=.10f))
+                                    Text("$myLaneHp / $maxTower",color=SessionMuted,fontSize=8.sp)
+                                }
                             }
                         }
                         Text("دو مسیر برای حمله و دفاع",color=SessionCream,fontSize=12.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=14.dp,bottom=6.dp))
