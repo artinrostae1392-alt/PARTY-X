@@ -1378,6 +1378,15 @@ fun PartyXGameSessionPage(
                 val enemyTower=towers?.optInt(enemy,900) ?: 900
                 val units=onlineState?.optJSONArray("units") ?: JSONArray()
                 val maxTower=onlineState?.optInt("towerMax",900) ?: 900
+                val unitCosts=onlineState?.optJSONObject("unitCosts")
+                val creatureChoices=listOf(
+                    Triple("guardian","🛡️","نگهبان"),
+                    Triple("archer","🏹","کماندار"),
+                    Triple("golem","🗿","غول سنگی"),
+                    Triple("spark","⚡","جرقه"),
+                    Triple("assassin","🥷","سایه‌رو"),
+                    Triple("bomber","💥","بمب‌انداز")
+                ).map { Triple(it.first,it.second + " " + it.third,unitCosts?.optInt(it.first,when(it.first){"guardian"->3;"archer"->4;"golem"->6;"spark"->2;"assassin"->3;else->5}) ?: 3) }
                 fun deployCreature(unit:String) {
                     if(actionBusy || resultCode.isNotBlank()) return
                     actionBusy=true
@@ -1398,15 +1407,6 @@ fun PartyXGameSessionPage(
                         finally { actionBusy=false }
                     }
                 }
-                val unitCosts=onlineState?.optJSONObject("unitCosts")
-                val creatureChoices=listOf(
-                    Triple("guardian","🛡️","نگهبان"),
-                    Triple("archer","🏹","کماندار"),
-                    Triple("golem","🗿","غول سنگی"),
-                    Triple("spark","⚡","جرقه"),
-                    Triple("assassin","🥷","سایه‌رو"),
-                    Triple("bomber","💥","بمب‌انداز")
-                ).map { Triple(it.first,it.second + " " + it.third,unitCosts?.optInt(it.first,when(it.first){"guardian"->3;"archer"->4;"golem"->6;"spark"->2;"assassin"->3;else->5}) ?: 3) }
                 val duration=onlineState?.optInt("matchDurationSeconds",180) ?: 180
                 val elapsed=((System.currentTimeMillis()-(onlineState?.optLong("startedAt",System.currentTimeMillis()) ?: System.currentTimeMillis()))/1000L).toInt()
                 val remaining=(duration-elapsed).coerceAtLeast(0)
