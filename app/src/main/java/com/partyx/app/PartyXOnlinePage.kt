@@ -2026,11 +2026,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             response="اطلاعات حساب ذخیره شد."
                         }
                     },enabled=!busy && editDisplayName.trim().length>=2 && editUsername.trim().length>=3,modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Text("ذخیره تغییرات حساب") }
-                    OutlinedButton(onClick={ page = "تنظیمات" }, enabled = !busy,
-                        modifier=Modifier.fillMaxWidth().padding(top=8.dp)) {
-                        Icon(Icons.Default.Settings, null)
-                        Text("  تنظیمات حساب و برنامه")
-                    }
+                    Text("برای ورود به تنظیمات حساب و برنامه از زبانه «تنظیمات» در نوار پایین استفاده کن.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=8.dp))
                     Surface(
                         color=panelColor,
                         shape=RoundedCornerShape(18.dp),
