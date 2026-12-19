@@ -1448,8 +1448,8 @@ fun PartyXGameSessionPage(
                         }
                         Row(Modifier.fillMaxWidth().padding(top=12.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                             (0..1).forEach { lane ->
-                                val enemyLaneHp=towers.optInt("${enemy}_lane$lane",maxTower)
-                                val myLaneHp=towers.optInt("${me}_lane$lane",maxTower)
+                                val enemyLaneHp=towers?.optInt("${enemy}_lane$lane",maxTower) ?: maxTower
+                                val myLaneHp=towers?.optInt("${me}_lane$lane",maxTower) ?: maxTower
                                 val towerWasHit = combatFresh && combatLane == lane && combatKind.startsWith("tower_") &&
                                     (combatTarget == "${enemy}_lane${lane}" || combatTarget == "${me}_lane${lane}")
                                 var towerFlash by remember(combatId, lane) { mutableStateOf(towerWasHit) }
