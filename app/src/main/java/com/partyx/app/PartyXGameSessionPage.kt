@@ -1426,7 +1426,11 @@ fun PartyXGameSessionPage(
                         val combat = onlineState?.optJSONObject("combatEvent")
                         val combatKind = combat?.optString("kind").orEmpty()
                         val combatAt = combat?.optLong("at", 0L) ?: 0L
+                        val combatId = combat?.optString("id").orEmpty()
                         val combatFresh = combatAt > 0L && System.currentTimeMillis() - combatAt < 6500L
+                        val combatLane = combat?.optInt("lane", -1) ?: -1
+                        val combatTargetId = combat?.optString("targetId").orEmpty()
+                        val combatTarget = combat?.optString("target").orEmpty()
                         if (combatFresh && combatKind.isNotBlank()) {
                             val laneName = if ((combat?.optInt("lane") ?: 0) == 0) "مسیر چپ" else "مسیر راست"
                             val destroyed = combatKind == "tower_destroyed"
@@ -1446,7 +1450,14 @@ fun PartyXGameSessionPage(
                             (0..1).forEach { lane ->
                                 val enemyLaneHp=towers.optInt("${enemy}_lane$lane",maxTower)
                                 val myLaneHp=towers.optInt("${me}_lane$lane",maxTower)
-                                Column(Modifier.weight(1f).background(Color(0xFF17283B),RoundedCornerShape(12.dp)).padding(8.dp)) {
+                                val towerWasHit = combatFresh && combatLane == lane && combatKind.startsWith("tower_") &&
+                                    (combatTarget == "${enemy}_lane${lane}" || combatTarget == "${me}_lane${lane}")
+                                var towerFlash by remember(combatId, lane) { mutableStateOf(towerWasHit) }
+                                LaunchedEffect(combatId, lane, towerWasHit) {
+                                    if (towerWasHit) { delay(260); towerFlash = false }
+                                }
+                                val towerScale by animateFloatAsState(targetValue=if(towerFlash) 1.035f else 1f, animationSpec=tween(260), label="tower-impact-$lane")
+                                Column(Modifier.weight(1f).graphicsLayer { scaleX=towerScale; scaleY=towerScale }.background(Color(0xFF17283B),RoundedCornerShape(12.dp)).padding(8.dp)) {
                                     Text(if (enemyLaneHp <= 0) "🏚️ برج حریف نابود شد" else if(lane==0) "🔴 برج چپ حریف" else "🔴 برج راست حریف",color=if(enemyLaneHp<=0) Color(0xFFFF718B) else Color(0xFFFF8B9D),fontSize=9.sp,fontWeight=FontWeight.Bold)
                                     LinearProgressIndicator(progress={enemyLaneHp.toFloat().coerceIn(0f,maxTower.toFloat())/maxTower},modifier=Modifier.fillMaxWidth().padding(top=4.dp).height(6.dp),color=Color(0xFFFF718B),trackColor=Color.White.copy(alpha=.10f))
                                     Text("$enemyLaneHp / $maxTower",color=SessionMuted,fontSize=8.sp)
@@ -1483,8 +1494,15 @@ fun PartyXGameSessionPage(
                                                     val own=unit.optString("owner")==me
                                                     val worldProgress=((if(unit.optInt("side",0)==0) unit.optDouble("position") else 6.0-unit.optDouble("position"))/6.0).toFloat().coerceIn(0f,1f)
                                                     val animatedProgress by animateFloatAsState(targetValue=worldProgress,animationSpec=tween(durationMillis=1450,easing=FastOutSlowInEasing),label="unit-move")
+                                                    val unitId=unit.optString("id")
+                                                    val wasHit=combatFresh && combatKind=="unit_hit" && combatTargetId==unitId
+                                                    var hitFlash by remember(combatId, unitId) { mutableStateOf(wasHit) }
+                                                    LaunchedEffect(combatId, unitId, wasHit) {
+                                                        if (wasHit) { delay(240); hitFlash=false }
+                                                    }
+                                                    val hitScale by animateFloatAsState(targetValue=if(hitFlash) 1.28f else 1f,animationSpec=tween(240),label="unit-hit-$unitId")
                                                     val emoji=when(unit.optString("unit")) { "guardian"->"🛡️"; "archer"->"🏹"; "golem"->"🗿"; "assassin"->"🥷"; "bomber"->"💥"; else->"⚡" }
-                                                    Column(Modifier.align(Alignment.CenterStart).offset(x=(trackWidth-30.dp)*animatedProgress).width(30.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                                                    Column(Modifier.align(Alignment.CenterStart).offset(x=(trackWidth-30.dp)*animatedProgress).width(30.dp).graphicsLayer { scaleX=hitScale; scaleY=hitScale },horizontalAlignment=Alignment.CenterHorizontally) {
                                                         Surface(color=if(own) Color(0xFF15516B) else Color(0xFF71394B),shape=CircleShape,border=BorderStroke(1.dp,if(own) Color(0xFF70D9FF) else Color(0xFFFF8B9D)),shadowElevation=7.dp) {
                                                             Box(Modifier.size(27.dp),contentAlignment=Alignment.Center) { Text(emoji,fontSize=15.sp) }
                                                         }
