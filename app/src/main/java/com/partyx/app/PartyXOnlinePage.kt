@@ -1895,6 +1895,18 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             }
                         }
                     }
+                    val gameNotifications=p.optJSONArray("notifications")
+                    if(gameNotifications!=null && gameNotifications.length()>0) {
+                        Surface(color=Color(0xFF173B36),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFF4DE1A8).copy(alpha=.45f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp),shadowElevation=5.dp) {
+                            Column(Modifier.padding(12.dp)) {
+                                Text("اعلانات و اصلاح نتیجهٔ بازی‌ها",color=Color(0xFF8BF0C2),fontWeight=FontWeight.Bold,fontSize=13.sp)
+                                for(i in 0 until gameNotifications.length()) {
+                                    val note=gameNotifications.optJSONObject(i) ?: continue
+                                    Text("• " + note.optString("text"),color=textColor,fontSize=11.sp,modifier=Modifier.padding(top=6.dp))
+                                }
+                            }
+                        }
+                    }
                     Text("ویرایش حساب کاربری",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=16.dp,bottom=6.dp))
                     OutlinedTextField(value=editDisplayName,onValueChange={editDisplayName=it.take(30)},label={Text("نام نمایشی")},singleLine=true,modifier=Modifier.fillMaxWidth())
                     OutlinedTextField(value=editUsername,onValueChange={editUsername=it.filter { ch -> ch.isLetterOrDigit() || ch=='_' }.take(20)},label={Text("نام کاربری یکتا (بدون @)")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=7.dp))
