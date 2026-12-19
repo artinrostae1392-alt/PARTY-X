@@ -1430,8 +1430,8 @@ fun PartyXGameSessionPage(
                                 LinearProgressIndicator(progress={myTower.toFloat().coerceIn(0f,maxTower.toFloat())/maxTower},modifier=Modifier.fillMaxWidth().padding(top=5.dp).height(7.dp),color=Color(0xFF58D69A),trackColor=Color.White.copy(alpha=.10f))
                             }
                         }
-                        Text("سه مسیر برای حمله و دفاع",color=SessionCream,fontSize=12.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=14.dp,bottom=6.dp))
-                        for(lane in 0..2) {
+                        Text("دو مسیر برای حمله و دفاع",color=SessionCream,fontSize=12.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=14.dp,bottom=6.dp))
+                        for(lane in 0..1) {
                             val laneUnits=(0 until units.length()).mapNotNull { units.optJSONObject(it) }.filter { it.optInt("lane")==lane }
                             val selected=selectedCreatureLane==lane
                             Surface(color=if(selected) Color(0xFF314A61) else Color(0xFF172A40),shape=RoundedCornerShape(14.dp),border=BorderStroke(if(selected) 2.dp else 1.dp,if(selected) Color(0xFFFFD978) else Color.White.copy(alpha=.10f)),modifier=Modifier.fillMaxWidth().padding(vertical=4.dp).clickable {
