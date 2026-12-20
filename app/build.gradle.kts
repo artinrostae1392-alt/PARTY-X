@@ -10,8 +10,8 @@ android {
         applicationId = "com.partyx.app"
         minSdk = 21
         targetSdk = 35
-        versionCode = 72
-        versionName = "1.0.72"
+        versionCode = 73
+        versionName = "1.0.73"
     }
     buildTypes {
         getByName("release") {
