@@ -2,7 +2,7 @@ name: Android Build
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, rebuild-v2]
 permissions:
   contents: write
 concurrency:
