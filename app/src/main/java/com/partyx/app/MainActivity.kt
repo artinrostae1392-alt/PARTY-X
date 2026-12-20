@@ -48,6 +48,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
+import java.io.File
 
 private val Gold = Color(0xFF4DE1E8)
 private val Gold2 = Color(0xFF9B83FF)
@@ -58,9 +59,27 @@ private val Muted = Color(0xFF9AAAC5)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        val crashFile = File(filesDir, "partyx_last_crash.txt")
+        val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            runCatching {
+                crashFile.writeText(
+                    "PARTY X crash report\nThread: ${thread.name}\nAndroid: ${android.os.Build.VERSION.RELEASE}\n\n${throwable.stackTraceToString()}"
+                )
+            }
+            if (previousHandler != null) previousHandler.uncaughtException(thread, throwable)
+            else {
+                android.os.Process.killProcess(android.os.Process.myPid())
+                kotlin.system.exitProcess(10)
+            }
+        }
         super.onCreate(savedInstanceState)
         setContent {
             val context = LocalContext.current
+            val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+            var crashReport by remember {
+                mutableStateOf(runCatching { if (crashFile.exists()) crashFile.readText() else "" }.getOrDefault(""))
+            }
             var lightTheme by remember { mutableStateOf(PartyXApi.isLightTheme(context)) }
             var musicEnabled by remember { mutableStateOf(PartyXApi.isMusicEnabled(context)) }
             var musicVolume by remember { mutableFloatStateOf(PartyXApi.musicVolume(context)) }
@@ -79,6 +98,7 @@ class MainActivity : ComponentActivity() {
                 colorScheme = if (lightTheme) lightColorScheme(primary = Color(0xFF087F91), background = Color(0xFFF1F5FC), surface = Color(0xFFFFFFFF))
                     else darkColorScheme(primary = Gold, background = Deep, surface = Panel)
             ) {
+                Box(Modifier.fillMaxSize()) {
                 PartyXApp(
                     lightTheme = lightTheme,
                     musicEnabled = musicEnabled,
@@ -94,6 +114,32 @@ class MainActivity : ComponentActivity() {
                     onVisualEffectsChanged = { visualEffectsEnabled = it; PartyXApi.saveVisualEffectsEnabled(context, it) },
                     onPlayUiSound = { if (soundEffectsEnabled) soundEffects.click() }
                 )
+                if (crashReport.isNotBlank()) {
+                    AlertDialog(
+                        onDismissRequest = {},
+                        title = { Text("گزارش کرش قبلی PARTY X") },
+                        text = {
+                            Column(Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState())) {
+                                Text("برای پیدا کردن علت واقعی کرش، این گزارش را کپی و همین‌جا ارسال کن.")
+                                Text(crashReport.take(12000), modifier = Modifier.padding(top = 8.dp), fontSize = 10.sp)
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                clipboard.setText(androidx.compose.ui.text.AnnotatedString(crashReport))
+                                crashFile.delete()
+                                crashReport = ""
+                            }) { Text("کپی گزارش و بستن") }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = {
+                                crashFile.delete()
+                                crashReport = ""
+                            }) { Text("فعلاً بستن") }
+                        }
+                    )
+                }
+                }
             }
         }
     }
