@@ -18,3 +18,8 @@ If signing secrets are absent, the workflow deliberately builds a debug APK and 
 
 ## Publishing updates from PARTY X SERVER
 The server app is being prepared to publish a version manifest and APK from the phone-hosted server. A public/reachable server address (or a tunnel when the mobile operator blocks inbound connections) is still required for players outside the same local network. Android requires the player to approve installation; apps cannot silently replace themselves.
+
+
+## Rebuild V2
+
+The additive rebuild foundation and reusable UI primitives live under `app/src/main/java/com/partyx/app/rebuild/`. Work is tracked on the `rebuild-v2` branch; `main` remains unchanged until parity and device verification.
