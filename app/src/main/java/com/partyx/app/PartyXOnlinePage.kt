@@ -343,7 +343,9 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     val textColor = if (lightTheme) Color(0xFF202B40) else OnlineCream
     val mutedColor = if (lightTheme) Color(0xFF65758E) else OnlineMuted
     Column(
-        Modifier.fillMaxWidth().graphicsLayer { alpha = pageEntrance; translationY = (1f - pageEntrance) * 7f }
+        Modifier.fillMaxWidth()
+            .then(if (page == "فروشگاه" || page == "پروفایل") Modifier.verticalScroll(rememberScrollState()) else Modifier)
+            .graphicsLayer { alpha = pageEntrance; translationY = (1f - pageEntrance) * 7f }
             .background(
                 Brush.verticalGradient(
                     listOf(
