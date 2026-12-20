@@ -299,10 +299,10 @@ fun PartyXGameSessionPage(
             border = BorderStroke(1.dp, sessionAccent.copy(alpha = .52f)), shadowElevation = 16.dp,
             modifier = Modifier.fillMaxWidth().graphicsLayer { rotationX=1.8f; cameraDistance=22f*density }) {
             Row(Modifier.background(Brush.linearGradient(listOf(Color(0xFF17243A), Color(0xFF111B2D))), RoundedCornerShape(18.dp))
-                .padding(horizontal = 15.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                .padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("PARTY X  /  ARENA", color = SessionMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing=1.5.sp)
-                    Text(game, color = sessionAccent, fontSize = 23.sp, fontWeight = FontWeight.Black)
+                    Text(game, color = sessionAccent, fontSize = 19.sp, fontWeight = FontWeight.Black)
                     Text("مسابقهٔ زنده • اتاق $matchId", color = SessionMuted, fontSize = 9.sp)
                 }
                 Surface(color = Color(0xFF1D2E20), shape = RoundedCornerShape(13.dp),
@@ -316,11 +316,11 @@ fun PartyXGameSessionPage(
         }
         Surface(color = Color.Transparent, shape = RoundedCornerShape(17.dp),
             border = BorderStroke(1.dp, sessionAccent.copy(alpha = .22f)),
-            modifier = Modifier.fillMaxWidth().padding(top = 9.dp), shadowElevation = 7.dp) {
-            Row(Modifier.background(Color(0xFF151F35), RoundedCornerShape(17.dp)).padding(horizontal=8.dp, vertical=9.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp), shadowElevation = 5.dp) {
+            Row(Modifier.background(Color(0xFF151F35), RoundedCornerShape(17.dp)).padding(horizontal=6.dp, vertical=6.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 @Composable fun ArenaAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit, danger: Boolean = false) {
-                    Surface(Modifier.weight(1f).height(49.dp).clickable { onClick() },
+                    Surface(Modifier.weight(1f).height(40.dp).clickable { onClick() },
                         color=if(danger) Color(0xFF4A253B) else Color(0xFF1B2B49),
                         shape=RoundedCornerShape(16.dp),
                         border=BorderStroke(1.dp,if(danger) Color(0xFFE47767).copy(alpha=.5f) else sessionAccent.copy(alpha=.28f)), shadowElevation = 7.dp) {
@@ -338,9 +338,9 @@ fun PartyXGameSessionPage(
         }
         Surface(color = Color.Transparent, shape = RoundedCornerShape(16.dp),
             border = BorderStroke(1.dp, sessionAccent.copy(alpha = .35f)),
-            modifier = Modifier.fillMaxWidth().padding(top = 10.dp), shadowElevation = 7.dp) {
+            modifier = Modifier.fillMaxWidth().padding(top = 7.dp), shadowElevation = 5.dp) {
             Row(Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF243B62), Color(0xFF151F35))), RoundedCornerShape(18.dp))
-                .padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                .padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(9.dp).background(if(connectionError.isBlank()) Color(0xFF52D69B) else Color(0xFFFF9A83), CircleShape))
                 Text(if (connectionError.isBlank()) "اتصال مسابقه فعال" else "در حال بازیابی اتصال",
                     color = SessionCream, fontSize = 10.sp, fontWeight = FontWeight.Bold,
