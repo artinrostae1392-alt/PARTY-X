@@ -122,6 +122,16 @@ fun PartyXGameSessionPage(
         lastSoundEventCount = currentEventCount
     }
     var connectionError by remember(matchId) { mutableStateOf("") }
+    val debugErrors = remember(matchId) { mutableStateListOf<String>() }
+    var debugExpanded by remember(matchId) { mutableStateOf(false) }
+    var debugSending by remember(matchId) { mutableStateOf(false) }
+    var debugSendStatus by remember(matchId) { mutableStateOf("") }
+    LaunchedEffect(connectionError) {
+        if (connectionError.isNotBlank() && debugErrors.lastOrNull() != connectionError) {
+            debugErrors.add(connectionError.take(500))
+            while (debugErrors.size > 12) debugErrors.removeAt(0)
+        }
+    }
     var actionBusy by remember(matchId) { mutableStateOf(false) }
     var finishHandled by remember(matchId) { mutableStateOf(false) }
     var pendingWildCard by remember(matchId) { mutableStateOf("") }
@@ -206,6 +216,44 @@ fun PartyXGameSessionPage(
                 }
                 Text("میزان صدا: ${(musicVolume * 100).toInt()}٪", color = SessionCream, fontSize = 12.sp)
                 Slider(value = musicVolume, onValueChange = onMusicVolumeChanged, valueRange = 0f..1f)
+                Divider(color = SessionMuted.copy(alpha = .25f))
+                Row(Modifier.fillMaxWidth().clickable { debugExpanded = !debugExpanded }, verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("گزارش خطا و Debug", color = SessionGold, fontWeight = FontWeight.Bold)
+                        Text("${debugErrors.size} خطای ثبت‌شده در این مسابقه", color = SessionMuted, fontSize = 10.sp)
+                    }
+                    Text(if (debugExpanded) "بستن" else "نمایش", color = SessionGold, fontSize = 11.sp)
+                }
+                if (debugExpanded) {
+                    if (debugErrors.isEmpty()) Text("هنوز خطایی در این مسابقه ثبت نشده است.", color = SessionMuted, fontSize = 11.sp)
+                    else Column(Modifier.fillMaxWidth().heightIn(max = 130.dp).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        debugErrors.asReversed().forEachIndexed { index, error ->
+                            Text("${index + 1}. $error", color = Color(0xFFFFA18D), fontSize = 10.sp)
+                        }
+                    }
+                    Button(onClick = {
+                        if (!debugSending && debugErrors.isNotEmpty()) {
+                            debugSending = true
+                            debugSendStatus = ""
+                            scope.launch {
+                                try {
+                                    val report = PartyXApi.request(context, "/api/game/debug-report",
+                                        JSONObject().put("game", game.take(40))
+                                            .put("matchId", matchId.take(80))
+                                            .put("message", debugErrors.takeLast(8).joinToString("\\n").take(3000))
+                                            .put("appVersion", "1.0.75"))
+                                    debugSendStatus = if (report.optBoolean("success")) "گزارش با موفقیت به سرور ارسال شد." else "ارسال گزارش ناموفق بود: ${report.optString("error", "خطای نامشخص")}"
+                                } catch (_: Exception) { debugSendStatus = "اتصال به سرور برای ارسال گزارش برقرار نشد." }
+                                finally { debugSending = false }
+                            }
+                        }
+                    }, enabled = debugErrors.isNotEmpty() && !debugSending, modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = SessionGold, contentColor = Color(0xFF10202A))) {
+                        Text(if (debugSending) "در حال ارسال..." else "ارسال گزارش به سرور", fontWeight = FontWeight.Bold)
+                    }
+                    if (debugSendStatus.isNotBlank()) Text(debugSendStatus, color = SessionMuted, fontSize = 10.sp)
+                }
                 if (game == "اسم و فامیل") {
                     Text("تم اختصاصی اسم‌وفامیل", color = Color(0xFFFF83D2), fontWeight = FontWeight.Bold)
                     Row(verticalAlignment = Alignment.CenterVertically) {
