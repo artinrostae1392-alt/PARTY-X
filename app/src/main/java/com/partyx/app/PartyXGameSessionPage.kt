@@ -56,7 +56,7 @@ import org.json.JSONObject
 import org.json.JSONArray
 
 private val SessionGold = Color(0xFFFFBE36)
-private val SessionCream = Color(0xFF332713)
+private val SessionCream = Color(0xFFFFF9EC)
 private val SessionMuted = Color(0xFF8B7654)
 
 private data class GameGuide(val objective: String, val rules: List<String>, val controls: String)
@@ -1469,15 +1469,15 @@ fun PartyXGameSessionPage(
                 }
                 Surface(
                     Modifier.fillMaxWidth().padding(top = 10.dp),
-                    color = Color(0xFFFAFAF7),
-                    shape = RoundedCornerShape(20.dp),
-                    border = BorderStroke(1.dp, Color(0xFFECECEC)),
-                    shadowElevation = 8.dp
+                    color = Color(0xFFFFFFFF),
+                    shape = RoundedCornerShape(22.dp),
+                    border = BorderStroke(1.5.dp, Color(0xFFFFD98A)),
+                    shadowElevation = 12.dp
                 ) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("نقاشی و حدس", color = Color(0xFF2C3E50), fontSize = 20.sp, fontWeight = FontWeight.Black)
+                                Text("🎨 نقاشی و حدس", color = Color(0xFF493716), fontSize = 20.sp, fontWeight = FontWeight.Black)
                                 Text(if (isDrawer) "نوبت توست؛ فقط تو کلمه را می‌بینی." else "نقاش: $drawer", color = Color(0xFF7F8C8D), fontSize = 10.sp)
                             }
                             Surface(color = if (isDrawer) Color(0xFFE7F6EC) else Color(0xFFEAF2FC), shape = RoundedCornerShape(30.dp)) {
@@ -1520,9 +1520,16 @@ fun PartyXGameSessionPage(
                                 }
                             }
                         }
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = Color.White,
+                            shape = RoundedCornerShape(18.dp),
+                            border = BorderStroke(1.dp, Color(0xFFFFD98A)),
+                            shadowElevation = 5.dp
+                        ) {
                         Canvas(
-                            Modifier.fillMaxWidth().height(290.dp)
-                                .background(canvasBackground, RoundedCornerShape(16.dp))
+                            Modifier.fillMaxWidth().padding(5.dp).height(290.dp)
+                                .background(canvasBackground, RoundedCornerShape(14.dp))
                                 .pointerInput(isDrawer, drawingResult, selectedDrawingColor, selectedBrushWidth) {
                                     if (isDrawer && drawingResult.isBlank()) {
                                         detectDragGestures(
@@ -1544,6 +1551,19 @@ fun PartyXGameSessionPage(
                                     }
                                 }
                         ) {
+                            // شبکهٔ ظریف کاغذ برای ظاهر دفتر طراحی
+                            val gridColor = Color(0xFFFFE8BD)
+                            val step = 26.dp.toPx()
+                            var gx = step
+                            while (gx < size.width) {
+                                drawLine(gridColor.copy(alpha = .55f), Offset(gx, 0f), Offset(gx, size.height), 1.dp.toPx())
+                                gx += step
+                            }
+                            var gy = step
+                            while (gy < size.height) {
+                                drawLine(gridColor.copy(alpha = .55f), Offset(0f, gy), Offset(size.width, gy), 1.dp.toPx())
+                                gy += step
+                            }
                             fun renderLine(points: JSONArray, color: Color, width: Float) {
                                 if (points.length() < 2) return
                                 for (i in 1 until points.length()) {
@@ -1560,6 +1580,7 @@ fun PartyXGameSessionPage(
                                     (stroke.optDouble("width",5.0) * density).toFloat())
                             }
                             for (i in 1 until activeStroke.size) drawLine(drawingColor, activeStroke[i-1], activeStroke[i], strokeWidth = selectedBrushWidth.dp.toPx(), cap = StrokeCap.Round)
+                        }
                         }
                         if (isDrawer) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -1598,7 +1619,9 @@ fun PartyXGameSessionPage(
                                         else { guessDraft = ""; chatMessages = response.optJSONArray("messages") ?: chatMessages; onlineState = PartyXApi.request(context,"/api/game/state",JSONObject().put("matchId",matchId)) }
                                     } catch (_: Exception) { connectionError = "اتصال هنگام ارسال حدس قطع شد." }
                                 }
-                            }, modifier = Modifier.fillMaxWidth(), enabled = guessDraft.isNotBlank() && drawingResult.isBlank()) { Text("ارسال حدس") }
+                            }, modifier = Modifier.fillMaxWidth(), enabled = guessDraft.isNotBlank() && drawingResult.isBlank(),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFB347), contentColor = Color(0xFF493716)),
+                                shape = RoundedCornerShape(14.dp)) { Text("ارسال حدس", fontWeight = FontWeight.Black) }
                             OutlinedButton(onClick = {
                                 scope.launch {
                                     try {
@@ -1608,24 +1631,6 @@ fun PartyXGameSessionPage(
                                     } catch (_: Exception) { connectionError = "ارسال گزارش ناموفق بود." }
                                 }
                             }, modifier = Modifier.fillMaxWidth(), enabled = !reportSent && drawingResult.isBlank()) { Text(if (reportSent) "گزارش ثبت شد" else "گزارش تخلف نقاش") }
-                        }
-                        Text("گفت‌وگوی حدس‌ها", color = Color(0xFFF59E0B), fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        Column(Modifier.fillMaxWidth().heightIn(max = 150.dp).verticalScroll(rememberScrollState()),
-                            verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            for (i in 0 until chatMessages.length()) {
-                                val message = chatMessages.optJSONObject(i) ?: continue
-                                val mine = message.optString("username") == me
-                                val correct = message.optBoolean("correct")
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
-                                    Surface(color = if (correct) Color(0xFFE3F7EA) else Color.White, shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, if (correct) Color(0xFFB6E8C5) else Color(0xFFECECEC))) {
-                                        Column(Modifier.padding(horizontal = 9.dp, vertical = 6.dp)) {
-                                            Text(if (mine) "تو" else message.optString("username"), color = Color(0xFFF59E0B), fontSize = 8.sp)
-                                            Text(message.optString("text"), color = if (correct) Color(0xFF16834B) else Color(0xFF2C3E50), fontSize = 11.sp)
-                                        }
-                                    }
-                                }
-                            }
-                            if (chatMessages.length() == 0) Text("هنوز حدسی ثبت نشده است.", color = Color(0xFF7F8C8D), fontSize = 10.sp)
                         }
                         if (connectionError.isNotBlank()) Text(connectionError, color = Color(0xFFFF9A9A), fontSize = 10.sp)
                     }
