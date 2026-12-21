@@ -1375,7 +1375,7 @@ fun PartyXGameSessionPage(
                 val isDrawer = drawer == me
                 val drawingResult = drawing.optString("result")
                 val strokes = drawing.optJSONArray("strokes") ?: JSONArray()
-                val correctGuessers = drawing.optJSONArray("correctGuessers") ?: drawing.optJSONArray("lastTurnGuessers") ?: JSONArray()
+                val correctGuessers = drawing.optJSONArray("correctGuessers")?.takeIf { it.length() > 0 } ?: drawing.optJSONArray("lastTurnGuessers") ?: JSONArray()
                 var guessDraft by remember(matchId) { mutableStateOf("") }
                 var reportSent by remember(matchId) { mutableStateOf(false) }
                 val activeStroke = remember(matchId) { mutableStateListOf<Offset>() }
@@ -1564,7 +1564,7 @@ fun PartyXGameSessionPage(
                                     scope.launch { try { drawingAction(JSONObject().put("type","next_drawer")) } catch (_: Exception) { connectionError = "تغییر نقاش انجام نشد." } }
                                 }, modifier = Modifier.weight(1f), enabled = drawingResult.isBlank()) { Text("پایان نوبت") }
                             }
-                        } else {                        } else {
+                        } else {
                             OutlinedTextField(value = guessDraft, onValueChange = { guessDraft = it.take(80) },
                                 label = { Text("حدس تو") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                                 enabled = drawingResult.isBlank())
