@@ -1436,7 +1436,10 @@ fun PartyXGameSessionPage(
                 var chatMessages by remember(matchId) { mutableStateOf(JSONArray()) }
                 var reportSent by remember(matchId) { mutableStateOf(false) }
                 val activeStroke = remember(matchId) { mutableStateListOf<Offset>() }
-                val drawingColor = Color(0xFF172554)
+                var selectedDrawingColor by remember(matchId) { mutableStateOf("#2C3E50") }
+                var selectedBrushWidth by remember(matchId) { mutableIntStateOf(5) }
+                val drawingPalette = listOf("#2C3E50", "#E74C3C", "#3498DB", "#27AE60", "#F59E0B", "#8B5CF6", "#111827")
+                val drawingColor = Color(android.graphics.Color.parseColor(selectedDrawingColor))
                 LaunchedEffect(matchId) {
                     while (true) {
                         try {
@@ -1464,37 +1467,61 @@ fun PartyXGameSessionPage(
                 }
                 Surface(
                     Modifier.fillMaxWidth().padding(top = 10.dp),
-                    color = Color(0xFF101D32),
+                    color = Color(0xFFFAFAF7),
                     shape = RoundedCornerShape(20.dp),
-                    border = BorderStroke(1.dp, SessionGold.copy(alpha = .5f)),
-                    shadowElevation = 12.dp
+                    border = BorderStroke(1.dp, Color(0xFFECECEC)),
+                    shadowElevation = 8.dp
                 ) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("نقاشی و حدس", color = SessionCream, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                                Text(if (isDrawer) "نوبت توست؛ فقط تو کلمه را می‌بینی." else "نقاش: $drawer", color = SessionMuted, fontSize = 10.sp)
+                                Text("نقاشی و حدس", color = Color(0xFF2C3E50), fontSize = 20.sp, fontWeight = FontWeight.Black)
+                                Text(if (isDrawer) "نوبت توست؛ فقط تو کلمه را می‌بینی." else "نقاش: $drawer", color = Color(0xFF7F8C8D), fontSize = 10.sp)
                             }
-                            Surface(color = if (isDrawer) Color(0xFF285B46) else Color(0xFF25354C), shape = RoundedCornerShape(30.dp)) {
+                            Surface(color = if (isDrawer) Color(0xFFE7F6EC) else Color(0xFFEAF2FC), shape = RoundedCornerShape(30.dp)) {
                                 Text(if (drawingResult.isNotBlank()) "پایان دور" else if (isDrawer) "نقاش" else "حدس‌زننده",
-                                    color = SessionCream, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+                                    color = Color(0xFF2C3E50), fontSize = 10.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
                             }
                         }
                         if (isDrawer) {
-                            Surface(color = Color(0xFF243B55), shape = RoundedCornerShape(12.dp)) {
-                                Text("کلمهٔ مخفی: ${drawing.optString("word")}", color = SessionGold, fontWeight = FontWeight.Bold,
+                            Surface(color = Color(0xFFFFF1D9), shape = RoundedCornerShape(12.dp)) {
+                                Text("کلمهٔ مخفی: ${drawing.optString("word")}", color = Color(0xFFF59E0B), fontWeight = FontWeight.Bold,
                                     modifier = Modifier.fillMaxWidth().padding(10.dp), textAlign = TextAlign.Center)
                             }
-                            Text("فقط همین کلمه را نقاشی کن؛ نوشتن حروف یا خود کلمه مجاز نیست.", color = SessionMuted, fontSize = 10.sp)
+                            Text("فقط همین کلمه را نقاشی کن؛ نوشتن حروف یا خود کلمه مجاز نیست.", color = Color(0xFF7F8C8D), fontSize = 10.sp)
                         } else {
-                            Text("کلمه را حدس بزن؛ حدس‌ها فقط برای خودت و نقاش نمایش داده می‌شوند.", color = SessionMuted, fontSize = 10.sp)
+                            Text("کلمه را حدس بزن؛ حدس‌ها فقط برای خودت و نقاش نمایش داده می‌شوند.", color = Color(0xFF7F8C8D), fontSize = 10.sp)
                             val myGuess = drawing.optString("myGuess")
                             if (myGuess.isNotBlank()) Text("آخرین حدس تو: $myGuess", color = if (myGuess == drawing.optString("word")) Color(0xFF69DDA4) else SessionCream, fontSize = 11.sp)
                         }
+                        if (isDrawer) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                drawingPalette.forEach { swatch ->
+                                    val chosen = selectedDrawingColor == swatch
+                                    Surface(Modifier.size(if (chosen) 34.dp else 30.dp).clickable(enabled = drawingResult.isBlank()) { selectedDrawingColor = swatch },
+                                        color = Color(android.graphics.Color.parseColor(swatch)), shape = CircleShape,
+                                        border = BorderStroke(if (chosen) 3.dp else 1.dp, if (chosen) Color(0xFF2C3E50) else Color.White), shadowElevation = if (chosen) 4.dp else 1.dp) { }
+                                }
+                                Spacer(Modifier.weight(1f))
+                                Text("رنگ قلم", color = Color(0xFF7F8C8D), fontSize = 10.sp)
+                            }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text("ضخامت", color = Color(0xFF7F8C8D), fontSize = 10.sp)
+                                listOf(3, 5, 8, 12).forEach { width ->
+                                    val chosen = selectedBrushWidth == width
+                                    Surface(Modifier.clickable(enabled = drawingResult.isBlank()) { selectedBrushWidth = width },
+                                        color = if (chosen) Color(0xFFFFE8C2) else Color.White, shape = RoundedCornerShape(9.dp),
+                                        border = BorderStroke(1.dp, if (chosen) Color(0xFFF59E0B) else Color(0xFFECECEC)) ) {
+                                        Text("$width", color = Color(0xFF2C3E50), fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp))
+                                    }
+                                }
+                            }
+                        }
                         Canvas(
-                            Modifier.fillMaxWidth().height(230.dp)
-                                .background(Color(0xFFFFFCF3), RoundedCornerShape(14.dp))
-                                .pointerInput(isDrawer, drawingResult) {
+                            Modifier.fillMaxWidth().height(290.dp)
+                                .background(Color.White, RoundedCornerShape(16.dp))
+                                .pointerInput(isDrawer, drawingResult, selectedDrawingColor, selectedBrushWidth) {
                                     if (isDrawer && drawingResult.isBlank()) {
                                         detectDragGestures(
                                             onDragStart = { activeStroke.clear(); activeStroke.add(it) },
@@ -1506,7 +1533,7 @@ fun PartyXGameSessionPage(
                                                         points.put(JSONObject().put("x", (p.x / size.width).coerceIn(0f,1f).toDouble())
                                                             .put("y", (p.y / size.height).coerceIn(0f,1f).toDouble()))
                                                     }
-                                                    val payload = JSONObject().put("type","add_stroke").put("color","#172554").put("width",5).put("points",points)
+                                                    val payload = JSONObject().put("type","add_stroke").put("color",selectedDrawingColor).put("width",selectedBrushWidth).put("points",points)
                                                     scope.launch { try { drawingAction(payload) } catch (_: Exception) { connectionError = "ارسال نقاشی ناموفق بود." } }
                                                 }
                                                 activeStroke.clear()
@@ -1530,7 +1557,7 @@ fun PartyXGameSessionPage(
                                 renderLine(stroke.optJSONArray("points") ?: JSONArray(), Color(android.graphics.Color.parseColor(stroke.optString("color","#172554"))),
                                     (stroke.optDouble("width",5.0) * density).toFloat())
                             }
-                            for (i in 1 until activeStroke.size) drawLine(drawingColor, activeStroke[i-1], activeStroke[i], strokeWidth = 5.dp.toPx(), cap = StrokeCap.Round)
+                            for (i in 1 until activeStroke.size) drawLine(drawingColor, activeStroke[i-1], activeStroke[i], strokeWidth = selectedBrushWidth.dp.toPx(), cap = StrokeCap.Round)
                         }
                         if (isDrawer) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
