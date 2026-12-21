@@ -484,27 +484,30 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 val coinsNow = profile?.optInt("coins") ?: 0
                 val gemsNow = profile?.optInt("gems") ?: 0
                 var shopCategory by remember { mutableStateOf("همه") }
-                val categories = listOf("همه","بوم نقاشی","پروفایل","پوسته بازی","قاب","نشان","ایموجی","چت","ویژه")
+                val categories = listOf("همه","پیشنهاد ویژه","بازی‌ها","بوم نقاشی","پروفایل","قاب","نشان","ایموجی","چت")
                 Surface(
-                    color=panelColor,
-                    shape=RoundedCornerShape(16.dp),
-                    border=BorderStroke(1.dp, Color(0xFF4DE1E8).copy(alpha=.42f)),
-                    shadowElevation = 6.dp,
+                    color=Color(0xFF17233B),
+                    shape=RoundedCornerShape(22.dp),
+                    border=BorderStroke(1.5.dp,Color(0xFFFFC857).copy(alpha=.72f)),
+                    shadowElevation=12.dp,
                     modifier=Modifier.fillMaxWidth()
                 ) {
-                    Row(
-                        Modifier.background(Brush.linearGradient(listOf(Color(0xFF1B2944), Color(0xFF17233B), Color(0xFF202B46))))
-                            .padding(horizontal=15.dp, vertical=16.dp),
-                        verticalAlignment=Alignment.CenterVertically
-                    ) {
-                        Surface(color=Color(0xFF4DE1E8).copy(alpha=.15f),shape=RoundedCornerShape(16.dp), shadowElevation = 5.dp) {
-                            Icon(Icons.Default.AutoAwesome,null,tint=Color(0xFF4DE1E8),modifier=Modifier.padding(13.dp).size(30.dp))
+                    Box(Modifier.background(Brush.linearGradient(listOf(Color(0xFF493A27),Color(0xFF263A59),Color(0xFF17233B)))).padding(16.dp)) {
+                        Row(verticalAlignment=Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Row(verticalAlignment=Alignment.CenterVertically) {
+                                    Icon(Icons.Default.Storefront,null,tint=Color(0xFFFFD36A),modifier=Modifier.size(22.dp))
+                                    Text(" فروشگاه PARTY X",color=Color(0xFFFFE7A1),fontSize=21.sp,fontWeight=FontWeight.Black)
+                                }
+                                Text("جایزه‌ها، ظاهرهای خاص و آیتم‌های بازی",color=Color(0xFFE0D6BE),fontSize=11.sp,modifier=Modifier.padding(top=6.dp))
+                                Surface(color=Color(0xFFFFD36A),shape=RoundedCornerShape(9.dp),modifier=Modifier.padding(top=11.dp)) {
+                                    Text("ویترین فصل",color=Color(0xFF352817),fontSize=10.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(horizontal=12.dp,vertical=6.dp))
+                                }
+                            }
+                            Box(Modifier.size(92.dp).background(Brush.radialGradient(listOf(Color(0xFFFFE59B),Color(0xFFB77A36),Color.Transparent)),CircleShape),contentAlignment=Alignment.Center) {
+                                Text("🏆",fontSize=54.sp)
+                            }
                         }
-                        Column(Modifier.weight(1f).padding(start=12.dp)) {
-                            Text("بازار PARTY X", color=Color(0xFFF3F6FF), fontSize=20.sp, fontWeight=FontWeight.Black)
-                            Text("آیتم‌های ویژه برای سبک شخصی تو", color=Color(0xFFB7C7E2), fontSize=10.sp, modifier=Modifier.padding(top=3.dp))
-                        }
-                        Icon(Icons.Default.ChevronLeft,null,tint=Color(0xFF9B83FF),modifier=Modifier.size(24.dp))
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(top=12.dp), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -545,14 +548,30 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         Text("پوسته‌های خریداری‌شده را فعال کن؛ رنگ انتخابی در تمام مسابقه‌ها مشترک است.",color=mutedColor,fontSize=9.sp)
                     }
                 }
-                Text("ویترین آیتم‌ها", color=textColor, fontWeight=FontWeight.Black, fontSize=17.sp, modifier=Modifier.fillMaxWidth().padding(top=16.dp,bottom=8.dp))
+                Row(Modifier.fillMaxWidth().padding(top=17.dp,bottom=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("بازار آیتم‌ها",color=textColor,fontWeight=FontWeight.Black,fontSize=18.sp)
+                        Text("چیز تازه‌ای برای بازی و پروفایلت پیدا کن",color=mutedColor,fontSize=10.sp)
+                    }
+                    Surface(color=OnlineGold.copy(alpha=.13f),shape=RoundedCornerShape(10.dp)) {
+                        Text("${shop.length()} آیتم",color=OnlineGold,fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=9.dp,vertical=6.dp))
+                    }
+                }
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                     categories.forEach { category ->
                         FilterChip(selected=shopCategory==category,onClick={shopCategory=category},label={Text(category,fontSize=10.sp)},colors=FilterChipDefaults.filterChipColors(selectedContainerColor=OnlineGold,selectedLabelColor=Color.Black))
                     }
                 }
-                val visibleItems = shop.filter { shopCategory=="همه" || it.optString("category")==shopCategory || (shopCategory=="پروفایل" && it.optString("type").startsWith("profile_")) }
-                Text("پیشنهادهای ویژه",color=textColor,fontWeight=FontWeight.Black,fontSize=17.sp,modifier=Modifier.fillMaxWidth().padding(top=15.dp,bottom=7.dp))
+                val visibleItems = shop.filter {
+                    when(shopCategory) {
+                        "همه" -> true
+                        "پیشنهاد ویژه" -> it.optInt("gemPrice")>0
+                        "بازی‌ها" -> it.optString("type")=="game_theme"
+                        "پروفایل" -> it.optString("type").startsWith("profile_")
+                        else -> it.optString("category")==shopCategory
+                    }
+                }
+                Text(if(shopCategory=="همه") "پیشنهادهای فروشگاه" else shopCategory,color=textColor,fontWeight=FontWeight.Black,fontSize=16.sp,modifier=Modifier.fillMaxWidth().padding(top=13.dp,bottom=7.dp))
                 visibleItems.forEachIndexed { index,item ->
                     val id=item.optString("id")
                     val inventory=profile?.optJSONArray("inventory")
