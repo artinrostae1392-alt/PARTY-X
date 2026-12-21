@@ -484,7 +484,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 val coinsNow = profile?.optInt("coins") ?: 0
                 val gemsNow = profile?.optInt("gems") ?: 0
                 var shopCategory by remember { mutableStateOf("همه") }
-                val categories = listOf("همه","پروفایل","پوسته بازی","قاب","نشان","ایموجی","چت","ویژه")
+                val categories = listOf("همه","بوم نقاشی","پروفایل","پوسته بازی","قاب","نشان","ایموجی","چت","ویژه")
                 Surface(
                     color=panelColor,
                     shape=RoundedCornerShape(16.dp),
@@ -586,6 +586,10 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             when(type) {
                                 "profile_frame" -> ProfileFrameAvatar(id,selectedAvatar,selectedAvatarUri,Modifier.size(88.dp).graphicsLayer { rotationY=10f; shadowElevation=14f })
                                 "profile_background" -> Box(Modifier.fillMaxWidth(.82f).height(83.dp).graphicsLayer { rotationX=7f; shadowElevation=12f }.background(Brush.linearGradient(when(id) { "profile_background_aurora" -> listOf(Color(0xFF174B4D),Color(0xFF527A9A),Color(0xFF563B78)); "profile_background_galaxy" -> listOf(Color(0xFF38235F),Color(0xFF172B57),Color(0xFF70426F)); else -> listOf(Color(0xFF111A36),Color(0xFF435B83),Color(0xFF1A2C50)) }),RoundedCornerShape(16.dp)),contentAlignment=Alignment.Center) { Text("PARTY X",color=Color.White,fontWeight=FontWeight.Black,fontSize=18.sp) }
+                                "drawing_canvas" -> {
+                                    val canvasColor=when(id) { "drawing_canvas_sky" -> Color(0xFFE6F4FF); "drawing_canvas_rose" -> Color(0xFFFFE4EF); "drawing_canvas_night" -> Color(0xFF26334D); "drawing_canvas_mint" -> Color(0xFFDDF7E9); "drawing_canvas_sunset" -> Color(0xFFFFD7A8); "drawing_canvas_rainbow" -> Color(0xFFFFE6C7); else -> Color.White }
+                                    Box(Modifier.fillMaxWidth(.78f).height(88.dp).background(canvasColor,RoundedCornerShape(14.dp)).border(2.dp,Color(0xFFB7C7E2),RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center) { Text("نقاشی PARTY X",color=if(id=="drawing_canvas_night") Color.White else Color(0xFF26334D),fontWeight=FontWeight.Bold) }
+                                }
                                 "game_theme" -> {
                                     val swatch=when(id) { "game_theme_violet" -> Color(0xFF9B83FF); "game_theme_sunset" -> Color(0xFFFFB45C); "game_theme_forest" -> Color(0xFF63D69A); "game_theme_rose" -> Color(0xFFFF6FAE); "game_theme_ocean" -> Color(0xFF78A9FF); else -> Color(0xFF4DE1E8) }
                                     Row(horizontalArrangement=Arrangement.spacedBy(9.dp),verticalAlignment=Alignment.CenterVertically) {
@@ -596,11 +600,14 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             }
                         }
                         Text(item.optString("name"),color=Color(0xFFF3F6FF),fontWeight=FontWeight.Black,fontSize=15.sp,modifier=Modifier.fillMaxWidth().padding(top=11.dp))
-                        Text(when(type) { "game_theme" -> "پوسته هماهنگ برای ظاهر تمام بازی‌ها"; "profile_frame" -> "قاب نمایشی برای تصویر پروفایل"; "profile_background" -> "پس‌زمینه اختصاصی کارت بازیکن"; else -> "آیتم تزئینی PARTY X" },color=Color(0xFFB7C7E2),fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
+                        Text(when(type) { "drawing_canvas" -> "وقتی نقاش انتخابش کند، همه بازیکنان همین بوم را می‌بینند"; "game_theme" -> "پوسته هماهنگ برای ظاهر تمام بازی‌ها"; "profile_frame" -> "قاب نمایشی برای تصویر پروفایل"; "profile_background" -> "پس‌زمینه اختصاصی کارت بازیکن"; else -> "آیتم تزئینی PARTY X" },color=Color(0xFFB7C7E2),fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
                         Row(Modifier.fillMaxWidth().padding(top=10.dp),verticalAlignment=Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(if(gemPrice>0) "💎 $gemPrice جم" else "🪙 $price سکه",color=rareColor,fontWeight=FontWeight.Black,fontSize=14.sp)
                                 if(owned) Text("قبلاً خریداری شده",color=Color(0xFF72D7A5),fontSize=9.sp)
+                            }
+                            if(owned && type=="drawing_canvas") {
+                                OutlinedButton(onClick={runRequest("/api/profile/equip",JSONObject().put("itemId",id)) { result -> profile=result.optJSONObject("profile") ?: profile; profile?.let(onProfileUpdated); response="بوم برای نوبت نقاشی بعدی انتخاب شد." }},enabled=!busy,modifier=Modifier.padding(end=6.dp)) { Text(if(profile?.optString("equippedDrawingCanvas")==id) "انتخاب‌شده" else "انتخاب بوم",fontSize=10.sp) }
                             }
                             Button(
                                 onClick={runRequest("/api/shop/buy",JSONObject().put("itemId",id)) { result ->
