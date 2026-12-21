@@ -55,9 +55,9 @@ import kotlinx.coroutines.launch
 import org.json.JSONObject
 import org.json.JSONArray
 
-private val SessionGold = Color(0xFF4DE1E8)
-private val SessionCream = Color(0xFFF3F6FF)
-private val SessionMuted = Color(0xFF9AAAC5)
+private val SessionGold = Color(0xFFFFBE36)
+private val SessionCream = Color(0xFF332713)
+private val SessionMuted = Color(0xFF8B7654)
 
 private data class GameGuide(val objective: String, val rules: List<String>, val controls: String)
 
@@ -86,7 +86,7 @@ fun PartyXGameSessionPage(
     onPlayUiSound: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    val SessionGold = remember { Color(context.getSharedPreferences("partyx_profile", android.content.Context.MODE_PRIVATE).getLong("global_accent", 0xFF4DE1E8L)) }
+    val SessionGold = Color(0xFFFFBE36)
     val activity = context as? Activity
     val scope = rememberCoroutineScope()
     var showMatchSettings by remember(matchId) { mutableStateOf(false) }
@@ -299,13 +299,13 @@ fun PartyXGameSessionPage(
             dismissButton = { TextButton(onClick = { showLeaveConfirm = false }) { Text("ادامهٔ بازی") } })
     }
     val sessionAccent = if (game == "اسم و فامیل") { if (alternateNameFamilyTheme) Color(0xFF9B83FF) else Color(0xFFFF6BCB) } else SessionGold
-    val sessionDeep = when (game) { "دوز" -> Color(0xFF12243D); "اسم و فامیل" -> Color(0xFF241A3A); "مافیا" -> Color(0xFF2B2038); "چهار در یک خط" -> Color(0xFF102A3D); else -> Color(0xFF071A2C) }
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(if(game=="اسم و فامیل") listOf(Color(0xFF25183D),Color(0xFF100F22),Color(0xFF080D19)) else listOf(Color(0xFF101A2D),Color(0xFF080D19))))
+    val sessionDeep = Color(0xFFFFF8E8)
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFFFF9EC),Color(0xFFFFF1D2),Color(0xFFFFE8B0))))
         .verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Surface(color = Color.Transparent, shape = RoundedCornerShape(18.dp),
             border = BorderStroke(1.dp, sessionAccent.copy(alpha = .52f)), shadowElevation = 16.dp,
             modifier = Modifier.fillMaxWidth().graphicsLayer { rotationX=1.8f; cameraDistance=22f*density }) {
-            Row(Modifier.background(Brush.linearGradient(listOf(Color(0xFF17243A), Color(0xFF111B2D))), RoundedCornerShape(18.dp))
+            Row(Modifier.background(Brush.linearGradient(listOf(Color(0xFFFFE7A8), Color(0xFFFFF6DF))), RoundedCornerShape(18.dp))
                 .padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("PARTY X  /  ARENA", color = SessionMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing=1.5.sp)
@@ -324,11 +324,11 @@ fun PartyXGameSessionPage(
         Surface(color = Color.Transparent, shape = RoundedCornerShape(17.dp),
             border = BorderStroke(1.dp, sessionAccent.copy(alpha = .22f)),
             modifier = Modifier.fillMaxWidth().padding(top = 6.dp), shadowElevation = 5.dp) {
-            Row(Modifier.background(Color(0xFF151F35), RoundedCornerShape(17.dp)).padding(horizontal=6.dp, vertical=6.dp),
+            Row(Modifier.background(Color(0xFFFFFDF7), RoundedCornerShape(17.dp)).padding(horizontal=6.dp, vertical=6.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 @Composable fun ArenaAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit, danger: Boolean = false) {
                     Surface(Modifier.weight(1f).height(40.dp).clickable { onClick() },
-                        color=if(danger) Color(0xFF4A253B) else Color(0xFF1B2B49),
+                        color=if(danger) Color(0xFFFFE4DC) else Color(0xFFFFF3D5),
                         shape=RoundedCornerShape(16.dp),
                         border=BorderStroke(1.dp,if(danger) Color(0xFFE47767).copy(alpha=.5f) else sessionAccent.copy(alpha=.28f)), shadowElevation = 7.dp) {
                         Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
@@ -346,7 +346,7 @@ fun PartyXGameSessionPage(
         Surface(color = Color.Transparent, shape = RoundedCornerShape(16.dp),
             border = BorderStroke(1.dp, sessionAccent.copy(alpha = .35f)),
             modifier = Modifier.fillMaxWidth().padding(top = 7.dp), shadowElevation = 5.dp) {
-            Row(Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF243B62), Color(0xFF151F35))), RoundedCornerShape(18.dp))
+            Row(Modifier.background(Brush.horizontalGradient(listOf(Color(0xFFFFE8B0), Color(0xFFFFF9E9))), RoundedCornerShape(18.dp))
                 .padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(9.dp).background(if(connectionError.isBlank()) Color(0xFF52D69B) else Color(0xFFFF9A83), CircleShape))
                 Text(if (connectionError.isBlank()) "اتصال مسابقه فعال" else "در حال بازیابی اتصال",
@@ -362,12 +362,12 @@ fun PartyXGameSessionPage(
                 for (i in 0 until playerList.length()) {
                     val playerName = playerList.optString(i)
                     val isOnline = onlineNames?.let { names -> (0 until names.length()).any { names.optString(it) == playerName } } ?: false
-                    Surface(color = if (isOnline) Color(0xFF1C3555) else Color(0xFF20334F),
+                    Surface(color = if (isOnline) Color(0xFFE3F5D9) else Color(0xFFFFF1D2),
                         shape = RoundedCornerShape(50),
                         border = BorderStroke(1.dp, if (isOnline) Color(0xFF36C78B).copy(alpha = .55f) else SessionMuted.copy(alpha = .35f)), shadowElevation = 7.dp) {
                         Row(Modifier.padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(6.dp).background(if (isOnline) Color(0xFF36C78B) else SessionMuted, RoundedCornerShape(50)))
-                            Text(playerName, color = SessionCream, fontSize = 10.sp, modifier = Modifier.padding(start = 6.dp))
+                            Text(playerName, color = Color(0xFF493716), fontSize = 10.sp, modifier = Modifier.padding(start = 6.dp))
                         }
                     }
                 }
@@ -1840,103 +1840,10 @@ fun PartyXGameSessionPage(
                 }
             }
         }
-        if (game != "اونو") {
-            GameMatchChat(matchId = matchId, myName = myName) { message -> connectionError = message }
-        }
-
     }
 }
 
-@Composable
-private fun GameMatchChat(matchId: String, myName: String, onError: (String) -> Unit) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var messages by remember(matchId) { mutableStateOf(JSONArray()) }
-    var draft by remember(matchId) { mutableStateOf("") }
-    var sending by remember(matchId) { mutableStateOf(false) }
-    LaunchedEffect(matchId) {
-        while (true) {
-            try {
-                val response = PartyXApi.request(context, "/api/game/chat", JSONObject().put("matchId", matchId))
-                if (!response.has("error")) messages = response.optJSONArray("messages") ?: JSONArray()
-            } catch (_: Exception) { }
-            delay(2200)
-        }
-    }
-    Surface(
-        Modifier.fillMaxWidth().padding(top = 14.dp),
-        color = Color(0xFF121923),
-        shape = RoundedCornerShape(17.dp),
-        border = BorderStroke(1.dp, Color(0xFF56677D).copy(alpha = .65f)),
-        shadowElevation = 12.dp
-    ) {
-        Column(Modifier.padding(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Forum, null, tint = SessionGold, modifier = Modifier.size(19.dp))
-                Text("گفت‌وگوی همین مسابقه", color = SessionCream, fontWeight = FontWeight.Black,
-                    fontSize = 14.sp, modifier = Modifier.padding(start = 7.dp))
-                Spacer(Modifier.weight(1f))
-                Text("${messages.length()} پیام", color = SessionMuted, fontSize = 9.sp)
-            }
-            Column(
-                Modifier.fillMaxWidth().heightIn(min = 40.dp, max = 180.dp)
-                    .verticalScroll(rememberScrollState()).padding(top = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                for (index in 0 until messages.length()) {
-                    val message = messages.optJSONObject(index) ?: continue
-                    val mine = message.optString("username") == myName
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
-                        Surface(
-                            color = if (mine) Color(0xFF234A48) else Color(0xFF273244),
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, if (mine) Color(0xFF4DE1E8).copy(alpha = .4f) else Color.White.copy(alpha = .08f))
-                        ) {
-                            Column(Modifier.padding(horizontal = 10.dp, vertical = 7.dp)) {
-                                Text(if (mine) "تو" else message.optString("username"), color = SessionGold,
-                                    fontSize = 8.sp, fontWeight = FontWeight.Bold)
-                                Text(message.optString("text"), color = SessionCream, fontSize = 11.sp)
-                            }
-                        }
-                    }
-                }
-                if (messages.length() == 0) Text("هنوز پیامی در این مسابقه ارسال نشده.", color = SessionMuted, fontSize = 10.sp)
-            }
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = draft, onValueChange = { draft = it.take(240) },
-                    modifier = Modifier.weight(1f),
-                    placeholder = { Text("پیام به بازیکنان همین مسابقه…", fontSize = 10.sp) },
-                    singleLine = true,
-                    textStyle = androidx.compose.ui.text.TextStyle(fontSize = 11.sp)
-                )
-                IconButton(
-                    onClick = {
-                        val text = draft.trim()
-                        if (text.isNotBlank() && !sending) {
-                            sending = true
-                            scope.launch {
-                                try {
-                                    val response = PartyXApi.request(context, "/api/game/chat",
-                                        JSONObject().put("matchId", matchId).put("text", text))
-                                    if (response.has("error")) onError("ارسال پیام انجام نشد؛ فقط بازیکنان همین مسابقه اجازهٔ چت دارند.")
-                                    else {
-                                        draft = ""
-                                        messages = response.optJSONArray("messages") ?: messages
-                                    }
-                                } catch (_: Exception) { onError("ارسال پیام ناموفق بود.") }
-                                finally { sending = false }
-                            }
-                        }
-                    },
-                    enabled = draft.isNotBlank() && !sending
-                ) { Icon(Icons.Default.Send, contentDescription = "ارسال پیام", tint = SessionGold) }
-            }
-            Text("این گفت‌وگو فقط برای اعضای همین مسابقه قابل مشاهده است.", color = SessionMuted,
-                fontSize = 9.sp, modifier = Modifier.padding(top = 4.dp))
-        }
-    }
-}
+
 
 @Composable
 private fun LudoArenaBoard(players: List<String>, pieces: JSONObject, modifier: Modifier = Modifier) {
