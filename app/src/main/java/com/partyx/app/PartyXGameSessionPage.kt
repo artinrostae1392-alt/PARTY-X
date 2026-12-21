@@ -1440,6 +1440,8 @@ fun PartyXGameSessionPage(
                 var selectedBrushWidth by remember(matchId) { mutableIntStateOf(5) }
                 val drawingPalette = listOf("#2C3E50", "#E74C3C", "#3498DB", "#27AE60", "#F59E0B", "#8B5CF6", "#111827")
                 val drawingColor = Color(android.graphics.Color.parseColor(selectedDrawingColor))
+                val canvasId = drawing.optString("canvasId", "")
+                val canvasBackground = when(canvasId) { "drawing_canvas_sky" -> Color(0xFFE6F4FF); "drawing_canvas_rose" -> Color(0xFFFFE4EF); "drawing_canvas_night" -> Color(0xFF26334D); "drawing_canvas_mint" -> Color(0xFFDDF7E9); "drawing_canvas_sunset" -> Color(0xFFFFD7A8); "drawing_canvas_rainbow" -> Color(0xFFFFE6C7); else -> Color.White }
                 LaunchedEffect(matchId) {
                     while (true) {
                         try {
@@ -1520,7 +1522,7 @@ fun PartyXGameSessionPage(
                         }
                         Canvas(
                             Modifier.fillMaxWidth().height(290.dp)
-                                .background(Color.White, RoundedCornerShape(16.dp))
+                                .background(canvasBackground, RoundedCornerShape(16.dp))
                                 .pointerInput(isDrawer, drawingResult, selectedDrawingColor, selectedBrushWidth) {
                                     if (isDrawer && drawingResult.isBlank()) {
                                         detectDragGestures(
