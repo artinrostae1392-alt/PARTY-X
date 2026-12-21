@@ -555,7 +555,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         Text("چیز تازه‌ای برای بازی و پروفایلت پیدا کن",color=mutedColor,fontSize=10.sp)
                     }
                     Surface(color=OnlineGold.copy(alpha=.13f),shape=RoundedCornerShape(10.dp)) {
-                        Text("${shop.length()} آیتم",color=OnlineGold,fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=9.dp,vertical=6.dp))
+                        Text("${shop.size} آیتم",color=OnlineGold,fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=9.dp,vertical=6.dp))
                     }
                 }
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
