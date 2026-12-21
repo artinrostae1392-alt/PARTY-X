@@ -1376,10 +1376,7 @@ fun PartyXGameSessionPage(
                 val drawingResult = drawing.optString("result")
                 val strokes = drawing.optJSONArray("strokes") ?: JSONArray()
                 val correctGuessers = drawing.optJSONArray("correctGuessers") ?: JSONArray()
-                val awarded = drawing.optJSONArray("awarded") ?: JSONArray()
                 var guessDraft by remember(matchId) { mutableStateOf("") }
-                var rewardDraft by remember(matchId) { mutableStateOf("10") }
-                var chatMessages by remember(matchId) { mutableStateOf(JSONArray()) }
                 var reportSent by remember(matchId) { mutableStateOf(false) }
                 val activeStroke = remember(matchId) { mutableStateListOf<Offset>() }
                 var selectedDrawingColor by remember(matchId) { mutableStateOf("#2C3E50") }
@@ -1388,22 +1385,11 @@ fun PartyXGameSessionPage(
                 val drawingColor = Color(android.graphics.Color.parseColor(selectedDrawingColor))
                 val canvasId = drawing.optString("canvasId", "")
                 val canvasBackground = when(canvasId) { "drawing_canvas_sky" -> Color(0xFFE6F4FF); "drawing_canvas_rose" -> Color(0xFFFFE4EF); "drawing_canvas_night" -> Color(0xFF26334D); "drawing_canvas_mint" -> Color(0xFFDDF7E9); "drawing_canvas_sunset" -> Color(0xFFFFD7A8); "drawing_canvas_rainbow" -> Color(0xFFFFE6C7); else -> Color.White }
-                LaunchedEffect(matchId) {
-                    while (true) {
-                        try {
-                            val chat = PartyXApi.request(context, "/api/game/chat", JSONObject().put("matchId", matchId))
-                            if (!chat.has("error")) chatMessages = chat.optJSONArray("messages") ?: JSONArray()
-                            onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
-                        } catch (_: Exception) { }
-                        delay(1800)
-                    }
-                }
                 suspend fun drawingAction(payload: JSONObject) {
                     val response = PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", payload))
                     if (response.has("error")) {
                         connectionError = when (response.optString("error")) {
                             "only_drawer_can_draw" -> "فقط نقاش می‌تواند روی بوم رسم کند."
-                            "only_drawer_can_award" -> "فقط نقاش می‌تواند جایزه بدهد."
                             "already_awarded" -> "این بازیکن قبلاً جایزه گرفته است."
                             "already_reported" -> "برای این نوبت قبلاً گزارش ثبت شده است."
                             else -> "عملیات انجام نشد: ${response.optString("error")}"
@@ -1421,14 +1407,42 @@ fun PartyXGameSessionPage(
                     shadowElevation = 12.dp
                 ) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        val turnSeconds = drawing.optInt("turnSeconds", 60).coerceIn(15, 120)
+                        val turnRemaining = drawing.optLong("turnRemainingMs", turnSeconds * 1000L).coerceAtLeast(0L)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text("🎨 نقاشی و حدس", color = Color(0xFF493716), fontSize = 20.sp, fontWeight = FontWeight.Black)
                                 Text(if (isDrawer) "نوبت توست؛ فقط تو کلمه را می‌بینی." else "نقاش: $drawer", color = Color(0xFF7F8C8D), fontSize = 10.sp)
                             }
-                            Surface(color = if (isDrawer) Color(0xFFE7F6EC) else Color(0xFFEAF2FC), shape = RoundedCornerShape(30.dp)) {
-                                Text(if (drawingResult.isNotBlank()) "پایان دور" else if (isDrawer) "نقاش" else "حدس‌زننده",
-                                    color = Color(0xFF2C3E50), fontSize = 10.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+                            Surface(color = Color(0xFFFFF1D9), shape = RoundedCornerShape(13.dp), border = BorderStroke(1.dp, Color(0xFFFFD98A))) {
+                                Column(Modifier.padding(horizontal = 11.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text("زمان", color = Color(0xFF8B7654), fontSize = 8.sp)
+                                    Text("%02d:%02d".format((turnRemaining / 60000L).toInt(), ((turnRemaining % 60000L) / 1000L).toInt()),
+                                        color = if (turnRemaining <= 10000L) Color(0xFFE74C3C) else Color(0xFF493716), fontSize = 14.sp, fontWeight = FontWeight.Black)
+                                }
+                            }
+                        }
+                        LinearProgressIndicator(progress = { (turnRemaining.toFloat() / (turnSeconds * 1000f)).coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth().height(6.dp),
+                            color = if (turnRemaining <= 10000L) Color(0xFFE74C3C) else Color(0xFFFFB347), trackColor = Color(0xFFFFE8C2))
+                        Surface(color = Color(0xFFFFF8E9), shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, Color(0xFFFFE3B2))) {
+                            Text("راهنما: ${drawing.optString("categoryHint", "اشیا")}", color = Color(0xFF8B5A19),
+                                fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().padding(9.dp), textAlign = TextAlign.Center)
+                        }
+                        if (correctGuessers.length() > 0) {
+                            Surface(color = Color(0xFFFFF8E9), shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, Color(0xFFFFE3B2))) {
+                                Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    Text("🏆 جدول حدس‌های درست", color = Color(0xFF8B5A19), fontWeight = FontWeight.Black, fontSize = 12.sp)
+                                    for (i in 0 until correctGuessers.length()) {
+                                        val name = correctGuessers.optString(i)
+                                        val coins = listOf(30, 20, 15, 10).getOrElse(i) { 5 }
+                                        val cups = listOf(10, 7, 5, 3).getOrElse(i) { 2 }
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text("${i + 1}. @${name}", color = Color(0xFF493716), fontSize = 11.sp, modifier = Modifier.weight(1f))
+                                            Text("+${coins} سکه • +${cups} جام", color = Color(0xFF9A6B21), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                }
                             }
                         }
                         if (isDrawer) {
@@ -1536,23 +1550,7 @@ fun PartyXGameSessionPage(
                                     scope.launch { try { drawingAction(JSONObject().put("type","next_drawer")) } catch (_: Exception) { connectionError = "تغییر نقاش انجام نشد." } }
                                 }, modifier = Modifier.weight(1f), enabled = drawingResult.isBlank()) { Text("پایان نوبت") }
                             }
-                            OutlinedTextField(value = rewardDraft, onValueChange = { rewardDraft = it.filter(Char::isDigit).take(5) },
-                                label = { Text("جایزهٔ هر حدس درست (سکه)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                            if (correctGuessers.length() > 0) {
-                                Text("بازیکنان با حدس درست", color = Color(0xFFF59E0B), fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                for (i in 0 until correctGuessers.length()) {
-                                    val target = correctGuessers.optString(i)
-                                    val already = (0 until awarded.length()).any { awarded.optString(it) == target }
-                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                        Text("@$target", color = Color(0xFF2C3E50), modifier = Modifier.weight(1f), fontSize = 11.sp)
-                                        Text(if (already) "جایزه گرفت" else "درست", color = if (already) SessionMuted else Color(0xFF69DDA4), fontSize = 10.sp)
-                                        if (!already) TextButton(onClick = {
-                                            scope.launch { try { drawingAction(JSONObject().put("type","award_guesser").put("target",target).put("coins",rewardDraft.toIntOrNull()?.coerceIn(1,10000) ?: 10)) } catch (_: Exception) { connectionError = "پرداخت سکه ناموفق بود." } }
-                                        }) { Text("پرداخت", color = Color(0xFFF59E0B)) }
-                                    }
-                                }
-                            }
-                        } else {
+                        } else {                        } else {
                             OutlinedTextField(value = guessDraft, onValueChange = { guessDraft = it.take(80) },
                                 label = { Text("حدس تو") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                                 enabled = drawingResult.isBlank())
@@ -1560,9 +1558,8 @@ fun PartyXGameSessionPage(
                                 val guess = guessDraft.trim()
                                 if (guess.isNotBlank()) scope.launch {
                                     try {
-                                        val response = PartyXApi.request(context, "/api/game/chat", JSONObject().put("matchId",matchId).put("text",guess))
-                                        if (response.has("error")) connectionError = "ارسال حدس انجام نشد."
-                                        else { guessDraft = ""; chatMessages = response.optJSONArray("messages") ?: chatMessages; onlineState = PartyXApi.request(context,"/api/game/state",JSONObject().put("matchId",matchId)) }
+                                        drawingAction(JSONObject().put("type", "submit_guess").put("text", guess))
+                                        guessDraft = ""
                                     } catch (_: Exception) { connectionError = "اتصال هنگام ارسال حدس قطع شد." }
                                 }
                             }, modifier = Modifier.fillMaxWidth(), enabled = guessDraft.isNotBlank() && drawingResult.isBlank(),
