@@ -29,8 +29,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Forum
-import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.ExitToApp
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.window.Dialog
@@ -1170,58 +1168,6 @@ fun PartyXGameSessionPage(
                             fontSize = 15.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 12.dp))
                         if (connectionError.isNotBlank()) Text(connectionError, color = Color(0xFFFF8A9B), fontSize = 11.sp,
                             modifier = Modifier.padding(top = 8.dp))
-
-                        Surface(Modifier.fillMaxWidth().padding(top = 14.dp), color = Color(0xFF121923),
-                            shape = RoundedCornerShape(17.dp), border = BorderStroke(1.dp, Color(0xFF56677D).copy(alpha=.65f)), shadowElevation = 12.dp) {
-                            Column(Modifier.padding(12.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Default.Forum, null, tint = SessionGold, modifier = Modifier.size(19.dp))
-                                    Text("گفت‌وگوی همین دست", color = SessionCream, fontWeight = FontWeight.Black, fontSize = 14.sp,
-                                        modifier = Modifier.padding(start = 7.dp))
-                                    Spacer(Modifier.weight(1f))
-                                    Text("${players?.length() ?: 0} بازیکن", color = SessionMuted, fontSize = 9.sp)
-                                }
-                                Column(Modifier.fillMaxWidth().heightIn(min = 40.dp, max = 180.dp).verticalScroll(rememberScrollState()).padding(top = 8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    for (chatIndex in 0 until unoChatMessages.length()) {
-                                        val msg = unoChatMessages.optJSONObject(chatIndex) ?: continue
-                                        val mine = msg.optString("username") == me
-                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
-                                            Surface(color = if (mine) Color(0xFF234A48) else Color(0xFF273244),
-                                                shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, if (mine) Color(0xFF4DE1E8).copy(alpha=.4f) else Color.White.copy(alpha=.08f))) {
-                                                Column(Modifier.padding(horizontal = 10.dp, vertical = 7.dp)) {
-                                                    Text(if (mine) "تو" else msg.optString("username"), color = SessionGold, fontSize = 8.sp, fontWeight = FontWeight.Bold)
-                                                    Text(msg.optString("text"), color = SessionCream, fontSize = 11.sp)
-                                                }
-                                            }
-                                        }
-                                    }
-                                    if (unoChatMessages.length() == 0) Text("هنوز پیامی در این دست ارسال نشده.", color = SessionMuted, fontSize = 10.sp)
-                                }
-                                Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    OutlinedTextField(value = unoChatDraft, onValueChange = { unoChatDraft = it.take(240) },
-                                        modifier = Modifier.weight(1f), placeholder = { Text("پیام به بازیکنان همین دست…", fontSize = 10.sp) },
-                                        singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(fontSize = 11.sp))
-                                    IconButton(onClick = {
-                                        val message = unoChatDraft.trim()
-                                        if (message.isNotBlank()) {
-                                            scope.launch {
-                                                try {
-                                                    PartyXApi.request(context, "/api/game/chat", JSONObject().put("matchId", matchId).put("text", message))
-                                                    val refreshed = PartyXApi.request(context, "/api/game/chat", JSONObject().put("matchId", matchId))
-                                                    unoChatMessages = refreshed.optJSONArray("messages") ?: unoChatMessages
-                                                    unoChatDraft = ""
-                                                } catch (_: Exception) { connectionError = "ارسال پیام ناموفق بود." }
-                                            }
-                                        }
-                                    }, enabled = unoChatDraft.isNotBlank()) {
-                                        Icon(Icons.Default.Send, contentDescription = "ارسال پیام", tint = SessionGold)
-                                    }
-                                }
-                                Text("این چت فقط برای بازیکنان همین مسابقه قابل مشاهده است.", color = SessionMuted, fontSize = 9.sp,
-                                    modifier = Modifier.padding(top = 4.dp))
-                            }
-                        }
 
                         Text("کارت‌های ویژه با ظاهر مشکی طراحی شده‌اند و هنگام بازی رنگ ادامهٔ دست را انتخاب می‌کنی. کارت سپر یک کارت عادی است و قابلیت دفاع ندارد؛ جریمه‌های +۲ و +۴ خودکار اعمال می‌شوند.",
                             color = Color(0xFF9FC7B8), fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
