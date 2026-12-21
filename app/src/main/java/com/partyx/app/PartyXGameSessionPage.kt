@@ -1492,7 +1492,7 @@ fun PartyXGameSessionPage(
                         } else {
                             Text("کلمه را حدس بزن؛ حدس‌ها فقط برای خودت و نقاش نمایش داده می‌شوند.", color = Color(0xFF7F8C8D), fontSize = 10.sp)
                             val myGuess = drawing.optString("myGuess")
-                            if (myGuess.isNotBlank()) Text("آخرین حدس تو: $myGuess", color = if (myGuess == drawing.optString("word")) Color(0xFF69DDA4) else SessionCream, fontSize = 11.sp)
+                            if (myGuess.isNotBlank()) Text("آخرین حدس تو: $myGuess", color = if (myGuess == drawing.optString("word")) Color(0xFF69DDA4) else Color(0xFF2C3E50), fontSize = 11.sp)
                         }
                         if (isDrawer) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1570,16 +1570,16 @@ fun PartyXGameSessionPage(
                             OutlinedTextField(value = rewardDraft, onValueChange = { rewardDraft = it.filter(Char::isDigit).take(5) },
                                 label = { Text("جایزهٔ هر حدس درست (سکه)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                             if (correctGuessers.length() > 0) {
-                                Text("بازیکنان با حدس درست", color = SessionGold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Text("بازیکنان با حدس درست", color = Color(0xFFF59E0B), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 for (i in 0 until correctGuessers.length()) {
                                     val target = correctGuessers.optString(i)
                                     val already = (0 until awarded.length()).any { awarded.optString(it) == target }
                                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                        Text("@$target", color = SessionCream, modifier = Modifier.weight(1f), fontSize = 11.sp)
+                                        Text("@$target", color = Color(0xFF2C3E50), modifier = Modifier.weight(1f), fontSize = 11.sp)
                                         Text(if (already) "جایزه گرفت" else "درست", color = if (already) SessionMuted else Color(0xFF69DDA4), fontSize = 10.sp)
                                         if (!already) TextButton(onClick = {
                                             scope.launch { try { drawingAction(JSONObject().put("type","award_guesser").put("target",target).put("coins",rewardDraft.toIntOrNull()?.coerceIn(1,10000) ?: 10)) } catch (_: Exception) { connectionError = "پرداخت سکه ناموفق بود." } }
-                                        }) { Text("پرداخت", color = SessionGold) }
+                                        }) { Text("پرداخت", color = Color(0xFFF59E0B)) }
                                     }
                                 }
                             }
@@ -1607,7 +1607,7 @@ fun PartyXGameSessionPage(
                                 }
                             }, modifier = Modifier.fillMaxWidth(), enabled = !reportSent && drawingResult.isBlank()) { Text(if (reportSent) "گزارش ثبت شد" else "گزارش تخلف نقاش") }
                         }
-                        Text("گفت‌وگوی حدس‌ها", color = SessionGold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text("گفت‌وگوی حدس‌ها", color = Color(0xFFF59E0B), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         Column(Modifier.fillMaxWidth().heightIn(max = 150.dp).verticalScroll(rememberScrollState()),
                             verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             for (i in 0 until chatMessages.length()) {
@@ -1615,15 +1615,15 @@ fun PartyXGameSessionPage(
                                 val mine = message.optString("username") == me
                                 val correct = message.optBoolean("correct")
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
-                                    Surface(color = if (correct) Color(0xFF174D38) else Color(0xFF24354A), shape = RoundedCornerShape(10.dp)) {
+                                    Surface(color = if (correct) Color(0xFFE3F7EA) else Color.White, shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, if (correct) Color(0xFFB6E8C5) else Color(0xFFECECEC)) {
                                         Column(Modifier.padding(horizontal = 9.dp, vertical = 6.dp)) {
-                                            Text(if (mine) "تو" else message.optString("username"), color = SessionGold, fontSize = 8.sp)
-                                            Text(message.optString("text"), color = if (correct) Color(0xFF8FF0B5) else SessionCream, fontSize = 11.sp)
+                                            Text(if (mine) "تو" else message.optString("username"), color = Color(0xFFF59E0B), fontSize = 8.sp)
+                                            Text(message.optString("text"), color = if (correct) Color(0xFF16834B) else Color(0xFF2C3E50), fontSize = 11.sp)
                                         }
                                     }
                                 }
                             }
-                            if (chatMessages.length() == 0) Text("هنوز حدسی ثبت نشده است.", color = SessionMuted, fontSize = 10.sp)
+                            if (chatMessages.length() == 0) Text("هنوز حدسی ثبت نشده است.", color = Color(0xFF7F8C8D), fontSize = 10.sp)
                         }
                         if (connectionError.isNotBlank()) Text(connectionError, color = Color(0xFFFF9A9A), fontSize = 10.sp)
                     }
