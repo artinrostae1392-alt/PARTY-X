@@ -1617,7 +1617,7 @@ fun PartyXGameSessionPage(
                                 val mine = message.optString("username") == me
                                 val correct = message.optBoolean("correct")
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
-                                    Surface(color = if (correct) Color(0xFFE3F7EA) else Color.White, shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, if (correct) Color(0xFFB6E8C5) else Color(0xFFECECEC)) {
+                                    Surface(color = if (correct) Color(0xFFE3F7EA) else Color.White, shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, if (correct) Color(0xFFB6E8C5) else Color(0xFFECECEC))) {
                                         Column(Modifier.padding(horizontal = 9.dp, vertical = 6.dp)) {
                                             Text(if (mine) "تو" else message.optString("username"), color = Color(0xFFF59E0B), fontSize = 8.sp)
                                             Text(message.optString("text"), color = if (correct) Color(0xFF16834B) else Color(0xFF2C3E50), fontSize = 11.sp)
