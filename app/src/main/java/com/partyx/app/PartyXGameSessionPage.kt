@@ -2,6 +2,13 @@ package com.partyx.app
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -1414,6 +1421,186 @@ fun PartyXGameSessionPage(
                 val usedText = if (used == null) "" else (0 until used.length()).joinToString("، ") { used.optString(it) }
                 if (usedText.isNotBlank()) Text("حرف‌های استفاده‌شده: $usedText", color = SessionMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 10.dp))
                 Text("همهٔ بازیکنان به‌صورت مشترک کلمه را حدس می‌زنند؛ هر حدس اشتباه یک فرصت کم می‌کند.", color = SessionMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 12.dp), textAlign = TextAlign.Center)
+            }
+            "نقاشی و حدس" -> {
+                val drawing = onlineState ?: JSONObject()
+                val me = PartyXApi.username(context)
+                val drawer = drawing.optString("drawer")
+                val isDrawer = drawer == me
+                val drawingResult = drawing.optString("result")
+                val strokes = drawing.optJSONArray("strokes") ?: JSONArray()
+                val correctGuessers = drawing.optJSONArray("correctGuessers") ?: JSONArray()
+                val awarded = drawing.optJSONArray("awarded") ?: JSONArray()
+                var guessDraft by remember(matchId) { mutableStateOf("") }
+                var rewardDraft by remember(matchId) { mutableStateOf("10") }
+                var chatMessages by remember(matchId) { mutableStateOf(JSONArray()) }
+                var reportSent by remember(matchId) { mutableStateOf(false) }
+                val activeStroke = remember(matchId) { mutableStateListOf<Offset>() }
+                val drawingColor = Color(0xFF172554)
+                LaunchedEffect(matchId) {
+                    while (true) {
+                        try {
+                            val chat = PartyXApi.request(context, "/api/game/chat", JSONObject().put("matchId", matchId))
+                            if (!chat.has("error")) chatMessages = chat.optJSONArray("messages") ?: JSONArray()
+                            onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
+                        } catch (_: Exception) { }
+                        delay(1800)
+                    }
+                }
+                suspend fun drawingAction(payload: JSONObject) {
+                    val response = PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", payload))
+                    if (response.has("error")) {
+                        connectionError = when (response.optString("error")) {
+                            "only_drawer_can_draw" -> "فقط نقاش می‌تواند روی بوم رسم کند."
+                            "only_drawer_can_award" -> "فقط نقاش می‌تواند جایزه بدهد."
+                            "already_awarded" -> "این بازیکن قبلاً جایزه گرفته است."
+                            "already_reported" -> "برای این نوبت قبلاً گزارش ثبت شده است."
+                            else -> "عملیات انجام نشد: ${response.optString("error")}"
+                        }
+                    } else {
+                        onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
+                        connectionError = ""
+                    }
+                }
+                Surface(
+                    Modifier.fillMaxWidth().padding(top = 10.dp),
+                    color = Color(0xFF101D32),
+                    shape = RoundedCornerShape(20.dp),
+                    border = BorderStroke(1.dp, SessionGold.copy(alpha = .5f)),
+                    shadowElevation = 12.dp
+                ) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("نقاشی و حدس", color = SessionCream, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                                Text(if (isDrawer) "نوبت توست؛ فقط تو کلمه را می‌بینی." else "نقاش: $drawer", color = SessionMuted, fontSize = 10.sp)
+                            }
+                            Surface(color = if (isDrawer) Color(0xFF285B46) else Color(0xFF25354C), shape = RoundedCornerShape(30.dp)) {
+                                Text(if (drawingResult.isNotBlank()) "پایان دور" else if (isDrawer) "نقاش" else "حدس‌زننده",
+                                    color = SessionCream, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+                            }
+                        }
+                        if (isDrawer) {
+                            Surface(color = Color(0xFF243B55), shape = RoundedCornerShape(12.dp)) {
+                                Text("کلمهٔ مخفی: ${drawing.optString("word")}", color = SessionGold, fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.fillMaxWidth().padding(10.dp), textAlign = TextAlign.Center)
+                            }
+                            Text("فقط همین کلمه را نقاشی کن؛ نوشتن حروف یا خود کلمه مجاز نیست.", color = SessionMuted, fontSize = 10.sp)
+                        } else {
+                            Text("کلمه را حدس بزن؛ حدس‌ها فقط برای خودت و نقاش نمایش داده می‌شوند.", color = SessionMuted, fontSize = 10.sp)
+                            val myGuess = drawing.optString("myGuess")
+                            if (myGuess.isNotBlank()) Text("آخرین حدس تو: $myGuess", color = if (myGuess == drawing.optString("word")) Color(0xFF69DDA4) else SessionCream, fontSize = 11.sp)
+                        }
+                        Canvas(
+                            Modifier.fillMaxWidth().height(230.dp)
+                                .background(Color(0xFFFFFCF3), RoundedCornerShape(14.dp))
+                                .pointerInput(isDrawer, drawingResult) {
+                                    if (isDrawer && drawingResult.isBlank()) {
+                                        detectDragGestures(
+                                            onDragStart = { activeStroke.clear(); activeStroke.add(it) },
+                                            onDrag = { change, _ -> change.consume(); activeStroke.add(change.position) },
+                                            onDragEnd = {
+                                                if (activeStroke.size >= 2) {
+                                                    val points = JSONArray()
+                                                    activeStroke.forEach { p ->
+                                                        points.put(JSONObject().put("x", (p.x / size.width).coerceIn(0f,1f).toDouble())
+                                                            .put("y", (p.y / size.height).coerceIn(0f,1f).toDouble()))
+                                                    }
+                                                    val payload = JSONObject().put("type","add_stroke").put("color","#172554").put("width",5).put("points",points)
+                                                    scope.launch { try { drawingAction(payload) } catch (_: Exception) { connectionError = "ارسال نقاشی ناموفق بود." } }
+                                                }
+                                                activeStroke.clear()
+                                            }
+                                        )
+                                    }
+                                }
+                        ) {
+                            fun renderLine(points: JSONArray, color: Color, width: Float) {
+                                if (points.length() < 2) return
+                                for (i in 1 until points.length()) {
+                                    val a = points.optJSONObject(i - 1) ?: continue
+                                    val b = points.optJSONObject(i) ?: continue
+                                    drawLine(color, Offset((a.optDouble("x") * size.width).toFloat(), (a.optDouble("y") * size.height).toFloat()),
+                                        Offset((b.optDouble("x") * size.width).toFloat(), (b.optDouble("y") * size.height).toFloat()),
+                                        strokeWidth = width, cap = StrokeCap.Round)
+                                }
+                            }
+                            for (i in 0 until strokes.length()) {
+                                val stroke = strokes.optJSONObject(i) ?: continue
+                                renderLine(stroke.optJSONArray("points") ?: JSONArray(), Color(android.graphics.Color.parseColor(stroke.optString("color","#172554"))),
+                                    (stroke.optDouble("width",5.0) * density).toFloat())
+                            }
+                            for (i in 1 until activeStroke.size) drawLine(drawingColor, activeStroke[i-1], activeStroke[i], strokeWidth = 5.dp.toPx(), cap = StrokeCap.Round)
+                        }
+                        if (isDrawer) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                OutlinedButton(onClick = { scope.launch { try { drawingAction(JSONObject().put("type","clear_drawing")) } catch (_: Exception) { connectionError = "پاک‌کردن بوم ناموفق بود." } } },
+                                    modifier = Modifier.weight(1f), enabled = !actionBusy && drawingResult.isBlank()) { Text("پاک‌کردن بوم") }
+                                OutlinedButton(onClick = {
+                                    scope.launch { try { drawingAction(JSONObject().put("type","next_drawer")) } catch (_: Exception) { connectionError = "تغییر نقاش انجام نشد." } }
+                                }, modifier = Modifier.weight(1f), enabled = drawingResult.isBlank()) { Text("پایان نوبت") }
+                            }
+                            OutlinedTextField(value = rewardDraft, onValueChange = { rewardDraft = it.filter(Char::isDigit).take(5) },
+                                label = { Text("جایزهٔ هر حدس درست (سکه)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                            if (correctGuessers.length() > 0) {
+                                Text("بازیکنان با حدس درست", color = SessionGold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                for (i in 0 until correctGuessers.length()) {
+                                    val target = correctGuessers.optString(i)
+                                    val already = (0 until awarded.length()).any { awarded.optString(it) == target }
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        Text("@$target", color = SessionCream, modifier = Modifier.weight(1f), fontSize = 11.sp)
+                                        Text(if (already) "جایزه گرفت" else "درست", color = if (already) SessionMuted else Color(0xFF69DDA4), fontSize = 10.sp)
+                                        if (!already) TextButton(onClick = {
+                                            scope.launch { try { drawingAction(JSONObject().put("type","award_guesser").put("target",target).put("coins",rewardDraft.toIntOrNull()?.coerceIn(1,10000) ?: 10)) } catch (_: Exception) { connectionError = "پرداخت سکه ناموفق بود." } }
+                                        }) { Text("پرداخت", color = SessionGold) }
+                                    }
+                                }
+                            }
+                        } else {
+                            OutlinedTextField(value = guessDraft, onValueChange = { guessDraft = it.take(80) },
+                                label = { Text("حدس تو") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                                enabled = drawingResult.isBlank())
+                            Button(onClick = {
+                                val guess = guessDraft.trim()
+                                if (guess.isNotBlank()) scope.launch {
+                                    try {
+                                        val response = PartyXApi.request(context, "/api/game/chat", JSONObject().put("matchId",matchId).put("text",guess))
+                                        if (response.has("error")) connectionError = "ارسال حدس انجام نشد."
+                                        else { guessDraft = ""; chatMessages = response.optJSONArray("messages") ?: chatMessages; onlineState = PartyXApi.request(context,"/api/game/state",JSONObject().put("matchId",matchId)) }
+                                    } catch (_: Exception) { connectionError = "اتصال هنگام ارسال حدس قطع شد." }
+                                }
+                            }, modifier = Modifier.fillMaxWidth(), enabled = guessDraft.isNotBlank() && drawingResult.isBlank()) { Text("ارسال حدس") }
+                            OutlinedButton(onClick = {
+                                scope.launch {
+                                    try {
+                                        val response = PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId",matchId).put("action",JSONObject().put("type","report_drawer")))
+                                        reportSent = response.optBoolean("success")
+                                        connectionError = if (reportSent) "گزارش برای بررسی مدیر سرور ثبت شد." else "ثبت گزارش انجام نشد: ${response.optString("error")}"
+                                    } catch (_: Exception) { connectionError = "ارسال گزارش ناموفق بود." }
+                                }
+                            }, modifier = Modifier.fillMaxWidth(), enabled = !reportSent && drawingResult.isBlank()) { Text(if (reportSent) "گزارش ثبت شد" else "گزارش تخلف نقاش") }
+                        }
+                        Text("گفت‌وگوی حدس‌ها", color = SessionGold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Column(Modifier.fillMaxWidth().heightIn(max = 150.dp).verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            for (i in 0 until chatMessages.length()) {
+                                val message = chatMessages.optJSONObject(i) ?: continue
+                                val mine = message.optString("username") == me
+                                val correct = message.optBoolean("correct")
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
+                                    Surface(color = if (correct) Color(0xFF174D38) else Color(0xFF24354A), shape = RoundedCornerShape(10.dp)) {
+                                        Column(Modifier.padding(horizontal = 9.dp, vertical = 6.dp)) {
+                                            Text(if (mine) "تو" else message.optString("username"), color = SessionGold, fontSize = 8.sp)
+                                            Text(message.optString("text"), color = if (correct) Color(0xFF8FF0B5) else SessionCream, fontSize = 11.sp)
+                                        }
+                                    }
+                                }
+                            }
+                            if (chatMessages.length() == 0) Text("هنوز حدسی ثبت نشده است.", color = SessionMuted, fontSize = 10.sp)
+                        }
+                        if (connectionError.isNotBlank()) Text(connectionError, color = Color(0xFFFF9A9A), fontSize = 10.sp)
+                    }
+                }
             }
             "نبرد موجودات" -> {
                 val playerList=onlineState?.optJSONArray("players")
