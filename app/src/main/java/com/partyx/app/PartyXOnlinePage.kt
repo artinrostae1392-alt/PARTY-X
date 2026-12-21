@@ -33,6 +33,7 @@ import androidx.compose.foundation.border
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.unit.dp
@@ -578,6 +579,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     val owned=inventory?.let { a -> (0 until a.length()).any { a.optString(it)==id } } ?: false
                     val gemPrice=item.optInt("gemPrice")
                     val price=item.optInt("price")
+                    val originalPrice=if(gemPrice>0) item.optInt("originalGemPrice",gemPrice) else item.optInt("originalPrice",price)
+                    val saleActive=item.optBoolean("saleEnabled",false) && originalPrice>if(gemPrice>0) gemPrice else price
                     val preview=item.optString("preview","✨")
                     val type=item.optString("type")
                     val rareColor=if(gemPrice>0) Color(0xFFB58BFF) else when(index%3) { 0 -> Color(0xFF55DCE8); 1 -> Color(0xFFFFC46B); else -> Color(0xFF72D7A5) }
@@ -620,9 +623,15 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                         Text(item.optString("name"),color=Color(0xFFF3F6FF),fontWeight=FontWeight.Black,fontSize=15.sp,modifier=Modifier.fillMaxWidth().padding(top=11.dp))
                         Text(when(type) { "drawing_canvas" -> "وقتی نقاش انتخابش کند، همه بازیکنان همین بوم را می‌بینند"; "game_theme" -> "پوسته هماهنگ برای ظاهر تمام بازی‌ها"; "profile_frame" -> "قاب نمایشی برای تصویر پروفایل"; "profile_background" -> "پس‌زمینه اختصاصی کارت بازیکن"; else -> "آیتم تزئینی PARTY X" },color=Color(0xFFB7C7E2),fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
+                        if(saleActive) {
+                            Surface(color=Color(0xFF8F352D),shape=RoundedCornerShape(8.dp),modifier=Modifier.padding(top=7.dp)) {
+                                Text(item.optString("promoText","تخفیف ویژه"),color=Color.White,fontSize=9.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=9.dp,vertical=5.dp))
+                            }
+                        }
                         Row(Modifier.fillMaxWidth().padding(top=10.dp),verticalAlignment=Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(if(gemPrice>0) "💎 $gemPrice جم" else "🪙 $price سکه",color=rareColor,fontWeight=FontWeight.Black,fontSize=14.sp)
+                                if(saleActive) Text(if(gemPrice>0) "💎 $originalPrice جم" else "🪙 $originalPrice سکه",color=Color(0xFFB7C7E2),fontSize=10.sp,textDecoration=TextDecoration.LineThrough)
+                                Text(if(gemPrice>0) "💎 $gemPrice جم" else "🪙 $price سکه",color=if(saleActive) Color(0xFFFF8B78) else rareColor,fontWeight=FontWeight.Black,fontSize=14.sp)
                                 if(owned) Text("قبلاً خریداری شده",color=Color(0xFF72D7A5),fontSize=9.sp)
                             }
                             if(owned && type=="drawing_canvas") {
