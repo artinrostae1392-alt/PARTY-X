@@ -1375,13 +1375,27 @@ fun PartyXGameSessionPage(
                 val isDrawer = drawer == me
                 val drawingResult = drawing.optString("result")
                 val strokes = drawing.optJSONArray("strokes") ?: JSONArray()
-                val correctGuessers = drawing.optJSONArray("correctGuessers") ?: JSONArray()
+                val correctGuessers = drawing.optJSONArray("correctGuessers") ?: drawing.optJSONArray("lastTurnGuessers") ?: JSONArray()
                 var guessDraft by remember(matchId) { mutableStateOf("") }
                 var reportSent by remember(matchId) { mutableStateOf(false) }
                 val activeStroke = remember(matchId) { mutableStateListOf<Offset>() }
                 var selectedDrawingColor by remember(matchId) { mutableStateOf("#2C3E50") }
                 var selectedBrushWidth by remember(matchId) { mutableIntStateOf(5) }
-                val drawingPalette = listOf("#2C3E50", "#E74C3C", "#3498DB", "#27AE60", "#F59E0B", "#8B5CF6", "#111827")
+                var ownedDrawingBrushes by remember(matchId) { mutableStateOf(setOf<String>()) }
+                LaunchedEffect(matchId) {
+                    try {
+                        val profileData = PartyXApi.request(context, "/api/profile")
+                        val inventory = profileData.optJSONArray("inventory") ?: JSONArray()
+                        ownedDrawingBrushes = (0 until inventory.length()).map { inventory.optString(it) }.toSet()
+                    } catch (_: Exception) { }
+                }
+                val drawingPalette = buildList {
+                    addAll(listOf("#2C3E50", "#E74C3C", "#3498DB", "#27AE60", "#F59E0B", "#8B5CF6", "#111827"))
+                    if ("drawing_brush_pink" in ownedDrawingBrushes) add("#F472B6")
+                    if ("drawing_brush_cyan" in ownedDrawingBrushes) add("#00CFE8")
+                    if ("drawing_brush_gold" in ownedDrawingBrushes) add("#FFC247")
+                    if ("drawing_brush_violet" in ownedDrawingBrushes) add("#9B83FF")
+                }
                 val drawingColor = Color(android.graphics.Color.parseColor(selectedDrawingColor))
                 val canvasId = drawing.optString("canvasId", "")
                 val canvasBackground = when(canvasId) { "drawing_canvas_sky" -> Color(0xFFE6F4FF); "drawing_canvas_rose" -> Color(0xFFFFE4EF); "drawing_canvas_night" -> Color(0xFF26334D); "drawing_canvas_mint" -> Color(0xFFDDF7E9); "drawing_canvas_sunset" -> Color(0xFFFFD7A8); "drawing_canvas_rainbow" -> Color(0xFFFFE6C7); else -> Color.White }
