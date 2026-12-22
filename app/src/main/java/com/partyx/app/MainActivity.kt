@@ -358,11 +358,11 @@ fun PartyXApp(
                     Surface(
                         color=if(lightTheme) Color.White else Color.Transparent,
                         shape=RoundedCornerShape(17.dp),
-                        border=BorderStroke(1.dp,if(lightTheme) Color(0xFFD8E1F0) else Color(0xFF4DE1E8).copy(alpha=.20f)),
+                        border=BorderStroke(1.dp,if(lightTheme) Color(0xFFEED9A6) else Color(0xFF4DE1E8).copy(alpha=.20f)),
                         modifier=Modifier.fillMaxWidth().padding(top=10.dp,bottom=9.dp)
                     ) {
                         Row(
-                            Modifier.background(if(lightTheme) Brush.horizontalGradient(listOf(Color.White,Color(0xFFF3F6FC))) else Brush.horizontalGradient(listOf(Color(0xFF182A49),Color(0xFF111B31),Color(0xFF151B36))))
+                            Modifier.background(if(lightTheme) Brush.horizontalGradient(listOf(Color.White,Color(0xFFFFF4D6))) else Brush.horizontalGradient(listOf(Color(0xFF182A49),Color(0xFF111B31),Color(0xFF151B36))))
                                 .padding(horizontal=13.dp,vertical=12.dp),
                             verticalAlignment=Alignment.CenterVertically
                         ) {
@@ -473,10 +473,10 @@ fun PartyXApp(
                     modifier = Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 8.dp),
                     color = if(lightTheme) Color.White else Color(0xFF101A2D),
                     shape = RoundedCornerShape(20.dp),
-                    border = BorderStroke(1.dp, if(lightTheme) Color(0xFFD9E2F0) else Color(0xFF4DE1E8).copy(alpha = .24f)),
+                    border = BorderStroke(1.dp, if(lightTheme) Color(0xFFEED9A6) else Color(0xFF4DE1E8).copy(alpha = .24f)),
                     shadowElevation = 0.dp
                 ) {
-                    Row(Modifier.fillMaxWidth().height(72.dp).background(if(lightTheme) Brush.verticalGradient(listOf(Color.White,Color(0xFFF0F4FA))) else Brush.verticalGradient(listOf(Color(0xFF17243A),Color(0xFF111B2D)))).padding(horizontal = 7.dp, vertical = 6.dp),
+                    Row(Modifier.fillMaxWidth().height(72.dp).background(if(lightTheme) Brush.verticalGradient(listOf(Color.White,Color(0xFFFFF0C9))) else Brush.verticalGradient(listOf(Color(0xFF17243A),Color(0xFF111B2D)))).padding(horizontal = 7.dp, vertical = 6.dp),
                         horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
                         listOf("خانه", "پیام‌ها", "فروشگاه", "رتبه‌بندی", "حساب کاربری").forEach { item ->
                             val targetPage = when (item) {
@@ -652,7 +652,7 @@ private fun PartyXNavItem(
     onClick: () -> Unit
 ) {
     val tint by animateColorAsState(
-        if (selected) if(lightTheme) Color(0xFF126B9A) else Color(0xFF4DE1E8) else if(lightTheme) Color(0xFF73839A) else Color(0xFF9AAAC5),
+        if (selected) if(lightTheme) Color(0xFFB77912) else Color(0xFF4DE1E8) else if(lightTheme) Color(0xFF806F54) else Color(0xFF9AAAC5),
         animationSpec = spring(stiffness = 520f),
         label = "navTint"
     )
@@ -666,7 +666,7 @@ private fun PartyXNavItem(
             .fillMaxHeight()
             .clickable(onClick = onClick)
             .background(
-                if (selected && lightTheme) Brush.verticalGradient(listOf(Color(0xFFDCEEFF), Color(0xFFEAF3FF)))
+                if (selected && lightTheme) Brush.verticalGradient(listOf(Color(0xFFFFE7A8), Color(0xFFFFF4D6)))
                 else if (selected) Brush.verticalGradient(listOf(Color(0xFF254F70), Color(0xFF26345C)))
                 else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)),
                 RoundedCornerShape(16.dp)
@@ -681,7 +681,7 @@ private fun PartyXNavItem(
             maxLines = 1, modifier = Modifier.padding(top = 4.dp))
         if (selected) {
             Spacer(Modifier.height(3.dp))
-            Box(Modifier.width(18.dp).height(2.dp).background(if(lightTheme) Color(0xFF126B9A) else Color(0xFF4DE1E8), RoundedCornerShape(4.dp)))
+            Box(Modifier.width(18.dp).height(2.dp).background(if(lightTheme) Color(0xFFB77912) else Color(0xFF4DE1E8), RoundedCornerShape(4.dp)))
         }
     }
 }
