@@ -1771,6 +1771,12 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                     }
                 }
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom=10.dp),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                    listOf("همه" to Icons.Default.Dashboard,"اتصال" to Icons.Default.Wifi,"ظاهر و صدا" to Icons.Default.Palette,"امنیت" to Icons.Default.Security).forEach { (label,icon) ->
+                        FilterChip(selected=settingsCategory==label,onClick={settingsCategory=label},label={Text(label,fontSize=10.sp)},leadingIcon={Icon(icon,null,modifier=Modifier.size(15.dp))},colors=FilterChipDefaults.filterChipColors(selectedContainerColor=OnlineGold,selectedLabelColor=Color(0xFF30220A)))
+                    }
+                }
+                if(settingsCategory=="همه" || settingsCategory=="اتصال") {
                 Surface(
                     color=if(lightTheme) Color.White else panelColor,
                     shape=RoundedCornerShape(17.dp),
@@ -1909,6 +1915,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     }
                 },modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Icon(Icons.Default.Refresh,null); Text("  بررسی وضعیت همه آدرس‌ها") }
                 Text("آدرس‌هایی که گزینه «وصل نشو» برایشان فعال شود، تا زمان فعال‌سازی دوباره در انتخاب خودکار شرکت نمی‌کنند.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=6.dp))
+                }
+                if(settingsCategory=="همه" || settingsCategory=="ظاهر و صدا") {
                 Surface(color=if(lightTheme) Color(0xFFF8FAFE) else panelColor,shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.30f)),shadowElevation=9.dp,modifier=Modifier.fillMaxWidth().padding(top=12.dp)) {
                     Column(Modifier.padding(14.dp)) {
                         Row(verticalAlignment=Alignment.CenterVertically) {
@@ -1962,6 +1970,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         Text("سطح پایین‌تر مصرف اینترنت و باتری را کم می‌کند؛ سطح بالاتر بازی را سریع‌تر به‌روزرسانی می‌کند اما درخواست‌های بیشتری می‌فرستد. برای گوشی‌های قدیمی سطح ۲ پیشنهاد می‌شود.", color = mutedColor, fontSize = 10.sp)
                     }
                 }
+                }
+                if(settingsCategory=="همه" || settingsCategory=="امنیت") {
                 Row(Modifier.fillMaxWidth().padding(top=14.dp,bottom=6.dp),verticalAlignment=Alignment.CenterVertically) {
                     Icon(Icons.Default.Security,null,tint=OnlineGold,modifier=Modifier.size(20.dp))
                     Text("امنیت حساب", color=OnlineGold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(start=8.dp))
@@ -2054,6 +2064,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 Button(onClick={ scope.launch { try { PartyXApi.request(context,"/api/auth/logout",JSONObject()) } catch (_:Exception) { }; PartyXApi.clearSession(context); onLogout() } },modifier=Modifier.fillMaxWidth().padding(top=8.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF8A2828))) { Text("خروج از حساب") }
                 profile?.let {
                     Text("لول ${it.optInt("level")}  •  ${it.optInt("coins")} سکه  •  ${it.optInt("trophies")} جام", color=textColor, modifier=Modifier.padding(10.dp))
+                }
                 }
                 }
                 }
