@@ -34,10 +34,10 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
-private val AuthGold = Color(0xFF4DE1E8)
-private val AuthCream = Color(0xFFF3F6FF)
-private val AuthMuted = Color(0xFF9AAAC5)
-private val AuthPanel = Color(0xFF151F35)
+private val AuthGold = Color(0xFFFFC857)
+private val AuthCream = Color(0xFFFFF2D4)
+private val AuthMuted = Color(0xFFC6AD78)
+private val AuthPanel = Color(0xFF282116)
 
 @Composable
 fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "", lightTheme: Boolean = false) {
@@ -61,7 +61,7 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "", 
 
     Column(
         Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(if (lightTheme) listOf(Color(0xFFF7F9FD), Color(0xFFE9EFF8)) else listOf(Color(0xFF101A2D), Color(0xFF080D19))))
+            .background(Brush.verticalGradient(if (lightTheme) listOf(Color(0xFFFFF9EC), Color(0xFFFFEFC9)) else listOf(Color(0xFF211A0F), Color(0xFF100D08))))
             .verticalScroll(rememberScrollState())
             .padding(horizontal=20.dp, vertical=22.dp),
         horizontalAlignment=Alignment.CenterHorizontally
@@ -74,14 +74,14 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "", 
                 color=Color.Transparent, shape=RoundedCornerShape(18.dp),
                 border=BorderStroke(1.5.dp, AuthGold)
             , shadowElevation = 5.dp) {
-                Box(Modifier.background(Brush.linearGradient(if(lightTheme) listOf(Color(0xFFB8C7FF),Color(0xFF8DDCE5),Color(0xFFE8EEF8)) else listOf(Color(0xFF9B83FF),Color(0xFF4DE1E8),Color(0xFF151F35)))).padding(3.dp)
-                    .background(if(lightTheme) Color(0xFFF9FBFF) else Color(0xFF10182B),RoundedCornerShape(17.dp)),contentAlignment=Alignment.Center) {
+                Box(Modifier.background(Brush.linearGradient(if(lightTheme) listOf(Color(0xFFFFD978),Color(0xFFFFEFC9),Color(0xFFFFF9EC)) else listOf(Color(0xFF9B7026),Color(0xFF493719),Color(0xFF282116)))).padding(3.dp)
+                    .background(if(lightTheme) Color(0xFFFFFCF5) else Color(0xFF282116),RoundedCornerShape(17.dp)),contentAlignment=Alignment.Center) {
                     Icon(Icons.Default.EmojiEvents,null,tint=AuthGold,modifier=Modifier.size(42.dp))
                 }
             }
         }
         Text("PARTY X",color=if(lightTheme) Color(0xFF202B40) else AuthCream,fontSize=35.sp,fontWeight=FontWeight.Black,letterSpacing=1.5.sp,modifier=Modifier.padding(top=7.dp))
-        Text("ONLINE GAME ARENA",color=Color(0xFF9B83FF),fontSize=8.sp,fontWeight=FontWeight.Bold,letterSpacing=2.sp)
+        Text("ONLINE GAME ARENA",color=Color(0xFFE0A52E),fontSize=8.sp,fontWeight=FontWeight.Bold,letterSpacing=2.sp)
         Text("یک رقابت تازه منتظرته",color=if(lightTheme) Color(0xFF68778E) else AuthMuted,fontSize=12.sp,modifier=Modifier.padding(top=8.dp))
         Surface(color=if(lightTheme) Color.White else Color(0xFF121D32),shape=RoundedCornerShape(50.dp),border=BorderStroke(1.dp,Color(0xFF9B83FF).copy(alpha=.35f)), shadowElevation = 5.dp) { Row(Modifier.padding(horizontal=13.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically){ Icon(Icons.Default.Shield,null,tint=Color(0xFF9B83FF),modifier=Modifier.size(13.dp)); Text("  ورود امن با کد بازیابی",color=if(lightTheme) Color(0xFF65758E) else AuthMuted,fontSize=9.sp) } }
         Spacer(Modifier.height(22.dp))
@@ -234,7 +234,7 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "", 
                 Text("کد بازیابی را خصوصی و در جای امن نگه دار؛ برای ورود دوباره به آن نیاز داری.",color=AuthMuted,fontSize=9.sp,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth().padding(top=2.dp))
             }
         }
-        Text("PARTY X  •  PLAY TOGETHER",color=Color(0xFF9AAAC5),fontSize=8.sp,letterSpacing=1.5.sp,modifier=Modifier.padding(top=17.dp,bottom=8.dp))
+        Text("PARTY X  •  PLAY TOGETHER",color=Color(0xFFC6AD78),fontSize=8.sp,letterSpacing=1.5.sp,modifier=Modifier.padding(top=17.dp,bottom=8.dp))
     }
     if(createdRecoveryCode.isNotBlank()) {
         AlertDialog(
