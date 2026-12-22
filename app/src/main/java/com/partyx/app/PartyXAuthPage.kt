@@ -80,26 +80,26 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "", 
                 }
             }
         }
-        Text("PARTY X",color=if(lightTheme) Color(0xFF202B40) else AuthCream,fontSize=35.sp,fontWeight=FontWeight.Black,letterSpacing=1.5.sp,modifier=Modifier.padding(top=7.dp))
+        Text("PARTY X",color=if(lightTheme) Color(0xFF302719) else AuthCream,fontSize=35.sp,fontWeight=FontWeight.Black,letterSpacing=1.5.sp,modifier=Modifier.padding(top=7.dp))
         Text("ONLINE GAME ARENA",color=Color(0xFFE0A52E),fontSize=8.sp,fontWeight=FontWeight.Bold,letterSpacing=2.sp)
-        Text("یک رقابت تازه منتظرته",color=if(lightTheme) Color(0xFF68778E) else AuthMuted,fontSize=12.sp,modifier=Modifier.padding(top=8.dp))
-        Surface(color=if(lightTheme) Color.White else Color(0xFF121D32),shape=RoundedCornerShape(50.dp),border=BorderStroke(1.dp,Color(0xFF9B83FF).copy(alpha=.35f)), shadowElevation = 5.dp) { Row(Modifier.padding(horizontal=13.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically){ Icon(Icons.Default.Shield,null,tint=Color(0xFF9B83FF),modifier=Modifier.size(13.dp)); Text("  ورود امن با کد بازیابی",color=if(lightTheme) Color(0xFF65758E) else AuthMuted,fontSize=9.sp) } }
+        Text("یک رقابت تازه منتظرته",color=if(lightTheme) Color(0xFF806F54) else AuthMuted,fontSize=12.sp,modifier=Modifier.padding(top=8.dp))
+        Surface(color=if(lightTheme) Color.White else Color(0xFF282116),shape=RoundedCornerShape(50.dp),border=BorderStroke(1.dp,Color(0xFFE0A52E).copy(alpha=.35f)), shadowElevation = 5.dp) { Row(Modifier.padding(horizontal=13.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically){ Icon(Icons.Default.Shield,null,tint=Color(0xFFE0A52E),modifier=Modifier.size(13.dp)); Text("  ورود امن با کد بازیابی",color=if(lightTheme) Color(0xFF806F54) else AuthMuted,fontSize=9.sp) } }
         Spacer(Modifier.height(22.dp))
 
         Surface(
             modifier=Modifier.fillMaxWidth(),
             color=if(lightTheme) Color.White else Color.Transparent, shape=RoundedCornerShape(20.dp),
-            border=BorderStroke(1.dp,Color(0xFF9B83FF).copy(alpha=.38f)), shadowElevation=0.dp
+            border=BorderStroke(1.dp,Color(0xFFE0A52E).copy(alpha=.38f)), shadowElevation=0.dp
         ) {
             Column(
-                Modifier.background(Brush.verticalGradient(if(lightTheme) listOf(Color.White,Color(0xFFF0F4FA)) else listOf(Color(0xFF17243A),Color(0xFF111B2D))),RoundedCornerShape(20.dp))
+                Modifier.background(Brush.verticalGradient(if(lightTheme) listOf(Color.White,Color(0xFFF0F4FA)) else listOf(Color(0xFF342A18),Color(0xFF211A0F))),RoundedCornerShape(20.dp))
                     .padding(19.dp).animateContentSize(),
                 verticalArrangement=Arrangement.spacedBy(12.dp)
             ) {
-                Text(if(mode=="ورود") "ورود به حساب" else "ساخت حساب جدید",color=if(lightTheme) Color(0xFF202B40) else AuthCream,fontSize=21.sp,fontWeight=FontWeight.Black)
-                Text(if(mode=="ورود") "به جمع بازیکنان PARTY X برگرد." else "در چند قدم کوتاه، حساب خودت را بساز.",color=if(lightTheme) Color(0xFF65758E) else AuthMuted,fontSize=10.sp)
+                Text(if(mode=="ورود") "ورود به حساب" else "ساخت حساب جدید",color=if(lightTheme) Color(0xFF302719) else AuthCream,fontSize=21.sp,fontWeight=FontWeight.Black)
+                Text(if(mode=="ورود") "به جمع بازیکنان PARTY X برگرد." else "در چند قدم کوتاه، حساب خودت را بساز.",color=if(lightTheme) Color(0xFF806F54) else AuthMuted,fontSize=10.sp)
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(if(lightTheme) Color(0xFFE9EFF7) else Color(0xFF0C1427)).padding(4.dp),
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(if(lightTheme) Color(0xFFE9EFF7) else Color(0xFF211A0F)).padding(4.dp),
                     horizontalArrangement=Arrangement.spacedBy(5.dp)
                 ) {
                     listOf("ورود","ساخت اکانت").forEach { item ->
@@ -112,8 +112,8 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "", 
                             shape=RoundedCornerShape(12.dp)
                         , shadowElevation = 5.dp) {
                             Row(Modifier.padding(vertical=11.dp),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically) {
-                                Icon(if(item=="ورود") Icons.Default.Login else Icons.Default.PersonAdd,null,tint=if(selected) Color(0xFF071A2C) else AuthMuted,modifier=Modifier.size(16.dp))
-                                Text("  $item",color=if(selected) Color(0xFF071A2C) else AuthMuted,fontSize=11.sp,fontWeight=FontWeight.Black)
+                                Icon(if(item=="ورود") Icons.Default.Login else Icons.Default.PersonAdd,null,tint=if(selected) Color(0xFF2B1D08) else AuthMuted,modifier=Modifier.size(16.dp))
+                                Text("  $item",color=if(selected) Color(0xFF2B1D08) else AuthMuted,fontSize=11.sp,fontWeight=FontWeight.Black)
                             }
                         }
                     }
@@ -147,9 +147,9 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "", 
                     )
                 }
                 if(mode=="ساخت اکانت") {
-                    Surface(color=if(lightTheme) Color(0xFFF2F5FA) else Color(0xFF17233B),shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,AuthGold.copy(alpha=.2f)),modifier=Modifier.fillMaxWidth(), shadowElevation = 5.dp) {
+                    Surface(color=if(lightTheme) Color(0xFFF2F5FA) else Color(0xFF342A18),shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,AuthGold.copy(alpha=.2f)),modifier=Modifier.fillMaxWidth(), shadowElevation = 5.dp) {
                         Row(Modifier.padding(horizontal=10.dp,vertical=5.dp),verticalAlignment=Alignment.CenterVertically) {
-                            Checkbox(checked=usePassword,onCheckedChange={usePassword=it;password="";showPassword=false},colors=CheckboxDefaults.colors(checkedColor=AuthGold,checkmarkColor=Color(0xFF10182B)))
+                            Checkbox(checked=usePassword,onCheckedChange={usePassword=it;password="";showPassword=false},colors=CheckboxDefaults.colors(checkedColor=AuthGold,checkmarkColor=Color(0xFF282116)))
                             Column(Modifier.weight(1f)) {
                                 Text("رمز دومرحله‌ای",color=AuthCream,fontSize=11.sp,fontWeight=FontWeight.Bold)
                                 Text("اختیاری؛ یک لایه امنیتی بیشتر",color=AuthMuted,fontSize=9.sp)
@@ -206,10 +206,10 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "", 
                         (mode!="ورود" || recoveryCode.isNotBlank()) &&
                         ((mode!="ورود" || !needsTwoFactor) || password.isNotBlank()),
                     modifier=Modifier.fillMaxWidth().height(56.dp),
-                    colors=ButtonDefaults.buttonColors(containerColor=AuthGold,contentColor=Color(0xFF071A2C),disabledContainerColor=Color(0xFF273653)),
+                    colors=ButtonDefaults.buttonColors(containerColor=AuthGold,contentColor=Color(0xFF2B1D08),disabledContainerColor=Color(0xFF273653)),
                     shape=RoundedCornerShape(18.dp)
                 ) {
-                    if(busy) CircularProgressIndicator(modifier=Modifier.size(19.dp),strokeWidth=2.dp,color=Color(0xFF071A2C))
+                    if(busy) CircularProgressIndicator(modifier=Modifier.size(19.dp),strokeWidth=2.dp,color=Color(0xFF2B1D08))
                     else {
                         Icon(if(mode=="ورود") Icons.Default.Login else Icons.Default.PersonAdd,null,modifier=Modifier.size(18.dp))
                         Text(if(mode=="ورود") "  ورود به بازی" else "  ساخت حساب",fontWeight=FontWeight.Black,fontSize=13.sp)
@@ -224,7 +224,7 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "", 
                     }
                 }
                 if(connectionMessage.isNotBlank()) {
-                    Surface(color=if(lightTheme) Color(0xFFEAF1FA) else Color(0xFF20334F),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,AuthGold.copy(alpha=.4f)),modifier=Modifier.fillMaxWidth(), shadowElevation = 5.dp) {
+                    Surface(color=if(lightTheme) Color(0xFFEAF1FA) else Color(0xFF342A18),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,AuthGold.copy(alpha=.4f)),modifier=Modifier.fillMaxWidth(), shadowElevation = 5.dp) {
                         Row(Modifier.padding(10.dp),verticalAlignment=Alignment.CenterVertically) {
                             Icon(Icons.Default.CloudOff,null,tint=AuthGold,modifier=Modifier.size(17.dp))
                             Text(connectionMessage,color=AuthCream,fontSize=10.sp,modifier=Modifier.padding(start=7.dp))
@@ -239,12 +239,12 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "", 
     if(createdRecoveryCode.isNotBlank()) {
         AlertDialog(
             onDismissRequest={},
-            containerColor=Color(0xFF17233B),
+            containerColor=Color(0xFF342A18),
             title={Text("کد بازیابی حساب",color=AuthGold,fontWeight=FontWeight.Black)},
             text={Column {
                 Text("این کد را همین حالا یادداشت کن و در اختیار دیگران قرار نده.",color=AuthCream)
                 Spacer(Modifier.height(12.dp))
-                Surface(color=if(lightTheme) Color(0xFFF1F4F9) else Color(0xFF0C1427),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,AuthGold.copy(alpha=.45f)),modifier=Modifier.fillMaxWidth(), shadowElevation = 5.dp) {
+                Surface(color=if(lightTheme) Color(0xFFF1F4F9) else Color(0xFF211A0F),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,AuthGold.copy(alpha=.45f)),modifier=Modifier.fillMaxWidth(), shadowElevation = 5.dp) {
                     Text(createdRecoveryCode,color=AuthGold,fontWeight=FontWeight.Black,fontSize=18.sp,textAlign=TextAlign.Center,modifier=Modifier.padding(13.dp))
                 }
             }},
