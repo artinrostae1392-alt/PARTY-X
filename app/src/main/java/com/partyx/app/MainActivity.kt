@@ -80,7 +80,7 @@ class MainActivity : ComponentActivity() {
             var crashReport by remember {
                 mutableStateOf(runCatching { if (crashFile.exists()) crashFile.readText() else "" }.getOrDefault(""))
             }
-            val lightTheme = true
+            var lightTheme by remember { mutableStateOf(PartyXApi.isLightTheme(context)) }
             var musicEnabled by remember { mutableStateOf(PartyXApi.isMusicEnabled(context)) }
             var musicVolume by remember { mutableFloatStateOf(PartyXApi.musicVolume(context)) }
             var soundEffectsEnabled by remember { mutableStateOf(PartyXApi.areSoundEffectsEnabled(context)) }
@@ -95,7 +95,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(soundEffectsVolume) { soundEffects.setVolume(soundEffectsVolume) }
             DisposableEffect(Unit) { onDispose { music.release(); soundEffects.release() } }
             MaterialTheme(
-                colorScheme = lightColorScheme(primary = Gold, secondary = Color(0xFFFFA928), background = Color(0xFFFFF8E8), surface = Color(0xFFFFFEFA))
+                colorScheme = if (lightTheme) lightColorScheme(primary = Gold, secondary = Color(0xFFFFA928), background = Color(0xFFFFF8E8), surface = Color(0xFFFFFEFA)) else androidx.compose.material3.darkColorScheme(primary = Gold, secondary = Color(0xFFFFA928), background = Color(0xFF17130D), surface = Color(0xFF282116), onPrimary = Color(0xFF2B1D08), onBackground = Color(0xFFFFF2D4), onSurface = Color(0xFFFFF2D4))
             ) {
                 Box(Modifier.fillMaxSize()) {
                 PartyXApp(
@@ -105,7 +105,7 @@ class MainActivity : ComponentActivity() {
                     soundEffectsEnabled = soundEffectsEnabled,
                     soundEffectsVolume = soundEffectsVolume,
                     visualEffectsEnabled = visualEffectsEnabled,
-                    onThemeChanged = { },
+                    onThemeChanged = { lightTheme = it; PartyXApi.saveLightTheme(context, it) },
                     onMusicChanged = { musicEnabled = it; PartyXApi.saveMusicEnabled(context, it) },
                     onMusicVolumeChanged = { musicVolume = it; PartyXApi.saveMusicVolume(context, it) },
                     onSoundEffectsChanged = { soundEffectsEnabled = it; PartyXApi.saveSoundEffectsEnabled(context, it) },
@@ -345,24 +345,21 @@ fun PartyXApp(
         return
     }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        val pageBg = Color(0xFFFFF9EC)
-        val cardBg = Color(0xFFFFFFFF)
-        val primaryText = Color(0xFF302719)
-        val secondaryText = Color(0xFF806F54)
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(
-            Color(0xFFFFF1D1),
-            pageBg, Color(0xFFFFF8E8)
-        )))) {
+        val pageBg = if (lightTheme) Color(0xFFFFF9EC) else Color(0xFF17130D)
+        val cardBg = if (lightTheme) Color(0xFFFFFFFF) else Color(0xFF282116)
+        val primaryText = if (lightTheme) Color(0xFF302719) else Color(0xFFFFF2D4)
+        val secondaryText = if (lightTheme) Color(0xFF806F54) else Color(0xFFC6AD78)
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(if (lightTheme) listOf(Color(0xFFFFF1D1), pageBg, Color(0xFFFFF8E8)) else listOf(Color(0xFF211A0F), pageBg, Color(0xFF100D08))))) {
             Column(Modifier.fillMaxSize().then(if (page == "اتاق بازی") Modifier else Modifier.padding(horizontal = 15.dp))) {
                 if (page != "خانه" && page != "اتاق بازی") {
                     Surface(
-                        color=if(lightTheme) Color.White else Color.Transparent,
+                        color=if(lightTheme) Color.White else Color(0xFF282116),
                         shape=RoundedCornerShape(17.dp),
-                        border=BorderStroke(1.dp,if(lightTheme) Color(0xFFEED9A6) else Color(0xFF4DE1E8).copy(alpha=.20f)),
+                        border=BorderStroke(1.dp,if(lightTheme) Color(0xFFEED9A6) else Color(0xFF8B6B2B).copy(alpha=.42f)),
                         modifier=Modifier.fillMaxWidth().padding(top=10.dp,bottom=9.dp)
                     ) {
                         Row(
-                            Modifier.background(if(lightTheme) Brush.horizontalGradient(listOf(Color.White,Color(0xFFFFF4D6))) else Brush.horizontalGradient(listOf(Color(0xFF182A49),Color(0xFF111B31),Color(0xFF151B36))))
+                            Modifier.background(if(lightTheme) Brush.horizontalGradient(listOf(Color.White,Color(0xFFFFF4D6))) else Brush.horizontalGradient(listOf(Color(0xFF342A18),Color(0xFF241D12),Color(0xFF302516))))
                                 .padding(horizontal=13.dp,vertical=12.dp),
                             verticalAlignment=Alignment.CenterVertically
                         ) {
@@ -370,7 +367,7 @@ fun PartyXApp(
                                 modifier=Modifier.size(42.dp).clickable { page="خانه" },
                                 color=Color(0xFF1E3556),shape=RoundedCornerShape(14.dp),
                                 border=BorderStroke(1.dp,Color(0xFF4DE1E8).copy(alpha=.35f))
-                            ) { Box(contentAlignment=Alignment.Center) { Icon(Icons.Default.ArrowForward,null,tint=Color(0xFF4DE1E8),modifier=Modifier.size(20.dp)) } }
+                            ) { Box(contentAlignment=Alignment.Center) { Icon(Icons.Default.ArrowForward,null,tint=Gold,modifier=Modifier.size(20.dp)) } }
                             Column(Modifier.weight(1f).padding(horizontal=12.dp)) {
                                 Text(page,color=primaryText,fontWeight=FontWeight.Black,fontSize=17.sp,maxLines=1)
                                 Text("فضای اختصاصی تو در PARTY X",color=secondaryText,fontSize=9.sp,maxLines=1)
@@ -394,7 +391,7 @@ fun PartyXApp(
                         if (resumeMatchId.isNotBlank() && System.currentTimeMillis() <= resumeMatchUntil) {
                             Surface(
                                 modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 9.dp).fillMaxWidth(),
-                                color = Color(0xFF17233B),
+                                color = if (lightTheme) Color(0xFFFFF0C9) else Color(0xFF302516),
                                 shape = RoundedCornerShape(17.dp),
                                 border = BorderStroke(1.dp, Gold.copy(alpha = .65f)),
                                 shadowElevation = 0.dp
@@ -406,7 +403,7 @@ fun PartyXApp(
                                     page = "اتاق بازی"
                                 }.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Icon(Icons.Default.Replay, null, tint = Gold)
-                                    Text("  بازگشت به مسابقه • ${resumeMatchGame}", color = Cream, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), fontSize = 12.sp)
+                                    Text("  بازگشت به مسابقه • ${resumeMatchGame}", color = if (lightTheme) Color(0xFF493716) else Color(0xFFFFF2D4), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), fontSize = 12.sp)
                                     Text("۲ دقیقه", color = Gold, fontSize = 10.sp)
                                 }
                             }
@@ -471,12 +468,12 @@ fun PartyXApp(
                 }
                 if (page != "اتاق بازی") Surface(
                     modifier = Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 8.dp),
-                    color = if(lightTheme) Color.White else Color(0xFF101A2D),
+                    color = if(lightTheme) Color.White else Color(0xFF282116),
                     shape = RoundedCornerShape(20.dp),
-                    border = BorderStroke(1.dp, if(lightTheme) Color(0xFFEED9A6) else Color(0xFF4DE1E8).copy(alpha = .24f)),
+                    border = BorderStroke(1.dp, if(lightTheme) Color(0xFFEED9A6) else Color(0xFF8B6B2B).copy(alpha = .35f)),
                     shadowElevation = 0.dp
                 ) {
-                    Row(Modifier.fillMaxWidth().height(72.dp).background(if(lightTheme) Brush.verticalGradient(listOf(Color.White,Color(0xFFFFF0C9))) else Brush.verticalGradient(listOf(Color(0xFF17243A),Color(0xFF111B2D)))).padding(horizontal = 7.dp, vertical = 6.dp),
+                    Row(Modifier.fillMaxWidth().height(72.dp).background(if(lightTheme) Brush.verticalGradient(listOf(Color.White,Color(0xFFFFF0C9))) else Brush.verticalGradient(listOf(Color(0xFF342A18),Color(0xFF211A0F)))).padding(horizontal = 7.dp, vertical = 6.dp),
                         horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
                         listOf("خانه", "پیام‌ها", "فروشگاه", "رتبه‌بندی", "حساب کاربری").forEach { item ->
                             val targetPage = when (item) {
