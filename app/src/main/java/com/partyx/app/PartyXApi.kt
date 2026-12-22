@@ -170,7 +170,7 @@ object PartyXApi {
         null
     }
 
-    fun isLightTheme(context: Context): Boolean = prefs(context).getBoolean("light_theme", false)
+    fun isLightTheme(context: Context): Boolean = prefs(context).getBoolean("light_theme", true)
     fun saveLightTheme(context: Context, enabled: Boolean) { prefs(context).edit().putBoolean("light_theme", enabled).apply() }
     fun isMusicEnabled(context: Context): Boolean = prefs(context).getBoolean("music_enabled", true)
     fun saveMusicEnabled(context: Context, enabled: Boolean) { prefs(context).edit().putBoolean("music_enabled", enabled).apply() }
