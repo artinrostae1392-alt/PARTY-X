@@ -284,11 +284,11 @@ fun PartyXApp(
         return
     }
     if(mandatoryUpdate) {
-        UpdatePage(onBack = {}, mandatory = true, initialInfo = mandatoryManifest)
+        UpdatePage(onBack = {}, mandatory = true, initialInfo = mandatoryManifest, lightTheme = lightTheme)
         return
     }
     if(optionalUpdateManifest != null) {
-        UpdatePage(onBack = { optionalUpdateManifest = null }, mandatory = false, initialInfo = optionalUpdateManifest)
+        UpdatePage(onBack = { optionalUpdateManifest = null }, mandatory = false, initialInfo = optionalUpdateManifest, lightTheme = lightTheme)
         return
     }
     if(maintenanceMode) {
@@ -430,7 +430,7 @@ fun PartyXApp(
                     }
                 } else if (page == "آپدیت") {
                     Box(Modifier.weight(1f).fillMaxWidth()) {
-                        UpdatePage(onBack = { page = "تنظیمات" })
+                        UpdatePage(onBack = { page = "تنظیمات" }, lightTheme = lightTheme)
                     }
                 } else {
                     Box(Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp)) {
