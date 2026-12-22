@@ -1381,7 +1381,18 @@ fun PartyXGameSessionPage(
                 val strokes = drawing.optJSONArray("strokes") ?: JSONArray()
                 val correctGuessers = drawing.optJSONArray("correctGuessers")?.takeIf { it.length() > 0 } ?: drawing.optJSONArray("lastTurnGuessers") ?: JSONArray()
                 var guessDraft by remember(matchId) { mutableStateOf("") }
+                var drawingChatDraft by remember(matchId) { mutableStateOf("") }
+                var drawingChatMessages by remember(matchId) { mutableStateOf(JSONArray()) }
                 var reportSent by remember(matchId) { mutableStateOf(false) }
+                LaunchedEffect(matchId, isDrawer) {
+                    while (true) {
+                        try {
+                            val chat = PartyXApi.request(context, "/api/game/chat", JSONObject().put("matchId", matchId))
+                            if (!chat.has("error")) drawingChatMessages = chat.optJSONArray("messages") ?: JSONArray()
+                        } catch (_: Exception) { }
+                        delay(1400)
+                    }
+                }
                 val activeStroke = remember(matchId) { mutableStateListOf<Offset>() }
                 var selectedDrawingColor by remember(matchId) { mutableStateOf("#2C3E50") }
                 var selectedBrushWidth by remember(matchId) { mutableIntStateOf(5) }
@@ -1474,9 +1485,7 @@ fun PartyXGameSessionPage(
                             }
                             Text("فقط همین کلمه را نقاشی کن؛ نوشتن حروف یا خود کلمه مجاز نیست.", color = Color(0xFF7F8C8D), fontSize = 10.sp)
                         } else {
-                            Text("کلمه را حدس بزن؛ حدس‌ها فقط برای خودت و نقاش نمایش داده می‌شوند.", color = Color(0xFF7F8C8D), fontSize = 10.sp)
-                            val myGuess = drawing.optString("myGuess")
-                            if (myGuess.isNotBlank()) Text("آخرین حدس تو: $myGuess", color = if (myGuess == drawing.optString("word")) Color(0xFF69DDA4) else Color(0xFF2C3E50), fontSize = 11.sp)
+                            Text("حدست را در گفت‌وگوی بازی بفرست؛ پیام‌ها برای نقاش و خودت قابل مشاهده‌اند.", color = Color(0xFF7F8C8D), fontSize = 10.sp)
                         }
                         if (isDrawer) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1573,20 +1582,82 @@ fun PartyXGameSessionPage(
                                 }, modifier = Modifier.weight(1f), enabled = drawingResult.isBlank()) { Text("پایان نوبت") }
                             }
                         } else {
-                            OutlinedTextField(value = guessDraft, onValueChange = { guessDraft = it.take(80) },
-                                label = { Text("حدس تو") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                                enabled = drawingResult.isBlank())
-                            Button(onClick = {
-                                val guess = guessDraft.trim()
-                                if (guess.isNotBlank()) scope.launch {
-                                    try {
-                                        drawingAction(JSONObject().put("type", "submit_guess").put("text", guess))
-                                        guessDraft = ""
-                                    } catch (_: Exception) { connectionError = "اتصال هنگام ارسال حدس قطع شد." }
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                color = Color(0xFF17152D),
+                                shape = RoundedCornerShape(18.dp),
+                                border = BorderStroke(1.dp, Color(0xFF9B83FF).copy(alpha = .65f))
+                            ) {
+                                Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text("💬 گفت‌وگوی حدس", color = Color(0xFFFFD071), fontWeight = FontWeight.Black, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                                        Text("خصوصی بین حدس‌زن و نقاش", color = Color(0xFFB9B0D7), fontSize = 9.sp)
+                                    }
+                                    Column(
+                                        Modifier.fillMaxWidth().heightIn(min = 74.dp, max = 150.dp).verticalScroll(rememberScrollState()),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        if (drawingChatMessages.length() == 0) {
+                                            Text("اولین حدس را تو بفرست! 👀", color = Color(0xFFB9B0D7), fontSize = 11.sp, modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp), textAlign = TextAlign.Center)
+                                        }
+                                        for (i in 0 until drawingChatMessages.length()) {
+                                            val message = drawingChatMessages.optJSONObject(i) ?: continue
+                                            val mine = message.optString("username") == me
+                                            val correct = message.optBoolean("correct", false)
+                                            Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
+                                                Surface(
+                                                    color = if (correct) Color(0xFF174C3C) else if (mine) Color(0xFF4B2B83) else Color(0xFF292641),
+                                                    shape = RoundedCornerShape(13.dp),
+                                                    border = BorderStroke(1.dp, if (correct) Color(0xFF52D6A1) else Color(0xFF8B78C5).copy(alpha = .45f))
+                                                ) {
+                                                    Column(Modifier.padding(horizontal = 10.dp, vertical = 7.dp)) {
+                                                        Text(if (mine) "تو" else "@${message.optString("username")}", color = Color(0xFFD7CFFF), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                                        Text(if (correct) "✅ حدس درست!" else message.optString("text"), color = if (correct) Color(0xFF8FF0C5) else Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                        OutlinedTextField(
+                                            value = drawingChatDraft,
+                                            onValueChange = { drawingChatDraft = it.take(80) },
+                                            placeholder = { Text("حدست رو بنویس...", color = Color(0xFF9B91B9), fontSize = 11.sp) },
+                                            singleLine = true,
+                                            modifier = Modifier.weight(1f),
+                                            enabled = drawingResult.isBlank(),
+                                            shape = RoundedCornerShape(14.dp),
+                                            colors = OutlinedTextFieldDefaults.colors(
+                                                focusedTextColor = Color.White,
+                                                unfocusedTextColor = Color.White,
+                                                focusedBorderColor = Color(0xFFFFC247),
+                                                unfocusedBorderColor = Color(0xFF66578F),
+                                                cursorColor = Color(0xFFFFC247)
+                                            )
+                                        )
+                                        Button(
+                                            onClick = {
+                                                val guess = drawingChatDraft.trim()
+                                                if (guess.isNotBlank()) scope.launch {
+                                                    try {
+                                                        val response = PartyXApi.request(context, "/api/game/chat", JSONObject().put("matchId", matchId).put("text", guess))
+                                                        if (response.has("error")) connectionError = "ارسال حدس انجام نشد: ${response.optString("error")}"
+                                                        else {
+                                                            drawingChatMessages = response.optJSONArray("messages") ?: drawingChatMessages
+                                                            drawingChatDraft = ""
+                                                            onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
+                                                        }
+                                                    } catch (_: Exception) { connectionError = "اتصال هنگام ارسال حدس قطع شد." }
+                                                }
+                                            },
+                                            enabled = drawingChatDraft.isNotBlank() && drawingResult.isBlank(),
+                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFC247), contentColor = Color(0xFF211633)),
+                                            shape = RoundedCornerShape(14.dp),
+                                            contentPadding = PaddingValues(horizontal = 15.dp, vertical = 12.dp)
+                                        ) { Text("ارسال", fontWeight = FontWeight.Black, fontSize = 11.sp) }
+                                    }
                                 }
-                            }, modifier = Modifier.fillMaxWidth(), enabled = guessDraft.isNotBlank() && drawingResult.isBlank(),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFB52E), contentColor = Color(0xFF493716)),
-                                shape = RoundedCornerShape(17.dp), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp)) { Text("✨ ثبت حدس من", fontWeight = FontWeight.Black, fontSize = 14.sp) }
+                            }
                             OutlinedButton(onClick = {
                                 scope.launch {
                                     try {
