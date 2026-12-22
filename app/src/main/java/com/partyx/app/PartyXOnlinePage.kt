@@ -555,43 +555,78 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     }
                 }
 
-                if(dailyOffers.isNotEmpty()){
-                    Text("آیتم‌های روزانه رایگان",color=textColor,fontWeight=FontWeight.Black,fontSize=17.sp,modifier=Modifier.fillMaxWidth().padding(top=14.dp,bottom=7.dp))
-                    dailyOffers.forEach{ offer ->
-                        val claimed=offer.optBoolean("dailyClaimed")
-                        Surface(color=if(lightTheme) Color(0xFFEAF8EF) else Color(0xFF203C32),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,Color(0xFF54C98A).copy(alpha=.55f)),modifier=Modifier.fillMaxWidth().padding(vertical=4.dp)){
-                            Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically){
-                                Box(Modifier.size(54.dp).background(Color(0xFF54C98A).copy(alpha=.15f),RoundedCornerShape(13.dp)),contentAlignment=Alignment.Center){Text(offer.optString("preview","🎁"),fontSize=29.sp)}
-                                Column(Modifier.weight(1f).padding(horizontal=10.dp)){
-                                    Text(offer.optString("name"),color=textColor,fontWeight=FontWeight.Bold,fontSize=12.sp)
-                                    Text(if(offer.optBoolean("dailyUnlimited")) "رایگان • موجودی نامحدود" else "رایگان • موجودی "+offer.optInt("dailyStock"),color=mutedColor,fontSize=10.sp)
+                Row(Modifier.fillMaxWidth().padding(top=17.dp,bottom=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("پیشنهادهای روزانه",color=textColor,fontWeight=FontWeight.Black,fontSize=18.sp)
+                        Text("هدیه‌هایی که مدیریت سرور برای بازیکنان فعال کرده",color=mutedColor,fontSize=10.sp)
+                    }
+                    Surface(color=Color(0xFF54C98A).copy(alpha=.15f),shape=RoundedCornerShape(9.dp)) { Text("رایگان",color=Color(0xFF54C98A),fontWeight=FontWeight.Black,fontSize=10.sp,modifier=Modifier.padding(horizontal=9.dp,vertical=6.dp)) }
+                }
+                if(dailyOffers.isEmpty()) {
+                    Surface(Modifier.fillMaxWidth(),color=panelColor,shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,mutedColor.copy(alpha=.2f))) {
+                        Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Text("🎁",fontSize=27.sp)
+                            Column(Modifier.padding(start=10.dp)) {
+                                Text("فعلاً هدیه رایگانی در ویترین نیست",color=textColor,fontWeight=FontWeight.Bold,fontSize=12.sp)
+                                Text("هر زمان مدیر سرور آیتمی اضافه کند، اینجا نمایش داده می‌شود.",color=mutedColor,fontSize=10.sp)
+                            }
+                        }
+                    }
+                } else {
+                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                        dailyOffers.forEach { offer ->
+                            val claimed=offer.optBoolean("dailyClaimed")
+                            Surface(Modifier.width(248.dp),color=if(lightTheme) Color(0xFFEAF8EF) else Color(0xFF203C32),shape=RoundedCornerShape(17.dp),border=BorderStroke(1.dp,Color(0xFF54C98A).copy(alpha=.55f))) {
+                                Column(Modifier.padding(12.dp)) {
+                                    Row(verticalAlignment=Alignment.CenterVertically) {
+                                        Box(Modifier.size(58.dp).background(Color(0xFF54C98A).copy(alpha=.16f),RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center) { Text(offer.optString("preview","🎁"),fontSize=31.sp) }
+                                        Column(Modifier.weight(1f).padding(start=9.dp)) {
+                                            Text(offer.optString("name"),color=textColor,fontWeight=FontWeight.Black,fontSize=12.sp,maxLines=2)
+                                            Text(if(offer.optBoolean("dailyUnlimited")) "موجودی نامحدود" else "باقی‌مانده: "+offer.optInt("dailyStock"),color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
+                                        }
+                                    }
+                                    Row(Modifier.fillMaxWidth().padding(top=10.dp),verticalAlignment=Alignment.CenterVertically) {
+                                        Text(if(claimed) "سهم امروز دریافت شده" else "هدیه رایگان",color=Color(0xFF54C98A),fontWeight=FontWeight.Bold,fontSize=10.sp,modifier=Modifier.weight(1f))
+                                        Button(onClick={runRequest("/api/shop/daily/claim",JSONObject().put("itemId",offer.optString("id"))){result->
+                                            profile=result.optJSONObject("profile")?:profile
+                                            dailyOffers=dailyOffers.map{current->if(current.optString("id")==offer.optString("id"))JSONObject(current.toString()).put("dailyClaimed",true).put("dailyStock",result.optInt("remaining",current.optInt("dailyStock"))) else current}
+                                            response="آیتم رایگان به کلکسیونت اضافه شد."
+                                        }},enabled=!claimed&&!busy&&(offer.optBoolean("dailyUnlimited")||offer.optInt("dailyStock")>0),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF54C98A),contentColor=Color(0xFF10271B)),contentPadding=PaddingValues(horizontal=13.dp,vertical=6.dp),shape=RoundedCornerShape(10.dp)) { Text(if(claimed) "دریافت شد" else "دریافت",fontSize=10.sp,fontWeight=FontWeight.Black) }
+                                    }
                                 }
-                                Button(onClick={runRequest("/api/shop/daily/claim",JSONObject().put("itemId",offer.optString("id"))){result->
-                                    profile=result.optJSONObject("profile")?:profile
-                                    dailyOffers=dailyOffers.map{it2->if(it2.optString("id")==offer.optString("id"))JSONObject(it2.toString()).put("dailyClaimed",true).put("dailyStock",result.optInt("remaining",it2.optInt("dailyStock"))) else it2}
-                                    response="آیتم رایگان به کلکسیونت اضافه شد."
-                                }},enabled=!claimed&&!busy&&(offer.optBoolean("dailyUnlimited")||offer.optInt("dailyStock")>0),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF54C98A),contentColor=Color(0xFF10271B)),contentPadding=PaddingValues(horizontal=11.dp,vertical=7.dp)){Text(if(claimed)"دریافت شد" else "دریافت",fontSize=10.sp,fontWeight=FontWeight.Bold)}
                             }
                         }
                     }
                 }
-                Text("مأموریت‌های روزانه",color=textColor,fontWeight=FontWeight.Black,fontSize=17.sp,modifier=Modifier.fillMaxWidth().padding(top=16.dp,bottom=7.dp))
-                dailyMissions.forEach{mission->
-                    val progress=mission.optInt("progress");val target=mission.optInt("target",1).coerceAtLeast(1);val completed=mission.optBoolean("completed");val claimed=mission.optBoolean("claimed")
-                    Surface(color=panelColor,shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.28f)),modifier=Modifier.fillMaxWidth().padding(vertical=4.dp)){
-                        Column(Modifier.padding(11.dp)){
-                            Row(verticalAlignment=Alignment.CenterVertically){
-                                Column(Modifier.weight(1f)){Text(mission.optString("title"),color=textColor,fontWeight=FontWeight.Bold,fontSize=12.sp);Text(mission.optString("description"),color=mutedColor,fontSize=10.sp)}
-                                Text("🪙 "+mission.optInt("reward"),color=OnlineGold,fontWeight=FontWeight.Black,fontSize=12.sp)
+                Row(Modifier.fillMaxWidth().padding(top=18.dp,bottom=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) { Text("ماموریت‌های روزانه",color=textColor,fontWeight=FontWeight.Black,fontSize=18.sp); Text("بازی کن، پیشرفت کن و سکه بگیر",color=mutedColor,fontSize=10.sp) }
+                    Surface(color=OnlineGold.copy(alpha=.15f),shape=RoundedCornerShape(9.dp)) { Text("تا ۱۶۰ سکه",color=OnlineGold,fontWeight=FontWeight.Black,fontSize=10.sp,modifier=Modifier.padding(horizontal=9.dp,vertical=6.dp)) }
+                }
+                dailyMissions.forEach { mission ->
+                    val progress=mission.optInt("progress").coerceAtLeast(0)
+                    val target=mission.optInt("target",1).coerceAtLeast(1)
+                    val completed=mission.optBoolean("completed")
+                    val claimed=mission.optBoolean("claimed")
+                    val fraction=(progress.toFloat()/target.toFloat()).coerceIn(0f,1f)
+                    val icon=when(mission.optString("id")) { "win_one" -> Icons.Default.EmojiEvents; "play_three" -> Icons.Default.LocalFireDepartment; else -> Icons.Default.SportsEsports }
+                    Surface(Modifier.fillMaxWidth().padding(vertical=4.dp),color=panelColor,shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,if(completed&&!claimed) OnlineGold.copy(alpha=.65f) else mutedColor.copy(alpha=.17f))) {
+                        Column(Modifier.padding(12.dp)) {
+                            Row(verticalAlignment=Alignment.CenterVertically) {
+                                Surface(color=OnlineGold.copy(alpha=.14f),shape=RoundedCornerShape(12.dp)) { Icon(icon,null,tint=OnlineGold,modifier=Modifier.padding(9.dp).size(21.dp)) }
+                                Column(Modifier.weight(1f).padding(horizontal=10.dp)) { Text(mission.optString("title"),color=textColor,fontWeight=FontWeight.Black,fontSize=12.sp); Text(mission.optString("description"),color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=2.dp)) }
+                                Column(horizontalAlignment=Alignment.End) { Text("🪙 "+mission.optInt("reward"),color=OnlineGold,fontWeight=FontWeight.Black,fontSize=13.sp); Text("جایزه",color=mutedColor,fontSize=9.sp) }
                             }
-                            LinearProgressIndicator(progress={progress.toFloat()/target.toFloat()},modifier=Modifier.fillMaxWidth().padding(top=9.dp),color=OnlineGold,trackColor=mutedColor.copy(alpha=.18f))
-                            Row(Modifier.fillMaxWidth().padding(top=6.dp),verticalAlignment=Alignment.CenterVertically){
-                                Text("$progress از $target",color=mutedColor,fontSize=10.sp,modifier=Modifier.weight(1f))
-                                Button(onClick={runRequest("/api/missions/claim",JSONObject().put("missionId",mission.optString("id"))){result->
+                            Row(Modifier.fillMaxWidth().padding(top=11.dp),verticalAlignment=Alignment.CenterVertically) {
+                                LinearProgressIndicator(progress={fraction},modifier=Modifier.weight(1f).height(7.dp),color=if(completed) Color(0xFF54C98A) else OnlineGold,trackColor=mutedColor.copy(alpha=.2f))
+                                Text("$progress / $target",color=mutedColor,fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(start=9.dp))
+                            }
+                            Row(Modifier.fillMaxWidth().padding(top=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                                Text(when { claimed -> "جایزه به حسابت اضافه شده"; completed -> "ماموریت کامل شد؛ جایزه‌ات آماده است"; else -> "ادامه بده تا جایزه آزاد شود" },color=if(claimed) Color(0xFF54C98A) else mutedColor,fontSize=9.sp,modifier=Modifier.weight(1f))
+                                if(!claimed) Button(onClick={runRequest("/api/missions/claim",JSONObject().put("missionId",mission.optString("id"))){result->
                                     profile=result.optJSONObject("profile")?:profile
-                                    dailyMissions=dailyMissions.map{it2->if(it2.optString("id")==mission.optString("id"))JSONObject(it2.toString()).put("claimed",true) else it2}
+                                    dailyMissions=dailyMissions.map{current->if(current.optString("id")==mission.optString("id"))JSONObject(current.toString()).put("claimed",true) else current}
                                     response="جایزه "+result.optInt("reward")+" سکه‌ای مأموریت دریافت شد."
-                                }},enabled=completed&&!claimed&&!busy,colors=ButtonDefaults.buttonColors(containerColor=if(completed&&!claimed)OnlineGold else mutedColor.copy(alpha=.25f),contentColor=Color(0xFF2D2416)),contentPadding=PaddingValues(horizontal=12.dp,vertical=5.dp)){Text(if(claimed)"دریافت شد" else if(completed)"دریافت جایزه" else "در حال انجام",fontSize=9.sp)}
+                                }},enabled=completed&&!busy,colors=ButtonDefaults.buttonColors(containerColor=if(completed) OnlineGold else mutedColor.copy(alpha=.2f),contentColor=Color(0xFF2D2416)),contentPadding=PaddingValues(horizontal=12.dp,vertical=5.dp),shape=RoundedCornerShape(9.dp)) { Text(if(completed) "دریافت جایزه" else "قفل",fontSize=9.sp,fontWeight=FontWeight.Black) }
                             }
                         }
                     }
