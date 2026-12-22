@@ -320,7 +320,7 @@ fun PartyXApp(
         return
     }
     if (!authenticated) {
-        PartyXAuthPage(onAuthenticated = { serverUnavailable=""; serverCheckComplete=true; authenticated = true }, connectionMessage = serverUnavailable)
+        PartyXAuthPage(onAuthenticated = { serverUnavailable=""; serverCheckComplete=true; authenticated = true }, connectionMessage = serverUnavailable, lightTheme = lightTheme)
         return
     }
     if (page == "اتاق بازی") {
@@ -339,30 +339,31 @@ fun PartyXApp(
                 musicVolume = musicVolume,
                 onMusicChanged = onMusicChanged,
                 onMusicVolumeChanged = onMusicVolumeChanged,
-                onProfileUpdated = { playerProfile = it }
+                onProfileUpdated = { playerProfile = it },
+                lightTheme = lightTheme
             )
         }
         return
     }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        val pageBg = if (lightTheme) Color(0xFF101A30) else Color(0xFF080D1C)
-        val cardBg = if (lightTheme) Color(0xFF18243B) else Color(0xFF151F35)
-        val primaryText = if (lightTheme) Color(0xFFF3F6FF) else Color(0xFFF5F2EA)
-        val secondaryText = if (lightTheme) Color(0xFF9AAAC5) else Color(0xFF9AAAC5)
+        val pageBg = if (lightTheme) Color(0xFFF5F7FC) else Color(0xFF080D1C)
+        val cardBg = if (lightTheme) Color(0xFFFFFFFF) else Color(0xFF151F35)
+        val primaryText = if (lightTheme) Color(0xFF202B40) else Color(0xFFF5F2EA)
+        val secondaryText = if (lightTheme) Color(0xFF65758E) else Color(0xFF9AAAC5)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(
-            if (lightTheme) Color(0xFF182A49) else Color(0xFF111A30),
-            pageBg, if (lightTheme) Color(0xFF080D1C) else Color(0xFF080D1C)
+            if (lightTheme) Color(0xFFE9F0FC) else Color(0xFF111A30),
+            pageBg, if (lightTheme) Color(0xFFE7ECF5) else Color(0xFF080D1C)
         )))) {
             Column(Modifier.fillMaxSize().then(if (page == "اتاق بازی") Modifier else Modifier.padding(horizontal = 15.dp))) {
                 if (page != "خانه" && page != "اتاق بازی") {
                     Surface(
-                        color=Color.Transparent,
+                        color=if(lightTheme) Color.White else Color.Transparent,
                         shape=RoundedCornerShape(17.dp),
-                        border=BorderStroke(1.dp,Color(0xFF4DE1E8).copy(alpha=.20f)),
+                        border=BorderStroke(1.dp,if(lightTheme) Color(0xFFD8E1F0) else Color(0xFF4DE1E8).copy(alpha=.20f)),
                         modifier=Modifier.fillMaxWidth().padding(top=10.dp,bottom=9.dp)
                     ) {
                         Row(
-                            Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF182A49),Color(0xFF111B31),Color(0xFF151B36))))
+                            Modifier.background(if(lightTheme) Brush.horizontalGradient(listOf(Color.White,Color(0xFFF3F6FC))) else Brush.horizontalGradient(listOf(Color(0xFF182A49),Color(0xFF111B31),Color(0xFF151B36))))
                                 .padding(horizontal=13.dp,vertical=12.dp),
                             verticalAlignment=Alignment.CenterVertically
                         ) {
@@ -372,8 +373,8 @@ fun PartyXApp(
                                 border=BorderStroke(1.dp,Color(0xFF4DE1E8).copy(alpha=.35f))
                             ) { Box(contentAlignment=Alignment.Center) { Icon(Icons.Default.ArrowForward,null,tint=Color(0xFF4DE1E8),modifier=Modifier.size(20.dp)) } }
                             Column(Modifier.weight(1f).padding(horizontal=12.dp)) {
-                                Text(page,color=Cream,fontWeight=FontWeight.Black,fontSize=17.sp,maxLines=1)
-                                Text("فضای اختصاصی تو در PARTY X",color=Muted,fontSize=9.sp,maxLines=1)
+                                Text(page,color=primaryText,fontWeight=FontWeight.Black,fontSize=17.sp,maxLines=1)
+                                Text("فضای اختصاصی تو در PARTY X",color=secondaryText,fontSize=9.sp,maxLines=1)
                             }
                             Surface(color=Color(0xFF9B83FF).copy(alpha=.12f),shape=RoundedCornerShape(12.dp)) {
                                 Icon(Icons.Default.AutoAwesome,null,tint=Color(0xFFB7A7FF),modifier=Modifier.padding(10.dp).size(19.dp))
@@ -388,7 +389,8 @@ fun PartyXApp(
                             profile = playerProfile,
                             onSelectGame = { selected -> activeGame = selected; page = "بازی عمومی" },
                             onOpenPage = { target -> page = target },
-                            activeEndpoint = PartyXApi.server(context)
+                            activeEndpoint = PartyXApi.server(context),
+                            lightTheme = lightTheme
                         )
                         if (resumeMatchId.isNotBlank() && System.currentTimeMillis() <= resumeMatchUntil) {
                             Surface(
@@ -422,6 +424,7 @@ fun PartyXApp(
                             onMusicVolumeChanged = onMusicVolumeChanged,
                             onProfileUpdated = { playerProfile = it },
                             onPlayUiSound = onPlayUiSound,
+                            lightTheme = lightTheme,
                             onBack = { page = "خانه" }
                         )
                     }
@@ -469,12 +472,12 @@ fun PartyXApp(
                 }
                 if (page != "اتاق بازی") Surface(
                     modifier = Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 8.dp),
-                    color = Color(0xFF101A2D),
+                    color = if(lightTheme) Color.White else Color(0xFF101A2D),
                     shape = RoundedCornerShape(20.dp),
-                    border = BorderStroke(1.dp, Color(0xFF4DE1E8).copy(alpha = .24f)),
+                    border = BorderStroke(1.dp, if(lightTheme) Color(0xFFD9E2F0) else Color(0xFF4DE1E8).copy(alpha = .24f)),
                     shadowElevation = 0.dp
                 ) {
-                    Row(Modifier.fillMaxWidth().height(72.dp).background(Brush.verticalGradient(listOf(Color(0xFF17243A),Color(0xFF111B2D)))).padding(horizontal = 7.dp, vertical = 6.dp),
+                    Row(Modifier.fillMaxWidth().height(72.dp).background(if(lightTheme) Brush.verticalGradient(listOf(Color.White,Color(0xFFF0F4FA))) else Brush.verticalGradient(listOf(Color(0xFF17243A),Color(0xFF111B2D)))).padding(horizontal = 7.dp, vertical = 6.dp),
                         horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
                         listOf("خانه", "پیام‌ها", "فروشگاه", "رتبه‌بندی", "حساب کاربری").forEach { item ->
                             val targetPage = when (item) {
