@@ -1383,6 +1383,7 @@ fun PartyXGameSessionPage(
                 var guessDraft by remember(matchId) { mutableStateOf("") }
                 var drawingChatDraft by remember(matchId) { mutableStateOf("") }
                 var drawingChatMessages by remember(matchId) { mutableStateOf(JSONArray()) }
+                var lightDrawingChat by remember(matchId) { mutableStateOf(false) }
                 var reportSent by remember(matchId) { mutableStateOf(false) }
                 LaunchedEffect(matchId, isDrawer) {
                     while (true) {
@@ -1584,21 +1585,27 @@ fun PartyXGameSessionPage(
                         } else {
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
-                                color = Color(0xFF17152D),
+                                color = if (lightDrawingChat) Color(0xFFFFFBF3) else Color(0xFF17152D),
                                 shape = RoundedCornerShape(18.dp),
-                                border = BorderStroke(1.dp, Color(0xFF9B83FF).copy(alpha = .65f))
+                                border = BorderStroke(1.dp, if (lightDrawingChat) Color(0xFFFFC247) else Color(0xFF9B83FF).copy(alpha = .65f))
                             ) {
                                 Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text("💬 گفت‌وگوی حدس", color = Color(0xFFFFD071), fontWeight = FontWeight.Black, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                                        Text("خصوصی بین حدس‌زن و نقاش", color = Color(0xFFB9B0D7), fontSize = 9.sp)
+                                        Text("💬 گفت‌وگوی حدس", color = if (lightDrawingChat) Color(0xFF6D4210) else Color(0xFFFFD071), fontWeight = FontWeight.Black, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                                        Surface(
+                                            Modifier.clickable { lightDrawingChat = !lightDrawingChat },
+                                            color = if (lightDrawingChat) Color(0xFFFFE8BD) else Color(0xFF33284F),
+                                            shape = RoundedCornerShape(20.dp)
+                                        ) {
+                                            Text(if (lightDrawingChat) "☀️ روشن" else "🌙 تیره", color = if (lightDrawingChat) Color(0xFF70430D) else Color(0xFFE3D8FF), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp))
+                                        }
                                     }
                                     Column(
                                         Modifier.fillMaxWidth().heightIn(min = 74.dp, max = 150.dp).verticalScroll(rememberScrollState()),
                                         verticalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
                                         if (drawingChatMessages.length() == 0) {
-                                            Text("اولین حدس را تو بفرست! 👀", color = Color(0xFFB9B0D7), fontSize = 11.sp, modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp), textAlign = TextAlign.Center)
+                                            Text("اولین حدس را تو بفرست! 👀", color = if (lightDrawingChat) Color(0xFF8A765B) else Color(0xFFB9B0D7), fontSize = 11.sp, modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp), textAlign = TextAlign.Center)
                                         }
                                         for (i in 0 until drawingChatMessages.length()) {
                                             val message = drawingChatMessages.optJSONObject(i) ?: continue
@@ -1606,13 +1613,13 @@ fun PartyXGameSessionPage(
                                             val correct = message.optBoolean("correct", false)
                                             Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
                                                 Surface(
-                                                    color = if (correct) Color(0xFF174C3C) else if (mine) Color(0xFF4B2B83) else Color(0xFF292641),
+                                                    color = if (correct) { if (lightDrawingChat) Color(0xFFDDF7E9) else Color(0xFF174C3C) } else if (lightDrawingChat) { if (mine) Color(0xFFFFE8C2) else Color(0xFFF0EAFB) } else if (mine) Color(0xFF4B2B83) else Color(0xFF292641),
                                                     shape = RoundedCornerShape(13.dp),
-                                                    border = BorderStroke(1.dp, if (correct) Color(0xFF52D6A1) else Color(0xFF8B78C5).copy(alpha = .45f))
+                                                    border = BorderStroke(1.dp, if (correct) Color(0xFF52D6A1) else if (lightDrawingChat) Color(0xFFD8C8A9) else Color(0xFF8B78C5).copy(alpha = .45f))
                                                 ) {
                                                     Column(Modifier.padding(horizontal = 10.dp, vertical = 7.dp)) {
-                                                        Text(if (mine) "تو" else "@${message.optString("username")}", color = Color(0xFFD7CFFF), fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                                                        Text(if (correct) "✅ حدس درست!" else message.optString("text"), color = if (correct) Color(0xFF8FF0C5) else Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                                        Text(if (mine) "تو" else "@${message.optString("username")}", color = if (lightDrawingChat) Color(0xFF806B50) else Color(0xFFD7CFFF), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                                        Text(if (correct) "✅ حدس درست!" else message.optString("text"), color = if (correct) Color(0xFF168052) else if (lightDrawingChat) Color(0xFF352B22) else Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                                     }
                                                 }
                                             }
@@ -1628,10 +1635,10 @@ fun PartyXGameSessionPage(
                                             enabled = drawingResult.isBlank(),
                                             shape = RoundedCornerShape(14.dp),
                                             colors = OutlinedTextFieldDefaults.colors(
-                                                focusedTextColor = Color.White,
-                                                unfocusedTextColor = Color.White,
+                                                focusedTextColor = if (lightDrawingChat) Color(0xFF352B22) else Color.White,
+                                                unfocusedTextColor = if (lightDrawingChat) Color(0xFF352B22) else Color.White,
                                                 focusedBorderColor = Color(0xFFFFC247),
-                                                unfocusedBorderColor = Color(0xFF66578F),
+                                                unfocusedBorderColor = if (lightDrawingChat) Color(0xFFD7C4A4) else Color(0xFF66578F),
                                                 cursorColor = Color(0xFFFFC247)
                                             )
                                         )
