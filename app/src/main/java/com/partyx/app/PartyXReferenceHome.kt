@@ -28,7 +28,7 @@ import org.json.JSONObject
 private val PxNight = Color(0xFF080D19)
 private val PxPanel = Color(0xFF111B2D)
 private val PxPanelSoft = Color(0xFF17243A)
-private val PxBlue = Color(0xFF52DCE8)
+private val PxBlue = Color(0xFFFFC857)
 private val PxViolet = Color(0xFF9B8BFF)
 private val PxWhite = Color(0xFFF4F7FF)
 private val PxMuted = Color(0xFF91A0B8)
@@ -64,7 +64,7 @@ fun PartyXReferenceHome(
 
     Column(
         Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(if(lightTheme) listOf(Color(0xFFF6F8FC),Color(0xFFE9EFF8)) else listOf(Color(0xFF101A2D), PxNight)))
+            .background(Brush.verticalGradient(if(lightTheme) listOf(Color(0xFFFFFBF0),Color(0xFFF8EED8)) else listOf(Color(0xFF101A2D), PxNight)))
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 17.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(17.dp)

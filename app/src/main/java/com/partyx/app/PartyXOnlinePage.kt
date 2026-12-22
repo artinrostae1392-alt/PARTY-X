@@ -43,8 +43,8 @@ import kotlinx.coroutines.delay
 import org.json.JSONObject
 import org.json.JSONArray
 
-private val OnlineGold = Color(0xFF4DE1E8)
-private val OnlinePanel = Color(0xFF151F35)
+private val OnlineGold = Color(0xFFFFC857)
+private val OnlinePanel = Color(0xFF332817)
 private val OnlineCream = Color(0xFFF3F6FF)
 private val OnlineMuted = Color(0xFF9AAAC5)
 

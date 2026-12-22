@@ -50,8 +50,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.io.File
 
-private val Gold = Color(0xFF4DE1E8)
-private val Gold2 = Color(0xFF9B83FF)
+private val Gold = Color(0xFFFFC857)
+private val Gold2 = Color(0xFFFFA928)
 private val Deep = Color(0xFF080D1C)
 private val Panel = Color(0xFF151F35)
 private val Cream = Color(0xFFF3F6FF)
@@ -95,7 +95,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(soundEffectsVolume) { soundEffects.setVolume(soundEffectsVolume) }
             DisposableEffect(Unit) { onDispose { music.release(); soundEffects.release() } }
             MaterialTheme(
-                colorScheme = if (lightTheme) lightColorScheme(primary = Color(0xFF087F91), background = Color(0xFFF1F5FC), surface = Color(0xFFFFFFFF))
+                colorScheme = if (lightTheme) lightColorScheme(primary = Gold, secondary = Color(0xFFFFA928), background = Color(0xFFFFF8E8), surface = Color(0xFFFFFEFA))
                     else darkColorScheme(primary = Gold, background = Deep, surface = Panel)
             ) {
                 Box(Modifier.fillMaxSize()) {
