@@ -566,18 +566,12 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                     }
                 }
-                Column(Modifier.fillMaxWidth().padding(top=10.dp).background(Brush.linearGradient(listOf(Color(0xFF1B2944),Color(0xFF17233B))),RoundedCornerShape(16.dp)).border(1.dp,Color(0xFF4DE1E8).copy(alpha=.42f),RoundedCornerShape(16.dp)).padding(12.dp)) {
-                    Text("تبدیل جم به سکه", color=Color(0xFF9B83FF), fontWeight=FontWeight.Black, fontSize=15.sp)
-                    Text("۱ جم = ۱۰۰ سکه  •  ۵ جم = ۶۰۰ سکه  •  ۱۰ جم = ۱۳۰۰ سکه", color=mutedColor, fontSize=10.sp, modifier=Modifier.padding(top=4.dp))
-                    Row(Modifier.fillMaxWidth().padding(top=8.dp), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                        listOf(1,5,10).forEach { amount ->
-                            OutlinedButton(onClick={
-                                runRequest("/api/economy/exchange",JSONObject().put("gems",amount)) { result ->
-                                    profile=result.optJSONObject("profile") ?: profile
-                                    profile?.let(onProfileUpdated)
-                                    response="${result.optInt("coinsAwarded")} سکه دریافت کردی."
-                                }
-                            }, enabled=!busy && gemsNow>=amount, modifier=Modifier.weight(1f), contentPadding=PaddingValues(horizontal=4.dp,vertical=5.dp)) { Text("$amount جم",fontSize=10.sp) }
+                Surface(Modifier.fillMaxWidth().padding(top=10.dp),color=if(lightTheme) Color(0xFFF4F0FF) else Color(0xFF211D3A),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFF9B83FF).copy(alpha=.45f))) {
+                    Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
+                        Icon(Icons.Default.Diamond,null,tint=Color(0xFF9B83FF),modifier=Modifier.size(23.dp))
+                        Column(Modifier.weight(1f).padding(start=9.dp)) {
+                            Text("جم فقط با هدیه مدیریت سرور",color=textColor,fontWeight=FontWeight.Bold,fontSize=12.sp)
+                            Text("فعلاً تبدیل جم به سکه و خرید آیتم با جم غیرفعال است؛ خریدهای فروشگاه فقط با سکه انجام می‌شود.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
                         }
                     }
                 }
