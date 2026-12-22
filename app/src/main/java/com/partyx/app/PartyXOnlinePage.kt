@@ -45,8 +45,8 @@ import org.json.JSONArray
 
 private val OnlineGold = Color(0xFFFFC857)
 private val OnlinePanel = Color(0xFF332817)
-private val OnlineCream = Color(0xFFF3F6FF)
-private val OnlineMuted = Color(0xFF9AAAC5)
+private val OnlineCream = Color(0xFFFFF2D4)
+private val OnlineMuted = Color(0xFFC6AD78)
 
 
 @Composable
@@ -81,7 +81,7 @@ private fun ProfileFrameAvatar(frameId: String, avatar: String, photoUri: String
     val neon = frameId == "frame_neon"
     val gold = frameId == "frame_gold"
     val colors = when {
-        neon -> listOf(Color(0xFF00E5FF), Color(0xFF7C4DFF), Color(0xFFFF2BD6), Color(0xFF00E5FF))
+        neon -> listOf(Color(0xFFFFB82E), Color(0xFFD49B25), Color(0xFFFF2BD6), Color(0xFFFFB82E))
         gold -> listOf(Color(0xFFFFF1A8), Color(0xFFFFB300), Color(0xFFFFE082), Color(0xFF9A5A00))
         else -> listOf(OnlineGold.copy(alpha = .45f), OnlineGold.copy(alpha = .16f))
     }
@@ -91,7 +91,7 @@ private fun ProfileFrameAvatar(frameId: String, avatar: String, photoUri: String
             .shadow(if (neon) 15.dp else 7.dp, shape)
             .background(Brush.linearGradient(colors), shape)
             .padding(if (neon || gold) 3.dp else 2.dp)
-            .background(Color(0xFF17233B), RoundedCornerShape(20.dp))
+            .background(Color(0xFF342A18), RoundedCornerShape(20.dp))
             .border(1.dp, if (neon) Color(0xFFB7F7FF) else if (gold) Color(0xFFFFE8A3) else OnlineGold.copy(alpha = .35f), RoundedCornerShape(19.dp))
             .padding(5.dp),
         contentAlignment = Alignment.Center
@@ -114,7 +114,7 @@ private fun ProfileFrameAvatar(frameId: String, avatar: String, photoUri: String
 private fun ProfileStatCard(label: String, value: String, accent: Color, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
-        color = Color(0xFF1B2944),
+        color = Color(0xFF493719),
         shape = RoundedCornerShape(17.dp),
         border = BorderStroke(1.dp, accent.copy(alpha = .32f))
     , shadowElevation = 5.dp) {
@@ -180,9 +180,9 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     val clipboard = LocalClipboardManager.current
     val username = PartyXApi.username(context)
     val profilePresetGroups = listOf(
-        "فانتزی" to listOf(Triple("جادوگر", "avatar_01", 0xFF9B83FFL), Triple("اژدهای آتشین", "avatar_02", 0xFFFF7043L), Triple("شوالیه", "avatar_03", 0xFF78909CL), Triple("ققنوس", "avatar_04", 0xFFFF5252L), Triple("پری جنگل", "avatar_05", 0xFF66BB6AL)),
+        "فانتزی" to listOf(Triple("جادوگر", "avatar_01", 0xFFE0A52EL), Triple("اژدهای آتشین", "avatar_02", 0xFFFF7043L), Triple("شوالیه", "avatar_03", 0xFF78909CL), Triple("ققنوس", "avatar_04", 0xFFFF5252L), Triple("پری جنگل", "avatar_05", 0xFF66BB6AL)),
         "رقابتی و حرفه‌ای" to listOf(Triple("قهرمان", "avatar_06", 0xFFFFC107L), Triple("نینجا", "avatar_07", 0xFF546E7AL), Triple("فرمانده", "avatar_08", 0xFF42A5F5L), Triple("شکارچی", "avatar_09", 0xFFEF5350L), Triple("سلطان بازی", "avatar_10", 0xFFFFB300L)),
-        "فضایی و آینده‌نگر" to listOf(Triple("فضانورد", "avatar_11", 0xFF4DD0E1L), Triple("ربات نئون", "avatar_12", 0xFF00E5FFL), Triple("بیگانه", "avatar_13", 0xFF76FF03L), Triple("سایبر", "avatar_14", 0xFF7C4DFFL), Triple("کهکشانی", "avatar_15", 0xFFAB47BCL)),
+        "فضایی و آینده‌نگر" to listOf(Triple("فضانورد", "avatar_11", 0xFF4DD0E1L), Triple("ربات نئون", "avatar_12", 0xFFFFB82EL), Triple("بیگانه", "avatar_13", 0xFF76FF03L), Triple("سایبر", "avatar_14", 0xFFD49B25L), Triple("کهکشانی", "avatar_15", 0xFFAB47BCL)),
         "مینیمال" to listOf(Triple("روباه", "avatar_16", 0xFFFF8A65L), Triple("پاندا", "avatar_17", 0xFF90A4AEL), Triple("گربه", "avatar_18", 0xFFFFCA28L), Triple("خرگوش", "avatar_19", 0xFFEC9BC8L), Triple("کوالا", "avatar_20", 0xFF80CBC4L))
     )
     val profilePrefs = remember(context) { context.getSharedPreferences("partyx_profile", Context.MODE_PRIVATE) }
@@ -397,7 +397,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 Brush.verticalGradient(
                     listOf(
                         Color(0xFF101A2E).copy(alpha = if (lightTheme) .035f else .34f),
-                        Color(0xFF151F35).copy(alpha = if (lightTheme) .015f else .16f),
+                        Color(0xFF282116).copy(alpha = if (lightTheme) .015f else .16f),
                         Color.Transparent
                     )
                 ),
@@ -474,20 +474,20 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     modifier=Modifier.fillMaxWidth()
                 ) {
                     Row(
-                        Modifier.background(Brush.linearGradient(listOf(Color(0xFF17243A),Color(0xFF111B2D),Color(0xFF17243A))))
+                        Modifier.background(Brush.linearGradient(listOf(Color(0xFF342A18),Color(0xFF211A0F),Color(0xFF342A18))))
                             .padding(horizontal=15.dp,vertical=17.dp),
                         verticalAlignment=Alignment.CenterVertically
                     ) {
-                        Surface(color=Color(0xFF4DE1E8).copy(alpha=.16f),shape=RoundedCornerShape(16.dp), shadowElevation = 5.dp) {
-                            Icon(Icons.Default.EmojiEvents,null,tint=Color(0xFF4DE1E8),modifier=Modifier.padding(13.dp).size(31.dp))
+                        Surface(color=Color(0xFFFFC857).copy(alpha=.16f),shape=RoundedCornerShape(16.dp), shadowElevation = 5.dp) {
+                            Icon(Icons.Default.EmojiEvents,null,tint=Color(0xFFFFC857),modifier=Modifier.padding(13.dp).size(31.dp))
                         }
                         Column(Modifier.weight(1f).padding(start=12.dp)) {
-                            Text("تالار قهرمانان",color=Color(0xFFF3F6FF),fontSize=19.sp,fontWeight=FontWeight.Black)
-                            Text("رقابت بازیکنان بر پایه جام و برد",color=Color(0xFFB7C7E2),fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
+                            Text("تالار قهرمانان",color=Color(0xFFFFF2D4),fontSize=19.sp,fontWeight=FontWeight.Black)
+                            Text("رقابت بازیکنان بر پایه جام و برد",color=Color(0xFFC6AD78),fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
                         }
                         Column(horizontalAlignment=Alignment.End) {
-                            Text(rows.size.toString(),color=Color(0xFF4DE1E8),fontWeight=FontWeight.Black,fontSize=19.sp)
-                            Text("بازیکن",color=Color(0xFFB7C7E2),fontSize=9.sp)
+                            Text(rows.size.toString(),color=Color(0xFFFFC857),fontWeight=FontWeight.Black,fontSize=19.sp)
+                            Text("بازیکن",color=Color(0xFFC6AD78),fontSize=9.sp)
                         }
                     }
                 }
@@ -496,9 +496,9 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max=500.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
                     items(rows) { item ->
                         val rank=item.optInt("rank")
-                        val rankColor=when(rank) { 1 -> Color(0xFF4DE1E8); 2 -> Color(0xFFCFD8DC); 3 -> Color(0xFFCE8B55); else -> OnlineGold.copy(alpha=.75f) }
+                        val rankColor=when(rank) { 1 -> Color(0xFFFFC857); 2 -> Color(0xFFCFD8DC); 3 -> Color(0xFFCE8B55); else -> OnlineGold.copy(alpha=.75f) }
                         Surface(
-                            color=if(rank==1) Color(0xFF1B2944) else panelColor,
+                            color=if(rank==1) Color(0xFF493719) else panelColor,
                             shape=RoundedCornerShape(16.dp),
                             border=BorderStroke(if(rank<=3) 1.5.dp else 1.dp,rankColor.copy(alpha=if(rank<=3) .82f else .24f)),
                             shadowElevation = 6.dp,
@@ -543,7 +543,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                     }
                 }
-                Surface(Modifier.fillMaxWidth().padding(top=12.dp),color=if(lightTheme) Color(0xFFFFF7E5) else Color(0xFF202B42),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.35f))) {
+                Surface(Modifier.fillMaxWidth().padding(top=12.dp),color=if(lightTheme) Color(0xFFFFF7E5) else Color(0xFF493719),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.35f))) {
                     Row(Modifier.padding(horizontal=13.dp,vertical=11.dp),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
                         Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically) { Text("🪙",fontSize=19.sp); Column(Modifier.padding(start=7.dp)) { Text("سکه",color=mutedColor,fontSize=9.sp); Text(coinsNow.toString(),color=OnlineGold,fontWeight=FontWeight.Black,fontSize=16.sp) } }
                         Box(Modifier.width(1.dp).height(30.dp).background(mutedColor.copy(alpha=.25f)))
@@ -631,7 +631,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
 
                 Surface(Modifier.fillMaxWidth().padding(top=10.dp),color=if(lightTheme) Color(0xFFF4F0FF) else Color(0xFF211D3A),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFE0A52E).copy(alpha=.45f))) {
                     Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
-                        Icon(Icons.Default.Diamond,null,tint=Color(0xFF9B83FF),modifier=Modifier.size(23.dp))
+                        Icon(Icons.Default.Diamond,null,tint=Color(0xFFE0A52E),modifier=Modifier.size(23.dp))
                         Column(Modifier.weight(1f).padding(start=9.dp)) {
                             Text("جم فقط با هدیه مدیریت سرور",color=textColor,fontWeight=FontWeight.Bold,fontSize=12.sp)
                             Text("فعلاً تبدیل جم به سکه و خرید آیتم با جم غیرفعال است؛ خریدهای فروشگاه فقط با سکه انجام می‌شود.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
@@ -686,7 +686,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         Modifier.fillMaxWidth().padding(vertical=8.dp)
                             .graphicsLayer { rotationX=2.5f; cameraDistance=18f*density }
                             .shadow(18.dp,RoundedCornerShape(22.dp))
-                            .background(Brush.linearGradient(listOf(Color(0xFF344D75),Color(0xFF1D3153),Color(0xFF111C31))),RoundedCornerShape(22.dp))
+                            .background(Brush.linearGradient(listOf(Color(0xFF5B451D),Color(0xFF1D3153),Color(0xFF111C31))),RoundedCornerShape(22.dp))
                             .border(1.4.dp,rareColor.copy(alpha=.68f),RoundedCornerShape(22.dp))
                             .padding(11.dp)
                     ) {
@@ -707,24 +707,24 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 "profile_frame" -> ProfileFrameAvatar(id,selectedAvatar,selectedAvatarUri,Modifier.size(88.dp).graphicsLayer { rotationY=10f; shadowElevation=14f })
                                 "profile_background" -> Box(Modifier.fillMaxWidth(.82f).height(83.dp).graphicsLayer { rotationX=7f; shadowElevation=12f }.background(Brush.linearGradient(when(id) { "profile_background_aurora" -> listOf(Color(0xFF174B4D),Color(0xFF527A9A),Color(0xFF563B78)); "profile_background_galaxy" -> listOf(Color(0xFF38235F),Color(0xFF172B57),Color(0xFF70426F)); else -> listOf(Color(0xFF111A36),Color(0xFF435B83),Color(0xFF1A2C50)) }),RoundedCornerShape(16.dp)),contentAlignment=Alignment.Center) { Text("PARTY X",color=Color.White,fontWeight=FontWeight.Black,fontSize=18.sp) }
                                 "drawing_brush" -> {
-                                    val brushColor=when(id) { "drawing_brush_pink" -> Color(0xFFF472B6); "drawing_brush_cyan" -> Color(0xFF00CFE8); "drawing_brush_gold" -> Color(0xFFFFC247); else -> Color(0xFF9B83FF) }
+                                    val brushColor=when(id) { "drawing_brush_pink" -> Color(0xFFF472B6); "drawing_brush_cyan" -> Color(0xFF00CFE8); "drawing_brush_gold" -> Color(0xFFFFC247); else -> Color(0xFFE0A52E) }
                                     Box(Modifier.size(68.dp).background(brushColor,CircleShape).border(3.dp,Color.White.copy(alpha=.85f),CircleShape),contentAlignment=Alignment.Center) { Text("✦",color=Color.White,fontSize=30.sp,fontWeight=FontWeight.Black) }
                                 }
                                 "drawing_canvas" -> {
-                                    val canvasColor=when(id) { "drawing_canvas_sky" -> Color(0xFFE6F4FF); "drawing_canvas_rose" -> Color(0xFFFFE4EF); "drawing_canvas_night" -> Color(0xFF26334D); "drawing_canvas_mint" -> Color(0xFFDDF7E9); "drawing_canvas_sunset" -> Color(0xFFFFD7A8); "drawing_canvas_rainbow" -> Color(0xFFFFE6C7); else -> Color.White }
-                                    Box(Modifier.fillMaxWidth(.78f).height(88.dp).background(canvasColor,RoundedCornerShape(14.dp)).border(2.dp,Color(0xFFB7C7E2),RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center) { Text("نقاشی PARTY X",color=if(id=="drawing_canvas_night") Color.White else Color(0xFF26334D),fontWeight=FontWeight.Bold) }
+                                    val canvasColor=when(id) { "drawing_canvas_sky" -> Color(0xFFE6F4FF); "drawing_canvas_rose" -> Color(0xFFFFE4EF); "drawing_canvas_night" -> Color(0xFF493719); "drawing_canvas_mint" -> Color(0xFFDDF7E9); "drawing_canvas_sunset" -> Color(0xFFFFD7A8); "drawing_canvas_rainbow" -> Color(0xFFFFE6C7); else -> Color.White }
+                                    Box(Modifier.fillMaxWidth(.78f).height(88.dp).background(canvasColor,RoundedCornerShape(14.dp)).border(2.dp,Color(0xFFC6AD78),RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center) { Text("نقاشی PARTY X",color=if(id=="drawing_canvas_night") Color.White else Color(0xFF493719),fontWeight=FontWeight.Bold) }
                                 }
                                 "game_theme" -> {
-                                    val swatch=when(id) { "game_theme_violet" -> Color(0xFF9B83FF); "game_theme_sunset" -> Color(0xFFFFB45C); "game_theme_forest" -> Color(0xFF63D69A); "game_theme_rose" -> Color(0xFFFF6FAE); "game_theme_ocean" -> Color(0xFF78A9FF); else -> Color(0xFF4DE1E8) }
+                                    val swatch=when(id) { "game_theme_violet" -> Color(0xFFE0A52E); "game_theme_sunset" -> Color(0xFFFFB45C); "game_theme_forest" -> Color(0xFF63D69A); "game_theme_rose" -> Color(0xFFFF6FAE); "game_theme_ocean" -> Color(0xFF78A9FF); else -> Color(0xFFFFC857) }
                                     Row(horizontalArrangement=Arrangement.spacedBy(9.dp),verticalAlignment=Alignment.CenterVertically) {
-                                        repeat(3) { tile -> Surface(Modifier.size(width=54.dp,height=67.dp).graphicsLayer { rotationY=(tile-1)*-9f; rotationX=8f; shadowElevation=13f },color=Color(0xFF1B2944),shape=RoundedCornerShape(13.dp),border=BorderStroke(1.4.dp,swatch.copy(alpha=.8f))) { Box(contentAlignment=Alignment.Center) { Text(if(tile==0) "X" else if(tile==1) "O" else "✦",color=swatch,fontSize=22.sp,fontWeight=FontWeight.Black) } } }
+                                        repeat(3) { tile -> Surface(Modifier.size(width=54.dp,height=67.dp).graphicsLayer { rotationY=(tile-1)*-9f; rotationX=8f; shadowElevation=13f },color=Color(0xFF493719),shape=RoundedCornerShape(13.dp),border=BorderStroke(1.4.dp,swatch.copy(alpha=.8f))) { Box(contentAlignment=Alignment.Center) { Text(if(tile==0) "X" else if(tile==1) "O" else "✦",color=swatch,fontSize=22.sp,fontWeight=FontWeight.Black) } } }
                                     }
                                 }
                                 else -> Text(preview,fontSize=62.sp,modifier=Modifier.graphicsLayer { rotationY=12f; rotationX=7f; shadowElevation=18f })
                             }
                         }
-                        Text(item.optString("name"),color=Color(0xFFF3F6FF),fontWeight=FontWeight.Black,fontSize=15.sp,modifier=Modifier.fillMaxWidth().padding(top=11.dp))
-                        Text(when(type) { "drawing_canvas" -> "وقتی نقاش انتخابش کند، همه بازیکنان همین بوم را می‌بینند"; "game_theme" -> "پوسته هماهنگ برای ظاهر تمام بازی‌ها"; "profile_frame" -> "قاب نمایشی برای تصویر پروفایل"; "profile_background" -> "پس‌زمینه اختصاصی کارت بازیکن"; else -> "آیتم تزئینی PARTY X" },color=Color(0xFFB7C7E2),fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
+                        Text(item.optString("name"),color=Color(0xFFFFF2D4),fontWeight=FontWeight.Black,fontSize=15.sp,modifier=Modifier.fillMaxWidth().padding(top=11.dp))
+                        Text(when(type) { "drawing_canvas" -> "وقتی نقاش انتخابش کند، همه بازیکنان همین بوم را می‌بینند"; "game_theme" -> "پوسته هماهنگ برای ظاهر تمام بازی‌ها"; "profile_frame" -> "قاب نمایشی برای تصویر پروفایل"; "profile_background" -> "پس‌زمینه اختصاصی کارت بازیکن"; else -> "آیتم تزئینی PARTY X" },color=Color(0xFFC6AD78),fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
                         if(saleActive) {
                             Surface(color=Color(0xFF8F352D),shape=RoundedCornerShape(8.dp),modifier=Modifier.padding(top=7.dp)) {
                                 Text(item.optString("promoText","تخفیف ویژه"),color=Color.White,fontSize=9.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=9.dp,vertical=5.dp))
@@ -732,7 +732,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                         Row(Modifier.fillMaxWidth().padding(top=10.dp),verticalAlignment=Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                if(saleActive) Text(if(gemPrice>0) "💎 $originalPrice جم" else "🪙 $originalPrice سکه",color=Color(0xFFB7C7E2),fontSize=10.sp,textDecoration=TextDecoration.LineThrough)
+                                if(saleActive) Text(if(gemPrice>0) "💎 $originalPrice جم" else "🪙 $originalPrice سکه",color=Color(0xFFC6AD78),fontSize=10.sp,textDecoration=TextDecoration.LineThrough)
                                 Text(if(gemPrice>0) "💎 $gemPrice جم • غیرفعال" else "🪙 $price سکه",color=if(gemPrice>0) Color(0xFFB7A7D8) else if(saleActive) Color(0xFFFF8B78) else rareColor,fontWeight=FontWeight.Black,fontSize=14.sp)
                                 if(owned) Text("قبلاً خریداری شده",color=Color(0xFF72D7A5),fontSize=9.sp)
                             }
@@ -743,7 +743,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 onClick={previewShopItem=JSONObject(item.toString())},
                                 enabled=!busy && !owned && gemPrice<=0 && coinsNow>=price,
                                 contentPadding=PaddingValues(horizontal=18.dp,vertical=7.dp),
-                                colors=ButtonDefaults.buttonColors(containerColor=rareColor,contentColor=Color(0xFF101A2D),disabledContainerColor=Color(0xFF273653),disabledContentColor=Color(0xFF9AAAC5)),
+                                colors=ButtonDefaults.buttonColors(containerColor=rareColor,contentColor=Color(0xFF211A0F),disabledContainerColor=Color(0xFF273653),disabledContentColor=Color(0xFFC6AD78)),
                                 shape=RoundedCornerShape(13.dp)
                             ) { Text(if(owned) "خریداری‌شده" else if(gemPrice>0) "فعلاً غیرفعال" else "خرید با سکه",fontWeight=FontWeight.Black,fontSize=11.sp) }
                         }
@@ -774,7 +774,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             if(history==null || history.length()==0) Text("هنوز تراکنشی ثبت نشده است.",modifier=Modifier.padding(top=12.dp),color=textColor)
                             else for(index in history.length()-1 downTo 0) {
                                 val entry=history.optJSONObject(index) ?: JSONObject()
-                                Surface(Modifier.fillMaxWidth().padding(top=7.dp),color=if(lightTheme) Color(0xFFFFF8E8) else Color(0xFF202B42),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.35f))) {
+                                Surface(Modifier.fillMaxWidth().padding(top=7.dp),color=if(lightTheme) Color(0xFFFFF8E8) else Color(0xFF493719),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.35f))) {
                                     Row(Modifier.padding(10.dp),verticalAlignment=Alignment.CenterVertically) {
                                         Icon(when(entry.optString("asset")) { "gems" -> Icons.Default.Diamond; "item" -> Icons.Default.CardGiftcard; else -> Icons.Default.MonetizationOn },null,tint=OnlineGold)
                                         Text(entry.optString("text"),color=textColor,fontSize=11.sp,modifier=Modifier.padding(start=8.dp))
@@ -796,7 +796,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         title={Text("پیش‌نمایش آیتم",fontWeight=FontWeight.Black)},
                         text={
                             Column(horizontalAlignment=Alignment.CenterHorizontally,modifier=Modifier.fillMaxWidth()) {
-                                Box(Modifier.fillMaxWidth().height(150.dp).background(Brush.linearGradient(listOf(Color(0xFF594321),Color(0xFF263A59),Color(0xFF17233B))),RoundedCornerShape(18.dp)).border(2.dp,Color(0xFFFFD36A),RoundedCornerShape(18.dp)),contentAlignment=Alignment.Center) {
+                                Box(Modifier.fillMaxWidth().height(150.dp).background(Brush.linearGradient(listOf(Color(0xFF594321),Color(0xFF263A59),Color(0xFF342A18))),RoundedCornerShape(18.dp)).border(2.dp,Color(0xFFFFD36A),RoundedCornerShape(18.dp)),contentAlignment=Alignment.Center) {
                                     when(previewType) {
                                         "profile_frame" -> ProfileFrameAvatar(previewId,selectedAvatar,selectedAvatarUri,Modifier.size(100.dp))
                                         "profile_background" -> Text("PARTY X",color=Color.White,fontWeight=FontWeight.Black,fontSize=25.sp)
@@ -1064,7 +1064,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
-                        Modifier.background(Brush.linearGradient(listOf(Color(0xFF17233B), Color(0xFF121D32), Color(0xFF25234A))))
+                        Modifier.background(Brush.linearGradient(listOf(Color(0xFF342A18), Color(0xFF282116), Color(0xFF493719))))
                             .padding(horizontal = 15.dp, vertical = 17.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -1119,7 +1119,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Surface(color = if (showCreateGroup) OnlineGold else panelColor, shape = RoundedCornerShape(14.dp),
                         border = BorderStroke(1.dp, OnlineGold.copy(alpha = .65f)), modifier = Modifier.padding(start = 4.dp), shadowElevation = 5.dp) {
                         IconButton(onClick = { showCreateGroup = !showCreateGroup; selectedChatUser = ""; selectedGroupCode = "" }) {
-                            Icon(Icons.Default.Edit, "ساخت گروه", tint = if (showCreateGroup) Color(0xFF071321) else OnlineGold)
+                            Icon(Icons.Default.Edit, "ساخت گروه", tint = if (showCreateGroup) Color(0xFF2B1D08) else OnlineGold)
                         }
                     }
                 }
@@ -1151,7 +1151,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                     }
                                 }
                             }, enabled = !busy && groupName.trim().length >= 3, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = OnlineGold, contentColor = Color(0xFF071321))) {
+                                colors = ButtonDefaults.buttonColors(containerColor = OnlineGold, contentColor = Color(0xFF2B1D08))) {
                                 Text("ساخت گروه", fontWeight = FontWeight.Black)
                             }
                         }
@@ -1221,8 +1221,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             val mine = item.optString("sender").equals(username, true)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
                                 Column(Modifier.widthIn(max = 270.dp).padding(vertical = 3.dp).background(if (mine) Color(0xFF263A5C) else panelColor, RoundedCornerShape(13.dp)).padding(10.dp)) {
-                                    Text(item.optString("text"), color = if (mine) Color(0xFF1B2944) else textColor, fontSize = 13.sp)
-                                    Text(if (mine) "شما" else if(item.optBoolean("senderVerified")) "پشتیبانی رسمی  ✓" else "@"+item.optString("sender"), color = if (mine) Color(0xFF5C4514) else if(item.optBoolean("senderVerified")) Color(0xFF4DE1E8) else mutedColor, fontSize = 9.sp)
+                                    Text(item.optString("text"), color = if (mine) Color(0xFF493719) else textColor, fontSize = 13.sp)
+                                    Text(if (mine) "شما" else if(item.optBoolean("senderVerified")) "پشتیبانی رسمی  ✓" else "@"+item.optString("sender"), color = if (mine) Color(0xFF5C4514) else if(item.optBoolean("senderVerified")) Color(0xFFFFC857) else mutedColor, fontSize = 9.sp)
                                 }
                             }
                         }
@@ -1241,7 +1241,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     }
                     Surface(color=panelColor,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,Color(0xFFD66A55).copy(alpha=.35f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp), shadowElevation = 5.dp) {
                         Column(Modifier.padding(10.dp)) {
-                            Text("گزارش این کاربر",color=Color(0xFFB58BFF),fontWeight=FontWeight.Bold,fontSize=12.sp)
+                            Text("گزارش این کاربر",color=Color(0xFFE0A52E),fontWeight=FontWeight.Bold,fontSize=12.sp)
                             OutlinedTextField(value=reportReason,onValueChange={reportReason=it.take(500)},label={Text("دلیل گزارش را بنویس")},modifier=Modifier.fillMaxWidth().padding(top=5.dp),minLines=2,maxLines=3)
                             TextButton(enabled=!busy && reportReason.trim().length>=5,onClick={
                                 reportTarget=selectedChatUser
@@ -1249,7 +1249,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                     response="گزارش شما ثبت شد و برای بررسی به مدیریت ارسال شد."
                                     reportReason=""
                                 }
-                            },modifier=Modifier.align(Alignment.End)) { Text("ارسال گزارش",color=Color(0xFFB58BFF)) }
+                            },modifier=Modifier.align(Alignment.End)) { Text("ارسال گزارش",color=Color(0xFFE0A52E)) }
                         }
                     }
                     TextButton(onClick = {
@@ -1293,7 +1293,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Default.AccountCircle, null, tint = OnlineGold)
                                 Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
-                                    Row(verticalAlignment=Alignment.CenterVertically) { Text(thread.optString("displayName",thread.optString("username")), color = textColor, fontWeight = FontWeight.Bold); if(thread.optBoolean("verified")) Text("  ✓",color=Color(0xFF4DE1E8),fontWeight=FontWeight.Black,fontSize=12.sp) }
+                                    Row(verticalAlignment=Alignment.CenterVertically) { Text(thread.optString("displayName",thread.optString("username")), color = textColor, fontWeight = FontWeight.Bold); if(thread.optBoolean("verified")) Text("  ✓",color=Color(0xFFFFC857),fontWeight=FontWeight.Black,fontSize=12.sp) }
                                     Text("@"+thread.optString("username"),color=mutedColor,fontSize=9.sp)
                                     Text(thread.optString("lastMessage"), color = mutedColor, maxLines = 1, fontSize = 10.sp)
                                 }
@@ -1395,7 +1395,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                                 creatureEventData=JSONObject(creatureEventData?.toString() ?: "{}").put("profile",result.optJSONObject("profile") ?: JSONObject())
                                                 response="$name ارتقا یافت."
                                             }
-                                        },enabled=eventEnabled && !busy && level<20 && currency>=cost,modifier=Modifier.fillMaxWidth().padding(top=6.dp),contentPadding=PaddingValues(horizontal=5.dp,vertical=4.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF344D75),contentColor=Color.White)) {
+                                        },enabled=eventEnabled && !busy && level<20 && currency>=cost,modifier=Modifier.fillMaxWidth().padding(top=6.dp),contentPadding=PaddingValues(horizontal=5.dp,vertical=4.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF5B451D),contentColor=Color.White)) {
                                             Text(if(level>=20) "حداکثر سطح" else "ارتقا",fontSize=10.sp,fontWeight=FontWeight.Bold)
                                         }
                                     }
@@ -1556,12 +1556,12 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     val readyPlayers = room.optJSONArray("ready") ?: org.json.JSONArray()
                     val hostName = room.optString("host")
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Surface(color = Color(0xFF172B43), shape = RoundedCornerShape(22.dp), border = BorderStroke(1.dp, Color(0xFF4DE1E8).copy(alpha=.45f)), modifier = Modifier.fillMaxWidth(), shadowElevation = 5.dp) {
+                        Surface(color = Color(0xFF342A18), shape = RoundedCornerShape(22.dp), border = BorderStroke(1.dp, Color(0xFFFFC857).copy(alpha=.45f)), modifier = Modifier.fillMaxWidth(), shadowElevation = 5.dp) {
                             Column(Modifier.padding(17.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(Icons.Default.MeetingRoom, null, tint = Color(0xFF4DE1E8), modifier = Modifier.size(34.dp))
+                                Icon(Icons.Default.MeetingRoom, null, tint = Color(0xFFFFC857), modifier = Modifier.size(34.dp))
                                 Text("لابی اتاق خصوصی", color = Color.White, fontWeight = FontWeight.Black, fontSize = 20.sp, modifier = Modifier.padding(top=7.dp))
-                                Text("بازی: ${room.optString("game", game)}", color = Color(0xFFB7C7E2), fontSize = 12.sp)
-                                Text(code, color = Color(0xFF4DE1E8), fontSize = 30.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(vertical=7.dp))
+                                Text("بازی: ${room.optString("game", game)}", color = Color(0xFFC6AD78), fontSize = 12.sp)
+                                Text(code, color = Color(0xFFFFC857), fontSize = 30.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(vertical=7.dp))
                                 OutlinedButton(onClick={ clipboard.setText(AnnotatedString(code)); response="کد دعوت کپی شد." }) {
                                     Icon(Icons.Default.ContentCopy,null); Text("  کپی کد دعوت")
                                 }
@@ -1645,25 +1645,25 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Surface(
                         color = Color.Transparent,
                         shape = RoundedCornerShape(22.dp),
-                        border = BorderStroke(1.dp, Color(0xFF4DE1E8).copy(alpha = .30f)),
+                        border = BorderStroke(1.dp, Color(0xFFFFC857).copy(alpha = .30f)),
                         modifier = Modifier.fillMaxWidth()
                     , shadowElevation = 5.dp) {
                         Row(
-                            Modifier.background(Brush.linearGradient(listOf(Color(0xFF193A58), Color(0xFF202448), Color(0xFF151F35))))
+                            Modifier.background(Brush.linearGradient(listOf(Color(0xFF193A58), Color(0xFF202448), Color(0xFF282116))))
                                 .padding(16.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Surface(color = Color(0xFF4DE1E8).copy(alpha = .13f), shape = RoundedCornerShape(16.dp), shadowElevation = 5.dp) {
-                                Icon(Icons.Default.MeetingRoom, null, tint = Color(0xFF4DE1E8), modifier = Modifier.padding(13.dp).size(31.dp))
+                            Surface(color = Color(0xFFFFC857).copy(alpha = .13f), shape = RoundedCornerShape(16.dp), shadowElevation = 5.dp) {
+                                Icon(Icons.Default.MeetingRoom, null, tint = Color(0xFFFFC857), modifier = Modifier.padding(13.dp).size(31.dp))
                             }
                             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                                 Text("اتاق خصوصی دوستان", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Black)
-                                Text("اتاق بساز، کد را بفرست و با دوستانت بازی کن.", color = Color(0xFFB7C7E2), fontSize = 11.sp, modifier = Modifier.padding(top = 5.dp))
+                                Text("اتاق بساز، کد را بفرست و با دوستانت بازی کن.", color = Color(0xFFC6AD78), fontSize = 11.sp, modifier = Modifier.padding(top = 5.dp))
                             }
                         }
                     }
                     Row(
-                        Modifier.fillMaxWidth().background(Color(0xFF101A2D), RoundedCornerShape(15.dp)).padding(4.dp),
+                        Modifier.fillMaxWidth().background(Color(0xFF211A0F), RoundedCornerShape(15.dp)).padding(4.dp),
                         horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         listOf("ساخت اتاق", "ورود با کد").forEach { tab ->
@@ -1674,7 +1674,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 modifier = Modifier.weight(1f).clickable { roomMode = tab }
                             , shadowElevation = 5.dp) {
                                 Row(Modifier.padding(vertical = 11.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(if (tab == "ساخت اتاق") Icons.Default.AddCircle else Icons.Default.VpnKey, null, tint = if (active) Color(0xFF4DE1E8) else mutedColor, modifier = Modifier.size(17.dp))
+                                    Icon(if (tab == "ساخت اتاق") Icons.Default.AddCircle else Icons.Default.VpnKey, null, tint = if (active) Color(0xFFFFC857) else mutedColor, modifier = Modifier.size(17.dp))
                                     Text(tab, color = if (active) Color.White else mutedColor, fontSize = 12.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, modifier = Modifier.padding(start = 6.dp))
                                 }
                             }
@@ -1684,12 +1684,12 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         Surface(
                             color = panelColor,
                             shape = RoundedCornerShape(19.dp),
-                            border = BorderStroke(1.dp, Color(0xFF4DE1E8).copy(alpha = .24f)),
+                            border = BorderStroke(1.dp, Color(0xFFFFC857).copy(alpha = .24f)),
                             modifier = Modifier.fillMaxWidth()
                         , shadowElevation = 5.dp) {
                             Column(Modifier.padding(15.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Default.SportsEsports, null, tint = Color(0xFF4DE1E8), modifier = Modifier.size(21.dp))
+                                    Icon(Icons.Default.SportsEsports, null, tint = Color(0xFFFFC857), modifier = Modifier.size(21.dp))
                                     Text("  انتخاب بازی", color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                                 }
                                 Text("بازی اتاقت را مشخص کن؛ بعد کد دعوت ساخته می‌شود.", color = mutedColor, fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp, bottom = 11.dp))
@@ -1701,11 +1701,11 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                                 Surface(
                                                     color = if (chosen) Color(0xFF25445E) else Color(0xFF1B2942),
                                                     shape = RoundedCornerShape(12.dp),
-                                                    border = BorderStroke(1.dp, if (chosen) Color(0xFF4DE1E8) else Color(0xFF34435D)),
+                                                    border = BorderStroke(1.dp, if (chosen) Color(0xFFFFC857) else Color(0xFF34435D)),
                                                     modifier = Modifier.weight(1f).clickable { game = option }
                                                 , shadowElevation = 5.dp) {
                                                     Row(Modifier.padding(horizontal = 9.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                                                        if (chosen) Icon(Icons.Default.CheckCircle, null, tint = Color(0xFF4DE1E8), modifier = Modifier.size(14.dp).padding(end = 2.dp))
+                                                        if (chosen) Icon(Icons.Default.CheckCircle, null, tint = Color(0xFFFFC857), modifier = Modifier.size(14.dp).padding(end = 2.dp))
                                                         Text(option, color = if (chosen) Color.White else mutedColor, fontSize = 11.sp, fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium)
                                                     }
                                                 }
@@ -1735,14 +1735,14 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                         if (code.length == 6) {
                             Surface(
-                                color = Color(0xFF172B43),
+                                color = Color(0xFF342A18),
                                 shape = RoundedCornerShape(18.dp),
-                                border = BorderStroke(1.dp, Color(0xFF4DE1E8).copy(alpha = .45f)),
+                                border = BorderStroke(1.dp, Color(0xFFFFC857).copy(alpha = .45f)),
                                 modifier = Modifier.fillMaxWidth()
                             , shadowElevation = 5.dp) {
                                 Column(Modifier.padding(15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text("کد دعوت اتاق تو", color = mutedColor, fontSize = 11.sp)
-                                    Text(code, color = Color(0xFF4DE1E8), fontSize = 31.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(vertical = 7.dp))
+                                    Text(code, color = Color(0xFFFFC857), fontSize = 31.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(vertical = 7.dp))
                                     OutlinedButton(
                                         onClick = { clipboard.setText(AnnotatedString(code)); response = "کد اتاق کپی شد." },
                                         shape = RoundedCornerShape(12.dp)
@@ -1757,7 +1757,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         Surface(
                             color = panelColor,
                             shape = RoundedCornerShape(19.dp),
-                            border = BorderStroke(1.dp, Color(0xFF9B83FF).copy(alpha = .28f)),
+                            border = BorderStroke(1.dp, Color(0xFFE0A52E).copy(alpha = .28f)),
                             modifier = Modifier.fillMaxWidth()
                         , shadowElevation = 5.dp) {
                             Column(Modifier.padding(15.dp)) {
@@ -1811,7 +1811,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             }
             "تنظیمات" -> {
                 Surface(Modifier.fillMaxWidth().padding(bottom=12.dp),color=if(lightTheme) Color.White else panelColor,shape=RoundedCornerShape(20.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.42f)),shadowElevation=8.dp) {
-                    Row(Modifier.fillMaxWidth().background(if(lightTheme) Brush.horizontalGradient(listOf(Color(0xFFFFFFFF),Color(0xFFEAF1FA))) else Brush.horizontalGradient(listOf(Color(0xFF1D3557),Color(0xFF17233B),Color(0xFF292447))),RoundedCornerShape(20.dp)).padding(15.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().background(if(lightTheme) Brush.horizontalGradient(listOf(Color(0xFFFFFFFF),Color(0xFFEAF1FA))) else Brush.horizontalGradient(listOf(Color(0xFF1D3557),Color(0xFF342A18),Color(0xFF292447))),RoundedCornerShape(20.dp)).padding(15.dp),verticalAlignment=Alignment.CenterVertically) {
                         Surface(color=OnlineGold.copy(alpha=.15f),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.3f))) {
                             Icon(Icons.Default.Tune,null,tint=OnlineGold,modifier=Modifier.padding(13.dp).size(28.dp))
                         }
@@ -1836,7 +1836,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     modifier=Modifier.fillMaxWidth().padding(bottom=11.dp)
                 ) {
                     Row(
-                        Modifier.background(if(lightTheme) Brush.horizontalGradient(listOf(Color(0xFFF8FAFE),Color(0xFFEAF0F8),Color(0xFFF4F7FC))) else Brush.horizontalGradient(listOf(Color(0xFF1D3557),Color(0xFF17233B),Color(0xFF292447))))
+                        Modifier.background(if(lightTheme) Brush.horizontalGradient(listOf(Color(0xFFF8FAFE),Color(0xFFFFF1D1),Color(0xFFF4F7FC))) else Brush.horizontalGradient(listOf(Color(0xFF1D3557),Color(0xFF342A18),Color(0xFF292447))))
                             .padding(horizontal=14.dp,vertical=13.dp),
                         verticalAlignment=Alignment.CenterVertically
                     ) {
@@ -1854,7 +1854,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     }
                 }
                 Surface(color=if(lightTheme) Color.White else Color.Transparent, shape=RoundedCornerShape(16.dp), border=BorderStroke(1.dp,OnlineGold.copy(alpha=.58f)), shadowElevation = 14.dp, modifier=Modifier.fillMaxWidth().graphicsLayer { rotationX=1.2f; cameraDistance=22f*density }) {
-                Column(Modifier.fillMaxWidth().background(if(lightTheme) Brush.verticalGradient(listOf(Color.White,Color(0xFFF5F8FD),Color(0xFFEAF0F8))) else Brush.verticalGradient(listOf(Color(0xFF182A49),Color(0xFF17233B),Color(0xFF10182B))),RoundedCornerShape(16.dp)).padding(16.dp)) {
+                Column(Modifier.fillMaxWidth().background(if(lightTheme) Brush.verticalGradient(listOf(Color.White,Color(0xFFF5F8FD),Color(0xFFFFF1D1))) else Brush.verticalGradient(listOf(Color(0xFF182A49),Color(0xFF342A18),Color(0xFF282116))),RoundedCornerShape(16.dp)).padding(16.dp)) {
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Icon(Icons.Default.Dns,null,tint=OnlineGold,modifier=Modifier.size(25.dp))
                     Spacer(Modifier.width(8.dp))
@@ -1898,7 +1898,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     val isCurrent=PartyXApi.server(context)==endpoint
                     val isBlocked=endpoint in blockedEndpointState
                     val tested=endpointStatuses[endpoint]
-                    Surface(color=panelColor,shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,if(isCurrent) Color(0xFF4DE1E8) else mutedColor.copy(alpha=.25f)),shadowElevation=6.dp,modifier=Modifier.fillMaxWidth().padding(top=7.dp)) {
+                    Surface(color=panelColor,shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,if(isCurrent) Color(0xFFFFC857) else mutedColor.copy(alpha=.25f)),shadowElevation=6.dp,modifier=Modifier.fillMaxWidth().padding(top=7.dp)) {
                         Column(Modifier.padding(10.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
@@ -1912,7 +1912,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                     }
                                     val statusColor=when {
                                         isBlocked -> Color(0xFFEF9A9A)
-                                        isCurrent || tested==true -> Color(0xFF4DE1E8)
+                                        isCurrent || tested==true -> Color(0xFFFFC857)
                                         tested==false -> Color(0xFFE57373)
                                         else -> mutedColor
                                     }
@@ -1933,14 +1933,14 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                         }
                                     },
                                     enabled=!isCurrent && !isBlocked
-                                ) { Text(if(isCurrent) "فعال" else "انتخاب",color=if(isCurrent) Color(0xFF4DE1E8) else OnlineGold,fontSize=10.sp) }
+                                ) { Text(if(isCurrent) "فعال" else "انتخاب",color=if(isCurrent) Color(0xFFFFC857) else OnlineGold,fontSize=10.sp) }
                                 TextButton(onClick={
                                     val next=!isBlocked
                                     PartyXApi.setEndpointBlocked(context,endpoint,next)
                                     blockedEndpointState=PartyXApi.blockedEndpoints(context)
                                     endpointRefresh++
                                     if(next && isCurrent) serverUrl=PartyXApi.server(context)
-                                }) { Text(if(isBlocked) "فعال‌سازی" else "وصل نشو",color=if(isBlocked) Color(0xFF4DE1E8) else Color(0xFFE57373),fontSize=10.sp) }
+                                }) { Text(if(isBlocked) "فعال‌سازی" else "وصل نشو",color=if(isBlocked) Color(0xFFFFC857) else Color(0xFFE57373),fontSize=10.sp) }
                                 if(endpoint in PartyXApi.personalEndpoints(context)) {
                                     TextButton(onClick={
                                         PartyXApi.removePersonalEndpoint(context,endpoint)
@@ -2129,7 +2129,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     modifier=Modifier.fillMaxWidth()
                 ) {
                     Row(
-                        Modifier.background(Brush.linearGradient(listOf(Color(0xFF17233B),Color(0xFF121D32),Color(0xFF25234A))))
+                        Modifier.background(Brush.linearGradient(listOf(Color(0xFF342A18),Color(0xFF282116),Color(0xFF493719))))
                             .padding(horizontal=15.dp,vertical=17.dp),
                         verticalAlignment=Alignment.CenterVertically
                     ) {
@@ -2137,8 +2137,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             Icon(Icons.Default.AccountCircle,null,tint=OnlineGold,modifier=Modifier.padding(13.dp).size(32.dp))
                         }
                         Column(Modifier.weight(1f).padding(start=12.dp)) {
-                            Text("کارت بازیکن",color=Color(0xFFF3F6FF),fontSize=19.sp,fontWeight=FontWeight.Black)
-                            Text("پیشرفت، آمار و شخصی‌سازی حساب",color=Color(0xFFB7C7E2),fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
+                            Text("کارت بازیکن",color=Color(0xFFFFF2D4),fontSize=19.sp,fontWeight=FontWeight.Black)
+                            Text("پیشرفت، آمار و شخصی‌سازی حساب",color=Color(0xFFC6AD78),fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
                         }
                         Icon(Icons.Default.AutoAwesome,null,tint=OnlineGold,modifier=Modifier.size(24.dp))
                     }
@@ -2148,10 +2148,10 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     val level = p.optInt("level",1)
                     val progress = (xp % 100) / 100f
                     val profileBackdrop = when(p.optString("equippedProfileBackground")) {
-                        "profile_background_midnight" -> listOf(Color(0xFF10182E),Color(0xFF27365B),Color(0xFF17233B))
+                        "profile_background_midnight" -> listOf(Color(0xFF10182E),Color(0xFF27365B),Color(0xFF342A18))
                         "profile_background_aurora" -> listOf(Color(0xFF173B43),Color(0xFF31506C),Color(0xFF30234F))
                         "profile_background_galaxy" -> listOf(Color(0xFF281C4C),Color(0xFF182B50),Color(0xFF4A285C))
-                        else -> listOf(Color(0xFF17243A),Color(0xFF17243A),Color(0xFF111B2D))
+                        else -> listOf(Color(0xFF342A18),Color(0xFF342A18),Color(0xFF211A0F))
                     }
                     Surface(color=panelColor,shape=RoundedCornerShape(19.dp),border=BorderStroke(1.5.dp,OnlineGold.copy(alpha=.62f)),shadowElevation = 15.dp,modifier=Modifier.fillMaxWidth().padding(top=10.dp).graphicsLayer { rotationX=1.3f; cameraDistance=24f*density }) {
                         Column(Modifier.fillMaxWidth().background(Brush.linearGradient(profileBackdrop),RoundedCornerShape(16.dp)).padding(16.dp)) {
@@ -2180,7 +2180,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     }
                     val userWarnings=p.optJSONArray("warnings")
                     if(userWarnings!=null && userWarnings.length()>0) {
-                        Surface(color=Color(0xFF252044),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFB58BFF).copy(alpha=.55f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp), shadowElevation = 5.dp) {
+                        Surface(color=Color(0xFF252044),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFE0A52E).copy(alpha=.55f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp), shadowElevation = 5.dp) {
                             Column(Modifier.padding(12.dp)) {
                                 Text("اخطارهای مدیریت",color=Color(0xFFD7C3FF),fontWeight=FontWeight.Bold,fontSize=13.sp)
                                 for(i in 0 until userWarnings.length()) {
@@ -2328,16 +2328,16 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         if (response.isNotBlank()) {
             val responseSuccess = response.contains("برقرار شد") || response.contains("ساخته شد") || response.contains("اضافه شد") || response.contains("ثبت شد") || response.contains("انجام شد")
             Surface(
-                color = (if (responseSuccess) Color(0xFF55D99A) else Color(0xFF9B83FF)).copy(alpha = .10f),
+                color = (if (responseSuccess) Color(0xFF55D99A) else Color(0xFFE0A52E)).copy(alpha = .10f),
                 shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(1.dp, (if (responseSuccess) Color(0xFF55D99A) else Color(0xFF9B83FF)).copy(alpha = .28f)),
+                border = BorderStroke(1.dp, (if (responseSuccess) Color(0xFF55D99A) else Color(0xFFE0A52E)).copy(alpha = .28f)),
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
             , shadowElevation = 5.dp) {
                 Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         if (responseSuccess) Icons.Default.CheckCircle else Icons.Default.Info,
                         null,
-                        tint = if (responseSuccess) Color(0xFF55D99A) else Color(0xFFB7A5FF),
+                        tint = if (responseSuccess) Color(0xFF55D99A) else Color(0xFFFFE2A0),
                         modifier = Modifier.size(17.dp)
                     )
                     Text(response, color = textColor, fontSize = 11.sp, modifier = Modifier.padding(start = 8.dp))
