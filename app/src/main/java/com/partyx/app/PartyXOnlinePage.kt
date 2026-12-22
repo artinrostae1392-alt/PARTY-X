@@ -125,8 +125,49 @@ private fun ProfileStatCard(label: String, value: String, accent: Color, modifie
     }
 }
 
+data class PartyXOnlinePageCallbacks(
+    val onLogout: () -> Unit = {},
+    val onProfileUpdated: (JSONObject) -> Unit = {},
+    val lightTheme: Boolean = false,
+    val onThemeChanged: (Boolean) -> Unit = {},
+    val musicEnabled: Boolean = true,
+    val onMusicChanged: (Boolean) -> Unit = {},
+    val musicVolume: Float = 0.32f,
+    val onMusicVolumeChanged: (Float) -> Unit = {},
+    val soundEffectsEnabled: Boolean = true,
+    val onSoundEffectsChanged: (Boolean) -> Unit = {},
+    val soundEffectsVolume: Float = 0.65f,
+    val onSoundEffectsVolumeChanged: (Float) -> Unit = {},
+    val visualEffectsEnabled: Boolean = true,
+    val onVisualEffectsChanged: (Boolean) -> Unit = {},
+    val onPlayUiSound: () -> Unit = {},
+    val onOpenUpdates: () -> Unit = {},
+    val onGameMatched: (String, String) -> Unit = { _, _ -> },
+    val onOpenGuide: (String) -> Unit = {},
+    val onStartEventGame: () -> Unit = {}
+)
+
 @Composable
-fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", onLogout: () -> Unit = {}, onProfileUpdated: (JSONObject) -> Unit = {}, lightTheme: Boolean = false, onThemeChanged: (Boolean) -> Unit = {}, musicEnabled: Boolean = true, onMusicChanged: (Boolean) -> Unit = {}, musicVolume: Float = 0.32f, onMusicVolumeChanged: (Float) -> Unit = {}, soundEffectsEnabled: Boolean = true, onSoundEffectsChanged: (Boolean) -> Unit = {}, soundEffectsVolume: Float = 0.65f, onSoundEffectsVolumeChanged: (Float) -> Unit = {}, visualEffectsEnabled: Boolean = true, onVisualEffectsChanged: (Boolean) -> Unit = {}, onPlayUiSound: () -> Unit = {}, onOpenUpdates: () -> Unit = {}, onGameMatched: (String, String) -> Unit = { _, _ -> }, onOpenGuide: (String) -> Unit = {}, onStartEventGame: () -> Unit = {}) {
+fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", callbacks: PartyXOnlinePageCallbacks = PartyXOnlinePageCallbacks()) {
+    val onLogout = callbacks.onLogout
+    val onProfileUpdated = callbacks.onProfileUpdated
+    val lightTheme = callbacks.lightTheme
+    val onThemeChanged = callbacks.onThemeChanged
+    val musicEnabled = callbacks.musicEnabled
+    val onMusicChanged = callbacks.onMusicChanged
+    val musicVolume = callbacks.musicVolume
+    val onMusicVolumeChanged = callbacks.onMusicVolumeChanged
+    val soundEffectsEnabled = callbacks.soundEffectsEnabled
+    val onSoundEffectsChanged = callbacks.onSoundEffectsChanged
+    val soundEffectsVolume = callbacks.soundEffectsVolume
+    val onSoundEffectsVolumeChanged = callbacks.onSoundEffectsVolumeChanged
+    val visualEffectsEnabled = callbacks.visualEffectsEnabled
+    val onVisualEffectsChanged = callbacks.onVisualEffectsChanged
+    val onPlayUiSound = callbacks.onPlayUiSound
+    val onOpenUpdates = callbacks.onOpenUpdates
+    val onGameMatched = callbacks.onGameMatched
+    val onOpenGuide = callbacks.onOpenGuide
+    val onStartEventGame = callbacks.onStartEventGame
     var pageEntrance by remember(page) { mutableFloatStateOf(0f) }
     LaunchedEffect(page, visualEffectsEnabled) {
         if (visualEffectsEnabled) {
