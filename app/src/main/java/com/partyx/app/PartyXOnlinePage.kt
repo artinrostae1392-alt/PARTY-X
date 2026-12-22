@@ -1734,9 +1734,9 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             Icon(Icons.Default.Info,null,tint=OnlineGold,modifier=Modifier.padding(10.dp).size(22.dp))
                         }
                         Column(Modifier.weight(1f).padding(start=11.dp)) {
-                            Text("نسخه برنامه",color=Color(0xFFF3F6FF),fontWeight=FontWeight.Bold,fontSize=13.sp)
+                            Text("نسخه برنامه",color=textColor,fontWeight=FontWeight.Bold,fontSize=13.sp)
                             Text("نسخه ${BuildConfig.VERSION_NAME}",color=OnlineGold,fontWeight=FontWeight.Black,fontSize=17.sp)
-                            Text("کد نسخه: ${BuildConfig.VERSION_CODE}",color=Color(0xFFB7C7E2),fontSize=10.sp)
+                            Text("کد نسخه: ${BuildConfig.VERSION_CODE}",color=mutedColor,fontSize=10.sp)
                         }
                         Surface(color=Color(0xFF55D99A).copy(alpha=.13f),shape=RoundedCornerShape(50.dp)) {
                             Text("نصب‌شده",color=Color(0xFF72D7A5),fontSize=9.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=10.dp,vertical=6.dp))
@@ -1748,7 +1748,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Icon(Icons.Default.Dns,null,tint=OnlineGold,modifier=Modifier.size(25.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("اتصال به سرور و حساب", color=OnlineGold, fontSize=22.sp, fontWeight=FontWeight.Black)
+                    Text("اتصال به سرور و حساب", color=textColor, fontSize=22.sp, fontWeight=FontWeight.Black)
                 }
                 Text("حساب: $username", color=textColor, modifier=Modifier.fillMaxWidth().padding(top=5.dp))
                 OutlinedButton(onClick=onOpenUpdates,modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Icon(Icons.Default.SystemUpdate,null); Text("  بررسی و دریافت آپدیت بازی") }
@@ -1860,7 +1860,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Column(Modifier.padding(14.dp)) {
                         Row(verticalAlignment=Alignment.CenterVertically) {
                             Icon(Icons.Default.Palette,null,tint=OnlineGold,modifier=Modifier.size(20.dp))
-                            Text("ظاهر و صدا", color=OnlineGold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(start=8.dp))
+                            Text("ظاهر و صدا", color=textColor, fontWeight=FontWeight.Bold, modifier=Modifier.padding(start=8.dp))
                         }
                         Row(Modifier.fillMaxWidth().padding(top=10.dp,bottom=6.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {

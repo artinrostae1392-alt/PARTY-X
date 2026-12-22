@@ -127,7 +127,7 @@ fun PartyXReferenceHome(
             Box(
                 Modifier.background(
                     Brush.linearGradient(
-                        listOf(Color(0xFF243E61), Color(0xFF172B49), Color(0xFF30265B))
+                        if (lightTheme) listOf(Color(0xFFE5F3FF), Color(0xFFDCE9FA), Color(0xFFEDE6FF)) else listOf(Color(0xFF243E61), Color(0xFF172B49), Color(0xFF30265B))
                     )
                 )
             ) {
@@ -143,7 +143,7 @@ fun PartyXReferenceHome(
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("اتاق خصوصی دوستان", color = if(lightTheme) Color(0xFF202B40) else PxWhite, fontSize = 19.sp, fontWeight = FontWeight.Black)
-                        Text("اتاق بساز، کدت رو بفرست و با دوستات بازی کن", color = Color(0xFFC1D0E8), fontSize = 10.sp)
+                        Text("اتاق بساز، کدت رو بفرست و با دوستات بازی کن", color = if(lightTheme) Color(0xFF52647D) else Color(0xFFC1D0E8), fontSize = 10.sp)
                         Spacer(Modifier.height(3.dp))
                         Surface(
                             shape = RoundedCornerShape(12.dp),
@@ -162,7 +162,7 @@ fun PartyXReferenceHome(
                     }
                     Surface(
                         shape = RoundedCornerShape(20.dp),
-                        color = Color(0xFF0D1A31).copy(alpha = .72f),
+                        color = if(lightTheme) Color(0xFFD5E3F4) else Color(0xFF0D1A31).copy(alpha = .72f),
                         border = BorderStroke(1.dp, Color.White.copy(alpha = .13f)),
                         shadowElevation = 12.dp
                     ) {
@@ -235,14 +235,14 @@ fun PartyXReferenceHome(
 
         Surface(
             Modifier.fillMaxWidth().clickable { onOpenPage("تنظیمات") },
-            color = PxPanel,
+            color = if(lightTheme) Color.White else PxPanel,
             shape = RoundedCornerShape(14.dp)
         , shadowElevation = 6.dp) {
             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.CloudDone, null, tint = PxBlue, modifier = Modifier.size(18.dp))
                 Column(Modifier.weight(1f).padding(horizontal = 9.dp)) {
-                    Text("وضعیت اتصال", color = PxWhite, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                    Text(activeEndpoint.ifBlank { "برای تنظیم سرور لمس کن" }, color = PxMuted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("وضعیت اتصال", color = if(lightTheme) Color(0xFF202B40) else PxWhite, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Text(activeEndpoint.ifBlank { "برای تنظیم سرور لمس کن" }, color = if(lightTheme) Color(0xFF65758E) else PxMuted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Icon(Icons.Default.ChevronLeft, null, tint = PxMuted, modifier = Modifier.size(18.dp))
             }
@@ -259,7 +259,7 @@ private fun HomeIconButton(icon: androidx.compose.ui.graphics.vector.ImageVector
         shape = CircleShape
     , shadowElevation = 6.dp) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = label, tint = PxWhite, modifier = Modifier.size(18.dp))
+            Icon(icon, contentDescription = label, tint = if(lightTheme) Color(0xFF40536E) else PxWhite, modifier = Modifier.size(18.dp))
         }
     }
 }
