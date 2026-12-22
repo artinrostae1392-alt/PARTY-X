@@ -493,7 +493,7 @@ fun PartyXApp(
                                 "رتبه‌بندی" -> Icons.Default.EmojiEvents
                                 else -> Icons.Default.Person
                             }
-                            PartyXNavItem(item, navIcon, selected, Modifier.weight(1f)) { page = targetPage }
+                            PartyXNavItem(item, navIcon, selected, Modifier.weight(1f), lightTheme) { page = targetPage }
                         }
                     }
                 }
@@ -649,10 +649,11 @@ private fun PartyXNavItem(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     selected: Boolean,
     modifier: Modifier = Modifier,
+    lightTheme: Boolean = false,
     onClick: () -> Unit
 ) {
     val tint by animateColorAsState(
-        if (selected) Color(0xFF4DE1E8) else Color(0xFF9AAAC5),
+        if (selected) if(lightTheme) Color(0xFF126B9A) else Color(0xFF4DE1E8) else if(lightTheme) Color(0xFF73839A) else Color(0xFF9AAAC5),
         animationSpec = spring(stiffness = 520f),
         label = "navTint"
     )
@@ -666,7 +667,8 @@ private fun PartyXNavItem(
             .fillMaxHeight()
             .clickable(onClick = onClick)
             .background(
-                if (selected) Brush.verticalGradient(listOf(Color(0xFF254F70), Color(0xFF26345C)))
+                if (selected && lightTheme) Brush.verticalGradient(listOf(Color(0xFFDCEEFF), Color(0xFFEAF3FF)))
+                else if (selected) Brush.verticalGradient(listOf(Color(0xFF254F70), Color(0xFF26345C)))
                 else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)),
                 RoundedCornerShape(16.dp)
             )
@@ -680,7 +682,7 @@ private fun PartyXNavItem(
             maxLines = 1, modifier = Modifier.padding(top = 4.dp))
         if (selected) {
             Spacer(Modifier.height(3.dp))
-            Box(Modifier.width(18.dp).height(2.dp).background(Color(0xFF4DE1E8), RoundedCornerShape(4.dp)))
+            Box(Modifier.width(18.dp).height(2.dp).background(if(lightTheme) Color(0xFF126B9A) else Color(0xFF4DE1E8), RoundedCornerShape(4.dp)))
         }
     }
 }
