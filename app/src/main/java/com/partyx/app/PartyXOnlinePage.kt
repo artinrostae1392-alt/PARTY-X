@@ -534,43 +534,24 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 val gemsNow = profile?.optInt("gems") ?: 0
                 var shopCategory by remember { mutableStateOf("همه") }
                 val categories = listOf("همه","پیشنهاد ویژه","بازی‌ها","بوم نقاشی","پروفایل","قاب","نشان","ایموجی","چت")
-                Surface(
-                    color=Color(0xFF17233B),
-                    shape=RoundedCornerShape(22.dp),
-                    border=BorderStroke(1.5.dp,Color(0xFFFFC857).copy(alpha=.72f)),
-                    shadowElevation=12.dp,
-                    modifier=Modifier.fillMaxWidth()
-                ) {
-                    Box(Modifier.background(Brush.linearGradient(listOf(Color(0xFF493A27),Color(0xFF263A59),Color(0xFF17233B)))).padding(16.dp)) {
-                        Row(verticalAlignment=Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Row(verticalAlignment=Alignment.CenterVertically) {
-                                    Icon(Icons.Default.Storefront,null,tint=Color(0xFFFFD36A),modifier=Modifier.size(22.dp))
-                                    Text(" فروشگاه PARTY X",color=Color(0xFFFFE7A1),fontSize=21.sp,fontWeight=FontWeight.Black)
-                                }
-                                Text("جایزه‌ها، ظاهرهای خاص و آیتم‌های بازی",color=Color(0xFFE0D6BE),fontSize=11.sp,modifier=Modifier.padding(top=6.dp))
-                                Surface(color=Color(0xFFFFD36A),shape=RoundedCornerShape(9.dp),modifier=Modifier.padding(top=11.dp)) {
-                                    Text("ویترین فصل",color=Color(0xFF352817),fontSize=10.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(horizontal=12.dp,vertical=6.dp))
-                                }
-                            }
-                            Box(Modifier.size(92.dp).background(Brush.radialGradient(listOf(Color(0xFFFFE59B),Color(0xFFB77A36),Color.Transparent)),CircleShape),contentAlignment=Alignment.Center) {
-                                Text("🏆",fontSize=54.sp)
-                            }
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("فروشگاه",color=textColor,fontSize=25.sp,fontWeight=FontWeight.Black)
+                        Text("پیشنهادهای ویژه و آیتم‌های تازه PARTY X",color=mutedColor,fontSize=11.sp,modifier=Modifier.padding(top=3.dp))
+                    }
+                    Surface(color=OnlineGold.copy(alpha=.15f),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.35f))) {
+                        Row(Modifier.padding(horizontal=11.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Icon(Icons.Default.Storefront,null,tint=OnlineGold,modifier=Modifier.size(17.dp))
+                            Text(" ${shop.size}",color=OnlineGold,fontWeight=FontWeight.Black,fontSize=13.sp)
                         }
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(top=12.dp), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    Surface(Modifier.weight(1f), color=Color(0xFF1B2944), shape=RoundedCornerShape(15.dp), border=BorderStroke(1.dp,OnlineGold.copy(alpha=.45f)), shadowElevation = 5.dp) {
-                        Column(Modifier.padding(12.dp)) {
-                            Text("سکه", color=mutedColor, fontSize=10.sp)
-                            Text("🪙 $coinsNow", color=OnlineGold, fontWeight=FontWeight.Black, fontSize=19.sp)
-                        }
-                    }
-                    Surface(Modifier.weight(1f), color=Color(0xFF1B2944), shape=RoundedCornerShape(15.dp), border=BorderStroke(1.dp,Color(0xFF4DE1E8).copy(alpha=.6f)), shadowElevation = 5.dp) {
-                        Column(Modifier.padding(12.dp)) {
-                            Text("جم", color=mutedColor, fontSize=10.sp)
-                            Text("💎 $gemsNow", color=Color(0xFF9B83FF), fontWeight=FontWeight.Black, fontSize=19.sp)
-                        }
+                Surface(Modifier.fillMaxWidth().padding(top=12.dp),color=if(lightTheme) Color(0xFFFFF7E5) else Color(0xFF202B42),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.35f))) {
+                    Row(Modifier.padding(horizontal=13.dp,vertical=11.dp),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
+                        Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically) { Text("🪙",fontSize=19.sp); Column(Modifier.padding(start=7.dp)) { Text("سکه",color=mutedColor,fontSize=9.sp); Text(coinsNow.toString(),color=OnlineGold,fontWeight=FontWeight.Black,fontSize=16.sp) } }
+                        Box(Modifier.width(1.dp).height(30.dp).background(mutedColor.copy(alpha=.25f)))
+                        Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically) { Text("💎",fontSize=19.sp); Column(Modifier.padding(start=7.dp)) { Text("جم",color=mutedColor,fontSize=9.sp); Text(gemsNow.toString(),color=Color(0xFFB69AFF),fontWeight=FontWeight.Black,fontSize=16.sp) } }
+                        TextButton(onClick={showWalletHistory=true},contentPadding=PaddingValues(horizontal=5.dp,vertical=2.dp)) { Icon(Icons.Default.ReceiptLong,null,tint=OnlineGold,modifier=Modifier.size(18.dp)) }
                     }
                 }
 
