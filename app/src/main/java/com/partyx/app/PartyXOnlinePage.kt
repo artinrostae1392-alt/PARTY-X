@@ -386,9 +386,9 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         dismissButton={ TextButton(onClick={confirmRecoveryChange=false}) { Text("انصراف") } }
     )
     val OnlineGold = Color(0xFFFFC857)
-    val panelColor = if (lightTheme) Color(0xFFFFFFFF) else OnlinePanel
-    val textColor = if (lightTheme) Color(0xFF202B40) else OnlineCream
-    val mutedColor = if (lightTheme) Color(0xFF65758E) else OnlineMuted
+    val panelColor = if (lightTheme) Color(0xFFFFFFFF) else Color(0xFF282116)
+    val textColor = if (lightTheme) Color(0xFF302719) else Color(0xFFFFF2D4)
+    val mutedColor = if (lightTheme) Color(0xFF806F54) else Color(0xFFC6AD78)
     Column(
         Modifier.fillMaxWidth()
             .then(if (page == "فروشگاه" || page == "پروفایل") Modifier.verticalScroll(rememberScrollState()) else Modifier)
@@ -469,7 +469,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 Surface(
                     color=panelColor,
                     shape=RoundedCornerShape(16.dp),
-                    border=BorderStroke(1.dp,Color(0xFF4DE1E8).copy(alpha=.42f)),
+                    border=BorderStroke(1.dp,Color(0xFFFFC857).copy(alpha=.42f)),
                     shadowElevation = 6.dp,
                     modifier=Modifier.fillMaxWidth()
                 ) {
@@ -629,7 +629,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     }
                 }
 
-                Surface(Modifier.fillMaxWidth().padding(top=10.dp),color=if(lightTheme) Color(0xFFF4F0FF) else Color(0xFF211D3A),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFF9B83FF).copy(alpha=.45f))) {
+                Surface(Modifier.fillMaxWidth().padding(top=10.dp),color=if(lightTheme) Color(0xFFF4F0FF) else Color(0xFF211D3A),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFE0A52E).copy(alpha=.45f))) {
                     Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
                         Icon(Icons.Default.Diamond,null,tint=Color(0xFF9B83FF),modifier=Modifier.size(23.dp))
                         Column(Modifier.weight(1f).padding(start=9.dp)) {
@@ -681,7 +681,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     val saleActive=item.optBoolean("saleEnabled",false) && originalPrice>(if(gemPrice>0) gemPrice else price)
                     val preview=item.optString("preview","✨")
                     val type=item.optString("type")
-                    val rareColor=if(gemPrice>0) Color(0xFFB58BFF) else when(index%3) { 0 -> Color(0xFF55DCE8); 1 -> Color(0xFFFFC46B); else -> Color(0xFF72D7A5) }
+                    val rareColor=if(gemPrice>0) Color(0xFFE0A52E) else when(index%3) { 0 -> Color(0xFF55DCE8); 1 -> Color(0xFFFFC46B); else -> Color(0xFF72D7A5) }
                     Column(
                         Modifier.fillMaxWidth().padding(vertical=8.dp)
                             .graphicsLayer { rotationX=2.5f; cameraDistance=18f*density }
@@ -1762,7 +1762,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         , shadowElevation = 5.dp) {
                             Column(Modifier.padding(15.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Default.VpnKey, null, tint = Color(0xFFB7A5FF), modifier = Modifier.size(21.dp))
+                                    Icon(Icons.Default.VpnKey, null, tint = Color(0xFFFFE2A0), modifier = Modifier.size(21.dp))
                                     Text("  ورود به اتاق دوستت", color = textColor, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                                 }
                                 Text("کد شش‌رقمی را از میزبان بگیر و اینجا وارد کن.", color = mutedColor, fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp, bottom = 12.dp))
@@ -1968,7 +1968,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 Text("آدرس‌هایی که گزینه «وصل نشو» برایشان فعال شود، تا زمان فعال‌سازی دوباره در انتخاب خودکار شرکت نمی‌کنند.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=6.dp))
                 }
                 if(settingsCategory=="همه" || settingsCategory=="ظاهر و صدا") {
-                Surface(color=if(lightTheme) Color(0xFFF8FAFE) else panelColor,shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.30f)),shadowElevation=9.dp,modifier=Modifier.fillMaxWidth().padding(top=12.dp)) {
+                Surface(color=if(lightTheme) Color(0xFFFFFCF5) else panelColor,shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.30f)),shadowElevation=9.dp,modifier=Modifier.fillMaxWidth().padding(top=12.dp)) {
                     Column(Modifier.padding(14.dp)) {
                         Row(verticalAlignment=Alignment.CenterVertically) {
                             Icon(Icons.Default.Palette,null,tint=OnlineGold,modifier=Modifier.size(20.dp))
@@ -1976,9 +1976,10 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                         Row(Modifier.fillMaxWidth().padding(top=10.dp,bottom=6.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("ظاهر روشن زرد و سفید", color = textColor, fontWeight = FontWeight.Bold)
-                                Text("تم فعلی ثابت است؛ حالت شب در به‌روزرسانی آینده اضافه می‌شود.", color = mutedColor, fontSize = 10.sp)
+                                Text(if (lightTheme) "حالت روز • زرد و سفید" else "حالت شب • طلایی و ذغالی", color = textColor, fontWeight = FontWeight.Bold)
+                                Text("ظاهر دلخواهت را برای تمام بخش‌های بازی انتخاب کن.", color = mutedColor, fontSize = 10.sp)
                             }
+                            Switch(checked = lightTheme, onCheckedChange = onThemeChanged)
                         }
                         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
