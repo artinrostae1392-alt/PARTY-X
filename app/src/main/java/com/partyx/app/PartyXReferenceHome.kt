@@ -41,7 +41,8 @@ fun PartyXReferenceHome(
     profile: JSONObject?,
     onSelectGame: (String) -> Unit,
     onOpenPage: (String) -> Unit,
-    activeEndpoint: String = ""
+    activeEndpoint: String = "",
+    lightTheme: Boolean = false
 ) {
     val games = listOf(
         LobbyGame2("دوز", "✕", "۲ نفر", Color(0xFF52DCE8)),
@@ -63,15 +64,15 @@ fun PartyXReferenceHome(
 
     Column(
         Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF101A2D), PxNight)))
+            .background(Brush.verticalGradient(if(lightTheme) listOf(Color(0xFFF6F8FC),Color(0xFFE9EFF8)) else listOf(Color(0xFF101A2D), PxNight)))
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 17.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(17.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("سلام، ${username.ifBlank { "بازیکن" }}", color = PxWhite, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("وقت یه رقابت جذابه!", color = PxMuted, fontSize = 12.sp)
+                Text("سلام، ${username.ifBlank { "بازیکن" }}", color = if(lightTheme) Color(0xFF202B40) else PxWhite, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("وقت یه رقابت جذابه!", color = if(lightTheme) Color(0xFF65758E) else PxMuted, fontSize = 12.sp)
             }
             HomeIconButton(Icons.Default.Notifications, "اعلان‌ها") { onOpenPage("اعلان‌ها") }
             Spacer(Modifier.width(8.dp))
@@ -80,7 +81,7 @@ fun PartyXReferenceHome(
             Surface(
                 Modifier.size(42.dp).clickable { onOpenPage("پروفایل") },
                 shape = CircleShape,
-                color = PxPanelSoft,
+                color = if(lightTheme) Color(0xFFEAF0F8) else PxPanelSoft,
                 border = BorderStroke(1.5.dp, PxBlue)
             , shadowElevation = 6.dp) {
                 Box(contentAlignment = Alignment.Center) {
@@ -92,7 +93,7 @@ fun PartyXReferenceHome(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
-            color = PxPanel,
+            color = if(lightTheme) Color.White else PxPanel,
             border = BorderStroke(1.dp, Color.White.copy(alpha = .07f))
         , shadowElevation = 6.dp) {
             Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
