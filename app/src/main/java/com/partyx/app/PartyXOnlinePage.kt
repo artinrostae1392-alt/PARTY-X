@@ -215,6 +215,9 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     var shop by remember { mutableStateOf(listOf<JSONObject>()) }
     var creatureEventData by remember { mutableStateOf<JSONObject?>(null) }
     var profile by remember { mutableStateOf<JSONObject?>(null) }
+    var previewShopItem by remember { mutableStateOf<JSONObject?>(null) }
+    var showWalletHistory by remember { mutableStateOf(false) }
+    var settingsCategory by remember(page) { mutableStateOf("همه") }
     var recoveryCode by remember { mutableStateOf("") }
     var showRecoveryCode by remember { mutableStateOf(false) }
     var twoFactorEnabled by remember { mutableStateOf(false) }
@@ -575,6 +578,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                     }
                 }
+                OutlinedButton(onClick={showWalletHistory=true},modifier=Modifier.fillMaxWidth().padding(top=8.dp),colors=ButtonDefaults.outlinedButtonColors(contentColor=OnlineGold)) { Icon(Icons.Default.ReceiptLong,null); Text("  تاریخچه سکه، جم و خریدها") }
                 Surface(Modifier.fillMaxWidth().padding(top=12.dp),color=Color(0xFF182640),shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.34f)),shadowElevation=9.dp) {
                     Column(Modifier.padding(13.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
                         Row(verticalAlignment=Alignment.CenterVertically) { Icon(Icons.Default.Palette,null,tint=OnlineGold,modifier=Modifier.size(22.dp)); Column(Modifier.weight(1f).padding(start=8.dp)) { Text("مرکز شخصی‌سازی",color=textColor,fontWeight=FontWeight.Black,fontSize=15.sp); Text("ظاهر پروفایل و همه بازی‌ها در یک بخش",color=mutedColor,fontSize=10.sp) } }
@@ -676,6 +680,10 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             if(owned && type=="drawing_canvas") {
                                 OutlinedButton(onClick={runRequest("/api/profile/equip",JSONObject().put("itemId",id)) { result -> profile=result.optJSONObject("profile") ?: profile; profile?.let(onProfileUpdated); response="بوم برای نوبت نقاشی بعدی انتخاب شد." }},enabled=!busy,modifier=Modifier.padding(end=6.dp)) { Text(if(profile?.optString("equippedDrawingCanvas")==id) "انتخاب‌شده" else "انتخاب بوم",fontSize=10.sp) }
                             }
+                            OutlinedButton(onClick={previewShopItem=JSONObject(item.toString())},modifier=Modifier.padding(end=5.dp),contentPadding=PaddingValues(horizontal=9.dp,vertical=7.dp),colors=ButtonDefaults.outlinedButtonColors(contentColor=Color(0xFFFFD36A))) {
+                                Icon(Icons.Default.Visibility,null,modifier=Modifier.size(15.dp))
+                                Text("نمایش",fontSize=10.sp)
+                            }
                             Button(
                                 onClick={runRequest("/api/shop/buy",JSONObject().put("itemId",id)) { result ->
                                     profile=result.optJSONObject("profile") ?: profile
@@ -705,6 +713,63 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         code=""
                     }
                 },enabled=!busy && code.isNotBlank(),modifier=Modifier.fillMaxWidth().padding(top=6.dp)) { Text("ثبت کد جایزه") }
+                if(showWalletHistory) AlertDialog(
+                    onDismissRequest={showWalletHistory=false},
+                    title={Text("تاریخچه دارایی‌ها",fontWeight=FontWeight.Black)},
+                    text={
+                        val history=profile?.optJSONArray("walletHistory")
+                        Column(Modifier.heightIn(max=380.dp).verticalScroll(rememberScrollState())) {
+                            Text("تغییرات سکه، جم، هدیه‌ها، خریدها و پاداش بازی‌ها",color=mutedColor,fontSize=11.sp)
+                            if(history==null || history.length()==0) Text("هنوز تراکنشی ثبت نشده است.",modifier=Modifier.padding(top=12.dp),color=textColor)
+                            else for(index in history.length()-1 downTo 0) {
+                                val entry=history.optJSONObject(index) ?: JSONObject()
+                                Surface(Modifier.fillMaxWidth().padding(top=7.dp),color=if(lightTheme) Color(0xFFFFF8E8) else Color(0xFF202B42),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.35f))) {
+                                    Row(Modifier.padding(10.dp),verticalAlignment=Alignment.CenterVertically) {
+                                        Icon(when(entry.optString("asset")) { "gems" -> Icons.Default.Diamond; "item" -> Icons.Default.CardGiftcard; else -> Icons.Default.MonetizationOn },null,tint=OnlineGold)
+                                        Text(entry.optString("text"),color=textColor,fontSize=11.sp,modifier=Modifier.padding(start=8.dp))
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    confirmButton={TextButton(onClick={showWalletHistory=false}) { Text("بستن") }}
+                )
+                previewShopItem?.let { previewItem ->
+                    val previewId=previewItem.optString("id")
+                    val previewType=previewItem.optString("type")
+                    val previewOwned=profile?.optJSONArray("inventory")?.let { inv -> (0 until inv.length()).any { inv.optString(it)==previewId } } ?: false
+                    val previewGemPrice=previewItem.optInt("gemPrice")
+                    val previewPrice=previewItem.optInt("price")
+                    AlertDialog(
+                        onDismissRequest={previewShopItem=null},
+                        title={Text("پیش‌نمایش آیتم",fontWeight=FontWeight.Black)},
+                        text={
+                            Column(horizontalAlignment=Alignment.CenterHorizontally,modifier=Modifier.fillMaxWidth()) {
+                                Box(Modifier.fillMaxWidth().height(150.dp).background(Brush.linearGradient(listOf(Color(0xFF594321),Color(0xFF263A59),Color(0xFF17233B))),RoundedCornerShape(18.dp)).border(2.dp,Color(0xFFFFD36A),RoundedCornerShape(18.dp)),contentAlignment=Alignment.Center) {
+                                    when(previewType) {
+                                        "profile_frame" -> ProfileFrameAvatar(previewId,selectedAvatar,selectedAvatarUri,Modifier.size(100.dp))
+                                        "profile_background" -> Text("PARTY X",color=Color.White,fontWeight=FontWeight.Black,fontSize=25.sp)
+                                        else -> Text(previewItem.optString("preview","✨"),fontSize=65.sp)
+                                    }
+                                }
+                                Text(previewItem.optString("name"),color=textColor,fontWeight=FontWeight.Black,fontSize=17.sp,modifier=Modifier.padding(top=12.dp))
+                                Text(previewItem.optString("description","آیتم اختصاصی PARTY X"),color=mutedColor,fontSize=11.sp,modifier=Modifier.padding(top=5.dp))
+                                Text(if(previewGemPrice>0) "فعلاً خرید با جم غیرفعال است" else "قیمت: " + previewPrice + " سکه",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=10.dp))
+                            }
+                        },
+                        confirmButton={
+                            TextButton(enabled=!busy && !previewOwned && previewGemPrice<=0 && (profile?.optInt("coins") ?: 0)>=previewPrice,onClick={
+                                runRequest("/api/shop/buy",JSONObject().put("itemId",previewId)) { result ->
+                                    profile=result.optJSONObject("profile") ?: profile
+                                    profile?.let(onProfileUpdated)
+                                    response="خرید " + previewItem.optString("name") + " انجام شد."
+                                    previewShopItem=null
+                                }
+                            }) { Text(if(previewOwned) "خریداری‌شده" else if(previewGemPrice>0) "غیرفعال" else "خرید با سکه") }
+                        },
+                        dismissButton={TextButton(onClick={previewShopItem=null}) { Text("بستن") }}
+                    )
+                }
             }
             "کلن" -> {
                 val filteredClans = clans.filter {
