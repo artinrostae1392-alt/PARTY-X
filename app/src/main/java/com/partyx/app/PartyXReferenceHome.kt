@@ -74,9 +74,9 @@ fun PartyXReferenceHome(
                 Text("سلام، ${username.ifBlank { "بازیکن" }}", color = if(lightTheme) Color(0xFF202B40) else PxWhite, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text("وقت یه رقابت جذابه!", color = if(lightTheme) Color(0xFF65758E) else PxMuted, fontSize = 12.sp)
             }
-            HomeIconButton(Icons.Default.Notifications, "اعلان‌ها") { onOpenPage("اعلان‌ها") }
+            HomeIconButton(Icons.Default.Notifications, "اعلان‌ها", lightTheme) { onOpenPage("اعلان‌ها") }
             Spacer(Modifier.width(8.dp))
-            HomeIconButton(Icons.Default.Forum, "چت") { onOpenPage("چت") }
+            HomeIconButton(Icons.Default.Forum, "چت", lightTheme) { onOpenPage("چت") }
             Spacer(Modifier.width(10.dp))
             Surface(
                 Modifier.size(42.dp).clickable { onOpenPage("پروفایل") },
@@ -252,7 +252,7 @@ fun PartyXReferenceHome(
 }
 
 @Composable
-private fun HomeIconButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+private fun HomeIconButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, lightTheme: Boolean = false, onClick: () -> Unit) {
     Surface(
         Modifier.size(38.dp).clickable(onClick = onClick),
         color = PxPanel,
