@@ -25,13 +25,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.json.JSONObject
 
-private val PxNight = Color(0xFF080D19)
-private val PxPanel = Color(0xFF111B2D)
-private val PxPanelSoft = Color(0xFF17243A)
+private val PxNight = Color(0xFF17130D)
+private val PxPanel = Color(0xFF282116)
+private val PxPanelSoft = Color(0xFF342A18)
 private val PxBlue = Color(0xFFFFC857)
-private val PxViolet = Color(0xFF9B8BFF)
-private val PxWhite = Color(0xFFF4F7FF)
-private val PxMuted = Color(0xFF91A0B8)
+private val PxViolet = Color(0xFFE0A52E)
+private val PxWhite = Color(0xFFFFF2D4)
+private val PxMuted = Color(0xFFC6AD78)
 
 private data class LobbyGame2(val title: String, val symbol: String, val players: String, val tint: Color)
 
@@ -64,15 +64,15 @@ fun PartyXReferenceHome(
 
     Column(
         Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(if(lightTheme) listOf(Color(0xFFFFFBF0),Color(0xFFF8EED8)) else listOf(Color(0xFF101A2D), PxNight)))
+            .background(Brush.verticalGradient(if(lightTheme) listOf(Color(0xFFFFFBF0),Color(0xFFFFF1D1)) else listOf(Color(0xFF211A0F), PxNight)))
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 17.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(17.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("سلام، ${username.ifBlank { "بازیکن" }}", color = if(lightTheme) Color(0xFF202B40) else PxWhite, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("وقت یه رقابت جذابه!", color = if(lightTheme) Color(0xFF65758E) else PxMuted, fontSize = 12.sp)
+                Text("سلام، ${username.ifBlank { "بازیکن" }}", color = if(lightTheme) Color(0xFF302719) else PxWhite, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("وقت یه رقابت جذابه!", color = if(lightTheme) Color(0xFF806F54) else PxMuted, fontSize = 12.sp)
             }
             HomeIconButton(Icons.Default.Notifications, "اعلان‌ها", lightTheme) { onOpenPage("اعلان‌ها") }
             Spacer(Modifier.width(8.dp))
@@ -81,7 +81,7 @@ fun PartyXReferenceHome(
             Surface(
                 Modifier.size(42.dp).clickable { onOpenPage("پروفایل") },
                 shape = CircleShape,
-                color = if(lightTheme) Color(0xFFEAF0F8) else PxPanelSoft,
+                color = if(lightTheme) Color(0xFFFFF1D1) else PxPanelSoft,
                 border = BorderStroke(1.5.dp, PxBlue)
             , shadowElevation = 6.dp) {
                 Box(contentAlignment = Alignment.Center) {
@@ -99,8 +99,8 @@ fun PartyXReferenceHome(
             Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("سطح $level", color = if(lightTheme) Color(0xFF202B40) else PxWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                        Text("پروفایل بازیکن", color = if(lightTheme) Color(0xFF65758E) else PxMuted, fontSize = 10.sp)
+                        Text("سطح $level", color = if(lightTheme) Color(0xFF302719) else PxWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Text("پروفایل بازیکن", color = if(lightTheme) Color(0xFF806F54) else PxMuted, fontSize = 10.sp)
                     }
                     TextButton(onClick = { onOpenPage("پروفایل") }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
                         Text("مشاهده پروفایل", color = PxBlue, fontSize = 10.sp)
@@ -127,7 +127,7 @@ fun PartyXReferenceHome(
             Box(
                 Modifier.background(
                     Brush.linearGradient(
-                        if (lightTheme) listOf(Color(0xFFE5F3FF), Color(0xFFDCE9FA), Color(0xFFEDE6FF)) else listOf(Color(0xFF243E61), Color(0xFF172B49), Color(0xFF30265B))
+                        if (lightTheme) listOf(Color(0xFFFFE8AE), Color(0xFFFFF4D6), Color(0xFFFFEFC9)) else listOf(Color(0xFF493719), Color(0xFF302516), Color(0xFF211A0F))
                     )
                 )
             ) {
@@ -181,16 +181,16 @@ fun PartyXReferenceHome(
             modifier = Modifier.fillMaxWidth().clickable { onOpenPage("رویدادها") },
             shape = RoundedCornerShape(21.dp),
             color = Color.Transparent,
-            border = BorderStroke(1.dp, Color(0xFFB58BFF).copy(alpha=.55f)),
+            border = BorderStroke(1.dp, Color(0xFFE0A52E).copy(alpha=.55f)),
             shadowElevation = 13.dp
         ) {
-            Row(Modifier.background(Brush.linearGradient(listOf(Color(0xFF30265B), Color(0xFF182B4A), Color(0xFF12394A)))).padding(15.dp),verticalAlignment=Alignment.CenterVertically) {
+            Row(Modifier.background(Brush.linearGradient(if(lightTheme) listOf(Color(0xFFFFD978),Color(0xFFFFF0C9),Color(0xFFFFE7A8)) else listOf(Color(0xFF493719),Color(0xFF302516),Color(0xFF211A0F)))).padding(15.dp),verticalAlignment=Alignment.CenterVertically) {
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                    Text("رویداد ویژه • نبرد موجودات",color=PxWhite,fontSize=16.sp,fontWeight=FontWeight.Black)
-                    Text("موجوداتت را ارتقا بده و از سه مسیر به برج حریف حمله کن.",color=Color(0xFFD4D4F5),fontSize=10.sp)
-                    Text("ورود به رویداد  ←",color=Color(0xFFBDAEFF),fontSize=11.sp,fontWeight=FontWeight.Bold)
+                    Text("رویداد ویژه • نبرد موجودات",color=if(lightTheme) Color(0xFF493716) else PxWhite,fontSize=16.sp,fontWeight=FontWeight.Black)
+                    Text("موجوداتت را ارتقا بده و از سه مسیر به برج حریف حمله کن.",color=if(lightTheme) Color(0xFF806F54) else Color(0xFFC6AD78),fontSize=10.sp)
+                    Text("ورود به رویداد  ←",color=Color(0xFFFFD978),fontSize=11.sp,fontWeight=FontWeight.Bold)
                 }
-                Surface(color=Color(0xFFB58BFF).copy(alpha=.16f),shape=RoundedCornerShape(17.dp),border=BorderStroke(1.dp,Color(0xFFB58BFF).copy(alpha=.45f))) {
+                Surface(color=Color(0xFFFFD978).copy(alpha=.16f),shape=RoundedCornerShape(17.dp),border=BorderStroke(1.dp,Color(0xFFE0A52E).copy(alpha=.45f))) {
                     Text("🐉",fontSize=34.sp,modifier=Modifier.padding(12.dp))
                 }
             }
@@ -198,7 +198,7 @@ fun PartyXReferenceHome(
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("بازی‌ها", color = if(lightTheme) Color(0xFF202B40) else PxWhite, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            Text("۸ بازی", color = if(lightTheme) Color(0xFF65758E) else PxMuted, fontSize = 11.sp)
+            Text("۸ بازی", color = if(lightTheme) Color(0xFF806F54) else PxMuted, fontSize = 11.sp)
         }
 
         games.chunked(2).forEach { pair ->
