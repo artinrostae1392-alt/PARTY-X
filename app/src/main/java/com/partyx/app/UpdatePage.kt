@@ -22,7 +22,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 @Composable
-fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo: JSONObject? = null) {
+fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo: JSONObject? = null, lightTheme: Boolean = false) {
     val context = LocalContext.current
     var serverAddress by remember { mutableStateOf(PartyXApi.server(context)) }
     var status by remember { mutableStateOf("نشانی سرور PARTY X را وارد کن.") }
@@ -31,8 +31,11 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
     var downloadProgress by remember { mutableFloatStateOf(0f) }
     var downloadedBytes by remember { mutableLongStateOf(0L) }
     var totalBytes by remember { mutableLongStateOf(-1L) }
-    val gold = androidx.compose.ui.graphics.Color(0xFF4DE1E8)
-    val cream = androidx.compose.ui.graphics.Color(0xFFF3F6FF)
+    val gold = if (lightTheme) androidx.compose.ui.graphics.Color(0xFF087F91) else androidx.compose.ui.graphics.Color(0xFF4DE1E8)
+    val cream = if (lightTheme) androidx.compose.ui.graphics.Color(0xFF202B40) else androidx.compose.ui.graphics.Color(0xFFF3F6FF)
+    val page = if (lightTheme) androidx.compose.ui.graphics.Color(0xFFF3F6FC) else androidx.compose.ui.graphics.Color(0xFF080D19)
+    val panel = if (lightTheme) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color(0xFF151F35)
+    val muted = if (lightTheme) androidx.compose.ui.graphics.Color(0xFF65758E) else androidx.compose.ui.graphics.Color(0xFF9AAAC5)
 
     fun checkForUpdate() {
         if (serverAddress.trim().removeSuffix("/").length < 9) { status = "نشانی سرور معتبر نیست."; return }
@@ -111,13 +114,13 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
         }.start()
     }
 
-    Column(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(androidx.compose.ui.graphics.Color(0xFF101A2D),androidx.compose.ui.graphics.Color(0xFF080D19)))).padding(horizontal=18.dp, vertical=14.dp), verticalArrangement=Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(if(lightTheme) androidx.compose.ui.graphics.Color(0xFFEAF0F9) else androidx.compose.ui.graphics.Color(0xFF101A2D),page))).padding(horizontal=18.dp, vertical=14.dp), verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
-            Surface(color=androidx.compose.ui.graphics.Color(0xFF172A49),shape=RoundedCornerShape(16.dp),border=androidx.compose.foundation.BorderStroke(1.dp,gold.copy(alpha=.35f))) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.SystemUpdate,null,tint=gold,modifier=Modifier.padding(12.dp).size(25.dp)) }
-            Column(Modifier.weight(1f).padding(start=12.dp)) { Text("مرکز به‌روزرسانی",color=cream,fontSize=21.sp,fontWeight=FontWeight.Black); Text("مدیریت نسخه و دریافت امن",color=androidx.compose.ui.graphics.Color(0xFF9AAAC5),fontSize=10.sp) }
+            Surface(color=if(lightTheme) androidx.compose.ui.graphics.Color(0xFFE6F0F5) else androidx.compose.ui.graphics.Color(0xFF172A49),shape=RoundedCornerShape(16.dp),border=androidx.compose.foundation.BorderStroke(1.dp,gold.copy(alpha=.35f))) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.SystemUpdate,null,tint=gold,modifier=Modifier.padding(12.dp).size(25.dp)) }
+            Column(Modifier.weight(1f).padding(start=12.dp)) { Text("مرکز به‌روزرسانی",color=cream,fontSize=21.sp,fontWeight=FontWeight.Black); Text("مدیریت نسخه و دریافت امن",color=muted,fontSize=10.sp) }
             if(!mandatory) TextButton(onClick=onBack,enabled=!busy) { Text("بازگشت") }
         }
-        Surface(color=androidx.compose.ui.graphics.Color(0xFF151F35),shape=RoundedCornerShape(18.dp),border=androidx.compose.foundation.BorderStroke(1.dp,gold.copy(alpha=.25f)),shadowElevation=0.dp) {
+        Surface(color=panel,shape=RoundedCornerShape(18.dp),border=androidx.compose.foundation.BorderStroke(1.dp,gold.copy(alpha=.25f)),shadowElevation=0.dp) {
             Column(Modifier.padding(17.dp),verticalArrangement=Arrangement.spacedBy(11.dp)) {
                 Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) { Text("نسخه نصب‌شده",color=androidx.compose.ui.graphics.Color(0xFF9AAAC5),fontSize=11.sp); Spacer(Modifier.weight(1f)); Text("v${BuildConfig.VERSION_NAME}",color=gold,fontSize=15.sp,fontWeight=FontWeight.Black) }
                 Text("کد نسخه: ${BuildConfig.VERSION_CODE}",color=cream,fontSize=10.sp)
@@ -140,7 +143,7 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
         if(busy || downloadProgress>0f) {
             Surface(color=androidx.compose.ui.graphics.Color(0xFF151F35),shape=RoundedCornerShape(18.dp),modifier=Modifier.fillMaxWidth()) { Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) { LinearProgressIndicator(progress={downloadProgress},modifier=Modifier.fillMaxWidth()); Text(if(totalBytes>0) "دانلود: ${(downloadProgress*100).toInt()}٪ • ${downloadedBytes/1024} از ${totalBytes/1024} کیلوبایت" else "دریافت فایل: ${downloadedBytes/1024} کیلوبایت",color=cream,fontSize=11.sp) } }
         }
-        if(status.isNotBlank()) Surface(color=androidx.compose.ui.graphics.Color(0xFF172A49),shape=RoundedCornerShape(15.dp),modifier=Modifier.fillMaxWidth()) { Text(status,color=cream,fontSize=11.sp,modifier=Modifier.padding(13.dp)) }
-        Text("نصب نهایی نیازمند تأیید اندروید است و فقط با امضای سازگار با نسخه فعلی انجام می‌شود.",color=androidx.compose.ui.graphics.Color(0xFF8293B0),fontSize=10.sp)
+        if(status.isNotBlank()) Surface(color=if(lightTheme) androidx.compose.ui.graphics.Color(0xFFE6F0F5) else androidx.compose.ui.graphics.Color(0xFF172A49),shape=RoundedCornerShape(15.dp),modifier=Modifier.fillMaxWidth()) { Text(status,color=cream,fontSize=11.sp,modifier=Modifier.padding(13.dp)) }
+        Text("نصب نهایی نیازمند تأیید اندروید است و فقط با امضای سازگار با نسخه فعلی انجام می‌شود.",color=muted,fontSize=10.sp)
     }
 }
