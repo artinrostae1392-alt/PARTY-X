@@ -20,6 +20,7 @@ import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 
 @Composable
 fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo: JSONObject? = null, lightTheme: Boolean = false) {
@@ -45,10 +46,12 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
             try {
                 val endpoint = serverAddress.trim().removeSuffix("/") + "/update/latest.json"
                 val connection = (URL(endpoint).openConnection() as HttpURLConnection).apply { connectTimeout=8000; readTimeout=8000 }
+                if (connection.responseCode !in 200..299) error("خطای HTTP در دریافت اطلاعات نسخه")
                 val json = connection.inputStream.bufferedReader().use { it.readText() }
                 connection.disconnect()
                 val manifest = JSONObject(json)
                 val code = manifest.optInt("versionCode", 0)
+                if (code <= 0 || manifest.optString("versionName").isBlank()) error("اطلاعات نسخه روی سرور ناقص است.")
                 android.os.Handler(context.mainLooper).post {
                     updateInfo = manifest
                     busy = false
@@ -71,6 +74,9 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
             try {
                 val endpoint = serverAddress.trim().removeSuffix("/") + "/update/latest.apk"
                 val connection = (URL(endpoint).openConnection() as HttpURLConnection).apply { connectTimeout=15000; readTimeout=30000 }
+                if (connection.responseCode !in 200..299) error("خطای HTTP در دریافت APK")
+                val mime = connection.contentType?.substringBefore(";")?.trim()?.lowercase()
+                if (mime != null && mime != "application/vnd.android.package-archive" && mime != "application/octet-stream" && mime != "application/zip") error("نوع فایل دریافتی APK نیست.")
                 val apk = File(context.cacheDir, "party-x-update.apk")
                 val expected = connection.contentLengthLong
                 android.os.Handler(context.mainLooper).post { totalBytes = expected }
@@ -90,6 +96,22 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
                     }
                 } }
                 if (expected > 0 && received != expected) error("دانلود ناقص بود؛ دوباره تلاش کن.")
+                if (received < 1024L) error("فایل دریافتی بیش از حد کوچک است.")
+                val archive = context.packageManager.getPackageArchiveInfo(apk.absolutePath, 0) ?: error("فایل دانلودشده APK معتبر نیست.")
+                if (archive.packageName != context.packageName) error("این فایل متعلق به برنامه PARTY X نیست.")
+                val archiveVersion = if (Build.VERSION.SDK_INT >= 28) archive.longVersionCode else archive.versionCode.toLong()
+                val expectedVersion = updateInfo?.optInt("versionCode", 0)?.toLong() ?: 0L
+                if (archiveVersion != expectedVersion) error("شماره نسخه APK با اطلاعات آپدیت یکسان نیست.")
+                val expectedHash = updateInfo?.optString("sha256", "")?.trim()?.lowercase().orEmpty()
+                if (expectedHash.isNotBlank()) {
+                    val digest = MessageDigest.getInstance("SHA-256")
+                    apk.inputStream().use { input ->
+                        val buffer = ByteArray(65536)
+                        while (true) { val n = input.read(buffer); if (n < 0) break; digest.update(buffer, 0, n) }
+                    }
+                    val actualHash = digest.digest().joinToString("") { "%02x".format(it) }
+                    if (!actualHash.equals(expectedHash, ignoreCase = true)) error("هش فایل با مقدار ثبت‌شده در سرور مطابقت ندارد؛ نصب متوقف شد.")
+                }
                 android.os.Handler(context.mainLooper).post { downloadProgress = 1f; downloadedBytes = received }
                 connection.disconnect()
                 android.os.Handler(context.mainLooper).post {
@@ -131,7 +153,7 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
             }
         }
         updateInfo?.let { info ->
-            Surface(color=androidx.compose.ui.graphics.Color(0xFF151F35),shape=RoundedCornerShape(17.dp),border=androidx.compose.foundation.BorderStroke(1.dp,androidx.compose.ui.graphics.Color(0xFF9B83FF).copy(alpha=.32f))) {
+            Surface(color=panel,shape=RoundedCornerShape(17.dp),border=androidx.compose.foundation.BorderStroke(1.dp,androidx.compose.ui.graphics.Color(0xFF9B83FF).copy(alpha=.32f))) {
                 Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
                     Text("نسخه ${info.optString("versionName")}  •  کد ${info.optInt("versionCode")}",color=gold,fontSize=14.sp,fontWeight=FontWeight.Black)
                     Text(info.optString("notes").ifBlank{"توضیحی برای این نسخه ثبت نشده است."},color=cream,fontSize=12.sp)
@@ -141,7 +163,7 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
             }
         }
         if(busy || downloadProgress>0f) {
-            Surface(color=androidx.compose.ui.graphics.Color(0xFF151F35),shape=RoundedCornerShape(18.dp),modifier=Modifier.fillMaxWidth()) { Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) { LinearProgressIndicator(progress={downloadProgress},modifier=Modifier.fillMaxWidth()); Text(if(totalBytes>0) "دانلود: ${(downloadProgress*100).toInt()}٪ • ${downloadedBytes/1024} از ${totalBytes/1024} کیلوبایت" else "دریافت فایل: ${downloadedBytes/1024} کیلوبایت",color=cream,fontSize=11.sp) } }
+            Surface(color=panel,shape=RoundedCornerShape(18.dp),modifier=Modifier.fillMaxWidth()) { Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) { LinearProgressIndicator(progress={downloadProgress},modifier=Modifier.fillMaxWidth()); Text(if(totalBytes>0) "دانلود: ${(downloadProgress*100).toInt()}٪ • ${downloadedBytes/1024} از ${totalBytes/1024} کیلوبایت" else "دریافت فایل: ${downloadedBytes/1024} کیلوبایت",color=cream,fontSize=11.sp) } }
         }
         if(status.isNotBlank()) Surface(color=if(lightTheme) androidx.compose.ui.graphics.Color(0xFFE6F0F5) else androidx.compose.ui.graphics.Color(0xFF172A49),shape=RoundedCornerShape(15.dp),modifier=Modifier.fillMaxWidth()) { Text(status,color=cream,fontSize=11.sp,modifier=Modifier.padding(13.dp)) }
         Text("نصب نهایی نیازمند تأیید اندروید است و فقط با امضای سازگار با نسخه فعلی انجام می‌شود.",color=muted,fontSize=10.sp)
