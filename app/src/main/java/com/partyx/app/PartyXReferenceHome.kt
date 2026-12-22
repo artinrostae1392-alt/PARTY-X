@@ -99,8 +99,8 @@ fun PartyXReferenceHome(
             Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("سطح $level", color = PxWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                        Text("پروفایل بازیکن", color = PxMuted, fontSize = 10.sp)
+                        Text("سطح $level", color = if(lightTheme) Color(0xFF202B40) else PxWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Text("پروفایل بازیکن", color = if(lightTheme) Color(0xFF65758E) else PxMuted, fontSize = 10.sp)
                     }
                     TextButton(onClick = { onOpenPage("پروفایل") }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
                         Text("مشاهده پروفایل", color = PxBlue, fontSize = 10.sp)
@@ -142,7 +142,7 @@ fun PartyXReferenceHome(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("اتاق خصوصی دوستان", color = PxWhite, fontSize = 19.sp, fontWeight = FontWeight.Black)
+                        Text("اتاق خصوصی دوستان", color = if(lightTheme) Color(0xFF202B40) else PxWhite, fontSize = 19.sp, fontWeight = FontWeight.Black)
                         Text("اتاق بساز، کدت رو بفرست و با دوستات بازی کن", color = Color(0xFFC1D0E8), fontSize = 10.sp)
                         Spacer(Modifier.height(3.dp))
                         Surface(
@@ -198,7 +198,7 @@ fun PartyXReferenceHome(
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("بازی‌ها", color = PxWhite, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            Text("۸ بازی", color = PxMuted, fontSize = 11.sp)
+            Text("۸ بازی", color = if(lightTheme) Color(0xFF65758E) else PxMuted, fontSize = 11.sp)
         }
 
         games.chunked(2).forEach { pair ->
@@ -207,7 +207,7 @@ fun PartyXReferenceHome(
                     Surface(
                         modifier = Modifier.weight(1f).height(104.dp).clickable { onSelectGame(game.title) },
                         shape = RoundedCornerShape(17.dp),
-                        color = PxPanel,
+                        color = if(lightTheme) Color.White else PxPanel,
                         border = BorderStroke(1.dp, Color.White.copy(alpha = .07f))
                     , shadowElevation = 6.dp) {
                         Row(
@@ -275,7 +275,7 @@ private fun HomeStat(
 ) {
     Surface(
         modifier.clickable(onClick = onClick),
-        color = PxPanelSoft,
+        color = if(lightTheme) Color(0xFFEAF0F8) else PxPanelSoft,
         shape = RoundedCornerShape(12.dp)
     , shadowElevation = 6.dp) {
         Row(
