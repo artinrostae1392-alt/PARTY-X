@@ -22,6 +22,9 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.MenuBook
@@ -1397,6 +1400,9 @@ fun PartyXGameSessionPage(
                     if ("drawing_brush_violet" in ownedDrawingBrushes) add("#9B83FF")
                 }
                 val drawingColor = Color(android.graphics.Color.parseColor(selectedDrawingColor))
+                val urgentTimer = drawing.optLong("turnRemainingMs", 60000L) <= 10000L
+                val pulseTransition = rememberInfiniteTransition(label = "drawingPulse")
+                val timerPulse by pulseTransition.animateFloat(1f, 1.075f, infiniteRepeatable(tween(430, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "timerPulse")
                 val canvasId = drawing.optString("canvasId", "")
                 val canvasBackground = when(canvasId) { "drawing_canvas_sky" -> Color(0xFFE6F4FF); "drawing_canvas_rose" -> Color(0xFFFFE4EF); "drawing_canvas_night" -> Color(0xFF26334D); "drawing_canvas_mint" -> Color(0xFFDDF7E9); "drawing_canvas_sunset" -> Color(0xFFFFD7A8); "drawing_canvas_rainbow" -> Color(0xFFFFE6C7); else -> Color.White }
                 suspend fun drawingAction(payload: JSONObject) {
@@ -1415,24 +1421,25 @@ fun PartyXGameSessionPage(
                 }
                 Surface(
                     Modifier.fillMaxWidth().padding(top = 10.dp),
-                    color = Color(0xFFFFFFFF),
-                    shape = RoundedCornerShape(22.dp),
-                    border = BorderStroke(1.5.dp, Color(0xFFFFD98A)),
-                    shadowElevation = 12.dp
+                    color = Color.Transparent,
+                    shape = RoundedCornerShape(26.dp),
+                    border = BorderStroke(1.5.dp, Color(0xFFFFD071)),
+                    shadowElevation = 18.dp
                 ) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFFFFFEFA), Color(0xFFFFF5DB), Color(0xFFFFEBC2))), RoundedCornerShape(26.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                         val turnSeconds = drawing.optInt("turnSeconds", 60).coerceIn(15, 120)
                         val turnRemaining = drawing.optLong("turnRemainingMs", turnSeconds * 1000L).coerceAtLeast(0L)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("🎨 نقاشی و حدس", color = Color(0xFF493716), fontSize = 20.sp, fontWeight = FontWeight.Black)
-                                Text(if (isDrawer) "نوبت توست؛ فقط تو کلمه را می‌بینی." else "نقاش: $drawer", color = Color(0xFF7F8C8D), fontSize = 10.sp)
+                                Text("🎨 استودیوی نقاشی", color = Color(0xFF493716), fontSize = 20.sp, fontWeight = FontWeight.Black)
+                                Text(if (isDrawer) "✨ نوبت توست؛ شاهکارت را بکش!" else "🖌️ نقاش این دور: $drawer", color = Color(0xFF8B7654), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                                Surface(color = if (isDrawer) Color(0xFFFFE5A8) else Color(0xFFE8F4E8), shape = RoundedCornerShape(30.dp)) { Text(if (isDrawer) "نقاش فعال" else "حالت حدس‌زدن", color = Color(0xFF76501A), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)) }
                             }
-                            Surface(color = Color(0xFFFFF1D9), shape = RoundedCornerShape(13.dp), border = BorderStroke(1.dp, Color(0xFFFFD98A))) {
+                            Surface(Modifier.graphicsLayer { scaleX = if (urgentTimer) timerPulse else 1f; scaleY = if (urgentTimer) timerPulse else 1f }, color = if (urgentTimer) Color(0xFFFFE1D9) else Color(0xFFFFE9B9), shape = RoundedCornerShape(17.dp), border = BorderStroke(1.5.dp, if (urgentTimer) Color(0xFFFF8A70) else Color(0xFFFFC95C)), shadowElevation = 5.dp) {
                                 Column(Modifier.padding(horizontal = 11.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text("زمان", color = Color(0xFF8B7654), fontSize = 8.sp)
+                                    Text("⏳ زمان باقی‌مانده", color = Color(0xFF8B7654), fontSize = 8.sp)
                                     Text("%02d:%02d".format((turnRemaining / 60000L).toInt(), ((turnRemaining % 60000L) / 1000L).toInt()),
-                                        color = if (turnRemaining <= 10000L) Color(0xFFE74C3C) else Color(0xFF493716), fontSize = 14.sp, fontWeight = FontWeight.Black)
+                                        color = if (urgentTimer) Color(0xFFE74C3C) else Color(0xFF493716), fontSize = 17.sp, fontWeight = FontWeight.Black)
                                 }
                             }
                         }
@@ -1502,7 +1509,7 @@ fun PartyXGameSessionPage(
                             shadowElevation = 5.dp
                         ) {
                         Canvas(
-                            Modifier.fillMaxWidth().padding(5.dp).height(290.dp)
+                            Modifier.fillMaxWidth().padding(6.dp).height(310.dp)
                                 .background(canvasBackground, RoundedCornerShape(14.dp))
                                 .pointerInput(isDrawer, drawingResult, selectedDrawingColor, selectedBrushWidth) {
                                     if (isDrawer && drawingResult.isBlank()) {
@@ -1577,8 +1584,8 @@ fun PartyXGameSessionPage(
                                     } catch (_: Exception) { connectionError = "اتصال هنگام ارسال حدس قطع شد." }
                                 }
                             }, modifier = Modifier.fillMaxWidth(), enabled = guessDraft.isNotBlank() && drawingResult.isBlank(),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFB347), contentColor = Color(0xFF493716)),
-                                shape = RoundedCornerShape(14.dp)) { Text("ارسال حدس", fontWeight = FontWeight.Black) }
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFB52E), contentColor = Color(0xFF493716)),
+                                shape = RoundedCornerShape(17.dp), elevation = ButtonDefaults.buttonElevation(defaultElevation = 5.dp, pressedElevation = 1.dp)) { Text("✨ ثبت حدس من", fontWeight = FontWeight.Black, fontSize = 14.sp) }
                             OutlinedButton(onClick = {
                                 scope.launch {
                                     try {
