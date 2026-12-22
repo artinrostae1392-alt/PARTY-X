@@ -1702,31 +1702,31 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             "تنظیمات" -> {
                 Surface(
                     Modifier.fillMaxWidth().padding(bottom=12.dp).graphicsLayer { rotationX=2f; cameraDistance=20f*density },
-                    color=Color.Transparent,shape=RoundedCornerShape(22.dp),
+                    color=if(lightTheme) Color.White else Color.Transparent,shape=RoundedCornerShape(22.dp),
                     border=BorderStroke(1.5.dp,OnlineGold.copy(alpha=.65f)),shadowElevation=18.dp
                 ) {
-                    Box(Modifier.background(Brush.linearGradient(listOf(Color(0xFF354D76),Color(0xFF1A3154),Color(0xFF111B30))),RoundedCornerShape(22.dp)).padding(16.dp)) {
+                    Box(Modifier.background(if(lightTheme) Brush.linearGradient(listOf(Color(0xFFFFFFFF),Color(0xFFF0F5FC),Color(0xFFE6EDF8))) else Brush.linearGradient(listOf(Color(0xFF354D76),Color(0xFF1A3154),Color(0xFF111B30))),RoundedCornerShape(22.dp)).padding(16.dp)) {
                         Row(verticalAlignment=Alignment.CenterVertically) {
                             Box(Modifier.size(68.dp).graphicsLayer { rotationY=-12f; rotationX=9f; shadowElevation=16f }.background(Brush.linearGradient(listOf(OnlineGold.copy(alpha=.35f),Color(0xFF283D64))),RoundedCornerShape(19.dp)).border(1.dp,OnlineGold.copy(alpha=.7f),RoundedCornerShape(19.dp)),contentAlignment=Alignment.Center) {
                                 Icon(Icons.Default.Settings,null,tint=OnlineGold,modifier=Modifier.size(37.dp))
                             }
                             Column(Modifier.weight(1f).padding(start=13.dp)) {
-                                Text("مرکز کنترل PARTY X",color=Color(0xFFF3F6FF),fontWeight=FontWeight.Black,fontSize=19.sp)
-                                Text("تنظیمات حساب، امنیت، اتصال و ظاهر برنامه",color=Color(0xFFB7C7E2),fontSize=10.sp,modifier=Modifier.padding(top=4.dp))
+                                Text("مرکز کنترل PARTY X",color=textColor,fontWeight=FontWeight.Black,fontSize=19.sp)
+                                Text("تنظیمات حساب، امنیت، اتصال و ظاهر برنامه",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=4.dp))
                                 Text(if(serverConnected) "● سرور متصل است" else "● اتصال سرور بررسی نشده",color=if(serverConnected) Color(0xFF72D7A5) else Color(0xFFFFC46B),fontWeight=FontWeight.Bold,fontSize=10.sp,modifier=Modifier.padding(top=7.dp))
                             }
                         }
                     }
                 }
                 Surface(
-                    color=panelColor,
+                    color=if(lightTheme) Color.White else panelColor,
                     shape=RoundedCornerShape(17.dp),
                     border=BorderStroke(1.dp,OnlineGold.copy(alpha=.42f)),
                     shadowElevation=12.dp,
                     modifier=Modifier.fillMaxWidth().padding(bottom=11.dp)
                 ) {
                     Row(
-                        Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF1D3557),Color(0xFF17233B),Color(0xFF292447))))
+                        Modifier.background(if(lightTheme) Brush.horizontalGradient(listOf(Color(0xFFF8FAFE),Color(0xFFEAF0F8),Color(0xFFF4F7FC))) else Brush.horizontalGradient(listOf(Color(0xFF1D3557),Color(0xFF17233B),Color(0xFF292447))))
                             .padding(horizontal=14.dp,vertical=13.dp),
                         verticalAlignment=Alignment.CenterVertically
                     ) {
@@ -1743,8 +1743,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                     }
                 }
-                Surface(color=Color.Transparent, shape=RoundedCornerShape(16.dp), border=BorderStroke(1.dp,OnlineGold.copy(alpha=.58f)), shadowElevation = 14.dp, modifier=Modifier.fillMaxWidth().graphicsLayer { rotationX=1.2f; cameraDistance=22f*density }) {
-                Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF182A49),Color(0xFF17233B),Color(0xFF10182B))),RoundedCornerShape(16.dp)).padding(16.dp)) {
+                Surface(color=if(lightTheme) Color.White else Color.Transparent, shape=RoundedCornerShape(16.dp), border=BorderStroke(1.dp,OnlineGold.copy(alpha=.58f)), shadowElevation = 14.dp, modifier=Modifier.fillMaxWidth().graphicsLayer { rotationX=1.2f; cameraDistance=22f*density }) {
+                Column(Modifier.fillMaxWidth().background(if(lightTheme) Brush.verticalGradient(listOf(Color.White,Color(0xFFF5F8FD),Color(0xFFEAF0F8))) else Brush.verticalGradient(listOf(Color(0xFF182A49),Color(0xFF17233B),Color(0xFF10182B))),RoundedCornerShape(16.dp)).padding(16.dp)) {
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Icon(Icons.Default.Dns,null,tint=OnlineGold,modifier=Modifier.size(25.dp))
                     Spacer(Modifier.width(8.dp))
@@ -1856,7 +1856,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     }
                 },modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Icon(Icons.Default.Refresh,null); Text("  بررسی وضعیت همه آدرس‌ها") }
                 Text("آدرس‌هایی که گزینه «وصل نشو» برایشان فعال شود، تا زمان فعال‌سازی دوباره در انتخاب خودکار شرکت نمی‌کنند.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=6.dp))
-                Surface(color=panelColor,shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.30f)),shadowElevation=9.dp,modifier=Modifier.fillMaxWidth().padding(top=12.dp)) {
+                Surface(color=if(lightTheme) Color(0xFFF8FAFE) else panelColor,shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.30f)),shadowElevation=9.dp,modifier=Modifier.fillMaxWidth().padding(top=12.dp)) {
                     Column(Modifier.padding(14.dp)) {
                         Row(verticalAlignment=Alignment.CenterVertically) {
                             Icon(Icons.Default.Palette,null,tint=OnlineGold,modifier=Modifier.size(20.dp))
