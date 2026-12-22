@@ -32,11 +32,11 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
     var downloadProgress by remember { mutableFloatStateOf(0f) }
     var downloadedBytes by remember { mutableLongStateOf(0L) }
     var totalBytes by remember { mutableLongStateOf(-1L) }
-    val gold = if (lightTheme) androidx.compose.ui.graphics.Color(0xFF087F91) else androidx.compose.ui.graphics.Color(0xFF4DE1E8)
-    val cream = if (lightTheme) androidx.compose.ui.graphics.Color(0xFF202B40) else androidx.compose.ui.graphics.Color(0xFFF3F6FF)
-    val page = if (lightTheme) androidx.compose.ui.graphics.Color(0xFFF3F6FC) else androidx.compose.ui.graphics.Color(0xFF080D19)
-    val panel = if (lightTheme) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color(0xFF151F35)
-    val muted = if (lightTheme) androidx.compose.ui.graphics.Color(0xFF65758E) else androidx.compose.ui.graphics.Color(0xFF9AAAC5)
+    val gold = androidx.compose.ui.graphics.Color(0xFFFFC857)
+    val cream = if (lightTheme) androidx.compose.ui.graphics.Color(0xFF302719) else androidx.compose.ui.graphics.Color(0xFFFFF2D4)
+    val page = if (lightTheme) androidx.compose.ui.graphics.Color(0xFFFFF9EC) else androidx.compose.ui.graphics.Color(0xFF17130D)
+    val panel = if (lightTheme) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color(0xFF282116)
+    val muted = if (lightTheme) androidx.compose.ui.graphics.Color(0xFF806F54) else androidx.compose.ui.graphics.Color(0xFFC6AD78)
 
     fun checkForUpdate() {
         if (serverAddress.trim().removeSuffix("/").length < 9) { status = "نشانی سرور معتبر نیست."; return }
@@ -136,15 +136,15 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
         }.start()
     }
 
-    Column(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(if(lightTheme) androidx.compose.ui.graphics.Color(0xFFEAF0F9) else androidx.compose.ui.graphics.Color(0xFF101A2D),page))).padding(horizontal=18.dp, vertical=14.dp), verticalArrangement=Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(if(lightTheme) androidx.compose.ui.graphics.Color(0xFFFFF0C9) else androidx.compose.ui.graphics.Color(0xFF211A0F),page))).padding(horizontal=18.dp, vertical=14.dp), verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
-            Surface(color=if(lightTheme) androidx.compose.ui.graphics.Color(0xFFE6F0F5) else androidx.compose.ui.graphics.Color(0xFF172A49),shape=RoundedCornerShape(16.dp),border=androidx.compose.foundation.BorderStroke(1.dp,gold.copy(alpha=.35f))) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.SystemUpdate,null,tint=gold,modifier=Modifier.padding(12.dp).size(25.dp)) }
+            Surface(color=if(lightTheme) androidx.compose.ui.graphics.Color(0xFFFFF1D1) else androidx.compose.ui.graphics.Color(0xFF342A18),shape=RoundedCornerShape(16.dp),border=androidx.compose.foundation.BorderStroke(1.dp,gold.copy(alpha=.35f))) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.SystemUpdate,null,tint=gold,modifier=Modifier.padding(12.dp).size(25.dp)) }
             Column(Modifier.weight(1f).padding(start=12.dp)) { Text("مرکز به‌روزرسانی",color=cream,fontSize=21.sp,fontWeight=FontWeight.Black); Text("مدیریت نسخه و دریافت امن",color=muted,fontSize=10.sp) }
             if(!mandatory) TextButton(onClick=onBack,enabled=!busy) { Text("بازگشت") }
         }
         Surface(color=panel,shape=RoundedCornerShape(18.dp),border=androidx.compose.foundation.BorderStroke(1.dp,gold.copy(alpha=.25f)),shadowElevation=0.dp) {
             Column(Modifier.padding(17.dp),verticalArrangement=Arrangement.spacedBy(11.dp)) {
-                Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) { Text("نسخه نصب‌شده",color=androidx.compose.ui.graphics.Color(0xFF9AAAC5),fontSize=11.sp); Spacer(Modifier.weight(1f)); Text("v${BuildConfig.VERSION_NAME}",color=gold,fontSize=15.sp,fontWeight=FontWeight.Black) }
+                Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) { Text("نسخه نصب‌شده",color=androidx.compose.ui.graphics.Color(0xFFC6AD78),fontSize=11.sp); Spacer(Modifier.weight(1f)); Text("v${BuildConfig.VERSION_NAME}",color=gold,fontSize=15.sp,fontWeight=FontWeight.Black) }
                 Text("کد نسخه: ${BuildConfig.VERSION_CODE}",color=cream,fontSize=10.sp)
                 if(mandatory) Text("این نسخه از طرف مدیریت سرور اجباری شده است. تا نصب نسخه جدید امکان ورود به بازی وجود ندارد.",color=androidx.compose.ui.graphics.Color(0xFFFF9A83),fontSize=12.sp,fontWeight=FontWeight.Bold)
                 else Text("نسخه جدید را بررسی کن؛ در صورت انتشار، جزئیات و دریافت آن همین‌جا نمایش داده می‌شود.",color=cream,fontSize=12.sp)
@@ -153,7 +153,7 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
             }
         }
         updateInfo?.let { info ->
-            Surface(color=panel,shape=RoundedCornerShape(17.dp),border=androidx.compose.foundation.BorderStroke(1.dp,androidx.compose.ui.graphics.Color(0xFF9B83FF).copy(alpha=.32f))) {
+            Surface(color=panel,shape=RoundedCornerShape(17.dp),border=androidx.compose.foundation.BorderStroke(1.dp,androidx.compose.ui.graphics.Color(0xFFE0A52E).copy(alpha=.32f))) {
                 Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
                     Text("نسخه ${info.optString("versionName")}  •  کد ${info.optInt("versionCode")}",color=gold,fontSize=14.sp,fontWeight=FontWeight.Black)
                     Text(info.optString("notes").ifBlank{"توضیحی برای این نسخه ثبت نشده است."},color=cream,fontSize=12.sp)
