@@ -607,7 +607,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 val visibleItems = shop.filter {
                     when(shopCategory) {
                         "همه" -> true
-                        "پیشنهاد ویژه" -> it.optInt("gemPrice")>0
+                        "پیشنهاد ویژه" -> it.optBoolean("saleEnabled",false)
                         "بازی‌ها" -> it.optString("type")=="game_theme"
                         "پروفایل" -> it.optString("type").startsWith("profile_")
                         else -> it.optString("category")==shopCategory
@@ -676,7 +676,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         Row(Modifier.fillMaxWidth().padding(top=10.dp),verticalAlignment=Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 if(saleActive) Text(if(gemPrice>0) "💎 $originalPrice جم" else "🪙 $originalPrice سکه",color=Color(0xFFB7C7E2),fontSize=10.sp,textDecoration=TextDecoration.LineThrough)
-                                Text(if(gemPrice>0) "💎 $gemPrice جم" else "🪙 $price سکه",color=if(saleActive) Color(0xFFFF8B78) else rareColor,fontWeight=FontWeight.Black,fontSize=14.sp)
+                                Text(if(gemPrice>0) "💎 $gemPrice جم • غیرفعال" else "🪙 $price سکه",color=if(gemPrice>0) Color(0xFFB7A7D8) else if(saleActive) Color(0xFFFF8B78) else rareColor,fontWeight=FontWeight.Black,fontSize=14.sp)
                                 if(owned) Text("قبلاً خریداری شده",color=Color(0xFF72D7A5),fontSize=9.sp)
                             }
                             if(owned && type=="drawing_canvas") {
@@ -688,11 +688,11 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                     profile?.let(onProfileUpdated)
                                     response="خرید ${item.optString("name")} انجام شد."
                                 }},
-                                enabled=!busy && !owned && (if(gemPrice>0) gemsNow>=gemPrice else coinsNow>=price),
+                                enabled=!busy && !owned && gemPrice<=0 && coinsNow>=price,
                                 contentPadding=PaddingValues(horizontal=18.dp,vertical=7.dp),
                                 colors=ButtonDefaults.buttonColors(containerColor=rareColor,contentColor=Color(0xFF101A2D),disabledContainerColor=Color(0xFF273653),disabledContentColor=Color(0xFF9AAAC5)),
                                 shape=RoundedCornerShape(13.dp)
-                            ) { Text(if(owned) "خریداری‌شده" else "دریافت آیتم",fontWeight=FontWeight.Black,fontSize=11.sp) }
+                            ) { Text(if(owned) "خریداری‌شده" else if(gemPrice>0) "فعلاً غیرفعال" else "خرید با سکه",fontWeight=FontWeight.Black,fontSize=11.sp) }
                         }
                     }
                 }
