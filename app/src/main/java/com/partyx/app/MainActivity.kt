@@ -432,7 +432,38 @@ fun PartyXApp(
                 } else {
                     Box(Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp)) {
                         key(page) {
-                            PartyXOnlinePage(page, context, activeGame, onLogout = { authenticated = false }, onProfileUpdated = { playerProfile = it }, lightTheme = lightTheme, onThemeChanged = onThemeChanged, musicEnabled = musicEnabled, onMusicChanged = onMusicChanged, musicVolume = musicVolume, onMusicVolumeChanged = onMusicVolumeChanged, soundEffectsEnabled = soundEffectsEnabled, onSoundEffectsChanged = onSoundEffectsChanged, soundEffectsVolume = soundEffectsVolume, onSoundEffectsVolumeChanged = onSoundEffectsVolumeChanged, visualEffectsEnabled = visualEffectsEnabled, onVisualEffectsChanged = onVisualEffectsChanged, onPlayUiSound = onPlayUiSound, onOpenUpdates = { page = "آپدیت" }, onGameMatched = { matchedGame, matchId -> if (matchedGame.isBlank()) { page = "خانه" } else { matchedGameName = matchedGame; matchedGameId = matchId; activeGame = matchedGame; page = "اتاق بازی" } }, onOpenGuide = { guideGame -> if (guideGame.isBlank()) page = "خانه" else { activeGame = guideGame; page = "راهنمای بازی" } }, onStartEventGame = { activeGame = "نبرد موجودات"; page = "بازی عمومی" })
+                            PartyXOnlinePage(
+                                page = page,
+                                context = context,
+                                selectedGame = activeGame,
+                                callbacks = PartyXOnlinePageCallbacks(
+                                    onLogout = { authenticated = false },
+                                    onProfileUpdated = { playerProfile = it },
+                                    lightTheme = lightTheme,
+                                    onThemeChanged = onThemeChanged,
+                                    musicEnabled = musicEnabled,
+                                    onMusicChanged = onMusicChanged,
+                                    musicVolume = musicVolume,
+                                    onMusicVolumeChanged = onMusicVolumeChanged,
+                                    soundEffectsEnabled = soundEffectsEnabled,
+                                    onSoundEffectsChanged = onSoundEffectsChanged,
+                                    soundEffectsVolume = soundEffectsVolume,
+                                    onSoundEffectsVolumeChanged = onSoundEffectsVolumeChanged,
+                                    visualEffectsEnabled = visualEffectsEnabled,
+                                    onVisualEffectsChanged = onVisualEffectsChanged,
+                                    onPlayUiSound = onPlayUiSound,
+                                    onOpenUpdates = { page = "آپدیت" },
+                                    onGameMatched = { matchedGame, matchId ->
+                                        if (matchedGame.isBlank()) page = "خانه"
+                                        else { matchedGameName = matchedGame; matchedGameId = matchId; activeGame = matchedGame; page = "اتاق بازی" }
+                                    },
+                                    onOpenGuide = { guideGame ->
+                                        if (guideGame.isBlank()) page = "خانه"
+                                        else { activeGame = guideGame; page = "راهنمای بازی" }
+                                    },
+                                    onStartEventGame = { activeGame = "نبرد موجودات"; page = "بازی عمومی" }
+                                )
+                            )
                         }
                     }
                 }
