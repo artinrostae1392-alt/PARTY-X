@@ -74,32 +74,32 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "", 
                 color=Color.Transparent, shape=RoundedCornerShape(18.dp),
                 border=BorderStroke(1.5.dp, AuthGold)
             , shadowElevation = 5.dp) {
-                Box(Modifier.background(Brush.linearGradient(listOf(Color(0xFF9B83FF),Color(0xFF4DE1E8),Color(0xFF151F35)))).padding(3.dp)
-                    .background(Color(0xFF10182B),RoundedCornerShape(17.dp)),contentAlignment=Alignment.Center) {
+                Box(Modifier.background(Brush.linearGradient(if(lightTheme) listOf(Color(0xFFB8C7FF),Color(0xFF8DDCE5),Color(0xFFE8EEF8)) else listOf(Color(0xFF9B83FF),Color(0xFF4DE1E8),Color(0xFF151F35)))).padding(3.dp)
+                    .background(if(lightTheme) Color(0xFFF9FBFF) else Color(0xFF10182B),RoundedCornerShape(17.dp)),contentAlignment=Alignment.Center) {
                     Icon(Icons.Default.EmojiEvents,null,tint=AuthGold,modifier=Modifier.size(42.dp))
                 }
             }
         }
-        Text("PARTY X",color=AuthCream,fontSize=35.sp,fontWeight=FontWeight.Black,letterSpacing=1.5.sp,modifier=Modifier.padding(top=7.dp))
+        Text("PARTY X",color=if(lightTheme) Color(0xFF202B40) else AuthCream,fontSize=35.sp,fontWeight=FontWeight.Black,letterSpacing=1.5.sp,modifier=Modifier.padding(top=7.dp))
         Text("ONLINE GAME ARENA",color=Color(0xFF9B83FF),fontSize=8.sp,fontWeight=FontWeight.Bold,letterSpacing=2.sp)
         Text("یک رقابت تازه منتظرته",color=if(lightTheme) Color(0xFF68778E) else AuthMuted,fontSize=12.sp,modifier=Modifier.padding(top=8.dp))
-        Surface(color=if(lightTheme) Color.White else Color(0xFF121D32),shape=RoundedCornerShape(50.dp),border=BorderStroke(1.dp,Color(0xFF9B83FF).copy(alpha=.35f)), shadowElevation = 5.dp) { Row(Modifier.padding(horizontal=13.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically){ Icon(Icons.Default.Shield,null,tint=Color(0xFF9B83FF),modifier=Modifier.size(13.dp)); Text("  ورود امن با کد بازیابی",color=AuthMuted,fontSize=9.sp) } }
+        Surface(color=if(lightTheme) Color.White else Color(0xFF121D32),shape=RoundedCornerShape(50.dp),border=BorderStroke(1.dp,Color(0xFF9B83FF).copy(alpha=.35f)), shadowElevation = 5.dp) { Row(Modifier.padding(horizontal=13.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically){ Icon(Icons.Default.Shield,null,tint=Color(0xFF9B83FF),modifier=Modifier.size(13.dp)); Text("  ورود امن با کد بازیابی",color=if(lightTheme) Color(0xFF65758E) else AuthMuted,fontSize=9.sp) } }
         Spacer(Modifier.height(22.dp))
 
         Surface(
             modifier=Modifier.fillMaxWidth(),
-            color=Color.Transparent, shape=RoundedCornerShape(20.dp),
+            color=if(lightTheme) Color.White else Color.Transparent, shape=RoundedCornerShape(20.dp),
             border=BorderStroke(1.dp,Color(0xFF9B83FF).copy(alpha=.38f)), shadowElevation=0.dp
         ) {
             Column(
-                Modifier.background(Brush.verticalGradient(listOf(Color(0xFF17243A),Color(0xFF111B2D))),RoundedCornerShape(20.dp))
+                Modifier.background(Brush.verticalGradient(if(lightTheme) listOf(Color.White,Color(0xFFF0F4FA)) else listOf(Color(0xFF17243A),Color(0xFF111B2D))),RoundedCornerShape(20.dp))
                     .padding(19.dp).animateContentSize(),
                 verticalArrangement=Arrangement.spacedBy(12.dp)
             ) {
-                Text(if(mode=="ورود") "ورود به حساب" else "ساخت حساب جدید",color=AuthCream,fontSize=21.sp,fontWeight=FontWeight.Black)
-                Text(if(mode=="ورود") "به جمع بازیکنان PARTY X برگرد." else "در چند قدم کوتاه، حساب خودت را بساز.",color=AuthMuted,fontSize=10.sp)
+                Text(if(mode=="ورود") "ورود به حساب" else "ساخت حساب جدید",color=if(lightTheme) Color(0xFF202B40) else AuthCream,fontSize=21.sp,fontWeight=FontWeight.Black)
+                Text(if(mode=="ورود") "به جمع بازیکنان PARTY X برگرد." else "در چند قدم کوتاه، حساب خودت را بساز.",color=if(lightTheme) Color(0xFF65758E) else AuthMuted,fontSize=10.sp)
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(Color(0xFF0C1427)).padding(4.dp),
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(if(lightTheme) Color(0xFFE9EFF7) else Color(0xFF0C1427)).padding(4.dp),
                     horizontalArrangement=Arrangement.spacedBy(5.dp)
                 ) {
                     listOf("ورود","ساخت اکانت").forEach { item ->
