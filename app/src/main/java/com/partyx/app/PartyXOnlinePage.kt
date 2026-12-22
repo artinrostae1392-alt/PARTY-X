@@ -1694,21 +1694,15 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
             }
             "تنظیمات" -> {
-                Surface(
-                    Modifier.fillMaxWidth().padding(bottom=12.dp).graphicsLayer { rotationX=2f; cameraDistance=20f*density },
-                    color=if(lightTheme) Color.White else Color.Transparent,shape=RoundedCornerShape(22.dp),
-                    border=BorderStroke(1.5.dp,OnlineGold.copy(alpha=.65f)),shadowElevation=18.dp
-                ) {
-                    Box(Modifier.background(if(lightTheme) Brush.linearGradient(listOf(Color(0xFFFFFFFF),Color(0xFFF0F5FC),Color(0xFFE6EDF8))) else Brush.linearGradient(listOf(Color(0xFF354D76),Color(0xFF1A3154),Color(0xFF111B30))),RoundedCornerShape(22.dp)).padding(16.dp)) {
-                        Row(verticalAlignment=Alignment.CenterVertically) {
-                            Box(Modifier.size(68.dp).graphicsLayer { rotationY=-12f; rotationX=9f; shadowElevation=16f }.background(Brush.linearGradient(listOf(OnlineGold.copy(alpha=.35f),Color(0xFF283D64))),RoundedCornerShape(19.dp)).border(1.dp,OnlineGold.copy(alpha=.7f),RoundedCornerShape(19.dp)),contentAlignment=Alignment.Center) {
-                                Icon(Icons.Default.Settings,null,tint=OnlineGold,modifier=Modifier.size(37.dp))
-                            }
-                            Column(Modifier.weight(1f).padding(start=13.dp)) {
-                                Text("مرکز کنترل PARTY X",color=textColor,fontWeight=FontWeight.Black,fontSize=19.sp)
-                                Text("تنظیمات حساب، امنیت، اتصال و ظاهر برنامه",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=4.dp))
-                                Text(if(serverConnected) "● سرور متصل است" else "● اتصال سرور بررسی نشده",color=if(serverConnected) Color(0xFF72D7A5) else Color(0xFFFFC46B),fontWeight=FontWeight.Bold,fontSize=10.sp,modifier=Modifier.padding(top=7.dp))
-                            }
+                Surface(Modifier.fillMaxWidth().padding(bottom=12.dp),color=if(lightTheme) Color.White else panelColor,shape=RoundedCornerShape(20.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.42f)),shadowElevation=8.dp) {
+                    Row(Modifier.fillMaxWidth().background(if(lightTheme) Brush.horizontalGradient(listOf(Color(0xFFFFFFFF),Color(0xFFEAF1FA))) else Brush.horizontalGradient(listOf(Color(0xFF1D3557),Color(0xFF17233B),Color(0xFF292447))).padding(15.dp),verticalAlignment=Alignment.CenterVertically) {
+                        Surface(color=OnlineGold.copy(alpha=.15f),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.3f))) {
+                            Icon(Icons.Default.Tune,null,tint=OnlineGold,modifier=Modifier.padding(13.dp).size(28.dp))
+                        }
+                        Column(Modifier.weight(1f).padding(start=12.dp)) {
+                            Text("تنظیمات PARTY X",color=textColor,fontWeight=FontWeight.Black,fontSize=19.sp)
+                            Text("حساب، امنیت، اتصال، صدا و عملکرد",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
+                            Text(if(serverConnected) "● سرور متصل است" else "● وضعیت سرور بررسی نشده",color=if(serverConnected) Color(0xFF55B98A) else Color(0xFFE4A84D),fontWeight=FontWeight.Bold,fontSize=10.sp,modifier=Modifier.padding(top=6.dp))
                         }
                     }
                 }
