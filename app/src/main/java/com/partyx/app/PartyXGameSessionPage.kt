@@ -85,7 +85,8 @@ fun PartyXGameSessionPage(
     onMusicChanged: (Boolean) -> Unit = {},
     onMusicVolumeChanged: (Float) -> Unit = {},
     onProfileUpdated: (JSONObject) -> Unit = {},
-    onPlayUiSound: () -> Unit = {}
+    onPlayUiSound: () -> Unit = {},
+    lightTheme: Boolean = false
 ) {
     val context = LocalContext.current
     val SessionGold = Color(0xFFFFBE36)
@@ -302,7 +303,7 @@ fun PartyXGameSessionPage(
     }
     val sessionAccent = if (game == "اسم و فامیل") { if (alternateNameFamilyTheme) Color(0xFF9B83FF) else Color(0xFFFF6BCB) } else SessionGold
     val sessionDeep = Color(0xFFFFF8E8)
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFFFF9EC),Color(0xFFFFF1D2),Color(0xFFFFE8B0))))
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(if(lightTheme) listOf(Color(0xFFF7F9FD),Color(0xFFE9EFF8),Color(0xFFDDE7F4)) else listOf(Color(0xFFFFF9EC),Color(0xFFFFF1D2),Color(0xFFFFE8B0))))
         .verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Surface(color = Color.Transparent, shape = RoundedCornerShape(18.dp),
             border = BorderStroke(1.dp, sessionAccent.copy(alpha = .52f)), shadowElevation = 16.dp,
