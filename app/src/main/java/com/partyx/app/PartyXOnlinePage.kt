@@ -188,9 +188,6 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     val profilePrefs = remember(context) { context.getSharedPreferences("partyx_profile", Context.MODE_PRIVATE) }
     var selectedAvatar by remember(context) { mutableStateOf(profilePrefs.getString("avatar", "🦊") ?: "🦊") }
     var selectedAvatarUri by remember(context) { mutableStateOf(profilePrefs.getString("avatar_uri", "") ?: "") }
-    var globalAccent by remember(context) { mutableLongStateOf(profilePrefs.getLong("global_accent", 0xFF4DE1E8L)) }
-    val accentChoices = listOf(0xFF4DE1E8L,0xFF9B83FFL,0xFFFFB45CL,0xFF63D69AL,0xFFFF6FAEL,0xFF78A9FFL)
-    val accentColors = accentChoices.map { Color(it) }
     val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             runCatching {
@@ -388,7 +385,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         }) { Text("تغییر کد") } },
         dismissButton={ TextButton(onClick={confirmRecoveryChange=false}) { Text("انصراف") } }
     )
-    val OnlineGold = Color(globalAccent)
+    val OnlineGold = Color(0xFFFFC857)
     val panelColor = if (lightTheme) Color(0xFFFFFFFF) else OnlinePanel
     val textColor = if (lightTheme) Color(0xFF202B40) else OnlineCream
     val mutedColor = if (lightTheme) Color(0xFF65758E) else OnlineMuted
@@ -647,7 +644,6 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         Row(verticalAlignment=Alignment.CenterVertically) { Icon(Icons.Default.Palette,null,tint=OnlineGold,modifier=Modifier.size(19.dp)); Column(Modifier.weight(1f).padding(start=8.dp)) { Text("شخصی‌سازی سریع",color=textColor,fontWeight=FontWeight.Black,fontSize=13.sp); Text("آواتار و رنگ مشترک بازی‌ها",color=mutedColor,fontSize=9.sp) } }
                         Row(verticalAlignment=Alignment.CenterVertically) { ProfileFrameAvatar(profile?.optString("equippedFrame") ?: "",selectedAvatar,selectedAvatarUri,Modifier.size(54.dp)); Column(Modifier.weight(1f).padding(horizontal=10.dp)) { Text("تصویر پروفایل",color=textColor,fontWeight=FontWeight.Bold,fontSize=11.sp); Text(if(selectedAvatarUri.isBlank()) "آواتار آماده" else "عکس شخصی انتخاب‌شده",color=mutedColor,fontSize=9.sp) }; TextButton(onClick={ selectedAvatarUri=""; profilePrefs.edit().remove("avatar_uri").apply(); response="عکس پروفایل حذف شد و آواتار آماده جایگزین شد." },enabled=selectedAvatarUri.isNotBlank()) { Text("حذف عکس",fontSize=10.sp,color=Color(0xFFFF8B8B)) } }
                         Text("رنگ اصلی همه بازی‌ها",color=textColor,fontWeight=FontWeight.Bold,fontSize=11.sp)
-                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(9.dp)) { accentColors.forEachIndexed { index,color -> Surface(Modifier.weight(1f).aspectRatio(1f).clickable { globalAccent=accentChoices[index]; profilePrefs.edit().putLong("global_accent",globalAccent).apply(); response="رنگ اصلی ذخیره شد." },color=color,shape=CircleShape,border=BorderStroke(if(globalAccent==accentChoices[index]) 3.dp else 1.dp,Color.White),shadowElevation=5.dp) {} } }
                         Text("پوسته‌های خریداری‌شده را فعال کن؛ رنگ انتخابی در تمام مسابقه‌ها مشترک است.",color=mutedColor,fontSize=9.sp)
                     }
                 }
@@ -1980,10 +1976,9 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                         Row(Modifier.fillMaxWidth().padding(top=10.dp,bottom=6.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(if (lightTheme) "حالت روشن" else "حالت تاریک", color = textColor, fontWeight = FontWeight.Bold)
-                                Text("ظاهر برنامه را تغییر بده؛ انتخابت ذخیره می‌شود.", color = mutedColor, fontSize = 10.sp)
+                                Text("ظاهر روشن زرد و سفید", color = textColor, fontWeight = FontWeight.Bold)
+                                Text("تم فعلی ثابت است؛ حالت شب در به‌روزرسانی آینده اضافه می‌شود.", color = mutedColor, fontSize = 10.sp)
                             }
-                            Switch(checked = lightTheme, onCheckedChange = onThemeChanged)
                         }
                         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
@@ -2307,10 +2302,10 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         val itemId = inventory.optString(index)
                         val isFrame = itemId.startsWith("frame_")
                         val isBadge = itemId.startsWith("badge_")
-                        val equipped = if(isFrame) p.optString("equippedFrame") == itemId else if(isBadge) p.optString("equippedBadge") == itemId else if(itemId.startsWith("game_theme_")) p.optString("equippedGameTheme") == itemId else if(itemId.startsWith("profile_background_")) p.optString("equippedProfileBackground") == itemId else false
+                        val equipped = if(isFrame) p.optString("equippedFrame") == itemId else if(isBadge) p.optString("equippedBadge") == itemId else if(itemId.startsWith("profile_background_")) p.optString("equippedProfileBackground") == itemId else false
                         Row(Modifier.fillMaxWidth().padding(vertical=4.dp).background(panelColor,RoundedCornerShape(12.dp)).border(1.dp,OnlineGold.copy(alpha=.20f),RoundedCornerShape(12.dp)).padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
                             Text("✦  " + when(itemId) { "frame_gold" -> "قاب طلایی"; "frame_neon" -> "قاب نئون"; "frame_royal" -> "قاب سلطنتی"; "frame_spectrum" -> "قاب طیف رنگی"; "badge_champion" -> "نشان قهرمان"; "badge_veteran" -> "نشان بازیکن باسابقه"; "game_theme_ice" -> "پوسته یخی"; "game_theme_violet" -> "پوسته بنفش"; "game_theme_sunset" -> "پوسته غروب"; "game_theme_forest" -> "پوسته جنگل"; "game_theme_rose" -> "پوسته رز"; "game_theme_ocean" -> "پوسته اقیانوس"; "profile_background_midnight" -> "پس‌زمینه نیمه‌شب"; "profile_background_aurora" -> "پس‌زمینه شفق"; "profile_background_galaxy" -> "پس‌زمینه کهکشانی"; else -> itemId },color=textColor,modifier=Modifier.weight(1f),fontSize=11.sp)
-                            if(isFrame || isBadge || itemId.startsWith("game_theme_") || itemId.startsWith("profile_background_")) OutlinedButton(onClick={
+                            if(isFrame || isBadge || itemId.startsWith("profile_background_")) OutlinedButton(onClick={
                                 runRequest("/api/profile/equip",JSONObject().put("itemId",itemId)) { result ->
                                     profile=result.optJSONObject("profile") ?: profile
                                     profile?.let(onProfileUpdated)
