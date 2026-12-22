@@ -165,7 +165,7 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
         if(busy || downloadProgress>0f) {
             Surface(color=panel,shape=RoundedCornerShape(18.dp),modifier=Modifier.fillMaxWidth()) { Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) { LinearProgressIndicator(progress={downloadProgress},modifier=Modifier.fillMaxWidth()); Text(if(totalBytes>0) "دانلود: ${(downloadProgress*100).toInt()}٪ • ${downloadedBytes/1024} از ${totalBytes/1024} کیلوبایت" else "دریافت فایل: ${downloadedBytes/1024} کیلوبایت",color=cream,fontSize=11.sp) } }
         }
-        if(status.isNotBlank()) Surface(color=if(lightTheme) androidx.compose.ui.graphics.Color(0xFFE6F0F5) else androidx.compose.ui.graphics.Color(0xFF172A49),shape=RoundedCornerShape(15.dp),modifier=Modifier.fillMaxWidth()) { Text(status,color=cream,fontSize=11.sp,modifier=Modifier.padding(13.dp)) }
+        if(status.isNotBlank()) Surface(color=if(lightTheme) androidx.compose.ui.graphics.Color(0xFFE6F0F5) else androidx.compose.ui.graphics.Color(0xFF342A18),shape=RoundedCornerShape(15.dp),modifier=Modifier.fillMaxWidth()) { Text(status,color=cream,fontSize=11.sp,modifier=Modifier.padding(13.dp)) }
         Text("نصب نهایی نیازمند تأیید اندروید است و فقط با امضای سازگار با نسخه فعلی انجام می‌شود.",color=muted,fontSize=10.sp)
     }
 }
