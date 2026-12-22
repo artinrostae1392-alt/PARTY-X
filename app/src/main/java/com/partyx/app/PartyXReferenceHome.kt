@@ -107,9 +107,9 @@ fun PartyXReferenceHome(
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    HomeStat(Icons.Default.MonetizationOn, "سکه", coins, Color(0xFFFFC45C), Modifier.weight(1f)) { onOpenPage("فروشگاه") }
-                    HomeStat(Icons.Default.Diamond, "جم", gems, PxBlue, Modifier.weight(1f)) { onOpenPage("فروشگاه") }
-                    HomeStat(Icons.Default.EmojiEvents, "جام", trophies, PxViolet, Modifier.weight(1f)) { onOpenPage("رتبه‌بندی") }
+                    HomeStat(Icons.Default.MonetizationOn, "سکه", coins, Color(0xFFFFC45C), Modifier.weight(1f), lightTheme) { onOpenPage("فروشگاه") }
+                    HomeStat(Icons.Default.Diamond, "جم", gems, PxBlue, Modifier.weight(1f), lightTheme) { onOpenPage("فروشگاه") }
+                    HomeStat(Icons.Default.EmojiEvents, "جام", trophies, PxViolet, Modifier.weight(1f), lightTheme) { onOpenPage("رتبه‌بندی") }
                 }
             }
         }
@@ -197,7 +197,7 @@ fun PartyXReferenceHome(
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("بازی‌ها", color = PxWhite, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("بازی‌ها", color = if(lightTheme) Color(0xFF202B40) else PxWhite, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Text("۸ بازی", color = if(lightTheme) Color(0xFF65758E) else PxMuted, fontSize = 11.sp)
         }
 
@@ -224,8 +224,8 @@ fun PartyXReferenceHome(
                             }
                             Spacer(Modifier.width(9.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text(game.title, color = PxWhite, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                Text(game.players, color = PxMuted, fontSize = 9.sp)
+                                Text(game.title, color = if(lightTheme) Color(0xFF202B40) else PxWhite, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text(game.players, color = if(lightTheme) Color(0xFF65758E) else PxMuted, fontSize = 9.sp)
                             }
                         }
                     }
@@ -271,6 +271,7 @@ private fun HomeStat(
     value: String,
     tint: Color,
     modifier: Modifier,
+    lightTheme: Boolean,
     onClick: () -> Unit
 ) {
     Surface(
@@ -286,8 +287,8 @@ private fun HomeStat(
             Icon(icon, null, tint = tint, modifier = Modifier.size(15.dp))
             Spacer(Modifier.width(5.dp))
             Column {
-                Text(label, color = PxMuted, fontSize = 9.sp)
-                Text(value, color = PxWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Text(label, color = if(lightTheme) Color(0xFF65758E) else PxMuted, fontSize = 9.sp)
+                Text(value, color = if(lightTheme) Color(0xFF202B40) else PxWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
         }
     }
