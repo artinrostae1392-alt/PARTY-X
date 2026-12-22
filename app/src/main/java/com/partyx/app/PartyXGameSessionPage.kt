@@ -412,7 +412,7 @@ fun PartyXGameSessionPage(
                     Button(
                         onClick = onBack,
                         modifier = Modifier.fillMaxWidth().padding(top = 22.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = SessionGold, contentColor = Color(0xFF071A2C)),
+                        colors = ButtonDefaults.buttonColors(containerColor = SessionGold, contentColor = Color(0xFF2B1D08)),
                         shape = RoundedCornerShape(16.dp)
                     ) { Text("بازگشت به صفحهٔ بازی‌ها", fontWeight = FontWeight.Black) }
                 }
@@ -508,7 +508,7 @@ fun PartyXGameSessionPage(
                     }
                 }
                 LudoArenaBoard(players,pieces,Modifier.fillMaxWidth().padding(top=12.dp))
-                Surface(Modifier.fillMaxWidth().padding(top=12.dp),color=if (lightTheme) Color(0xFFF4F7FC) else Color(0xFF17243A),shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,SessionGold.copy(alpha=.28f)),shadowElevation=8.dp) {
+                Surface(Modifier.fillMaxWidth().padding(top=12.dp),color=if (lightTheme) Color(0xFFF4F7FC) else Color(0xFF342A18),shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,SessionGold.copy(alpha=.28f)),shadowElevation=8.dp) {
                     Column(Modifier.padding(12.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                         Text(when {
                             ludoResult=="won" -> if(ludoWinner==myName) "تو برنده شدی!" else "برنده: $ludoWinner"
@@ -527,7 +527,7 @@ fun PartyXGameSessionPage(
                                 } catch(_:Exception) { connectionError="پرتاب تاس ثبت نشد؛ اتصال را بررسی کن." }
                                 finally { actionBusy=false }
                             }
-                        },enabled=myTurn && !rolled && !actionBusy && ludoResult.isBlank(),colors=ButtonDefaults.buttonColors(containerColor=SessionGold,contentColor=Color(0xFF071A2C)),shape=RoundedCornerShape(14.dp),modifier=Modifier.fillMaxWidth()) { Text("پرتاب تاس",fontWeight=FontWeight.Black) }
+                        },enabled=myTurn && !rolled && !actionBusy && ludoResult.isBlank(),colors=ButtonDefaults.buttonColors(containerColor=SessionGold,contentColor=Color(0xFF2B1D08)),shape=RoundedCornerShape(14.dp),modifier=Modifier.fillMaxWidth()) { Text("پرتاب تاس",fontWeight=FontWeight.Black) }
                         Text("مهره‌ها",color=SessionGold,fontWeight=FontWeight.Bold,fontSize=12.sp,modifier=Modifier.fillMaxWidth().padding(top=12.dp,bottom=6.dp))
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                             for(pieceIndex in 0..3) {
@@ -589,13 +589,13 @@ fun PartyXGameSessionPage(
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text("بازیکن O", color = Color(0xFFE0A52E), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             Text(playerO, color = SessionCream, fontSize = 12.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
-                            Text(if (currentTurn == "O" && result.isEmpty()) "نوبت او" else "●", color = if (currentTurn == "O" && result.isEmpty()) Color(0xFF9B83FF) else SessionMuted, fontSize = 10.sp)
+                            Text(if (currentTurn == "O" && result.isEmpty()) "نوبت او" else "●", color = if (currentTurn == "O" && result.isEmpty()) Color(0xFFE0A52E) else SessionMuted, fontSize = 10.sp)
                         }
                     }
                 }
                 Surface(
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                    color = if (result == "draw") Color(0xFF183B48) else if (result.isNotEmpty()) Color(0xFF183B48) else if (lightTheme) Color(0xFFEAF0F8) else Color(0xFF20334F),
+                    color = if (result == "draw") Color(0xFF183B48) else if (result.isNotEmpty()) Color(0xFF183B48) else if (lightTheme) Color(0xFFFFF1D1) else Color(0xFF342A18),
                     shape = RoundedCornerShape(16.dp),
                     border = BorderStroke(1.dp, if (result.isNotEmpty()) Color(0xFF52D69B).copy(alpha = .5f) else SessionGold.copy(alpha = .25f))
                 , shadowElevation = 7.dp) {
@@ -649,18 +649,18 @@ fun PartyXGameSessionPage(
                                             mark == "X" -> Color(0xFF3B3015)
                                             mark == "O" -> Color(0xFF172D43)
                                             enabled -> if (lightTheme) Color(0xFFF1F4F9) else Color(0xFF252C37)
-                                            else -> if (lightTheme) Color(0xFFEAF0F8) else Color(0xFF20334F)
+                                            else -> if (lightTheme) Color(0xFFFFF1D1) else Color(0xFF342A18)
                                         },
                                         shape = RoundedCornerShape(18.dp),
                                         border = BorderStroke(1.dp, when {
                                             mark == "X" -> SessionGold.copy(alpha = .75f)
-                                            mark == "O" -> Color(0xFF9B83FF).copy(alpha = .75f)
+                                            mark == "O" -> Color(0xFFE0A52E).copy(alpha = .75f)
                                             enabled -> SessionGold.copy(alpha = .38f)
                                             else -> if (lightTheme) Color(0xFFE4EAF2) else Color(0xFF394352)
                                         })
                                     , shadowElevation = 7.dp) {
                                         Box(contentAlignment = Alignment.Center) {
-                                            Text(mark, color = if (mark == "X") SessionGold else Color(0xFF9B83FF), fontSize = 48.sp, fontWeight = FontWeight.Black)
+                                            Text(mark, color = if (mark == "X") SessionGold else Color(0xFFE0A52E), fontSize = 48.sp, fontWeight = FontWeight.Black)
                                             if (mark.isEmpty() && enabled) Text("·", color = SessionMuted.copy(alpha = .35f), fontSize = 30.sp)
                                         }
                                     }
@@ -676,7 +676,7 @@ fun PartyXGameSessionPage(
                 if (result.isNotEmpty()) {
                     Button(
                         onClick = onBack, modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = SessionGold, contentColor = Color(0xFF071A2C)),
+                        colors = ButtonDefaults.buttonColors(containerColor = SessionGold, contentColor = Color(0xFF2B1D08)),
                         shape = RoundedCornerShape(15.dp)
                     ) { Text("بازگشت به بازی‌ها", fontWeight = FontWeight.Black) }
                 }
@@ -717,10 +717,10 @@ fun PartyXGameSessionPage(
                                             } finally { actionBusy = false }
                                         }
                                     },
-                                    color = when (mark) { "X" -> Color(0xFF4DE1E8); "O" -> Color(0xFF58A9FF); else -> Color(0xFF071A2C) }, shape = RoundedCornerShape(50), border = BorderStroke(1.dp, Color(0xFF9B83FF).copy(alpha = .38f))
+                                    color = when (mark) { "X" -> Color(0xFFFFC857); "O" -> Color(0xFF58A9FF); else -> Color(0xFF2B1D08) }, shape = RoundedCornerShape(50), border = BorderStroke(1.dp, Color(0xFFE0A52E).copy(alpha = .38f))
                                 , shadowElevation = 7.dp) {
                                     Box(contentAlignment = Alignment.Center) {
-                                        Text(if (mark.isNotEmpty()) "●" else "", color = if (mark == "X") SessionGold else Color(0xFF9B83FF), fontSize = 22.sp, fontWeight = FontWeight.Black)
+                                        Text(if (mark.isNotEmpty()) "●" else "", color = if (mark == "X") SessionGold else Color(0xFFE0A52E), fontSize = 22.sp, fontWeight = FontWeight.Black)
                                     }
                                 }
                             }
@@ -767,7 +767,7 @@ fun PartyXGameSessionPage(
                         delay(2200)
                     }
                 }
-                val colorValues = mapOf("قرمز" to Color(0xFFE53935), "آبی" to Color(0xFF1E88E5), "سبز" to Color(0xFF43A047), "زرد" to Color(0xFFFDD835), "وحشی" to Color(0xFF9B83FF))
+                val colorValues = mapOf("قرمز" to Color(0xFFE53935), "آبی" to Color(0xFF1E88E5), "سبز" to Color(0xFF43A047), "زرد" to Color(0xFFFDD835), "وحشی" to Color(0xFFE0A52E))
                 suspend fun sendUnoAction(payload: JSONObject) {
                     val response = PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", payload))
                     if (response.has("error")) {
@@ -864,7 +864,7 @@ fun PartyXGameSessionPage(
                                 rotationZ = (1f - discardProgress) * -18f
                                 translationY = (1f - discardProgress) * 28f
                             }, shape = RoundedCornerShape(18.dp),
-                                color = if (topParts.firstOrNull() == "ویژه" || topParts.firstOrNull() == "وحشی") Color(0xFF17191F) else colorValues[topParts.firstOrNull()] ?: Color(0xFF9B83FF),
+                                color = if (topParts.firstOrNull() == "ویژه" || topParts.firstOrNull() == "وحشی") Color(0xFF17191F) else colorValues[topParts.firstOrNull()] ?: Color(0xFFE0A52E),
                                 border = BorderStroke(3.dp, Color(0xFFFFF4D6)), shadowElevation = 22.dp) {
                                 Box(Modifier.fillMaxSize().padding(7.dp), contentAlignment = Alignment.Center) {
                                     Surface(Modifier.fillMaxSize(), shape = RoundedCornerShape(13.dp),
@@ -939,7 +939,7 @@ fun PartyXGameSessionPage(
                                         finally { actionBusy = false }
                                     }
                                 }, enabled = !actionBusy, modifier = Modifier.weight(1f),
-                                    colors = ButtonDefaults.buttonColors(containerColor = SessionGold, contentColor = if (lightTheme) Color.White else Color(0xFF151F35))) {
+                                    colors = ButtonDefaults.buttonColors(containerColor = SessionGold, contentColor = if (lightTheme) Color.White else Color(0xFF282116))) {
                                     Text("اعلام UNO!", fontWeight = FontWeight.Black)
                                 }
                                 if (canCatchUno) OutlinedButton(onClick = {
@@ -990,7 +990,7 @@ fun PartyXGameSessionPage(
                                             finally { actionBusy = false }
                                         }
                                     }
-                                }, color = (if (cardColor == "ویژه" || cardColor == "وحشی") Color(0xFF111318) else colorValues[cardColor] ?: Color(0xFF9B83FF)).copy(alpha = if (canPlayThisCard) 1f else .58f), shape = RoundedCornerShape(13.dp),
+                                }, color = (if (cardColor == "ویژه" || cardColor == "وحشی") Color(0xFF111318) else colorValues[cardColor] ?: Color(0xFFE0A52E)).copy(alpha = if (canPlayThisCard) 1f else .58f), shape = RoundedCornerShape(13.dp),
                                     border = BorderStroke(if (card == drawnCard && haveDrawn) 3.dp else if (cardColor == "ویژه" || cardColor == "وحشی") 2.dp else 1.5.dp,
                                         if (card == drawnCard && haveDrawn) Color(0xFFFFD66B) else if (canPlayThisCard) Color.White.copy(alpha = .95f) else Color.White.copy(alpha = .22f)), shadowElevation = if (canPlayThisCard) 18.dp else 4.dp) {
                                     Box(Modifier.fillMaxSize().padding(6.dp)) {
@@ -1135,7 +1135,7 @@ fun PartyXGameSessionPage(
                                                 finally { actionBusy = false }
                                             }
                                         }, enabled = !actionBusy, modifier = Modifier.weight(1f),
-                                            colors = ButtonDefaults.buttonColors(containerColor = SessionGold, contentColor = if (lightTheme) Color.White else Color(0xFF151F35))) {
+                                            colors = ButtonDefaults.buttonColors(containerColor = SessionGold, contentColor = if (lightTheme) Color.White else Color(0xFF282116))) {
                                             Text("قبول +۴")
                                         }
                                         OutlinedButton(onClick = {
@@ -1159,7 +1159,7 @@ fun PartyXGameSessionPage(
                                     finally { actionBusy = false }
                                 }
                             }, enabled = myTurn && result.isEmpty() && !actionBusy && !haveDrawn, modifier = Modifier.weight(1f),
-                                colors = ButtonDefaults.buttonColors(containerColor = SessionGold, contentColor = if (lightTheme) Color.White else Color(0xFF151F35)),
+                                colors = ButtonDefaults.buttonColors(containerColor = SessionGold, contentColor = if (lightTheme) Color.White else Color(0xFF282116)),
                                 shape = RoundedCornerShape(12.dp)) { Text(if (actionBusy) "..." else "کشیدن کارت", fontWeight = FontWeight.Bold) }
                             OutlinedButton(onClick = {
                                 actionBusy = true
@@ -1284,7 +1284,7 @@ fun PartyXGameSessionPage(
                         val playerAnswers = submissions?.optJSONObject(player)
                         val playerRaw = rawSubmissions?.optJSONObject(player)
                         val playerVerdicts = validation?.optJSONObject(player)
-                        Surface(Modifier.fillMaxWidth().padding(top = 7.dp), color = if (lightTheme) Color(0xFFEAF0F8) else Color(0xFF20334F), shape = RoundedCornerShape(13.dp), border = BorderStroke(1.dp, SessionGold.copy(alpha = .22f)), shadowElevation = 7.dp) {
+                        Surface(Modifier.fillMaxWidth().padding(top = 7.dp), color = if (lightTheme) Color(0xFFFFF1D1) else Color(0xFF342A18), shape = RoundedCornerShape(13.dp), border = BorderStroke(1.dp, SessionGold.copy(alpha = .22f)), shadowElevation = 7.dp) {
                             Column(Modifier.padding(10.dp)) {
                                 Text(player, color = SessionGold, fontWeight = FontWeight.Black, fontSize = 12.sp)
                                 categories.forEach { item ->
@@ -1420,7 +1420,7 @@ fun PartyXGameSessionPage(
                 val pulseTransition = rememberInfiniteTransition(label = "drawingPulse")
                 val timerPulse by pulseTransition.animateFloat(1f, 1.075f, infiniteRepeatable(tween(430, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "timerPulse")
                 val canvasId = drawing.optString("canvasId", "")
-                val canvasBackground = when(canvasId) { "drawing_canvas_sky" -> Color(0xFFE6F4FF); "drawing_canvas_rose" -> Color(0xFFFFE4EF); "drawing_canvas_night" -> Color(0xFF26334D); "drawing_canvas_mint" -> Color(0xFFDDF7E9); "drawing_canvas_sunset" -> Color(0xFFFFD7A8); "drawing_canvas_rainbow" -> Color(0xFFFFE6C7); else -> Color.White }
+                val canvasBackground = when(canvasId) { "drawing_canvas_sky" -> Color(0xFFE6F4FF); "drawing_canvas_rose" -> Color(0xFFFFE4EF); "drawing_canvas_night" -> Color(0xFF493719); "drawing_canvas_mint" -> Color(0xFFDDF7E9); "drawing_canvas_sunset" -> Color(0xFFFFD7A8); "drawing_canvas_rainbow" -> Color(0xFFFFE6C7); else -> Color.White }
                 suspend fun drawingAction(payload: JSONObject) {
                     val response = PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", payload))
                     if (response.has("error")) {
@@ -1590,7 +1590,7 @@ fun PartyXGameSessionPage(
                                 modifier = Modifier.fillMaxWidth(),
                                 color = if (lightDrawingChat) Color(0xFFFFFBF3) else Color(0xFF17152D),
                                 shape = RoundedCornerShape(18.dp),
-                                border = BorderStroke(1.dp, if (lightDrawingChat) Color(0xFFFFC247) else Color(0xFF9B83FF).copy(alpha = .65f))
+                                border = BorderStroke(1.dp, if (lightDrawingChat) Color(0xFFFFC247) else Color(0xFFE0A52E).copy(alpha = .65f))
                             ) {
                                 Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1881,7 +1881,7 @@ fun PartyXGameSessionPage(
                 if(connectionError.isNotBlank()) Text(connectionError,color=Color(0xFFFF9A83),fontSize=11.sp,modifier=Modifier.padding(top=8.dp))
             }
             else -> {
-                Card(Modifier.fillMaxWidth().padding(top = 20.dp), colors = CardDefaults.cardColors(containerColor = if (lightTheme) Color.White else Color(0xFF151F35)), border = BorderStroke(1.dp, SessionGold.copy(alpha = .35f))) {
+                Card(Modifier.fillMaxWidth().padding(top = 20.dp), colors = CardDefaults.cardColors(containerColor = if (lightTheme) Color.White else Color(0xFF282116)), border = BorderStroke(1.dp, SessionGold.copy(alpha = .35f))) {
                     Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("اتاق مسابقه باز شد", color = SessionGold, fontWeight = FontWeight.Black, fontSize = 19.sp)
                         Text("بازی $game از صف خارج شد و صفحهٔ مخصوص آن باز شده است.", color = SessionCream, textAlign = TextAlign.Center, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
@@ -1925,7 +1925,7 @@ private fun LudoArenaBoard(players: List<String>, pieces: JSONObject, modifier: 
             tokenCells.getOrPut(cell){mutableListOf()}.add(playerIndex)
         }
     }
-    Surface(modifier,color=Color(0xFF101A2D),shape=RoundedCornerShape(20.dp),border=BorderStroke(1.dp,Color(0xFF4DE1E8).copy(alpha=.42f)),shadowElevation=14.dp) {
+    Surface(modifier,color=Color(0xFF211A0F),shape=RoundedCornerShape(20.dp),border=BorderStroke(1.dp,Color(0xFFFFC857).copy(alpha=.42f)),shadowElevation=14.dp) {
         Column(Modifier.padding(7.dp).graphicsLayer { rotationX=5f; cameraDistance=25f*density }) {
             for(row in 0..14) {
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(1.dp)) {
@@ -1962,7 +1962,7 @@ private fun LudoArenaBoard(players: List<String>, pieces: JSONObject, modifier: 
                 listOf("سبز","زرد","آبی","قرمز").forEachIndexed { index,name ->
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         Box(Modifier.size(7.dp).background(colors[index],CircleShape))
-                        Text(" $name",color=Color(0xFFB7C7E2),fontSize=8.sp)
+                        Text(" $name",color=Color(0xFFC6AD78),fontSize=8.sp)
                     }
                 }
             }
