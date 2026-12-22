@@ -80,7 +80,7 @@ class MainActivity : ComponentActivity() {
             var crashReport by remember {
                 mutableStateOf(runCatching { if (crashFile.exists()) crashFile.readText() else "" }.getOrDefault(""))
             }
-            var lightTheme by remember { mutableStateOf(PartyXApi.isLightTheme(context)) }
+            val lightTheme = true
             var musicEnabled by remember { mutableStateOf(PartyXApi.isMusicEnabled(context)) }
             var musicVolume by remember { mutableFloatStateOf(PartyXApi.musicVolume(context)) }
             var soundEffectsEnabled by remember { mutableStateOf(PartyXApi.areSoundEffectsEnabled(context)) }
@@ -95,8 +95,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(soundEffectsVolume) { soundEffects.setVolume(soundEffectsVolume) }
             DisposableEffect(Unit) { onDispose { music.release(); soundEffects.release() } }
             MaterialTheme(
-                colorScheme = if (lightTheme) lightColorScheme(primary = Gold, secondary = Color(0xFFFFA928), background = Color(0xFFFFF8E8), surface = Color(0xFFFFFEFA))
-                    else darkColorScheme(primary = Gold, background = Deep, surface = Panel)
+                colorScheme = lightColorScheme(primary = Gold, secondary = Color(0xFFFFA928), background = Color(0xFFFFF8E8), surface = Color(0xFFFFFEFA))
             ) {
                 Box(Modifier.fillMaxSize()) {
                 PartyXApp(
@@ -106,7 +105,7 @@ class MainActivity : ComponentActivity() {
                     soundEffectsEnabled = soundEffectsEnabled,
                     soundEffectsVolume = soundEffectsVolume,
                     visualEffectsEnabled = visualEffectsEnabled,
-                    onThemeChanged = { lightTheme = it; PartyXApi.saveLightTheme(context, it) },
+                    onThemeChanged = { },
                     onMusicChanged = { musicEnabled = it; PartyXApi.saveMusicEnabled(context, it) },
                     onMusicVolumeChanged = { musicVolume = it; PartyXApi.saveMusicVolume(context, it) },
                     onSoundEffectsChanged = { soundEffectsEnabled = it; PartyXApi.saveSoundEffectsEnabled(context, it) },
@@ -346,13 +345,13 @@ fun PartyXApp(
         return
     }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        val pageBg = if (lightTheme) Color(0xFFF5F7FC) else Color(0xFF080D1C)
-        val cardBg = if (lightTheme) Color(0xFFFFFFFF) else Color(0xFF151F35)
-        val primaryText = if (lightTheme) Color(0xFF202B40) else Color(0xFFF5F2EA)
-        val secondaryText = if (lightTheme) Color(0xFF65758E) else Color(0xFF9AAAC5)
+        val pageBg = Color(0xFFFFF9EC)
+        val cardBg = Color(0xFFFFFFFF)
+        val primaryText = Color(0xFF302719)
+        val secondaryText = Color(0xFF806F54)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(
-            if (lightTheme) Color(0xFFE9F0FC) else Color(0xFF111A30),
-            pageBg, if (lightTheme) Color(0xFFE7ECF5) else Color(0xFF080D1C)
+            Color(0xFFFFF1D1),
+            pageBg, Color(0xFFFFF8E8)
         )))) {
             Column(Modifier.fillMaxSize().then(if (page == "اتاق بازی") Modifier else Modifier.padding(horizontal = 15.dp))) {
                 if (page != "خانه" && page != "اتاق بازی") {
