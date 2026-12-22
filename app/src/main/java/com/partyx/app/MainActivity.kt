@@ -53,9 +53,9 @@ import java.io.File
 private val Gold = Color(0xFFFFC857)
 private val Gold2 = Color(0xFFFFA928)
 private val Deep = Color(0xFF080D1C)
-private val Panel = Color(0xFF151F35)
-private val Cream = Color(0xFFF3F6FF)
-private val Muted = Color(0xFF9AAAC5)
+private val Panel = Color(0xFF282116)
+private val Cream = Color(0xFFFFF2D4)
+private val Muted = Color(0xFFC6AD78)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -146,14 +146,14 @@ class MainActivity : ComponentActivity() {
 
 private data class Game(val name: String, val icon: String, val players: String, val color: Color)
 private val games = listOf(
-    Game("مافیا", "mafia", "۲ تا ۱۰", Color(0xFF9B4438)),
-    Game("دوز", "tic", "۲ نفر", Color(0xFF5474B8)),
-    Game("منچ", "ludo", "۲ تا ۴", Color(0xFF4D9A70)),
-    Game("دار کلمات", "words", "۱ تا ۸", Color(0xFF9B83FF)),
-    Game("چهار در یک خط", "connect", "۲ نفر", Color(0xFF4C94B8)),
-    Game("اونو", "uno", "۲ تا ۱۰", Color(0xFF8764B8)),
-    Game("اسم و فامیل", "name", "۲ تا ۸", Color(0xFF4DE1E8)),
-    Game("نقاشی و حدس", "draw", "۲ تا ۸", Color(0xFF8A9B58))
+    Game("مافیا", "mafia", "۲ تا ۱۰", Gold),
+    Game("دوز", "tic", "۲ نفر", Gold),
+    Game("منچ", "ludo", "۲ تا ۴", Gold),
+    Game("دار کلمات", "words", "۱ تا ۸", Color(0xFFE0A52E)),
+    Game("چهار در یک خط", "connect", "۲ نفر", Gold),
+    Game("اونو", "uno", "۲ تا ۱۰", Gold),
+    Game("اسم و فامیل", "name", "۲ تا ۸", Color(0xFFFFC857)),
+    Game("نقاشی و حدس", "draw", "۲ تا ۸", Gold)
 )
 
 @Composable
@@ -366,14 +366,14 @@ fun PartyXApp(
                             Surface(
                                 modifier=Modifier.size(42.dp).clickable { page="خانه" },
                                 color=Color(0xFF1E3556),shape=RoundedCornerShape(14.dp),
-                                border=BorderStroke(1.dp,Color(0xFF4DE1E8).copy(alpha=.35f))
+                                border=BorderStroke(1.dp,Color(0xFFFFC857).copy(alpha=.35f))
                             ) { Box(contentAlignment=Alignment.Center) { Icon(Icons.Default.ArrowForward,null,tint=Gold,modifier=Modifier.size(20.dp)) } }
                             Column(Modifier.weight(1f).padding(horizontal=12.dp)) {
                                 Text(page,color=primaryText,fontWeight=FontWeight.Black,fontSize=17.sp,maxLines=1)
                                 Text("فضای اختصاصی تو در PARTY X",color=secondaryText,fontSize=9.sp,maxLines=1)
                             }
-                            Surface(color=Color(0xFF9B83FF).copy(alpha=.12f),shape=RoundedCornerShape(12.dp)) {
-                                Icon(Icons.Default.AutoAwesome,null,tint=Color(0xFFB7A7FF),modifier=Modifier.padding(10.dp).size(19.dp))
+                            Surface(color=Color(0xFFE0A52E).copy(alpha=.12f),shape=RoundedCornerShape(12.dp)) {
+                                Icon(Icons.Default.AutoAwesome,null,tint=Color(0xFFFFE2A0),modifier=Modifier.padding(10.dp).size(19.dp))
                             }
                         }
                     }
@@ -573,7 +573,7 @@ private fun TicTacToeTestPage(onBack: () -> Unit) {
                 drawCircle(soft,w*.43f)
                 val dots=listOf(Offset(w*.28f,h*.28f),Offset(w*.72f,h*.28f),Offset(w*.28f,h*.72f),Offset(w*.72f,h*.72f))
                 dots.forEachIndexed { i,p -> drawCircle(if(i%2==0) tint else Color.White,w*.13f,p) }
-                drawCircle(Color(0xFF9B83FF),w*.105f,Offset(w*.5f,h*.5f))
+                drawCircle(Color(0xFFE0A52E),w*.105f,Offset(w*.5f,h*.5f))
             }
             "words" -> {
                 drawRoundRect(soft,Offset(w*.12f,h*.13f),Size(w*.76f,h*.68f),androidx.compose.ui.geometry.CornerRadius(w*.14f))
@@ -591,7 +591,7 @@ private fun TicTacToeTestPage(onBack: () -> Unit) {
                 rotate( -18f, pivot=Offset(w*.5f,h*.5f)) {
                     drawRoundRect(Color(0xFFE8483F),Offset(w*.16f,h*.24f),Size(w*.68f,h*.52f),androidx.compose.ui.geometry.CornerRadius(w*.2f))
                     drawRoundRect(Color.White,Offset(w*.23f,h*.29f),Size(w*.54f,h*.42f),androidx.compose.ui.geometry.CornerRadius(w*.17f),style=Stroke(stroke))
-                    drawCircle(Color(0xFF9B83FF),w*.095f,Offset(w*.5f,h*.5f))
+                    drawCircle(Color(0xFFE0A52E),w*.095f,Offset(w*.5f,h*.5f))
                 }
             }
             "name" -> {
@@ -649,7 +649,7 @@ private fun PartyXNavItem(
     onClick: () -> Unit
 ) {
     val tint by animateColorAsState(
-        if (selected) if(lightTheme) Color(0xFFB77912) else Color(0xFF4DE1E8) else if(lightTheme) Color(0xFF806F54) else Color(0xFF9AAAC5),
+        if (selected) if(lightTheme) Color(0xFFB77912) else Color(0xFFFFC857) else if(lightTheme) Color(0xFF806F54) else Color(0xFFC6AD78),
         animationSpec = spring(stiffness = 520f),
         label = "navTint"
     )
@@ -678,7 +678,7 @@ private fun PartyXNavItem(
             maxLines = 1, modifier = Modifier.padding(top = 4.dp))
         if (selected) {
             Spacer(Modifier.height(3.dp))
-            Box(Modifier.width(18.dp).height(2.dp).background(if(lightTheme) Color(0xFFB77912) else Color(0xFF4DE1E8), RoundedCornerShape(4.dp)))
+            Box(Modifier.width(18.dp).height(2.dp).background(if(lightTheme) Color(0xFFB77912) else Color(0xFFFFC857), RoundedCornerShape(4.dp)))
         }
     }
 }
