@@ -680,16 +680,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             if(owned && type=="drawing_canvas") {
                                 OutlinedButton(onClick={runRequest("/api/profile/equip",JSONObject().put("itemId",id)) { result -> profile=result.optJSONObject("profile") ?: profile; profile?.let(onProfileUpdated); response="بوم برای نوبت نقاشی بعدی انتخاب شد." }},enabled=!busy,modifier=Modifier.padding(end=6.dp)) { Text(if(profile?.optString("equippedDrawingCanvas")==id) "انتخاب‌شده" else "انتخاب بوم",fontSize=10.sp) }
                             }
-                            OutlinedButton(onClick={previewShopItem=JSONObject(item.toString())},modifier=Modifier.padding(end=5.dp),contentPadding=PaddingValues(horizontal=9.dp,vertical=7.dp),colors=ButtonDefaults.outlinedButtonColors(contentColor=Color(0xFFFFD36A))) {
-                                Icon(Icons.Default.Visibility,null,modifier=Modifier.size(15.dp))
-                                Text("نمایش",fontSize=10.sp)
-                            }
                             Button(
-                                onClick={runRequest("/api/shop/buy",JSONObject().put("itemId",id)) { result ->
-                                    profile=result.optJSONObject("profile") ?: profile
-                                    profile?.let(onProfileUpdated)
-                                    response="خرید ${item.optString("name")} انجام شد."
-                                }},
+                                onClick={previewShopItem=JSONObject(item.toString())},
                                 enabled=!busy && !owned && gemPrice<=0 && coinsNow>=price,
                                 contentPadding=PaddingValues(horizontal=18.dp,vertical=7.dp),
                                 colors=ButtonDefaults.buttonColors(containerColor=rareColor,contentColor=Color(0xFF101A2D),disabledContainerColor=Color(0xFF273653),disabledContentColor=Color(0xFF9AAAC5)),
