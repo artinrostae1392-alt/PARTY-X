@@ -45,14 +45,14 @@ fun PartyXReferenceHome(
     lightTheme: Boolean = false
 ) {
     val games = listOf(
-        LobbyGame2("دوز", "✕", "۲ نفر", Color(0xFF52DCE8)),
-        LobbyGame2("مافیا", "♟", "۴ تا ۱۰ نفر", Color(0xFFFF718B)),
-        LobbyGame2("منچ", "🎲", "۲ تا ۴ نفر", Color(0xFF75D9A0)),
-        LobbyGame2("اونو", "UNO", "۲ تا ۱۰ نفر", Color(0xFFFFC45C)),
-        LobbyGame2("اسم و فامیل", "ش", "۲ تا ۸ نفر", Color(0xFFB49AFF)),
-        LobbyGame2("چهار در یک خط", "●", "۲ نفر", Color(0xFF78B8FF)),
-        LobbyGame2("دار کلمات", "ABC", "۲ تا ۸ نفر", Color(0xFF9B8BFF)),
-        LobbyGame2("نقاشی و حدس", "✎", "۲ تا ۸ نفر", Color(0xFFFF8BCB))
+        LobbyGame2("دوز", "✕", "۲ نفر", Color(0xFFFFC857)),
+        LobbyGame2("مافیا", "♟", "۴ تا ۱۰ نفر", Color(0xFFFFC857)),
+        LobbyGame2("منچ", "🎲", "۲ تا ۴ نفر", Color(0xFFFFC857)),
+        LobbyGame2("اونو", "UNO", "۲ تا ۱۰ نفر", Color(0xFFFFC857)),
+        LobbyGame2("اسم و فامیل", "ش", "۲ تا ۸ نفر", Color(0xFFFFC857)),
+        LobbyGame2("چهار در یک خط", "●", "۲ نفر", Color(0xFFFFC857)),
+        LobbyGame2("دار کلمات", "ABC", "۲ تا ۸ نفر", Color(0xFFFFC857)),
+        LobbyGame2("نقاشی و حدس", "✎", "۲ تا ۸ نفر", Color(0xFFFFC857))
     )
     val coins = profile?.optInt("coins")?.toString() ?: "—"
     val gems = profile?.optInt("gems")?.toString() ?: "—"
@@ -142,7 +142,7 @@ fun PartyXReferenceHome(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("اتاق خصوصی دوستان", color = if(lightTheme) Color(0xFF202B40) else PxWhite, fontSize = 19.sp, fontWeight = FontWeight.Black)
+                        Text("اتاق خصوصی دوستان", color = if(lightTheme) Color(0xFF302719) else PxWhite, fontSize = 19.sp, fontWeight = FontWeight.Black)
                         Text("اتاق بساز، کدت رو بفرست و با دوستات بازی کن", color = if(lightTheme) Color(0xFF52647D) else Color(0xFFC1D0E8), fontSize = 10.sp)
                         Spacer(Modifier.height(3.dp))
                         Surface(
@@ -197,7 +197,7 @@ fun PartyXReferenceHome(
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("بازی‌ها", color = if(lightTheme) Color(0xFF202B40) else PxWhite, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("بازی‌ها", color = if(lightTheme) Color(0xFF302719) else PxWhite, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Text("۸ بازی", color = if(lightTheme) Color(0xFF806F54) else PxMuted, fontSize = 11.sp)
         }
 
@@ -224,8 +224,8 @@ fun PartyXReferenceHome(
                             }
                             Spacer(Modifier.width(9.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text(game.title, color = if(lightTheme) Color(0xFF202B40) else PxWhite, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                Text(game.players, color = if(lightTheme) Color(0xFF65758E) else PxMuted, fontSize = 9.sp)
+                                Text(game.title, color = if(lightTheme) Color(0xFF302719) else PxWhite, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text(game.players, color = if(lightTheme) Color(0xFF806F54) else PxMuted, fontSize = 9.sp)
                             }
                         }
                     }
@@ -241,8 +241,8 @@ fun PartyXReferenceHome(
             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.CloudDone, null, tint = PxBlue, modifier = Modifier.size(18.dp))
                 Column(Modifier.weight(1f).padding(horizontal = 9.dp)) {
-                    Text("وضعیت اتصال", color = if(lightTheme) Color(0xFF202B40) else PxWhite, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                    Text(activeEndpoint.ifBlank { "برای تنظیم سرور لمس کن" }, color = if(lightTheme) Color(0xFF65758E) else PxMuted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("وضعیت اتصال", color = if(lightTheme) Color(0xFF302719) else PxWhite, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Text(activeEndpoint.ifBlank { "برای تنظیم سرور لمس کن" }, color = if(lightTheme) Color(0xFF806F54) else PxMuted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Icon(Icons.Default.ChevronLeft, null, tint = PxMuted, modifier = Modifier.size(18.dp))
             }
@@ -276,7 +276,7 @@ private fun HomeStat(
 ) {
     Surface(
         modifier.clickable(onClick = onClick),
-        color = if(lightTheme) Color(0xFFEAF0F8) else PxPanelSoft,
+        color = if(lightTheme) Color(0xFFFFF1D1) else PxPanelSoft,
         shape = RoundedCornerShape(12.dp)
     , shadowElevation = 6.dp) {
         Row(
@@ -287,8 +287,8 @@ private fun HomeStat(
             Icon(icon, null, tint = tint, modifier = Modifier.size(15.dp))
             Spacer(Modifier.width(5.dp))
             Column {
-                Text(label, color = if(lightTheme) Color(0xFF65758E) else PxMuted, fontSize = 9.sp)
-                Text(value, color = if(lightTheme) Color(0xFF202B40) else PxWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Text(label, color = if(lightTheme) Color(0xFF806F54) else PxMuted, fontSize = 9.sp)
+                Text(value, color = if(lightTheme) Color(0xFF302719) else PxWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
         }
     }
