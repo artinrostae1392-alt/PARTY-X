@@ -1429,7 +1429,7 @@ fun PartyXGameSessionPage(
                     ) pendingDrawingStrokes.removeAt(0)
                     if (pendingDrawingStrokes.isEmpty()) pendingStrokeBaseRevision = revision
                 }
-                var selectedDrawingColor by remember(matchId) { mutableStateOf("#2C3E50") }
+                var selectedDrawingColor by remember(matchId) { mutableStateOf("#F8F3E7") }
                 var selectedBrushWidth by remember(matchId) { mutableIntStateOf(5) }
                 var ownedDrawingBrushes by remember(matchId) { mutableStateOf(setOf<String>()) }
                 LaunchedEffect(matchId) {
@@ -1440,7 +1440,7 @@ fun PartyXGameSessionPage(
                     } catch (_: Exception) { }
                 }
                 val drawingPalette = buildList {
-                    addAll(listOf("#2C3E50", "#E74C3C", "#3498DB", "#27AE60", "#F59E0B", "#8B5CF6", "#111827"))
+                    addAll(listOf("#F8F3E7", "#FFD45C", "#FF7777", "#75BCEB", "#83D7A5", "#FFB36B", "#E7A8D8"))
                     if ("drawing_brush_pink" in ownedDrawingBrushes) add("#F472B6")
                     if ("drawing_brush_cyan" in ownedDrawingBrushes) add("#00CFE8")
                     if ("drawing_brush_gold" in ownedDrawingBrushes) add("#FFC247")
@@ -1451,7 +1451,7 @@ fun PartyXGameSessionPage(
                 val pulseTransition = rememberInfiniteTransition(label = "drawingPulse")
                 val timerPulse by pulseTransition.animateFloat(1f, 1.075f, infiniteRepeatable(tween(430, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "timerPulse")
                 val canvasId = drawing.optString("canvasId", "")
-                val canvasBackground = when(canvasId) { "drawing_canvas_sky" -> Color(0xFFE6F4FF); "drawing_canvas_rose" -> Color(0xFFFFE4EF); "drawing_canvas_night" -> Color(0xFF493719); "drawing_canvas_mint" -> Color(0xFFDDF7E9); "drawing_canvas_sunset" -> Color(0xFFFFD7A8); "drawing_canvas_rainbow" -> Color(0xFFFFE6C7); else -> Color.White }
+                val canvasBackground = when(canvasId) { "drawing_canvas_sky" -> Color(0xFFE6F4FF); "drawing_canvas_rose" -> Color(0xFFFFE4EF); "drawing_canvas_night" -> Color(0xFF17211D); "drawing_canvas_mint" -> Color(0xFFDDF7E9); "drawing_canvas_sunset" -> Color(0xFFFFD7A8); "drawing_canvas_rainbow" -> Color(0xFFFFE6C7); else -> Color(0xFF26352E) }
                 suspend fun drawingAction(payload: JSONObject) {
                     val response = PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", payload))
                     if (response.has("error")) {
@@ -1514,7 +1514,7 @@ fun PartyXGameSessionPage(
                     border = BorderStroke(1.dp, Color(0xFF6D552B)),
                     shadowElevation = 14.dp
                 ) {
-                    Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFF111827), Color(0xFF1E293B), Color(0xFF172033))), RoundedCornerShape(24.dp)).padding(13.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                    Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFF1B2721), Color(0xFF26352E), Color(0xFF17211D))), RoundedCornerShape(24.dp)).padding(13.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                         val turnSeconds = drawing.optInt("turnSeconds", 60).coerceIn(15, 120)
                         val turnRemaining = drawing.optLong("turnRemainingMs", turnSeconds * 1000L).coerceAtLeast(0L)
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1629,16 +1629,16 @@ fun PartyXGameSessionPage(
                                 }
                         ) {
                             // شبکهٔ ظریف کاغذ برای ظاهر دفتر طراحی
-                            val gridColor = Color(0xFFFFE8BD)
-                            val step = 26.dp.toPx()
+                            val gridColor = Color(0xFF53675B)
+                            val step = 32.dp.toPx()
                             var gx = step
                             while (gx < size.width) {
-                                drawLine(gridColor.copy(alpha = .55f), Offset(gx, 0f), Offset(gx, size.height), 1.dp.toPx())
+                                drawLine(gridColor.copy(alpha = .14f), Offset(gx, 0f), Offset(gx, size.height), 1.dp.toPx())
                                 gx += step
                             }
                             var gy = step
                             while (gy < size.height) {
-                                drawLine(gridColor.copy(alpha = .55f), Offset(0f, gy), Offset(size.width, gy), 1.dp.toPx())
+                                drawLine(gridColor.copy(alpha = .14f), Offset(0f, gy), Offset(size.width, gy), 1.dp.toPx())
                                 gy += step
                             }
                             fun renderLine(points: JSONArray, color: Color, width: Float) {
@@ -1653,12 +1653,12 @@ fun PartyXGameSessionPage(
                             }
                             for (i in 0 until strokes.length()) {
                                 val stroke = strokes.optJSONObject(i) ?: continue
-                                renderLine(stroke.optJSONArray("points") ?: JSONArray(), Color(android.graphics.Color.parseColor(stroke.optString("color","#172554"))),
+                                renderLine(stroke.optJSONArray("points") ?: JSONArray(), Color(android.graphics.Color.parseColor(stroke.optString("color","#F8F3E7"))),
                                     (stroke.optDouble("width",5.0) * density).toFloat())
                             }
                             for (pending in pendingDrawingStrokes) {
                                 renderLine(pending.optJSONArray("points") ?: JSONArray(),
-                                    Color(android.graphics.Color.parseColor(pending.optString("color", "#172554"))),
+                                    Color(android.graphics.Color.parseColor(pending.optString("color", "#F8F3E7"))),
                                     (pending.optDouble("width", 5.0) * density).toFloat())
                             }
                             for (i in 1 until activeStroke.size) drawLine(drawingColor, activeStroke[i-1], activeStroke[i], strokeWidth = selectedBrushWidth.dp.toPx(), cap = StrokeCap.Round)
