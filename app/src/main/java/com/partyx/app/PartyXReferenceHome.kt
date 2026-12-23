@@ -1,6 +1,5 @@
 package com.partyx.app
 
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
@@ -69,7 +68,7 @@ fun PartyXReferenceHome(
     val panel = if (lightTheme) Color.White else Color(0xFF282116)
 
     Column(
-        Modifier.fillMaxSize().animateContentSize()
+        Modifier.fillMaxSize()
             .background(Brush.verticalGradient(bg))
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 15.dp, vertical = 13.dp),
