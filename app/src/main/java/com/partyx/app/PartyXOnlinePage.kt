@@ -463,48 +463,6 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         }
         Divider(color = if (lightTheme) Color(0xFFEDE3D1) else Color(0xFF443A29), thickness = 1.dp)
         when (page) {
-                            "رتبه‌بندی" -> Icons.Default.EmojiEvents
-                            "فروشگاه" -> Icons.Default.Storefront
-                            "پروفایل" -> Icons.Default.Person
-                            "تنظیمات" -> Icons.Default.Tune
-                            "کلن" -> Icons.Default.Groups
-                            "چت" -> Icons.Default.Forum
-                            "اتاق خصوصی" -> Icons.Default.MeetingRoom
-                            "بازی عمومی" -> Icons.Default.SportsEsports
-                            else -> Icons.Default.Apps
-                        },
-                        null,
-                        tint = OnlineGold,
-                        modifier = Modifier.padding(10.dp).size(23.dp)
-                    )
-                }
-                Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                    Text(page, color = textColor, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Text("بخش آنلاین PARTY X", color = mutedColor, fontSize = 10.sp)
-                }
-                if (busy) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(19.dp),
-                        color = OnlineGold,
-                        strokeWidth = 2.dp
-                    )
-                } else {
-                    Surface(
-                        color = Color(0xFF55D99A).copy(alpha = .12f),
-                        shape = RoundedCornerShape(50.dp)
-                    , shadowElevation = 5.dp) {
-                        Row(
-                            Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Default.CheckCircle, null, tint = Color(0xFF55D99A), modifier = Modifier.size(13.dp))
-                            Text("آماده", color = Color(0xFF55D99A), fontSize = 9.sp, modifier = Modifier.padding(start = 4.dp))
-                        }
-                    }
-                }
-            }
-        }
-        when (page) {
             "رتبه‌بندی" -> {
                 Surface(
                     color=panelColor,
