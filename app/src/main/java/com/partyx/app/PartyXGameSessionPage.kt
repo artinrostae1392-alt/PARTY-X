@@ -311,11 +311,11 @@ fun PartyXGameSessionPage(
         Surface(color = Color.Transparent, shape = RoundedCornerShape(18.dp),
             border = BorderStroke(1.dp, sessionAccent.copy(alpha = .52f)), shadowElevation = 16.dp,
             modifier = Modifier.fillMaxWidth().graphicsLayer { rotationX=1.8f; cameraDistance=22f*density }) {
-            Row(Modifier.background(Brush.linearGradient(listOf(Color(0xFFFFE7A8), Color(0xFFFFF6DF))), RoundedCornerShape(18.dp))
+            Row(Modifier.background(Brush.linearGradient(if(lightTheme) listOf(Color(0xFFFFE7A8), Color(0xFFFFF6DF)) else listOf(Color(0xFF493719), Color(0xFF302516))), RoundedCornerShape(18.dp))
                 .padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("PARTY X  /  ARENA", color = SessionMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing=1.5.sp)
-                    Text(game, color = sessionAccent, fontSize = 19.sp, fontWeight = FontWeight.Black)
+                    Text(game, color = if(lightTheme) Color(0xFF8A5A18) else Color(0xFFFFD978), fontSize = 19.sp, fontWeight = FontWeight.Black)
                     Text("مسابقهٔ زنده • اتاق $matchId", color = SessionMuted, fontSize = 9.sp)
                 }
                 Surface(color = Color(0xFF1D2E20), shape = RoundedCornerShape(13.dp),
@@ -330,16 +330,16 @@ fun PartyXGameSessionPage(
         Surface(color = Color.Transparent, shape = RoundedCornerShape(17.dp),
             border = BorderStroke(1.dp, sessionAccent.copy(alpha = .22f)),
             modifier = Modifier.fillMaxWidth().padding(top = 6.dp), shadowElevation = 5.dp) {
-            Row(Modifier.background(Color(0xFFFFFDF7), RoundedCornerShape(17.dp)).padding(horizontal=6.dp, vertical=6.dp),
+            Row(Modifier.background(if(lightTheme) Color(0xFFFFFDF7) else Color(0xFF302516), RoundedCornerShape(17.dp)).padding(horizontal=6.dp, vertical=6.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 @Composable fun ArenaAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit, danger: Boolean = false) {
                     Surface(Modifier.weight(1f).height(40.dp).clickable { onClick() },
-                        color=if(danger) Color(0xFFFFE4DC) else Color(0xFFFFF3D5),
+                        color=if(danger) Color(0xFFFFE4DC) else if(lightTheme) Color(0xFFFFF3D5) else Color(0xFF493719),
                         shape=RoundedCornerShape(16.dp),
                         border=BorderStroke(1.dp,if(danger) Color(0xFFE47767).copy(alpha=.5f) else sessionAccent.copy(alpha=.28f)), shadowElevation = 7.dp) {
                         Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-                            Icon(icon,null,tint=if(danger) Color(0xFFFFA18F) else sessionAccent,modifier=Modifier.size(16.dp))
-                            Text(label,color=if(danger) Color(0xFFFFC5B9) else SessionCream,fontSize=9.sp,fontWeight=FontWeight.Bold)
+                            Icon(icon,null,tint=if(danger) Color(0xFFD94A4A) else if(lightTheme) Color(0xFF9A6414) else Color(0xFFFFD978),modifier=Modifier.size(16.dp))
+                            Text(label,color=if(danger) Color(0xFFB63F35) else if(lightTheme) Color(0xFF493716) else Color(0xFFFFF2D4),fontSize=9.sp,fontWeight=FontWeight.Bold)
                         }
                     }
                 }
@@ -352,7 +352,7 @@ fun PartyXGameSessionPage(
         Surface(color = Color.Transparent, shape = RoundedCornerShape(16.dp),
             border = BorderStroke(1.dp, sessionAccent.copy(alpha = .35f)),
             modifier = Modifier.fillMaxWidth().padding(top = 7.dp), shadowElevation = 5.dp) {
-            Row(Modifier.background(Brush.horizontalGradient(listOf(Color(0xFFFFE8B0), Color(0xFFFFF9E9))), RoundedCornerShape(18.dp))
+            Row(Modifier.background(Brush.horizontalGradient(if(lightTheme) listOf(Color(0xFFFFE8B0), Color(0xFFFFF9E9)) else listOf(Color(0xFF493719), Color(0xFF302516))), RoundedCornerShape(18.dp))
                 .padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(9.dp).background(if(connectionError.isBlank()) Color(0xFF52D69B) else Color(0xFFFF9A83), CircleShape))
                 Text(if (connectionError.isBlank()) "اتصال مسابقه فعال" else "در حال بازیابی اتصال",
