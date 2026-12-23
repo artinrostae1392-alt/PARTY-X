@@ -87,6 +87,12 @@ fun PartyXGameSessionPage(
     onMusicVolumeChanged: (Float) -> Unit = {},
     onProfileUpdated: (JSONObject) -> Unit = {},
     onPlayUiSound: () -> Unit = {},
+    onPlayGameEvent: () -> Unit = onPlayUiSound,
+    onPlayGameResult: (Boolean) -> Unit = {},
+    soundEffectsEnabled: Boolean = true,
+    soundEffectsVolume: Float = 0.65f,
+    onSoundEffectsChanged: (Boolean) -> Unit = {},
+    onSoundEffectsVolumeChanged: (Float) -> Unit = {},
     lightTheme: Boolean = false
 ) {
     val context = LocalContext.current
@@ -131,7 +137,7 @@ fun PartyXGameSessionPage(
     var lastSoundEventCount by remember(matchId) { mutableIntStateOf(-1) }
     val currentEventCount = onlineState?.optJSONArray("events")?.length() ?: 0
     LaunchedEffect(matchId, currentEventCount) {
-        if (lastSoundEventCount >= 0 && currentEventCount > lastSoundEventCount) onPlayUiSound()
+        if (lastSoundEventCount >= 0 && currentEventCount > lastSoundEventCount) onPlayGameEvent()
         lastSoundEventCount = currentEventCount
     }
     var connectionError by remember(matchId) { mutableStateOf("") }
@@ -225,6 +231,13 @@ fun PartyXGameSessionPage(
     val isCooperativeWin = game == "دار کلمات" && resultCode == "won"
     val isFinished = resultCode in setOf("X", "O", "draw", "won", "lost", "round_complete", "forfeit", "abandoned")
     val didWin = isCooperativeWin || (resolvedWinner.isNotBlank() && resolvedWinner == myName)
+    var resultSoundPlayed by remember(matchId) { mutableStateOf(false) }
+    LaunchedEffect(resultCode, didWin) {
+        if (isFinished && !resultSoundPlayed) {
+            if (resultCode != "draw" && resultCode != "round_complete") onPlayGameResult(didWin)
+            resultSoundPlayed = true
+        }
+    }
     if (showMatchSettings) {
         AlertDialog(onDismissRequest = { showMatchSettings = false },
             title = { Text("تنظیمات مسابقه", fontWeight = FontWeight.Black) },
@@ -237,6 +250,15 @@ fun PartyXGameSessionPage(
                 }
                 Text("میزان صدا: ${(musicVolume * 100).toInt()}٪", color = SessionCream, fontSize = 12.sp)
                 Slider(value = musicVolume, onValueChange = onMusicVolumeChanged, valueRange = 0f..1f)
+                Divider(color = SessionMuted.copy(alpha = .25f))
+                Text("افکت‌های صوتی بازی", fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("خاموش", color = SessionMuted, fontSize = 11.sp)
+                    Switch(checked = soundEffectsEnabled, onCheckedChange = onSoundEffectsChanged)
+                    Text("روشن", color = SessionMuted, fontSize = 11.sp)
+                }
+                Text("بلندی افکت‌ها: ${(soundEffectsVolume * 100).toInt()}٪", color = SessionCream, fontSize = 12.sp)
+                Slider(value = soundEffectsVolume, onValueChange = onSoundEffectsVolumeChanged, valueRange = 0f..1f)
                 Divider(color = SessionMuted.copy(alpha = .25f))
                 Row(Modifier.fillMaxWidth().clickable { debugExpanded = !debugExpanded }, verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
