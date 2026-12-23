@@ -1,5 +1,6 @@
 package com.partyx.app
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -64,6 +65,7 @@ fun PartyXReferenceHome(
 
     Column(
         Modifier.fillMaxSize()
+            .animateContentSize()
             .background(Brush.verticalGradient(if(lightTheme) listOf(Color(0xFFFFFBF0),Color(0xFFFFF1D1)) else listOf(Color(0xFF211A0F), PxNight)))
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 17.dp, vertical = 14.dp),
