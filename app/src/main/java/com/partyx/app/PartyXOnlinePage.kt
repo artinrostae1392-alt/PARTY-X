@@ -390,50 +390,79 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         dismissButton={ TextButton(onClick={confirmRecoveryChange=false}) { Text("انصراف") } }
     )
     val OnlineGold = Color(0xFFFFC857)
-    val panelColor = if (lightTheme) Color(0xFFFFFFFF) else Color(0xFF282116)
+    val pageBackground = if (lightTheme) Color(0xFFFFFAF0) else Color(0xFF15130F)
+    val panelColor = if (lightTheme) Color.White else Color(0xFF242018)
     val textColor = if (lightTheme) Color(0xFF302719) else Color(0xFFFFF2D4)
     val mutedColor = if (lightTheme) Color(0xFF806F54) else Color(0xFFC6AD78)
+    val pageSubtitle = when (page) {
+        "رتبه‌بندی" -> "جایگاه بازیکن‌ها و مسیر رسیدن به صدر جدول"
+        "فروشگاه" -> "آیتم‌های تازه، هدیه‌ها و صندوق‌های قابل دریافت"
+        "پروفایل" -> "هویت بازیکنی، دستاوردها و ظاهر دلخواهت"
+        "تنظیمات" -> "تجربه بازی و امنیت حسابت را مدیریت کن"
+        "کلن" -> "با بازیکن‌های دیگر گروه بساز و همکاری کن"
+        "چت" -> "گفت‌وگوها و ارتباط‌های داخل PARTY X"
+        "اتاق خصوصی" -> "یک فضای اختصاصی برای بازی با دوستانت بساز"
+        "بازی عمومی" -> "برای شروع یک رقابت آنلاین آماده شو"
+        "رویدادها" -> "چالش‌های ویژه و پیشرفت‌های رویدادی"
+        "اعلان‌ها" -> "خبرهای تازه و اتفاق‌های حساب تو"
+        else -> "همه‌چیز برای یک دور بازی تازه آماده است"
+    }
+    val pageIcon = when (page) {
+        "رتبه‌بندی" -> Icons.Default.EmojiEvents
+        "فروشگاه" -> Icons.Default.Storefront
+        "پروفایل" -> Icons.Default.Person
+        "تنظیمات" -> Icons.Default.Tune
+        "کلن" -> Icons.Default.Groups
+        "چت" -> Icons.Default.Forum
+        "اتاق خصوصی" -> Icons.Default.MeetingRoom
+        "بازی عمومی" -> Icons.Default.SportsEsports
+        "رویدادها" -> Icons.Default.Bolt
+        "اعلان‌ها" -> Icons.Default.Notifications
+        else -> Icons.Default.Apps
+    }
     Column(
         Modifier.fillMaxWidth()
             .animateContentSize()
             .then(if (page == "فروشگاه" || page == "پروفایل" || page == "تنظیمات" || page == "رتبه‌بندی" || page == "اعلان‌ها" || page == "رویدادها") Modifier.verticalScroll(rememberScrollState()) else Modifier)
-            .graphicsLayer { alpha = pageEntrance; translationY = (1f - pageEntrance) * 7f }
-            .shadow(11.dp, RoundedCornerShape(22.dp))
-            .background(
-                Brush.verticalGradient(
-                    if (lightTheme) listOf(
-                        Color(0xFFFFE6A3).copy(alpha = .22f),
-                        Color(0xFFFFF3D5).copy(alpha = .24f),
-                        Color(0xFFFFFCF4).copy(alpha = .08f)
-                    ) else listOf(
-                        Color(0xFF3A2B17).copy(alpha = .42f),
-                        Color(0xFF282116).copy(alpha = .24f),
-                        Color(0xFF17130D).copy(alpha = .12f)
-                    )
-                ),
-                RoundedCornerShape(22.dp)
-            )
-            .border(1.dp, OnlineGold.copy(alpha = if (lightTheme) .20f else .16f), RoundedCornerShape(22.dp))
-            .padding(horizontal = 9.dp, vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .graphicsLayer { alpha = pageEntrance; translationY = (1f - pageEntrance) * 10f }
+            .background(pageBackground, RoundedCornerShape(26.dp))
+            .border(1.dp, if (lightTheme) Color(0xFFEDE2CC) else Color(0xFF443A29), RoundedCornerShape(26.dp))
+            .padding(horizontal = 14.dp, vertical = 15.dp),
+        horizontalAlignment = Alignment.Start,
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Surface(
-            color = panelColor,
-            shape = RoundedCornerShape(18.dp),
-            border = BorderStroke(1.dp, OnlineGold.copy(alpha = if (lightTheme) .38f else .30f)),
-            shadowElevation = 14.dp,
-            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                Modifier.padding(horizontal = 13.dp, vertical = 11.dp),
-                verticalAlignment = Alignment.CenterVertically
+            Surface(
+                color = if (lightTheme) Color(0xFFFFE7A8) else Color(0xFF493719),
+                shape = RoundedCornerShape(17.dp),
+                border = BorderStroke(1.dp, OnlineGold.copy(alpha = .42f))
             ) {
-                Surface(
-                    color = OnlineGold.copy(alpha = .12f),
-                    shape = RoundedCornerShape(13.dp)
-                , shadowElevation = 5.dp) {
-                    Icon(
-                        when (page) {
+                Icon(pageIcon, null, tint = if (lightTheme) Color(0xFF80520E) else OnlineGold, modifier = Modifier.padding(13.dp).size(25.dp))
+            }
+            Column(Modifier.weight(1f).padding(horizontal = 11.dp)) {
+                Text(page, color = textColor, fontSize = 21.sp, fontWeight = FontWeight.Black)
+                Text(pageSubtitle, color = mutedColor, fontSize = 10.sp, lineHeight = 15.sp)
+            }
+            Surface(
+                color = if (busy) Color(0xFFFFF0D0) else Color(0xFFE8F7ED),
+                shape = RoundedCornerShape(30.dp),
+                border = BorderStroke(1.dp, if (busy) OnlineGold.copy(alpha = .35f) else Color(0xFFB7E4C5))
+            ) {
+                Row(Modifier.padding(horizontal = 9.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (busy) {
+                        CircularProgressIndicator(modifier = Modifier.size(12.dp), color = OnlineGold, strokeWidth = 1.7.dp)
+                    } else {
+                        Box(Modifier.size(7.dp).background(Color(0xFF35A86B), CircleShape))
+                    }
+                    Text(if (busy) "در حال انجام" else "آنلاین", color = if (busy) Color(0xFF80520E) else Color(0xFF278451), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 5.dp))
+                }
+            }
+        }
+        Divider(color = if (lightTheme) Color(0xFFEDE3D1) else Color(0xFF443A29), thickness = 1.dp)
+        when (page) {
                             "رتبه‌بندی" -> Icons.Default.EmojiEvents
                             "فروشگاه" -> Icons.Default.Storefront
                             "پروفایل" -> Icons.Default.Person
