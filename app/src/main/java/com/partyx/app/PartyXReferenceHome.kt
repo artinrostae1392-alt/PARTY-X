@@ -145,7 +145,7 @@ fun PartyXReferenceHome(
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("اتاق خصوصی دوستان", color = if(lightTheme) Color(0xFF302719) else PxWhite, fontSize = 19.sp, fontWeight = FontWeight.Black)
-                        Text("اتاق بساز، کدت رو بفرست و با دوستات بازی کن", color = if(lightTheme) Color(0xFF52647D) else Color(0xFFC1D0E8), fontSize = 10.sp)
+                        Text("اتاق بساز، کدت رو بفرست و با دوستات بازی کن", color = if(lightTheme) Color(0xFF80602A) else Color(0xFFC6AD78), fontSize = 10.sp)
                         Spacer(Modifier.height(3.dp))
                         Surface(
                             shape = RoundedCornerShape(12.dp),
@@ -164,7 +164,7 @@ fun PartyXReferenceHome(
                     }
                     Surface(
                         shape = RoundedCornerShape(20.dp),
-                        color = if(lightTheme) Color(0xFFD5E3F4) else Color(0xFF0D1A31).copy(alpha = .72f),
+                        color = if(lightTheme) Color(0xFFFFF1D1) else Color(0xFF211A0F).copy(alpha = .72f),
                         border = BorderStroke(1.dp, Color.White.copy(alpha = .13f)),
                         shadowElevation = 12.dp
                     ) {
