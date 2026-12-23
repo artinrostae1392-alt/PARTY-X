@@ -1485,7 +1485,9 @@ fun PartyXGameSessionPage(
                             pending.put("uploaded", true)
                             val fresh = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
                             if (!fresh.has("error") &&
-                                fresh.optLong("updatedAt", 0L) >= (onlineState?.optLong("updatedAt", 0L) ?: 0L)
+                                fresh.optLong("updatedAt", 0L) >= (onlineState?.optLong("updatedAt", 0L) ?: 0L) &&
+                                fresh.optInt("strokeRevision", fresh.optJSONArray("strokes")?.length() ?: 0) >=
+                                    (onlineState?.optInt("strokeRevision", onlineState?.optJSONArray("strokes")?.length() ?: 0) ?: 0)
                             ) onlineState = fresh
                             connectionError = ""
                         }
@@ -1655,7 +1657,7 @@ fun PartyXGameSessionPage(
                         if (isDrawer) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                 OutlinedButton(onClick = { scope.launch { try { drawingAction(JSONObject().put("type","clear_drawing")) } catch (_: Exception) { connectionError = "پاک‌کردن بوم ناموفق بود." } } },
-                                    modifier = Modifier.weight(1f), enabled = !actionBusy && drawingResult.isBlank()) { Text("پاک‌کردن بوم") }
+                                    modifier = Modifier.weight(1f), enabled = !actionBusy && !strokeUploadBusy && pendingDrawingStrokes.isEmpty() && drawingResult.isBlank()) { Text("پاک‌کردن بوم") }
                                 OutlinedButton(onClick = {
                                     scope.launch { try { drawingAction(JSONObject().put("type","next_drawer")) } catch (_: Exception) { connectionError = "تغییر نقاش انجام نشد." } }
                                 }, modifier = Modifier.weight(1f), enabled = drawingResult.isBlank()) { Text("پایان نوبت") }
