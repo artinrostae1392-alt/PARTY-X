@@ -155,9 +155,9 @@ fun PartyXReferenceHome(
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PlayerMetric("سکه", coins, Icons.Default.MonetizationOn, Color(0xFFE3A21A), Modifier.weight(1f)) { onOpenPage("فروشگاه") }
-                    PlayerMetric("جم", gems, Icons.Default.Diamond, Color(0xFF4A9BD6), Modifier.weight(1f)) { onOpenPage("فروشگاه") }
-                    PlayerMetric("جام", trophies, Icons.Default.EmojiEvents, Color(0xFFB78335), Modifier.weight(1f)) { onOpenPage("رتبه‌بندی") }
+                    PlayerMetric("سکه", coins, Icons.Default.MonetizationOn, Color(0xFFE3A21A), lightTheme, Modifier.weight(1f)) { onOpenPage("فروشگاه") }
+                    PlayerMetric("جم", gems, Icons.Default.Diamond, Color(0xFF4A9BD6), lightTheme, Modifier.weight(1f)) { onOpenPage("فروشگاه") }
+                    PlayerMetric("جام", trophies, Icons.Default.EmojiEvents, Color(0xFFB78335), lightTheme, Modifier.weight(1f)) { onOpenPage("رتبه‌بندی") }
                 }
             }
         }
@@ -229,6 +229,7 @@ fun PartyXReferenceHome(
         games.forEachIndexed { index, game ->
             GameLaunchCardV2(
                 game = game,
+                index = index,
                 surface = surface,
                 ink = ink,
                 muted = muted,
@@ -278,6 +279,7 @@ private fun PressableHomeCard(onClick: () -> Unit, content: @Composable () -> Un
 @Composable
 private fun GameLaunchCardV2(
     game: LobbyGame2,
+    index: Int,
     surface: Color,
     ink: Color,
     muted: Color,
@@ -288,9 +290,13 @@ private fun GameLaunchCardV2(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) .985f else 1f, spring(dampingRatio = .62f, stiffness = 720f), label = "pxGameCard")
+    var entered by remember(game.title) { mutableStateOf(false) }
+    LaunchedEffect(game.title) { kotlinx.coroutines.delay(index * 65L); entered = true }
+    val entrance by animateFloatAsState(if (entered) 1f else 0f, tween(360, easing = FastOutSlowInEasing), label = "gameCardEntrance")
+    val rise by animateFloatAsState(if (entered) 0f else 18f, tween(420, easing = FastOutSlowInEasing), label = "gameCardRise")
+    val scale by animateFloatAsState(if (pressed) .975f else 1f, spring(dampingRatio = .58f, stiffness = 680f), label = "pxGameCard")
     Surface(
-        modifier.graphicsLayer { scaleX = scale; scaleY = scale }.height(82.dp)
+        modifier.graphicsLayer { alpha = entrance; translationY = rise; scaleX = scale; scaleY = scale }.height(82.dp)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick),
         color = surface,
         shape = RoundedCornerShape(19.dp),
@@ -342,21 +348,22 @@ private fun PlayerMetric(
     value: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     tint: Color,
+    lightTheme: Boolean,
     modifier: Modifier,
     onClick: () -> Unit
 ) {
     Surface(
         modifier.clickable(onClick = onClick),
-        color = Color(0xFFFFF8E8),
+        color = if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF30291E),
         shape = RoundedCornerShape(13.dp),
-        border = BorderStroke(1.dp, Color(0xFFF0E4C9))
+        border = BorderStroke(1.dp, if (lightTheme) Color(0xFFF0E4C9) else Color(0xFF51432D))
     ) {
         Row(Modifier.padding(horizontal = 8.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             Icon(icon, null, tint = tint, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(5.dp))
             Column {
-                Text(label, color = Color(0xFF897B62), fontSize = 8.sp)
-                Text(value, color = PxInk, fontSize = 12.sp, fontWeight = FontWeight.Black, maxLines = 1)
+                Text(label, color = if (lightTheme) Color(0xFF897B62) else Color(0xFFC6B58F), fontSize = 8.sp)
+                Text(value, color = if (lightTheme) PxInk else Color(0xFFFFF3D8), fontSize = 12.sp, fontWeight = FontWeight.Black, maxLines = 1)
             }
         }
     }
