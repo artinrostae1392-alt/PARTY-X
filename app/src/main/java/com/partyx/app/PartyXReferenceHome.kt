@@ -75,9 +75,11 @@ fun PartyXReferenceHome(
                 Text("وقت یه رقابت جذابه!", color = if(lightTheme) Color(0xFF806F54) else PxMuted, fontSize = 12.sp)
             }
             HomeIconButton(Icons.Default.Notifications, "اعلان‌ها", lightTheme) { onOpenPage("اعلان‌ها") }
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(7.dp))
             HomeIconButton(Icons.Default.Forum, "چت", lightTheme) { onOpenPage("چت") }
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(7.dp))
+            HomeIconButton(Icons.Default.Settings, "تنظیمات", lightTheme) { onOpenPage("تنظیمات") }
+            Spacer(Modifier.width(8.dp))
             Surface(
                 Modifier.size(42.dp).clickable { onOpenPage("پروفایل") },
                 shape = CircleShape,
@@ -255,11 +257,12 @@ fun PartyXReferenceHome(
 private fun HomeIconButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, lightTheme: Boolean = false, onClick: () -> Unit) {
     Surface(
         Modifier.size(38.dp).clickable(onClick = onClick),
-        color = PxPanel,
-        shape = CircleShape
-    , shadowElevation = 6.dp) {
+        color = if(lightTheme) Color.White else PxPanel,
+        shape = CircleShape,
+        border = BorderStroke(1.dp, if(lightTheme) Color(0xFFEED9A6) else PxMuted.copy(alpha = .22f))
+    , shadowElevation = 4.dp) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = label, tint = if(lightTheme) Color(0xFF40536E) else PxWhite, modifier = Modifier.size(18.dp))
+            Icon(icon, contentDescription = label, tint = if(lightTheme) Color(0xFF80602A) else PxWhite, modifier = Modifier.size(18.dp))
         }
     }
 }
