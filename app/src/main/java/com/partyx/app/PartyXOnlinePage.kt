@@ -1811,7 +1811,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             }
             "تنظیمات" -> {
                 Surface(Modifier.fillMaxWidth().padding(bottom=12.dp),color=if(lightTheme) Color.White else panelColor,shape=RoundedCornerShape(20.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.42f)),shadowElevation=8.dp) {
-                    Row(Modifier.fillMaxWidth().background(if(lightTheme) Brush.horizontalGradient(listOf(Color(0xFFFFFFFF),Color(0xFFEAF1FA))) else Brush.horizontalGradient(listOf(Color(0xFF1D3557),Color(0xFF342A18),Color(0xFF292447))),RoundedCornerShape(20.dp)).padding(15.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().background(if(lightTheme) Brush.horizontalGradient(listOf(Color(0xFFFFFFFF),Color(0xFFFFF4D6))) else Brush.horizontalGradient(listOf(Color(0xFF342A18),Color(0xFF342A18),Color(0xFF493719))),RoundedCornerShape(20.dp)).padding(15.dp),verticalAlignment=Alignment.CenterVertically) {
                         Surface(color=OnlineGold.copy(alpha=.15f),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.3f))) {
                             Icon(Icons.Default.Tune,null,tint=OnlineGold,modifier=Modifier.padding(13.dp).size(28.dp))
                         }
@@ -1836,7 +1836,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     modifier=Modifier.fillMaxWidth().padding(bottom=11.dp)
                 ) {
                     Row(
-                        Modifier.background(if(lightTheme) Brush.horizontalGradient(listOf(Color(0xFFF8FAFE),Color(0xFFFFF1D1),Color(0xFFF4F7FC))) else Brush.horizontalGradient(listOf(Color(0xFF1D3557),Color(0xFF342A18),Color(0xFF292447))))
+                        Modifier.background(if(lightTheme) Brush.horizontalGradient(listOf(Color(0xFFFFFCF5),Color(0xFFFFF1D1),Color(0xFFFFF1D1))) else Brush.horizontalGradient(listOf(Color(0xFF342A18),Color(0xFF342A18),Color(0xFF493719))))
                             .padding(horizontal=14.dp,vertical=13.dp),
                         verticalAlignment=Alignment.CenterVertically
                     ) {
@@ -1854,7 +1854,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     }
                 }
                 Surface(color=if(lightTheme) Color.White else Color.Transparent, shape=RoundedCornerShape(16.dp), border=BorderStroke(1.dp,OnlineGold.copy(alpha=.58f)), shadowElevation = 14.dp, modifier=Modifier.fillMaxWidth().graphicsLayer { rotationX=1.2f; cameraDistance=22f*density }) {
-                Column(Modifier.fillMaxWidth().background(if(lightTheme) Brush.verticalGradient(listOf(Color.White,Color(0xFFF5F8FD),Color(0xFFFFF1D1))) else Brush.verticalGradient(listOf(Color(0xFF182A49),Color(0xFF342A18),Color(0xFF282116))),RoundedCornerShape(16.dp)).padding(16.dp)) {
+                Column(Modifier.fillMaxWidth().background(if(lightTheme) Brush.verticalGradient(listOf(Color.White,Color(0xFFFFF8E8),Color(0xFFFFF1D1))) else Brush.verticalGradient(listOf(Color(0xFF211A0F),Color(0xFF342A18),Color(0xFF282116))),RoundedCornerShape(16.dp)).padding(16.dp)) {
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Icon(Icons.Default.Dns,null,tint=OnlineGold,modifier=Modifier.size(25.dp))
                     Spacer(Modifier.width(8.dp))
