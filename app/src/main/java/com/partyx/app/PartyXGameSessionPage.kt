@@ -1685,85 +1685,80 @@ fun PartyXGameSessionPage(
                                 }, modifier = Modifier.weight(1f), enabled = drawingResult.isBlank()) { Text("پایان نوبت") }
                             }
                         } else {
+                            val choices = drawing.optJSONArray("choiceWords") ?: JSONArray()
+                            val alreadyGuessed = drawing.optBoolean("alreadyGuessed", false)
+                            val myGuessIndex = drawing.optInt("myGuessIndex", -1)
+                            val guessRows = (0 until 5).map { row ->
+                                (0 until 2).map { col -> row * 2 + col }.filter { it < choices.length() }
+                            }
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
-                                color = if (lightDrawingChat) Color(0xFFFFFBF3) else Color(0xFF17152D),
+                                color = Color(0xFFFFF8E8),
                                 shape = RoundedCornerShape(18.dp),
-                                border = BorderStroke(1.dp, if (lightDrawingChat) Color(0xFFFFC247) else Color(0xFFE0A52E).copy(alpha = .65f))
+                                border = BorderStroke(1.dp, Color(0xFFE7B84F)),
+                                shadowElevation = 5.dp
                             ) {
-                                Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Column(Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text("💬 گفت‌وگوی حدس", color = if (lightDrawingChat) Color(0xFF6D4210) else Color(0xFFFFD071), fontWeight = FontWeight.Black, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                                        Surface(
-                                            Modifier.clickable { lightDrawingChat = !lightDrawingChat },
-                                            color = if (lightDrawingChat) Color(0xFFFFE8BD) else Color(0xFF33284F),
-                                            shape = RoundedCornerShape(20.dp)
-                                        ) {
-                                            Text(if (lightDrawingChat) "☀️ روشن" else "🌙 تیره", color = if (lightDrawingChat) Color(0xFF70430D) else Color(0xFFE3D8FF), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp))
+                                        Column(Modifier.weight(1f)) {
+                                            Text("۱۰ گزینه، فقط یک جواب", color = Color(0xFF765016), fontSize = 14.sp, fontWeight = FontWeight.Black)
+                                            Text("نقاشی را ببین و گزینهٔ درست را انتخاب کن.", color = Color(0xFF8A765B), fontSize = 10.sp)
+                                        }
+                                        Surface(color = Color(0xFFFFE6B0), shape = RoundedCornerShape(10.dp)) {
+                                            Text("${correctGuessers.length()}/${(drawing.optJSONArray("players")?.length() ?: 0) - 1} درست", color = Color(0xFF765016), fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 9.dp, vertical = 7.dp))
                                         }
                                     }
-                                    Column(
-                                        Modifier.fillMaxWidth().heightIn(min = 74.dp, max = 150.dp).verticalScroll(rememberScrollState()),
-                                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        if (drawingChatMessages.length() == 0) {
-                                            Text("اولین حدس را تو بفرست! 👀", color = if (lightDrawingChat) Color(0xFF8A765B) else Color(0xFFB9B0D7), fontSize = 11.sp, modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp), textAlign = TextAlign.Center)
-                                        }
-                                        for (i in 0 until drawingChatMessages.length()) {
-                                            val message = drawingChatMessages.optJSONObject(i) ?: continue
-                                            val mine = message.optString("username") == me
-                                            val correct = message.optBoolean("correct", false)
-                                            Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
-                                                Surface(
-                                                    color = if (correct) { if (lightDrawingChat) Color(0xFFDDF7E9) else Color(0xFF174C3C) } else if (lightDrawingChat) { if (mine) Color(0xFFFFE8C2) else Color(0xFFF0EAFB) } else if (mine) Color(0xFF4B2B83) else Color(0xFF292641),
-                                                    shape = RoundedCornerShape(13.dp),
-                                                    border = BorderStroke(1.dp, if (correct) Color(0xFF52D6A1) else if (lightDrawingChat) Color(0xFFD8C8A9) else Color(0xFF8B78C5).copy(alpha = .45f))
-                                                ) {
-                                                    Column(Modifier.padding(horizontal = 10.dp, vertical = 7.dp)) {
-                                                        Text(if (mine) "تو" else "@${message.optString("username")}", color = if (lightDrawingChat) Color(0xFF806B50) else Color(0xFFD7CFFF), fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                                                        Text(if (correct) "✅ حدس درست!" else message.optString("text"), color = if (correct) Color(0xFF168052) else if (lightDrawingChat) Color(0xFF352B22) else Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                    if (choices.length() == 10) {
+                                        guessRows.forEach { row ->
+                                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                row.forEach { index ->
+                                                    val word = choices.optString(index)
+                                                    val selected = alreadyGuessed && myGuessIndex == index
+                                                    Surface(
+                                                        modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                                            .clickable(enabled = !alreadyGuessed && !actionBusy && drawingResult.isBlank()) {
+                                                                actionBusy = true
+                                                                scope.launch {
+                                                                    try {
+                                                                        val response = PartyXApi.request(
+                                                                            context, "/api/game/action",
+                                                                            JSONObject().put("matchId", matchId).put("action", JSONObject().put("type", "choose_guess").put("index", index))
+                                                                        )
+                                                                        if (response.has("error")) {
+                                                                            connectionError = when (response.optString("error")) {
+                                                                                "already_guessed" -> "این دور قبلاً گزینه‌ای انتخاب کرده‌ای."
+                                                                                "invalid_choice" -> "این گزینه معتبر نیست؛ دوباره تلاش کن."
+                                                                                else -> "ثبت انتخاب انجام نشد."
+                                                                            }
+                                                                        } else {
+                                                                            connectionError = if (response.optBoolean("correct")) "آفرین! جواب درست بود." else "این گزینه درست نبود؛ دور بعدی را آماده باش."
+                                                                            onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
+                                                                        }
+                                                                    } catch (_: Exception) {
+                                                                        connectionError = "ارتباط هنگام ثبت انتخاب قطع شد."
+                                                                    } finally { actionBusy = false }
+                                                                }
+                                                            },
+                                                        color = if (selected) Color(0xFFFFD978) else Color.White,
+                                                        shape = RoundedCornerShape(12.dp),
+                                                        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) Color(0xFFB87916) else Color(0xFFE8D6B2)),
+                                                        shadowElevation = if (selected) 3.dp else 1.dp
+                                                    ) {
+                                                        Box(Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 11.dp), contentAlignment = Alignment.Center) {
+                                                            Text(word, color = Color(0xFF493719), fontSize = 11.sp, fontWeight = if (selected) FontWeight.Black else FontWeight.SemiBold, textAlign = TextAlign.Center)
+                                                        }
                                                     }
                                                 }
                                             }
                                         }
+                                    } else {
+                                        Text("در حال آماده‌سازی گزینه‌های این دور...", color = Color(0xFF8A765B), fontSize = 11.sp, modifier = Modifier.fillMaxWidth().padding(12.dp), textAlign = TextAlign.Center)
                                     }
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                                        OutlinedTextField(
-                                            value = drawingChatDraft,
-                                            onValueChange = { drawingChatDraft = it.take(80) },
-                                            placeholder = { Text("حدست رو بنویس...", color = Color(0xFF9B91B9), fontSize = 11.sp) },
-                                            singleLine = true,
-                                            modifier = Modifier.weight(1f),
-                                            enabled = drawingResult.isBlank(),
-                                            shape = RoundedCornerShape(14.dp),
-                                            colors = OutlinedTextFieldDefaults.colors(
-                                                focusedTextColor = if (lightDrawingChat) Color(0xFF352B22) else Color.White,
-                                                unfocusedTextColor = if (lightDrawingChat) Color(0xFF352B22) else Color.White,
-                                                focusedBorderColor = Color(0xFFFFC247),
-                                                unfocusedBorderColor = if (lightDrawingChat) Color(0xFFD7C4A4) else Color(0xFF66578F),
-                                                cursorColor = Color(0xFFFFC247)
-                                            )
-                                        )
-                                        Button(
-                                            onClick = {
-                                                val guess = drawingChatDraft.trim()
-                                                if (guess.isNotBlank()) scope.launch {
-                                                    try {
-                                                        val response = PartyXApi.request(context, "/api/game/chat", JSONObject().put("matchId", matchId).put("text", guess))
-                                                        if (response.has("error")) connectionError = "ارسال حدس انجام نشد: ${response.optString("error")}"
-                                                        else {
-                                                            drawingChatMessages = response.optJSONArray("messages") ?: drawingChatMessages
-                                                            drawingChatDraft = ""
-                                                            onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
-                                                        }
-                                                    } catch (_: Exception) { connectionError = "اتصال هنگام ارسال حدس قطع شد." }
-                                                }
-                                            },
-                                            enabled = drawingChatDraft.isNotBlank() && drawingResult.isBlank(),
-                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFC247), contentColor = Color(0xFF211633)),
-                                            shape = RoundedCornerShape(14.dp),
-                                            contentPadding = PaddingValues(horizontal = 15.dp, vertical = 12.dp)
-                                        ) { Text("ارسال", fontWeight = FontWeight.Black, fontSize = 11.sp) }
+                                    if (alreadyGuessed) {
+                                        val picked = choices.optString(myGuessIndex, "")
+                                        Text(if (picked.isNotBlank()) "انتخاب تو: $picked • منتظر پایان دور باش." else "انتخابت ثبت شده؛ منتظر پایان دور باش.", color = Color(0xFF765016), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    } else {
+                                        Text("فقط یک بار می‌توانی انتخاب کنی. جای گزینهٔ درست در هر دور عوض می‌شود.", color = Color(0xFF8A765B), fontSize = 10.sp)
                                     }
                                 }
                             }
