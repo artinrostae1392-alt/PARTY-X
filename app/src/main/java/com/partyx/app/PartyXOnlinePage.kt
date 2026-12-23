@@ -462,6 +462,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             }
         }
         Divider(color = if (lightTheme) Color(0xFFEDE3D1) else Color(0xFF443A29), thickness = 1.dp)
+        // Render the selected online page once; the legacy duplicate header block was removed.
         when (page) {
             "رتبه‌بندی" -> {
                 Surface(
