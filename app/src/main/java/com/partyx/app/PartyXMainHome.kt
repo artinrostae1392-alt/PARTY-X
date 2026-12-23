@@ -47,7 +47,7 @@ fun PartyXMainHome(
     )
     Column(
         Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(if (lightTheme) listOf(Color(0xFFFFFCF5), Color(0xFFFFF5DF)) else listOf(Color(0xFF17140F), Color(0xFF100F0C)))
+            .background(Brush.verticalGradient(if (lightTheme) listOf(Color(0xFFFFFCF5), Color(0xFFFFF5DF)) else listOf(Color(0xFF17140F), Color(0xFF100F0C))))
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 17.dp, vertical = 15.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
