@@ -213,6 +213,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     var shop by remember { mutableStateOf(listOf<JSONObject>()) }
     var dailyOffers by remember { mutableStateOf(listOf<JSONObject>()) }
     var dailyMissions by remember { mutableStateOf(listOf<JSONObject>()) }
+    var levelChests by remember { mutableStateOf(listOf<JSONObject>()) }
     var creatureEventData by remember { mutableStateOf<JSONObject?>(null) }
     var profile by remember { mutableStateOf<JSONObject?>(null) }
     var previewShopItem by remember { mutableStateOf<JSONObject?>(null) }
@@ -347,6 +348,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             }
             runRequest("/api/shop/daily") { result -> val a=result.optJSONArray("offers"); dailyOffers=if(a==null) emptyList() else (0 until a.length()).map{a.getJSONObject(it)} }
             runRequest("/api/missions") { result -> val a=result.optJSONArray("missions"); dailyMissions=if(a==null) emptyList() else (0 until a.length()).map{a.getJSONObject(it)} }
+            runRequest("/api/chests") { result -> val a=result.optJSONArray("chests"); levelChests=if(a==null) emptyList() else (0 until a.length()).map{a.getJSONObject(it)} }
             runRequest("/api/profile") { profile = it; onProfileUpdated(it) }
         }
         if (page == "پروفایل") runRequest("/api/profile") { profile = it; onProfileUpdated(it); editDisplayName = it.optString("displayName"); editUsername = it.optString("username") }
@@ -760,6 +762,50 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     }
                 }
                 Divider(Modifier.padding(vertical=14.dp),color=mutedColor.copy(alpha=.35f))
+                Divider(Modifier.padding(vertical=12.dp),color=mutedColor.copy(alpha=.35f))
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    Text("🎁",fontSize=22.sp)
+                    Text("صندوق‌های جایزه لولی",color=textColor,fontSize=17.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(start=7.dp))
+                }
+                Text("این صندوق‌ها با رسیدن به لول مشخص رایگان باز می‌شوند؛ محتویات هر صندوق قبل از دریافت نمایش داده شده است.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=4.dp,bottom=8.dp))
+                levelChests.forEach { chest ->
+                    val chestId=chest.optString("id")
+                    val required=chest.optInt("requiredLevel",1)
+                    val unlocked=chest.optBoolean("unlocked")
+                    val claimed=chest.optBoolean("claimed")
+                    val rewards=chest.optJSONArray("rewards") ?: JSONArray()
+                    Column(Modifier.fillMaxWidth().padding(vertical=5.dp).shadow(9.dp,RoundedCornerShape(18.dp))
+                        .background(Brush.linearGradient(if(unlocked) listOf(Color(0xFFFFF1C6),Color(0xFFFFD978)) else listOf(Color(0xFFE9E2D3),Color(0xFFD8CFBD))),RoundedCornerShape(18.dp))
+                        .border(1.dp,Color(0xFFC99B42),RoundedCornerShape(18.dp)).padding(12.dp)) {
+                        Row(verticalAlignment=Alignment.CenterVertically) {
+                            Text(chest.optString("preview","🎁"),fontSize=38.sp)
+                            Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
+                                Text(chest.optString("name"),color=Color(0xFF493719),fontWeight=FontWeight.Black,fontSize=14.sp)
+                                Text(if(claimed) "جایزه دریافت شده" else if(unlocked) "آماده دریافت • رایگان" else "قفل تا لول $required",color=Color(0xFF73521B),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                            }
+                            if(claimed) Text("✓",color=Color(0xFF21834B),fontSize=22.sp,fontWeight=FontWeight.Black)
+                            else if(unlocked) Button(onClick={
+                                runRequest("/api/chests/claim",JSONObject().put("chestId",chestId)) { result ->
+                                    profile=result.optJSONObject("profile") ?: profile
+                                    profile?.let(onProfileUpdated)
+                                    val prize=result.optJSONObject("reward")
+                                    response="جایزه صندوق: "+(prize?.optString("label") ?: "دریافت شد")
+                                    runRequest("/api/chests") { fresh -> val a=fresh.optJSONArray("chests"); levelChests=if(a==null) emptyList() else (0 until a.length()).map{a.getJSONObject(it)} }
+                                }
+                            },enabled=!busy,colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF9A681B),contentColor=Color.White),shape=RoundedCornerShape(12.dp)) { Text("بازکردن",fontSize=10.sp,fontWeight=FontWeight.Bold) }
+                            else Text("🔒",fontSize=18.sp)
+                        }
+                        Text("جایزه‌های ممکن:",color=Color(0xFF493719),fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=8.dp,bottom=4.dp))
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                            for(i in 0 until rewards.length()) {
+                                val prize=rewards.optJSONObject(i) ?: continue
+                                Surface(color=Color.White.copy(alpha=.72f),shape=RoundedCornerShape(9.dp)) {
+                                    Text(prize.optString("label"),color=Color(0xFF493719),fontSize=9.sp,modifier=Modifier.padding(horizontal=9.dp,vertical=6.dp))
+                                }
+                            }
+                        }
+                    }
+                }
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Icon(Icons.Default.CardGiftcard,null,tint=OnlineGold,modifier=Modifier.size(22.dp))
                     Text("کد جایزه",color=OnlineGold,fontSize=18.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(start=7.dp))
