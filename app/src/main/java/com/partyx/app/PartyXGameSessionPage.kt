@@ -1621,7 +1621,7 @@ fun PartyXGameSessionPage(
                     ) pendingDrawingStrokes.removeAt(0)
                     if (pendingDrawingStrokes.isEmpty()) pendingStrokeBaseRevision = revision
                 }
-                var selectedDrawingColor by remember(matchId) { mutableStateOf("#F8F3E7") }
+                var selectedDrawingColor by remember(matchId) { mutableStateOf("#263238") }
                 var selectedBrushWidth by remember(matchId) { mutableIntStateOf(5) }
                 var ownedDrawingBrushes by remember(matchId) { mutableStateOf(setOf<String>()) }
                 LaunchedEffect(matchId) {
@@ -1632,7 +1632,7 @@ fun PartyXGameSessionPage(
                     } catch (_: Exception) { }
                 }
                 val drawingPalette = buildList {
-                    addAll(listOf("#F8F3E7", "#FFD45C", "#FF7777", "#75BCEB", "#83D7A5", "#FFB36B", "#E7A8D8"))
+                    addAll(listOf("#263238", "#FFD45C", "#FF7777", "#75BCEB", "#83D7A5", "#FFB36B", "#E7A8D8"))
                     if ("drawing_brush_pink" in ownedDrawingBrushes) add("#F472B6")
                     if ("drawing_brush_cyan" in ownedDrawingBrushes) add("#00CFE8")
                     if ("drawing_brush_gold" in ownedDrawingBrushes) add("#FFC247")
@@ -1643,7 +1643,7 @@ fun PartyXGameSessionPage(
                 val pulseTransition = rememberInfiniteTransition(label = "drawingPulse")
                 val timerPulse by pulseTransition.animateFloat(1f, 1.075f, infiniteRepeatable(tween(430, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "timerPulse")
                 val canvasId = drawing.optString("canvasId", "")
-                val canvasBackground = when(canvasId) { "drawing_canvas_sky" -> Color(0xFFE6F4FF); "drawing_canvas_rose" -> Color(0xFFFFE4EF); "drawing_canvas_night" -> Color(0xFF17211D); "drawing_canvas_mint" -> Color(0xFFDDF7E9); "drawing_canvas_sunset" -> Color(0xFFFFD7A8); "drawing_canvas_rainbow" -> Color(0xFFFFE6C7); else -> Color(0xFF26352E) }
+                val canvasBackground = when(canvasId) { "drawing_canvas_sky" -> Color(0xFFE6F4FF); "drawing_canvas_rose" -> Color(0xFFFFE4EF); "drawing_canvas_night" -> Color(0xFF17211D); "drawing_canvas_mint" -> Color(0xFFDDF7E9); "drawing_canvas_sunset" -> Color(0xFFFFD7A8); "drawing_canvas_rainbow" -> Color(0xFFFFE6C7); else -> Color(0xFFFFFCF4) }
                 suspend fun drawingAction(payload: JSONObject) {
                     val response = PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", payload))
                     if (response.has("error")) {
@@ -1701,22 +1701,22 @@ fun PartyXGameSessionPage(
                 }
                 Surface(
                     Modifier.fillMaxWidth().padding(top = 10.dp),
-                    color = Color(0xFF111827),
+                    color = Color(0xFFFFFDF8),
                     shape = RoundedCornerShape(24.dp),
-                    border = BorderStroke(1.dp, Color(0xFF6D552B)),
+                    border = BorderStroke(1.dp, Color(0xFFE7D8B5)),
                     shadowElevation = 14.dp
                 ) {
-                    Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFF1B2721), Color(0xFF26352E), Color(0xFF17211D))), RoundedCornerShape(24.dp)).padding(13.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                    Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFFFFFDF8), Color(0xFFFFF4D8), Color(0xFFFFE8B5))), RoundedCornerShape(24.dp)).padding(13.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                         val turnSeconds = drawing.optInt("turnSeconds", 60).coerceIn(15, 120)
                         val turnRemaining = drawing.optLong("turnRemainingMs", turnSeconds * 1000L).coerceAtLeast(0L)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("DRAW LAB", color = Color(0xFF7DD3FC), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-                                Text("استودیوی نقاشی", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Black)
-                                Text(if (isDrawer) "نوبت توست؛ بوم منتظر ایدهٔ توست." else "نقاش این دور: $drawer", color = Color(0xFFB8C5D8), fontSize = 11.sp, fontWeight = FontWeight.Medium)
-                                Surface(color = if (isDrawer) Color(0xFF493719) else Color(0xFF342A18), shape = RoundedCornerShape(30.dp), border = BorderStroke(1.dp, if (isDrawer) Color(0xFFFFC857) else Color(0xFF8B6B2B))) { Text(if (isDrawer) "● نقاش فعال" else "● حالت حدس‌زدن", color = Color(0xFFE0F2FE), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)) }
+                                Text("DRAW LAB", color = Color(0xFFB7791F), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                                Text("استودیوی نقاشی", color = Color(0xFF263238), fontSize = 21.sp, fontWeight = FontWeight.Black)
+                                Text(if (isDrawer) "نوبت توست؛ بوم منتظر ایدهٔ توست." else "نقاش این دور: $drawer", color = Color(0xFF6B7280), fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                                Surface(color = if (isDrawer) Color(0xFFFFE2A3) else Color(0xFF342A18), shape = RoundedCornerShape(30.dp), border = BorderStroke(1.dp, if (isDrawer) Color(0xFFFFC857) else Color(0xFFE2C98F))) { Text(if (isDrawer) "● نقاش فعال" else "● حالت حدس‌زدن", color = Color(0xFF805515), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)) }
                             }
-                            Surface(Modifier.graphicsLayer { scaleX = if (urgentTimer) timerPulse else 1f; scaleY = if (urgentTimer) timerPulse else 1f }, color = if (urgentTimer) Color(0xFF4A2528) else Color(0xFF342A18), shape = RoundedCornerShape(17.dp), border = BorderStroke(1.5.dp, if (urgentTimer) Color(0xFFFB7185) else Color(0xFF8B6B2B)), shadowElevation = 5.dp) {
+                            Surface(Modifier.graphicsLayer { scaleX = if (urgentTimer) timerPulse else 1f; scaleY = if (urgentTimer) timerPulse else 1f }, color = if (urgentTimer) Color(0xFF4A2528) else Color(0xFF342A18), shape = RoundedCornerShape(17.dp), border = BorderStroke(1.5.dp, if (urgentTimer) Color(0xFFFB7185) else Color(0xFFE2C98F)), shadowElevation = 5.dp) {
                                 Column(Modifier.padding(horizontal = 11.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text("زمان باقی‌مانده", color = Color(0xFFB8C5D8), fontSize = 8.sp)
                                     Text("%02d:%02d".format((turnRemaining / 60000L).toInt(), ((turnRemaining % 60000L) / 1000L).toInt()),
@@ -1727,20 +1727,20 @@ fun PartyXGameSessionPage(
                         LinearProgressIndicator(progress = { (turnRemaining.toFloat() / (turnSeconds * 1000f)).coerceIn(0f, 1f) },
                             modifier = Modifier.fillMaxWidth().height(6.dp),
                             color = if (turnRemaining <= 10000L) Color(0xFFFB7185) else Color(0xFFFFC857), trackColor = Color(0xFF6D552B))
-                        Surface(color = Color(0xFF282116), shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, Color(0xFF6D552B))) {
-                            Text("راهنما: ${drawing.optString("categoryHint", "اشیا")}", color = Color(0xFFBAE6FD),
+                        Surface(color = Color(0xFFFFF8E8), shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, Color(0xFFE7D8B5))) {
+                            Text("راهنما: ${drawing.optString("categoryHint", "اشیا")}", color = Color(0xFF805515),
                                 fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().padding(9.dp), textAlign = TextAlign.Center)
                         }
                         if (correctGuessers.length() > 0) {
-                            Surface(color = Color(0xFF282116), shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, Color(0xFF6D552B))) {
+                            Surface(color = Color(0xFFFFF8E8), shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, Color(0xFFE7D8B5))) {
                                 Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    Text("🏆 جدول حدس‌های درست", color = Color(0xFFBAE6FD), fontWeight = FontWeight.Black, fontSize = 12.sp)
+                                    Text("🏆 جدول حدس‌های درست", color = Color(0xFF805515), fontWeight = FontWeight.Black, fontSize = 12.sp)
                                     for (i in 0 until correctGuessers.length()) {
                                         val name = correctGuessers.optString(i)
                                         val coins = listOf(30, 20, 15, 10).getOrElse(i) { 5 }
                                         val cups = listOf(10, 7, 5, 3).getOrElse(i) { 2 }
                                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Text("${i + 1}. @${name}", color = Color(0xFFE2E8F0), fontSize = 11.sp, modifier = Modifier.weight(1f))
+                                            Text("${i + 1}. @${name}", color = Color(0xFF344054), fontSize = 11.sp, modifier = Modifier.weight(1f))
                                             Text("+${coins} سکه • +${cups} جام", color = Color(0xFFFBBF24), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                         }
                                     }
@@ -1748,13 +1748,13 @@ fun PartyXGameSessionPage(
                             }
                         }
                         if (isDrawer) {
-                            Surface(color = Color(0xFF302B22), shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, Color(0xFFF59E0B))) {
-                                Text("کلمهٔ مخفی: ${drawing.optString("word")}", color = Color(0xFFFCD34D), fontWeight = FontWeight.Bold,
+                            Surface(color = Color(0xFFFFF4D8), shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, Color(0xFFF59E0B))) {
+                                Text("کلمهٔ مخفی: ${drawing.optString("word")}", color = Color(0xFF805515), fontWeight = FontWeight.Bold,
                                     modifier = Modifier.fillMaxWidth().padding(10.dp), textAlign = TextAlign.Center)
                             }
-                            Text("فقط همین کلمه را نقاشی کن؛ نوشتن حروف یا خود کلمه مجاز نیست.", color = Color(0xFF94A3B8), fontSize = 10.sp)
+                            Text("فقط همین کلمه را نقاشی کن؛ نوشتن حروف یا خود کلمه مجاز نیست.", color = Color(0xFF7A6A50), fontSize = 10.sp)
                         } else {
-                            Text("حدست را در گفت‌وگوی بازی بفرست؛ پیام‌ها برای نقاش و خودت قابل مشاهده‌اند.", color = Color(0xFF94A3B8), fontSize = 10.sp)
+                            Text("حدست را در گفت‌وگوی بازی بفرست؛ پیام‌ها برای نقاش و خودت قابل مشاهده‌اند.", color = Color(0xFF7A6A50), fontSize = 10.sp)
                         }
                         if (isDrawer) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1765,16 +1765,16 @@ fun PartyXGameSessionPage(
                                         border = BorderStroke(if (chosen) 3.dp else 1.dp, if (chosen) Color(0xFF2C3E50) else Color.White), shadowElevation = if (chosen) 4.dp else 1.dp) { }
                                 }
                                 Spacer(Modifier.weight(1f))
-                                Text("رنگ قلم", color = Color(0xFF7F8C8D), fontSize = 10.sp)
+                                Text("رنگ قلم", color = Color(0xFF806B4B), fontSize = 10.sp)
                             }
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text("ضخامت", color = Color(0xFF7F8C8D), fontSize = 10.sp)
+                                Text("ضخامت", color = Color(0xFF806B4B), fontSize = 10.sp)
                                 listOf(3, 5, 8, 12).forEach { width ->
                                     val chosen = selectedBrushWidth == width
                                     Surface(Modifier.clickable(enabled = drawingResult.isBlank()) { selectedBrushWidth = width },
-                                        color = if (chosen) Color(0xFF493719) else Color(0xFF342A18), shape = RoundedCornerShape(9.dp),
-                                        border = BorderStroke(1.dp, if (chosen) Color(0xFFFFC857) else Color(0xFF8B6B2B)) ) {
-                                        Text("$width", color = Color(0xFFE2E8F0), fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                                        color = if (chosen) Color(0xFFFFE2A3) else Color(0xFF342A18), shape = RoundedCornerShape(9.dp),
+                                        border = BorderStroke(1.dp, if (chosen) Color(0xFFFFC857) else Color(0xFFE2C98F)) ) {
+                                        Text("$width", color = Color(0xFF344054), fontSize = 10.sp, fontWeight = FontWeight.Bold,
                                             modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp))
                                     }
                                 }
@@ -1784,7 +1784,7 @@ fun PartyXGameSessionPage(
                             modifier = Modifier.fillMaxWidth(),
                             color = Color.White,
                             shape = RoundedCornerShape(18.dp),
-                            border = BorderStroke(1.dp, Color(0xFF8B6B2B)),
+                            border = BorderStroke(1.dp, Color(0xFFE2C98F)),
                             shadowElevation = 8.dp
                         ) {
                         Canvas(
@@ -1821,7 +1821,7 @@ fun PartyXGameSessionPage(
                                 }
                         ) {
                             // شبکهٔ ظریف کاغذ برای ظاهر دفتر طراحی
-                            val gridColor = Color(0xFF53675B)
+                            val gridColor = Color(0xFFD8C9A8)
                             val step = 32.dp.toPx()
                             var gx = step
                             while (gx < size.width) {
@@ -1925,7 +1925,7 @@ fun PartyXGameSessionPage(
                                                         shadowElevation = if (selected) 3.dp else 1.dp
                                                     ) {
                                                         Box(Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 11.dp), contentAlignment = Alignment.Center) {
-                                                            Text(word, color = Color(0xFF493719), fontSize = 11.sp, fontWeight = if (selected) FontWeight.Black else FontWeight.SemiBold, textAlign = TextAlign.Center)
+                                                            Text(word, color = Color(0xFFFFE2A3), fontSize = 11.sp, fontWeight = if (selected) FontWeight.Black else FontWeight.SemiBold, textAlign = TextAlign.Center)
                                                         }
                                                     }
                                                 }
