@@ -1357,7 +1357,7 @@ fun PartyXGameSessionPage(
             "اسم و فامیل" -> {
                 val categories = onlineState?.optJSONArray("activeCategories")?.let { array ->
                     (0 until array.length()).mapNotNull { index -> array.optJSONObject(index)?.let { it.optString("title") to it.optString("id") } }
-                }?.takeIf { it.isNotEmpty() } ?: listOf("اسم" to "name", "فامیل" to "surname", "شهر" to "city", "کشور" to "country", "غذا" to "food", "حیوان" to "animal")
+                } ?: listOf("اسم" to "name", "فامیل" to "surname", "شهر" to "city", "کشور" to "country", "غذا" to "food", "حیوان" to "animal")
                 var answerValues by remember(matchId) { mutableStateOf(mapOf("name" to "", "surname" to "", "city" to "", "country" to "", "food" to "", "animal" to "")) }
                 var botInputMessage by remember(matchId) { mutableStateOf("") }
                 val answers = categories.map { answerValues[it.second] ?: "" }
@@ -1386,6 +1386,21 @@ fun PartyXGameSessionPage(
                         Surface(color = sessionAccent, shape = RoundedCornerShape(15.dp), shadowElevation = 9.dp) {
                             Text(letter, color = Color(0xFF211A0B), fontSize = 30.sp, fontWeight = FontWeight.Black,
                                 modifier = Modifier.padding(horizontal = 18.dp, vertical = 7.dp))
+                        }
+                    }
+                }
+                if (categories.isEmpty()) {
+                    Surface(
+                        Modifier.fillMaxWidth().padding(top = 14.dp),
+                        color = if (lightTheme) Color(0xFFFFF1D1) else Color(0xFF342A18),
+                        shape = RoundedCornerShape(16.dp),
+                        border = BorderStroke(1.dp, SessionGold.copy(alpha = .55f))
+                    ) {
+                        Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("فعلاً موضوعی برای این دست فعال نیست", color = if (lightTheme) Color(0xFF81530A) else SessionGold, fontWeight = FontWeight.Black)
+                            Text("مدیر سرور باید دست‌کم یک دسته‌بندی اسم‌وفامیل را فعال کند. تنظیمات سرور پس از همگام‌سازی در بازی اعمال می‌شوند.",
+                                color = if (lightTheme) Color(0xFF59431F) else SessionCream, fontSize = 11.sp, textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(top = 6.dp))
                         }
                     }
                 }
@@ -1513,7 +1528,7 @@ fun PartyXGameSessionPage(
                             } finally { actionBusy = false }
                         }
                     },
-                    enabled = !alreadySubmitted && result.isEmpty() && !actionBusy,
+                    enabled = categories.isNotEmpty() && !alreadySubmitted && result.isEmpty() && !actionBusy,
                     modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
                 ) { Text(if (actionBusy) "در حال ثبت..." else "ثبت نهایی پاسخ‌ها") }
             }
