@@ -348,16 +348,16 @@ fun PartyXGameSessionPage(
             repeatMode = RepeatMode.Reverse
         )
     )
-    Column(Modifier.fillMaxSize().animateContentSize().background(Brush.verticalGradient(if(lightTheme) listOf(Color(0xFFFFFBF0),Color(0xFFFFF3D9),Color(0xFFFFE8B5)) else listOf(Color(0xFF211A0F),Color(0xFF17130D),Color(0xFF100D08))))
+    Column(Modifier.fillMaxSize().animateContentSize().background(Brush.verticalGradient(if(lightTheme) listOf(Color(0xFFFFFFFF),Color(0xFFFFF8E8),Color(0xFFFFEBC2),Color(0xFFFFE2A3)) else listOf(Color(0xFF302516),Color(0xFF211A0F),Color(0xFF17130D),Color(0xFF0D0B08))))
         .verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Surface(color = Color.Transparent, shape = RoundedCornerShape(18.dp),
-            border = BorderStroke(1.dp, sessionAccent.copy(alpha = .52f)), shadowElevation = 16.dp,
+            border = BorderStroke(1.dp, sessionAccent.copy(alpha = .72f)), shadowElevation = 22.dp,
             modifier = Modifier.fillMaxWidth().graphicsLayer { rotationX=1.8f; cameraDistance=22f*density; scaleX=arenaGlow; scaleY=arenaGlow }) {
             Row(Modifier.background(Brush.linearGradient(if(lightTheme) listOf(Color(0xFFFFE7A8), Color(0xFFFFF6DF)) else listOf(Color(0xFF493719), Color(0xFF302516))), RoundedCornerShape(18.dp))
                 .padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("PARTY X  /  ARENA", color = SessionMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing=1.5.sp)
-                    Text(game, color = if(lightTheme) Color(0xFF8A5A18) else Color(0xFFFFD978), fontSize = 19.sp, fontWeight = FontWeight.Black)
+                    Text(game, color = if(lightTheme) Color(0xFF81500C) else Color(0xFFFFD978), fontSize = 21.sp, fontWeight = FontWeight.Black, letterSpacing = .25.sp)
                     Text("مسابقهٔ زنده • اتاق $matchId", color = SessionMuted, fontSize = 9.sp)
                 }
                 Surface(color = Color(0xFF1D2E20), shape = RoundedCornerShape(13.dp),
