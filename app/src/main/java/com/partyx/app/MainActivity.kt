@@ -272,6 +272,7 @@ fun PartyXApp(
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             PartyXLoadingPage(
                 currentEndpoint = PartyXApi.server(context),
+                lightTheme = lightTheme,
                 onApplyEndpoint = { endpoint ->
                     PartyXApi.saveServer(context, endpoint)
                     serverUnavailable = ""
