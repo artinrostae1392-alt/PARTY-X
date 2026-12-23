@@ -1415,19 +1415,7 @@ fun PartyXGameSessionPage(
                 val strokes = drawing.optJSONArray("strokes") ?: JSONArray()
                 val correctGuessers = drawing.optJSONArray("correctGuessers")?.takeIf { it.length() > 0 } ?: drawing.optJSONArray("lastTurnGuessers") ?: JSONArray()
                 var guessDraft by remember(matchId) { mutableStateOf("") }
-                var drawingChatDraft by remember(matchId) { mutableStateOf("") }
-                var drawingChatMessages by remember(matchId) { mutableStateOf(JSONArray()) }
-                var lightDrawingChat by remember(matchId) { mutableStateOf(false) }
                 var reportSent by remember(matchId) { mutableStateOf(false) }
-                LaunchedEffect(matchId, isDrawer) {
-                    while (true) {
-                        try {
-                            val chat = PartyXApi.request(context, "/api/game/chat", JSONObject().put("matchId", matchId))
-                            if (!chat.has("error")) drawingChatMessages = chat.optJSONArray("messages") ?: JSONArray()
-                        } catch (_: Exception) { }
-                        delay(1400)
-                    }
-                }
                 val activeStroke = remember(matchId, drawing.optLong("turnStartedAt", 0L)) { mutableStateListOf<Offset>() }
                 val pendingDrawingStrokes = remember(matchId, drawing.optLong("turnStartedAt", 0L)) { mutableStateListOf<JSONObject>() }
                 var strokeUploadBusy by remember(matchId, drawing.optLong("turnStartedAt", 0L)) { mutableStateOf(false) }
