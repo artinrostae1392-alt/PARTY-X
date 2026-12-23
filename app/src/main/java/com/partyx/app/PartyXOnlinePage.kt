@@ -2334,13 +2334,13 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             Icon(Icons.Default.Edit,null,tint=OnlineGold,modifier=Modifier.padding(8.dp).size(18.dp))
                         }
                         Column(Modifier.padding(start=9.dp)) {
-                            Text("اطلاعات حساب کاربری",color=OnlineGold,fontWeight=FontWeight.Black,fontSize=15.sp)
-                            Text("نام نمایشی و شناسه یکتای خودت را مدیریت کن",color=mutedColor,fontSize=10.sp)
+                            Text("نام و نام کاربری",color=OnlineGold,fontWeight=FontWeight.Black,fontSize=15.sp)
+                            Text("نامی که دیگران می‌بینند و نام ورودت را انتخاب کن.",color=mutedColor,fontSize=10.sp)
                         }
                     }
-                    OutlinedTextField(value=editDisplayName,onValueChange={editDisplayName=it.take(30)},label={Text("نام نمایشی")},singleLine=true,modifier=Modifier.fillMaxWidth())
-                    OutlinedTextField(value=editUsername,onValueChange={editUsername=it.filter { ch -> ch.isLetterOrDigit() || ch=='_' }.take(20)},label={Text("نام کاربری یکتا (بدون @)")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=7.dp))
-                    Text("نام کاربری باید ۳ تا ۲۰ نویسه و فقط شامل حروف انگلیسی، عدد یا _ باشد؛ نام نمایشی می‌تواند تکراری باشد.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=4.dp))
+                    OutlinedTextField(value=editDisplayName,onValueChange={editDisplayName=it.take(30)},label={Text("نام برای نمایش")},singleLine=true,modifier=Modifier.fillMaxWidth())
+                    OutlinedTextField(value=editUsername,onValueChange={editUsername=it.filter { ch -> ch.isLetterOrDigit() || ch=='_' }.take(20)},label={Text("نام کاربری")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=7.dp))
+                    Text("نام کاربری: ۳ تا ۲۰ حرف انگلیسی، عدد یا _ . نام نمایشی می‌تواند تکراری باشد.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=4.dp))
                     Button(onClick={
                         runRequest("/api/profile/update",JSONObject().put("displayName",editDisplayName).put("username",editUsername)) { result ->
                             profile=result
@@ -2350,7 +2350,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             editDisplayName=result.optString("displayName")
                             response="اطلاعات حساب ذخیره شد."
                         }
-                    },enabled=!busy && editDisplayName.trim().length>=2 && editUsername.trim().length>=3,modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Text("ذخیره تغییرات حساب") }
+                    },enabled=!busy && editDisplayName.trim().length>=2 && editUsername.trim().length>=3,modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Text("ذخیره") }
                     Text("برای ورود به تنظیمات حساب و برنامه از زبانه «تنظیمات» در نوار پایین استفاده کن.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=8.dp))
                     Surface(
                         color=panelColor,
