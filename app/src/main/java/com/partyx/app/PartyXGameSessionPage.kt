@@ -565,6 +565,7 @@ fun PartyXGameSessionPage(
                         Text("MAFIA • CITY", color = Color(0xFFE8757E), fontSize = 10.sp, fontWeight = FontWeight.Black)
                         Text(phaseTitle, color = SessionCream, fontSize = 22.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 5.dp))
                         Text("دور $round", color = SessionMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 3.dp))
+                        Text(when (phase.lowercase()) { "night" -> "فاز شب؛ منتظر اقدام نقش‌ها بمان." ; "day" -> "فاز روز؛ گفت‌وگو و بررسی بازیکنان." ; "voting", "vote" -> "زمان رأی‌گیری؛ انتخاب‌ها را با دقت انجام بده." ; else -> "بازیکنان در حال آماده‌شدن برای شروع هستند." }, color = if (phase.lowercase() == "night") Color(0xFF9B8CFF) else Color(0xFFE8757E), fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 7.dp))
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -593,8 +594,10 @@ fun PartyXGameSessionPage(
                                     Text(player.take(1).uppercase(), color = Color(0xFFE8757E), fontWeight = FontWeight.Black,
                                         modifier = Modifier.padding(horizontal = 13.dp, vertical = 10.dp))
                                 }
-                                Text(player, color = SessionCream, fontWeight = FontWeight.Bold, fontSize = 12.sp,
-                                    modifier = Modifier.weight(1f).padding(start = 10.dp))
+                                Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                                    Text(player, color = SessionCream, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    if (player == myName) Text("حساب شما", color = SessionGold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                }
                                 Text(if (isOnline) "● آنلاین" else "آفلاین",
                                     color = if (isOnline) Color(0xFF52D69B) else SessionMuted, fontSize = 10.sp)
                             }
