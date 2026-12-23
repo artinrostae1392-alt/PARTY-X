@@ -131,7 +131,7 @@ fun PartyXLoadingPage(
                 )
                 Box(
                     Modifier.size(112.dp).clip(RoundedCornerShape(32.dp))
-                        .background(Brush.linearGradient(listOf(Color(0xFFFFE58B), gold, Color(0xFFF39A19))),
+                        .background(Brush.linearGradient(listOf(Color(0xFFFFE58B), gold, Color(0xFFF39A19)))),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
