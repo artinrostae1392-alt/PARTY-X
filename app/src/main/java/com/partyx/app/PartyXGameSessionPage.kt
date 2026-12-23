@@ -823,8 +823,48 @@ fun PartyXGameSessionPage(
                     players.optString(1) == myName -> "O"
                     else -> ""
                 }
-                Text(if (result == "X" || result == "O") "برنده: $result" else if (result == "draw") "بازی مساوی شد" else "نوبت: $currentTurn", color = SessionCream, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 12.dp))
-                Text(if (myMark.isBlank()) "در انتظار دریافت اطلاعات بازیکنان..." else "مهرهٔ شما: $myMark", color = SessionMuted, fontSize = 11.sp)
+                val playerXName = players?.optString(0, "بازیکن اول") ?: "بازیکن اول"
+                val playerOName = players?.optString(1, "بازیکن دوم") ?: "بازیکن دوم"
+                Surface(
+                    Modifier.fillMaxWidth().padding(top = 12.dp),
+                    color = if(lightTheme) Color(0xFFFFF8E8) else Color(0xFF282116),
+                    shape = RoundedCornerShape(18.dp),
+                    border = BorderStroke(1.dp, SessionGold.copy(alpha = .4f)),
+                    shadowElevation = 8.dp
+                ) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text(
+                            when {
+                                result == "X" -> "🏆 $playerXName برنده شد"
+                                result == "O" -> "🏆 $playerOName برنده شد"
+                                result == "draw" -> "🤝 بازی مساوی شد"
+                                myMark == currentTurn -> "نوبت توست؛ ستون را انتخاب کن"
+                                else -> "نوبت " + if (currentTurn == "X") playerXName else playerOName
+                            },
+                            color = SessionCream, fontSize = 15.sp, fontWeight = FontWeight.Black,
+                            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
+                        )
+                        Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf("X" to playerXName, "O" to playerOName).forEach { (mark, playerName) ->
+                                val active = currentTurn == mark && result.isEmpty()
+                                Surface(
+                                    Modifier.weight(1f),
+                                    color = if(active) Color(0xFFFFE6A8) else if(lightTheme) Color.White else Color(0xFF1E1A13),
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(if(active) 2.dp else 1.dp, if(mark == "X") Color(0xFFE0A52E) else Color(0xFF58A9FF))
+                                ) {
+                                    Row(Modifier.padding(horizontal = 9.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Text(mark, color = if(mark == "X") Color(0xFFB87916) else Color(0xFF2878B8), fontSize = 18.sp, fontWeight = FontWeight.Black)
+                                        Column(Modifier.weight(1f).padding(start = 7.dp)) {
+                                            Text(if(playerName == myName) "تو" else playerName, color = if(lightTheme) Color(0xFF493719) else SessionCream, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                            Text(if(active) "در حال بازی" else "آماده", color = if(lightTheme) Color(0xFF806F54) else SessionMuted, fontSize = 8.sp)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 if (connectionError.isNotBlank()) Text(connectionError, color = Color(0xFFFF8A9B), fontSize = 11.sp)
                 Column(Modifier.fillMaxWidth().padding(top = 13.dp)
                     .graphicsLayer { rotationX = 7f; cameraDistance = 26f * density }
