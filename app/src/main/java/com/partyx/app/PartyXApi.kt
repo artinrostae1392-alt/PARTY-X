@@ -174,7 +174,7 @@ object PartyXApi {
     fun saveLightTheme(context: Context, enabled: Boolean) { prefs(context).edit().putBoolean("light_theme", enabled).apply() }
     fun isMusicEnabled(context: Context): Boolean = prefs(context).getBoolean("music_enabled", true)
     fun saveMusicEnabled(context: Context, enabled: Boolean) { prefs(context).edit().putBoolean("music_enabled", enabled).apply() }
-    fun musicVolume(context: Context): Float = prefs(context).getFloat("music_volume", 0.32f).coerceIn(0f, 1f)
+    fun musicVolume(context: Context): Float = prefs(context).getFloat("music_volume", 0.20f).coerceIn(0f, 1f)
     fun saveMusicVolume(context: Context, value: Float) { prefs(context).edit().putFloat("music_volume", value.coerceIn(0f, 1f)).apply() }
     fun areSoundEffectsEnabled(context: Context): Boolean = prefs(context).getBoolean("sound_effects_enabled", true)
     fun saveSoundEffectsEnabled(context: Context, enabled: Boolean) { prefs(context).edit().putBoolean("sound_effects_enabled", enabled).apply() }
