@@ -301,7 +301,7 @@ fun PartyXGameSessionPage(
                     if (debugSendStatus.isNotBlank()) Text(debugSendStatus, color = SessionMuted, fontSize = 10.sp)
                 }
                 if (game == "اسم و فامیل") {
-                    Text("تنظیمات مسابقه", color = sessionAccent, fontWeight = FontWeight.Bold)
+                    Text("تنظیمات مسابقه", color = SessionGold, fontWeight = FontWeight.Bold)
                     Text("زمان پاسخ‌گویی این دور: " + (onlineState?.optInt("turnSeconds", 60) ?: 60) + " ثانیه", color = SessionMuted, fontSize = 11.sp)
                     Text("همهٔ بازیکنان هم‌زمان پاسخ می‌دهند؛ رنگ بازی با تم اصلی برنامه هماهنگ است.", color = SessionMuted, fontSize = 10.sp)
                 }
