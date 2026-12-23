@@ -46,29 +46,36 @@ fun PartyXMainHome(
         Triple("دار کلمات", "ABC", "۲ تا ۸ نفر")
     )
     Column(
-        Modifier.fillMaxSize().background(paper).verticalScroll(rememberScrollState())
-            .padding(horizontal = 17.dp, vertical = 14.dp),
+        Modifier.fillMaxSize()
+            .background(Brush.verticalGradient(if (lightTheme) listOf(Color(0xFFFFFCF5), Color(0xFFFFF5DF)) else listOf(Color(0xFF17140F), Color(0xFF100F0C)))
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 17.dp, vertical = 15.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("PARTY X", color = Color(0xFFE49A12), fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-                Text("سلام، ${username.ifBlank { "بازیکن" }}", color = ink, fontSize = 23.sp, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("وقتشه یه رقابت جذاب شروع کنی", color = muted, fontSize = 11.sp)
+                Surface(color = if (lightTheme) Color(0xFFFFE9B4) else Color(0xFF3D2D13), shape = RoundedCornerShape(30.dp)) {
+                    Row(Modifier.padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.AutoAwesome, null, tint = Color(0xFFB77B0C), modifier = Modifier.size(12.dp))
+                        Text(" PARTY X  •  PLAY TOGETHER", color = Color(0xFF9B680B), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                    }
+                }
+                Text("سلام، ${username.ifBlank { "بازیکن" }}", color = ink, fontSize = 24.sp, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("امروز کدوم رقابت رو شروع می‌کنی؟", color = muted, fontSize = 11.sp)
             }
             Surface(onClick = { onOpenPage("اعلان‌ها") }, shape = RoundedCornerShape(15.dp), color = card, border = BorderStroke(1.dp, stroke)) {
                 Icon(Icons.Default.NotificationsNone, null, tint = ink, modifier = Modifier.padding(12.dp).size(21.dp))
             }
         }
-        Surface(shape = RoundedCornerShape(25.dp), color = card, border = BorderStroke(1.dp, stroke), shadowElevation = 2.dp) {
+        Surface(shape = RoundedCornerShape(25.dp), color = card, border = BorderStroke(1.dp, stroke), shadowElevation = 5.dp) {
             Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text("سطح بازیکن", color = muted, fontSize = 10.sp)
                     Text("سطح ${(profile?.optInt("level", 1) ?: 1).coerceAtLeast(1)}", color = ink, fontSize = 22.sp, fontWeight = FontWeight.Black)
                     Text("سکه: ${profile?.optInt("coins")?.toString() ?: "—"}   •   جام: ${profile?.optInt("trophies")?.toString() ?: "—"}", color = muted, fontSize = 11.sp)
                 }
-                Surface(shape = RoundedCornerShape(18.dp), color = Color(0xFFFFE7A1)) {
-                    Icon(Icons.Default.EmojiEvents, null, tint = Color(0xFF8A5A00), modifier = Modifier.padding(15.dp).size(31.dp))
+                Surface(shape = RoundedCornerShape(20.dp), color = Color(0xFFFFE7A1), shadowElevation = 3.dp) {
+                    Icon(Icons.Default.EmojiEvents, null, tint = Color(0xFF8A5A00), modifier = Modifier.padding(16.dp).size(33.dp))
                 }
             }
         }
@@ -76,7 +83,7 @@ fun PartyXMainHome(
             onClick = { onOpenPage("اتاق خصوصی") },
             shape = RoundedCornerShape(25.dp),
             color = gold,
-            shadowElevation = 5.dp
+            shadowElevation = 8.dp
         ) {
             Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -98,16 +105,33 @@ fun PartyXMainHome(
             games.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     pair.forEach { item ->
+                        val gameAccent = when (item.first) {
+                            "مافیا" -> Color(0xFFE58A56)
+                            "منچ" -> Color(0xFF43A58A)
+                            "اونو" -> Color(0xFFE36B58)
+                            "نقاشی و حدس" -> Color(0xFF8A78D8)
+                            "اسم و فامیل" -> Color(0xFF4D9BC4)
+                            "چهار در یک خط" -> Color(0xFFCE9A36)
+                            "دوز" -> Color(0xFF6D9A69)
+                            else -> Color(0xFFCE9A36)
+                        }
                         Surface(
                             onClick = { onSelectGame(item.first) },
-                            modifier = Modifier.weight(1f).height(112.dp),
-                            shape = RoundedCornerShape(21.dp),
+                            modifier = Modifier.weight(1f).height(126.dp),
+                            shape = RoundedCornerShape(23.dp),
                             color = card,
                             border = BorderStroke(1.dp, stroke),
-                            shadowElevation = 2.dp
+                            shadowElevation = 4.dp
                         ) {
                             Column(Modifier.fillMaxSize().padding(13.dp), verticalArrangement = Arrangement.SpaceBetween) {
-                                Text(item.second, color = Color(0xFFE5A51B), fontSize = 25.sp, fontWeight = FontWeight.Black)
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Surface(shape = RoundedCornerShape(15.dp), color = gameAccent.copy(alpha = if (lightTheme) .15f else .22f), border = BorderStroke(1.dp, gameAccent.copy(alpha = .22f))) {
+                                        Box(Modifier.size(43.dp), contentAlignment = Alignment.Center) {
+                                            Text(item.second, color = gameAccent, fontSize = 24.sp, fontWeight = FontWeight.Black)
+                                        }
+                                    }
+                                    Icon(Icons.Default.ArrowOutward, null, tint = muted.copy(alpha = .7f), modifier = Modifier.size(16.dp))
+                                }
                                 Column {
                                     Text(item.first, color = ink, fontSize = 14.sp, fontWeight = FontWeight.Black)
                                     Text(item.third, color = muted, fontSize = 10.sp)
