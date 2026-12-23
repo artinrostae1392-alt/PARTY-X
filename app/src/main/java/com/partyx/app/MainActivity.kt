@@ -365,7 +365,7 @@ fun PartyXApp(
                         ) {
                             Surface(
                                 modifier=Modifier.size(42.dp).clickable { page="خانه" },
-                                color=Color(0xFF1E3556),shape=RoundedCornerShape(14.dp),
+                                color=if(lightTheme) Color(0xFFFFF1D1) else Color(0xFF342A18),shape=RoundedCornerShape(14.dp),
                                 border=BorderStroke(1.dp,Color(0xFFFFC857).copy(alpha=.35f))
                             ) { Box(contentAlignment=Alignment.Center) { Icon(Icons.Default.ArrowForward,null,tint=Gold,modifier=Modifier.size(20.dp)) } }
                             Column(Modifier.weight(1f).padding(horizontal=12.dp)) {
