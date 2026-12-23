@@ -249,6 +249,7 @@ fun PartyXApp(
                 liveServerNotice = status
                 val remaining = status.optLong("remainingMs", 0L)
                 noticeSeconds = if (remaining > 0L) ((remaining + 999L) / 1000L).toInt() else 0
+                if (status.optBoolean("countdownFinished", false)) maintenanceMode = true
             } catch (_: Exception) { }
             if (authenticated) delay(1000)
         }
