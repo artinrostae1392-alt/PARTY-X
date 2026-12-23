@@ -538,7 +538,8 @@ fun PartyXApp(
                     ) {
                         Row(Modifier.padding(horizontal = 13.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Timer, null, tint = Gold)
-                            Text("  \${liveServerNotice?.optString("countdownMessage", "خاموشی سرور")}  •  $noticeSeconds ثانیه", color = if(lightTheme) Color(0xFF553A0C) else Color(0xFFFFE5A8), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            val countdownText = liveServerNotice?.optString("countdownMessage")?.takeIf { it.isNotBlank() } ?: "خاموشی سرور"
+                            Text("  $countdownText  •  $noticeSeconds ثانیه", color = if(lightTheme) Color(0xFF553A0C) else Color(0xFFFFE5A8), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
