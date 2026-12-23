@@ -402,7 +402,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         Color(0xFFFFF3D5).copy(alpha = .20f),
                         Color.Transparent
                     ) else listOf(
-                        Color(0xFF101A2E).copy(alpha = .34f),
+                        Color(0xFF211A0F).copy(alpha = .34f),
                         Color(0xFF282116).copy(alpha = .16f),
                         Color.Transparent
                     )
@@ -692,7 +692,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         Modifier.fillMaxWidth().padding(vertical=8.dp)
                             .graphicsLayer { rotationX=2.5f; cameraDistance=18f*density }
                             .shadow(18.dp,RoundedCornerShape(22.dp))
-                            .background(Brush.linearGradient(listOf(Color(0xFF5B451D),Color(0xFF1D3153),Color(0xFF111C31))),RoundedCornerShape(22.dp))
+                            .background(Brush.linearGradient(listOf(Color(0xFF5B451D),Color(0xFF493719),Color(0xFF211A0F))),RoundedCornerShape(22.dp))
                             .border(1.4.dp,rareColor.copy(alpha=.68f),RoundedCornerShape(22.dp))
                             .padding(11.dp)
                     ) {
@@ -749,7 +749,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 onClick={previewShopItem=JSONObject(item.toString())},
                                 enabled=!busy && !owned && gemPrice<=0 && coinsNow>=price,
                                 contentPadding=PaddingValues(horizontal=18.dp,vertical=7.dp),
-                                colors=ButtonDefaults.buttonColors(containerColor=rareColor,contentColor=Color(0xFF211A0F),disabledContainerColor=Color(0xFF273653),disabledContentColor=Color(0xFFC6AD78)),
+                                colors=ButtonDefaults.buttonColors(containerColor=rareColor,contentColor=Color(0xFF211A0F),disabledContainerColor=Color(0xFF493719),disabledContentColor=Color(0xFFC6AD78)),
                                 shape=RoundedCornerShape(13.dp)
                             ) { Text(if(owned) "خریداری‌شده" else if(gemPrice>0) "فعلاً غیرفعال" else "خرید با سکه",fontWeight=FontWeight.Black,fontSize=11.sp) }
                         }
@@ -1868,7 +1868,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
                 Text("حساب: $username", color=textColor, modifier=Modifier.fillMaxWidth().padding(top=5.dp))
                 OutlinedButton(onClick=onOpenUpdates,modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Icon(Icons.Default.SystemUpdate,null); Text("  بررسی و دریافت آپدیت بازی") }
-                Surface(color=if(serverConnected) Color(0xFF183B48) else panelColor,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,if(serverConnected) Color(0xFF55D99A) else mutedColor.copy(alpha=.35f)),shadowElevation=7.dp,modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
+                Surface(color=if(serverConnected) Color(0xFF493719) else panelColor,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,if(serverConnected) Color(0xFF55D99A) else mutedColor.copy(alpha=.35f)),shadowElevation=7.dp,modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
                     Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
                         Icon(if(serverConnected) Icons.Default.CloudDone else Icons.Default.CloudOff,null,tint=if(serverConnected) Color(0xFF55D99A) else mutedColor)
                         Column(Modifier.weight(1f).padding(start=9.dp)) {
