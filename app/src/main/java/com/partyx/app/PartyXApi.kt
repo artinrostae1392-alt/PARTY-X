@@ -184,7 +184,7 @@ object PartyXApi {
     fun saveVisualEffectsEnabled(context: Context, enabled: Boolean) { prefs(context).edit().putBoolean("visual_effects_enabled", enabled).apply() }
     fun performanceLevel(context: Context): Int = prefs(context).getInt("performance_level", 3).coerceIn(1, 5)
     fun savePerformanceLevel(context: Context, value: Int) { prefs(context).edit().putInt("performance_level", value.coerceIn(1, 5)).apply() }
-    fun gamePollIntervalMs(context: Context): Long = when (performanceLevel(context)) { 1 -> 2500L; 2 -> 1800L; 3 -> 1200L; 4 -> 950L; else -> 750L }
+    fun gamePollIntervalMs(context: Context): Long = when (performanceLevel(context)) { 1 -> 2000L; 2 -> 1500L; 3 -> 1100L; 4 -> 850L; else -> 650L }
     fun connectionHint(context: Context): String {
         return try {
             val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
