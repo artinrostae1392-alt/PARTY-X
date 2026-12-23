@@ -390,10 +390,12 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         dismissButton={ TextButton(onClick={confirmRecoveryChange=false}) { Text("انصراف") } }
     )
     val OnlineGold = Color(0xFFFFC857)
-    val pageBackground = if (lightTheme) Color(0xFFFFFAF0) else Color(0xFF15130F)
-    val panelColor = if (lightTheme) Color.White else Color(0xFF242018)
-    val textColor = if (lightTheme) Color(0xFF302719) else Color(0xFFFFF2D4)
-    val mutedColor = if (lightTheme) Color(0xFF806F54) else Color(0xFFC6AD78)
+    val pageBackground = if (lightTheme) Color(0xFFFFFBF2) else Color(0xFF12110E)
+    val panelColor = if (lightTheme) Color(0xFFFFFFFF) else Color(0xFF24211B)
+    val textColor = if (lightTheme) Color(0xFF292316) else Color(0xFFFFF7E8)
+    val mutedColor = if (lightTheme) Color(0xFF88785C) else Color(0xFFC7B995)
+    val shellStroke = if (lightTheme) Color(0xFFEDE2CB) else Color(0xFF403828)
+    val accentSurface = if (lightTheme) Color(0xFFFFE9AE) else Color(0xFF403018)
     val pageSubtitle = when (page) {
         "رتبه‌بندی" -> "جایگاه بازیکن‌ها و مسیر رسیدن به صدر جدول"
         "فروشگاه" -> "آیتم‌های تازه، هدیه‌ها و صندوق‌های قابل دریافت"
@@ -424,44 +426,52 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         Modifier.fillMaxWidth()
             .animateContentSize()
             .then(if (page == "فروشگاه" || page == "پروفایل" || page == "تنظیمات" || page == "رتبه‌بندی" || page == "اعلان‌ها" || page == "رویدادها") Modifier.verticalScroll(rememberScrollState()) else Modifier)
-            .graphicsLayer { alpha = pageEntrance; translationY = (1f - pageEntrance) * 10f }
-            .background(pageBackground, RoundedCornerShape(26.dp))
-            .border(1.dp, if (lightTheme) Color(0xFFEDE2CC) else Color(0xFF443A29), RoundedCornerShape(26.dp))
-            .padding(horizontal = 14.dp, vertical = 15.dp),
+            .graphicsLayer { alpha = pageEntrance; translationY = (1f - pageEntrance) * 8f }
+            .background(Brush.verticalGradient(if (lightTheme) listOf(Color(0xFFFFFCF6), Color(0xFFFFF8E9)) else listOf(Color(0xFF191711), Color(0xFF11100D))), RoundedCornerShape(28.dp))
+            .border(1.dp, shellStroke, RoundedCornerShape(28.dp))
+            .padding(horizontal = 15.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.Start,
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(15.dp)
     ) {
-        Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(23.dp),
+            color = if (lightTheme) Color.White else Color(0xFF211E17),
+            border = BorderStroke(1.dp, shellStroke),
+            shadowElevation = 3.dp
         ) {
-            Surface(
-                color = if (lightTheme) Color(0xFFFFE7A8) else Color(0xFF493719),
-                shape = RoundedCornerShape(17.dp),
-                border = BorderStroke(1.dp, OnlineGold.copy(alpha = .42f))
+            Row(
+                Modifier.fillMaxWidth()
+                    .background(Brush.horizontalGradient(if (lightTheme) listOf(Color(0xFFFFF7E5), Color.White, Color(0xFFFFFDF8)) else listOf(Color(0xFF302719), Color(0xFF211E17), Color(0xFF292319))))
+                    .padding(horizontal = 14.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(pageIcon, null, tint = if (lightTheme) Color(0xFF80520E) else OnlineGold, modifier = Modifier.padding(13.dp).size(25.dp))
-            }
-            Column(Modifier.weight(1f).padding(horizontal = 11.dp)) {
-                Text(page, color = textColor, fontSize = 21.sp, fontWeight = FontWeight.Black)
-                Text(pageSubtitle, color = mutedColor, fontSize = 10.sp, lineHeight = 15.sp)
-            }
-            Surface(
-                color = if (busy) Color(0xFFFFF0D0) else Color(0xFFE8F7ED),
-                shape = RoundedCornerShape(30.dp),
-                border = BorderStroke(1.dp, if (busy) OnlineGold.copy(alpha = .35f) else Color(0xFFB7E4C5))
-            ) {
-                Row(Modifier.padding(horizontal = 9.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (busy) {
-                        CircularProgressIndicator(modifier = Modifier.size(12.dp), color = OnlineGold, strokeWidth = 1.7.dp)
-                    } else {
-                        Box(Modifier.size(7.dp).background(Color(0xFF35A86B), CircleShape))
+                Surface(color = accentSurface, shape = RoundedCornerShape(17.dp), border = BorderStroke(1.dp, OnlineGold.copy(alpha = .48f)), shadowElevation = 2.dp) {
+                    Icon(pageIcon, null, tint = if (lightTheme) Color(0xFF80520E) else OnlineGold, modifier = Modifier.padding(13.dp).size(25.dp))
+                }
+                Column(Modifier.weight(1f).padding(horizontal = 11.dp)) {
+                    Text("PARTY X  /  " + page.uppercase(), color = if (lightTheme) Color(0xFFB17A13) else OnlineGold, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                    Text(page, color = textColor, fontSize = 21.sp, fontWeight = FontWeight.Black)
+                    Text(pageSubtitle, color = mutedColor, fontSize = 10.sp, lineHeight = 15.sp)
+                }
+                Surface(
+                    color = if (busy) Color(0xFFFFF0D0) else if (lightTheme) Color(0xFFEAF7EF) else Color(0xFF203528),
+                    shape = RoundedCornerShape(30.dp),
+                    border = BorderStroke(1.dp, if (busy) OnlineGold.copy(alpha = .35f) else Color(0xFF73B98A).copy(alpha = .5f))
+                ) {
+                    Row(Modifier.padding(horizontal = 9.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (busy) CircularProgressIndicator(modifier = Modifier.size(12.dp), color = OnlineGold, strokeWidth = 1.7.dp)
+                        else Box(Modifier.size(7.dp).background(Color(0xFF35A86B), CircleShape))
+                        Text(if (busy) "در حال انجام" else "متصل", color = if (busy) Color(0xFF80520E) else Color(0xFF278451), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 5.dp))
                     }
-                    Text(if (busy) "در حال انجام" else "آنلاین", color = if (busy) Color(0xFF80520E) else Color(0xFF278451), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 5.dp))
                 }
             }
         }
-        Divider(color = if (lightTheme) Color(0xFFEDE3D1) else Color(0xFF443A29), thickness = 1.dp)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f).height(1.dp).background(shellStroke))
+            Box(Modifier.padding(horizontal = 9.dp).size(6.dp).background(OnlineGold, CircleShape))
+            Box(Modifier.weight(1f).height(1.dp).background(shellStroke))
+        }
         // Render the selected online page once; the legacy duplicate header block was removed.
         when (page) {
             "رتبه‌بندی" -> {
