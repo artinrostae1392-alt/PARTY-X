@@ -155,6 +155,7 @@ fun UpdatePage(onBack: () -> Unit = {}, mandatory: Boolean = false, initialInfo:
         updateInfo?.let { info ->
             Surface(color=panel,shape=RoundedCornerShape(17.dp),border=androidx.compose.foundation.BorderStroke(1.dp,androidx.compose.ui.graphics.Color(0xFFE0A52E).copy(alpha=.32f))) {
                 Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
+                    Text(info.optString("topic").ifBlank { "به‌روزرسانی PARTY X" },color=gold,fontSize=17.sp,fontWeight=FontWeight.Black)
                     Text("نسخه ${info.optString("versionName")}  •  کد ${info.optInt("versionCode")}",color=gold,fontSize=14.sp,fontWeight=FontWeight.Black)
                     Text(info.optString("notes").ifBlank{"توضیحی برای این نسخه ثبت نشده است."},color=cream,fontSize=12.sp)
                     if(info.optInt("versionCode")>BuildConfig.VERSION_CODE) Button(onClick={downloadAndInstall()},enabled=!busy,modifier=Modifier.fillMaxWidth().height(52.dp),shape=RoundedCornerShape(16.dp)) { Text("دریافت و نصب به‌روزرسانی") }
