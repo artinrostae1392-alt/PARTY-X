@@ -3,6 +3,7 @@ package com.partyx.app
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.net.Uri
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -391,6 +392,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     val mutedColor = if (lightTheme) Color(0xFF806F54) else Color(0xFFC6AD78)
     Column(
         Modifier.fillMaxWidth()
+            .animateContentSize()
             .then(if (page == "فروشگاه" || page == "پروفایل" || page == "تنظیمات" || page == "رتبه‌بندی" || page == "اعلان‌ها" || page == "رویدادها") Modifier.verticalScroll(rememberScrollState()) else Modifier)
             .graphicsLayer { alpha = pageEntrance; translationY = (1f - pageEntrance) * 7f }
             .background(
