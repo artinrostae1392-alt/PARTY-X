@@ -1,11 +1,14 @@
 package com.partyx.app
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.*
-import androidx.compose.animation.expandVertically
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -20,10 +23,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -36,141 +38,143 @@ fun PartyXLoadingPage(
     onApplyEndpoint: (String) -> Unit,
     lightTheme: Boolean = true
 ) {
-    val gold = Color(0xFFFFC857)
-    val cream = if (lightTheme) Color(0xFF302719) else Color(0xFFFFF2D4)
-    val muted = if (lightTheme) Color(0xFF806F54) else Color(0xFFC6AD78)
-    val pageBackground = if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF17130D)
-    val panelBackground = if (lightTheme) Color.White else Color(0xFF282116)
-    val panelBorder = if (lightTheme) Color(0xFFEED9A6) else Color(0xFF8B6B2B).copy(alpha = .42f)
+    val gold = Color(0xFFFFC629)
+    val page = if (lightTheme) Color(0xFFFFFAEF) else Color(0xFF15130F)
+    val panel = if (lightTheme) Color.White else Color(0xFF242018)
+    val ink = if (lightTheme) Color(0xFF282318) else Color(0xFFFFF6E3)
+    val muted = if (lightTheme) Color(0xFF897B62) else Color(0xFFB9AA8D)
+    val border = if (lightTheme) Color(0xFFEDE3CF) else Color(0xFF4C4230)
     var showConnection by remember { mutableStateOf(false) }
     var endpoint by remember(currentEndpoint) { mutableStateOf(currentEndpoint) }
     var hint by remember { mutableStateOf("") }
     var dots by remember { mutableIntStateOf(0) }
-    val motion = rememberInfiniteTransition(label = "loadingMotion")
-    val glow by motion.animateFloat(0.94f, 1.06f, infiniteRepeatable(tween(1300), RepeatMode.Reverse), label = "glow")
-    val orbit by motion.animateFloat(0.82f, 1.0f, infiniteRepeatable(tween(1700), RepeatMode.Reverse), label = "orbit")
+    val motion = rememberInfiniteTransition(label = "pxStartup")
+    val pulse by motion.animateFloat(
+        .96f, 1.04f,
+        infiniteRepeatable(tween(1100, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "startupPulse"
+    )
     LaunchedEffect(Unit) {
         while (true) {
             dots = (dots + 1) % 4
-            delay(430)
+            delay(420)
         }
     }
 
-    Box(
-        Modifier.fillMaxSize().background(
-            Brush.verticalGradient(if (lightTheme) listOf(Color(0xFFFFF1D1), pageBackground, Color(0xFFFFFDF7)) else listOf(Color(0xFF211A0F), pageBackground, Color(0xFF100D08)))
+    Box(Modifier.fillMaxSize().background(page)) {
+        Box(
+            Modifier.fillMaxWidth().height(270.dp).align(Alignment.TopCenter)
+                .background(Brush.verticalGradient(listOf(gold.copy(alpha = if (lightTheme) .25f else .10f), Color.Transparent)))
         )
-    ) {
-        Box(Modifier.fillMaxWidth().height(220.dp).align(Alignment.TopCenter).background(
-            Brush.verticalGradient(listOf(Color(0xFFFFC857).copy(alpha = if (lightTheme) .20f else .12f), Color.Transparent))
-        ))
         Column(
-            Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 22.dp),
+            Modifier.fillMaxSize().padding(horizontal = 23.dp, vertical = 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                Row(
-                    Modifier.clip(CircleShape).clickable { showConnection = !showConnection }
-                        .background(panelBackground.copy(alpha = .88f))
-                        .border(1.dp, gold.copy(alpha = .24f), CircleShape)
-                        .padding(horizontal = 11.dp, vertical = 7.dp),
-                    verticalAlignment = Alignment.CenterVertically
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("PARTY X", color = gold, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 2.5.sp)
+                    Text("GAME ARENA", color = muted, fontSize = 8.sp, letterSpacing = 2.sp)
+                }
+                Surface(
+                    Modifier.size(40.dp).clickable { showConnection = !showConnection },
+                    color = panel, shape = CircleShape, border = BorderStroke(1.dp, border)
                 ) {
-                    Icon(Icons.Default.Tune, null, tint = muted, modifier = Modifier.size(14.dp))
-                    Text("تنظیم IP سرور", color = muted, fontSize = 9.sp, modifier = Modifier.padding(start = 5.dp))
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.Tune, null, tint = muted, modifier = Modifier.size(19.dp))
+                    }
                 }
             }
 
-            AnimatedVisibility(
-                visible = showConnection,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically()
-            ) {
+            AnimatedVisibility(showConnection, enter = fadeIn(), exit = fadeOut()) {
                 Column(
-                    Modifier.fillMaxWidth().padding(top = 8.dp)
-                        .shadow(14.dp, RoundedCornerShape(18.dp))
-                        .background(panelBackground, RoundedCornerShape(18.dp))
-                        .border(1.dp, gold.copy(alpha = .40f), RoundedCornerShape(18.dp))
-                        .padding(13.dp)
+                    Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(20.dp))
+                        .background(panel).border(1.dp, border, RoundedCornerShape(20.dp)).padding(14.dp)
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Hub, null, tint = gold, modifier = Modifier.size(17.dp))
-                        Text("تنظیم آدرس سرور", color = cream, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 7.dp))
-                        Spacer(Modifier.weight(1f))
-                        Text("پیشرفته", color = muted, fontSize = 9.sp)
-                    }
-                    Text("این بخش فقط برای تغییر آدرس اتصال است.", color = muted, fontSize = 9.sp, modifier = Modifier.padding(top = 4.dp))
+                    Text("تنظیم اتصال سرور", color = ink, fontSize = 13.sp, fontWeight = FontWeight.Black)
+                    Text("فقط در صورت تغییر آدرس سرور این بخش را ویرایش کن.", color = muted, fontSize = 9.sp, modifier = Modifier.padding(top = 4.dp))
                     OutlinedTextField(
                         value = endpoint,
                         onValueChange = { endpoint = it; hint = "" },
                         singleLine = true,
-                        label = { Text("آدرس IP یا دامنه سرور") },
+                        label = { Text("آدرس سرور") },
                         placeholder = { Text("http://192.168.1.10:8787") },
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        shape = RoundedCornerShape(13.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = gold, unfocusedBorderColor = panelBorder,
+                            focusedBorderColor = gold, unfocusedBorderColor = border,
                             focusedLabelColor = gold, cursorColor = gold,
-                            focusedTextColor = cream, unfocusedTextColor = cream
+                            focusedTextColor = ink, unfocusedTextColor = ink
                         )
                     )
-                    if (hint.isNotBlank()) Text(hint, color = Color(0xFFFFB49A), fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp))
+                    if (hint.isNotBlank()) Text(hint, color = Color(0xFFCE654B), fontSize = 10.sp, modifier = Modifier.padding(top = 6.dp))
                     Button(
                         onClick = {
                             val value = endpoint.trim().trimEnd('/')
                             if ((value.startsWith("http://") || value.startsWith("https://")) && value.length >= 12) {
                                 onApplyEndpoint(value)
-                                hint = "آدرس ذخیره شد؛ در حال بررسی اتصال..."
+                                hint = "آدرس ذخیره شد؛ در حال بررسی..."
                                 showConnection = false
                             } else hint = "آدرس معتبر نیست؛ با http:// یا https:// وارد کن."
                         },
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = if (lightTheme) Color(0xFF493716) else Color(0xFF17130D)),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Icon(Icons.Default.Save, null, modifier = Modifier.size(16.dp))
-                        Text("  ذخیره و تلاش مجدد", fontWeight = FontWeight.Black)
-                    }
+                        colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = Color(0xFF30220B)),
+                        shape = RoundedCornerShape(13.dp)
+                    ) { Text("ذخیره و اتصال", fontWeight = FontWeight.Black) }
                 }
             }
 
             Spacer(Modifier.weight(1f))
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(176.dp)) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(178.dp)) {
                 Box(
-                    Modifier.size(164.dp).graphicsLayer { scaleX = orbit; scaleY = orbit }
-                        .border(1.dp, gold.copy(alpha = .20f), CircleShape)
+                    Modifier.size(150.dp).graphicsLayer { scaleX = pulse; scaleY = pulse }
+                        .border(1.dp, gold.copy(alpha = .30f), CircleShape)
                 )
                 Box(
-                    Modifier.size(138.dp).graphicsLayer { scaleX = glow; scaleY = glow }
-                        .border(1.dp, gold.copy(alpha = .32f), CircleShape)
-                )
-                Box(
-                    Modifier.size(108.dp).shadow(22.dp, RoundedCornerShape(24.dp))
-                        .background(Brush.linearGradient(listOf(Color(0xFFFFE08A), gold, panelBackground)), RoundedCornerShape(34.dp))
-                        .padding(3.dp).background(if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF17130D), RoundedCornerShape(22.dp)),
+                    Modifier.size(112.dp).clip(RoundedCornerShape(32.dp))
+                        .background(Brush.linearGradient(listOf(Color(0xFFFFE58B), gold, Color(0xFFF39A19))),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.EmojiEvents, null, tint = gold, modifier = Modifier.size(48.dp))
-                        Text("PX", color = cream, fontSize = 19.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                        Icon(Icons.Default.SportsEsports, null, tint = Color(0xFF49330A), modifier = Modifier.size(42.dp))
+                        Text("PX", color = Color(0xFF49330A), fontSize = 19.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
                     }
                 }
                 CircularProgressIndicator(
-                    modifier = Modifier.size(178.dp),
-                    color = gold,
-                    trackColor = gold.copy(alpha = .10f),
-                    strokeWidth = 2.dp
+                    Modifier.size(176.dp), color = gold,
+                    trackColor = gold.copy(alpha = .12f), strokeWidth = 2.dp
                 )
             }
-            Spacer(Modifier.height(27.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("PARTY", color = cream, fontSize = 37.sp, fontWeight = FontWeight.Black, letterSpacing = (-1).sp)
-                Text(" X", color = gold, fontSize = 43.sp, fontWeight = FontWeight.Black)
+            Spacer(Modifier.height(25.dp))
+            Text("دنیای رقابت،", color = ink, fontSize = 23.sp, fontWeight = FontWeight.Black)
+            Text("در چند لحظه آماده می‌شود$dots", color = muted, fontSize = 12.sp, modifier = Modifier.padding(top = 5.dp))
+            Spacer(Modifier.height(25.dp))
+            Surface(
+                Modifier.fillMaxWidth(),
+                color = panel,
+                shape = RoundedCornerShape(20.dp),
+                border = BorderStroke(1.dp, border),
+                shadowElevation = 2.dp
+            ) {
+                Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Hub, null, tint = gold, modifier = Modifier.size(18.dp))
+                        Text("بررسی اتصال", color = ink, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp))
+                        Spacer(Modifier.weight(1f))
+                        CircularProgressIndicator(Modifier.size(15.dp), color = gold, strokeWidth = 2.dp)
+                    }
+                    HorizontalDivider(color = border)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Security, null, tint = muted, modifier = Modifier.size(16.dp))
+                        Text("انتخاب سرور فعال و آماده‌سازی حساب", color = muted, fontSize = 9.sp, modifier = Modifier.padding(start = 8.dp))
+                    }
+                    LinearProgressIndicator(
+                        Modifier.fillMaxWidth().height(4.dp).clip(CircleShape),
+                        color = gold, trackColor = gold.copy(alpha = .13f)
+                    )
+                }
             }
-            Text("ONLINE GAME ARENA", color = gold, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-            Spacer(Modifier.height(30.dp))
-            Surface(color=panelBackground,shape=RoundedCornerShape(17.dp),border=BorderStroke(1.dp,gold.copy(alpha=.24f)),modifier=Modifier.fillMaxWidth().padding(horizontal=8.dp), shadowElevation = 8.dp) { Column(Modifier.padding(horizontal=18.dp,vertical=16.dp),horizontalAlignment=Alignment.CenterHorizontally) { Text("در حال آماده‌سازی دنیای بازی$dots", color = cream, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center); Text("بررسی همه آدرس‌های ذخیره‌شده و انتخاب سرور فعال", color = muted, fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 7.dp)); LinearProgressIndicator(modifier=Modifier.fillMaxWidth().padding(top=14.dp),color=gold,trackColor=gold.copy(alpha=.12f)) } }
             Spacer(Modifier.weight(1f))
-            Text("PLAY TOGETHER  •  PARTY X", color = muted, fontSize = 8.sp, letterSpacing = 1.5.sp)
+            Text("PLAY TOGETHER  •  PARTY X", color = muted.copy(alpha = .7f), fontSize = 8.sp, letterSpacing = 1.7.sp)
         }
     }
 }
