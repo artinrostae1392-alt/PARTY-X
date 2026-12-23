@@ -1,5 +1,6 @@
 package com.partyx.app
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
@@ -305,7 +306,7 @@ fun PartyXGameSessionPage(
     }
     val sessionAccent = SessionGold
     val sessionDeep = Color(0xFFFFF8E8)
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(if(lightTheme) listOf(Color(0xFFFFFBF0),Color(0xFFFFF3D9),Color(0xFFFFE8B5)) else listOf(Color(0xFF211A0F),Color(0xFF17130D),Color(0xFF100D08))))
+    Column(Modifier.fillMaxSize().animateContentSize().background(Brush.verticalGradient(if(lightTheme) listOf(Color(0xFFFFFBF0),Color(0xFFFFF3D9),Color(0xFFFFE8B5)) else listOf(Color(0xFF211A0F),Color(0xFF17130D),Color(0xFF100D08))))
         .verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Surface(color = Color.Transparent, shape = RoundedCornerShape(18.dp),
             border = BorderStroke(1.dp, sessionAccent.copy(alpha = .52f)), shadowElevation = 16.dp,
