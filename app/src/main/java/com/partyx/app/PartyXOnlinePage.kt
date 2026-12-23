@@ -398,20 +398,22 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             .animateContentSize()
             .then(if (page == "فروشگاه" || page == "پروفایل" || page == "تنظیمات" || page == "رتبه‌بندی" || page == "اعلان‌ها" || page == "رویدادها") Modifier.verticalScroll(rememberScrollState()) else Modifier)
             .graphicsLayer { alpha = pageEntrance; translationY = (1f - pageEntrance) * 7f }
+            .shadow(11.dp, RoundedCornerShape(22.dp))
             .background(
                 Brush.verticalGradient(
                     if (lightTheme) listOf(
-                        Color(0xFFFFD978).copy(alpha = .12f),
-                        Color(0xFFFFF3D5).copy(alpha = .20f),
-                        Color.Transparent
+                        Color(0xFFFFE6A3).copy(alpha = .22f),
+                        Color(0xFFFFF3D5).copy(alpha = .24f),
+                        Color(0xFFFFFCF4).copy(alpha = .08f)
                     ) else listOf(
-                        Color(0xFF211A0F).copy(alpha = .34f),
-                        Color(0xFF282116).copy(alpha = .16f),
-                        Color.Transparent
+                        Color(0xFF3A2B17).copy(alpha = .42f),
+                        Color(0xFF282116).copy(alpha = .24f),
+                        Color(0xFF17130D).copy(alpha = .12f)
                     )
                 ),
                 RoundedCornerShape(22.dp)
             )
+            .border(1.dp, OnlineGold.copy(alpha = if (lightTheme) .20f else .16f), RoundedCornerShape(22.dp))
             .padding(horizontal = 9.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
