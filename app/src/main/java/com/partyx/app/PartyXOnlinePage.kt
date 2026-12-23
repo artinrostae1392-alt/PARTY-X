@@ -397,9 +397,13 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             .graphicsLayer { alpha = pageEntrance; translationY = (1f - pageEntrance) * 7f }
             .background(
                 Brush.verticalGradient(
-                    listOf(
-                        Color(0xFF101A2E).copy(alpha = if (lightTheme) .035f else .34f),
-                        Color(0xFF282116).copy(alpha = if (lightTheme) .015f else .16f),
+                    if (lightTheme) listOf(
+                        Color(0xFFFFD978).copy(alpha = .12f),
+                        Color(0xFFFFF3D5).copy(alpha = .20f),
+                        Color.Transparent
+                    ) else listOf(
+                        Color(0xFF101A2E).copy(alpha = .34f),
+                        Color(0xFF282116).copy(alpha = .16f),
                         Color.Transparent
                     )
                 ),
@@ -411,8 +415,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         Surface(
             color = panelColor,
             shape = RoundedCornerShape(18.dp),
-            border = BorderStroke(1.dp, OnlineGold.copy(alpha = .30f)),
-            shadowElevation = 11.dp,
+            border = BorderStroke(1.dp, OnlineGold.copy(alpha = if (lightTheme) .38f else .30f)),
+            shadowElevation = 14.dp,
             modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
         ) {
             Row(
