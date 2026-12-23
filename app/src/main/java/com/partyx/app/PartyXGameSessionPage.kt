@@ -177,7 +177,9 @@ fun PartyXGameSessionPage(
                 try {
                     val freshState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
                     if (game != "نقاشی و حدس" ||
-                        freshState.optLong("updatedAt", 0L) >= (onlineState?.optLong("updatedAt", 0L) ?: 0L)
+                        (freshState.optLong("updatedAt", 0L) >= (onlineState?.optLong("updatedAt", 0L) ?: 0L) &&
+                         freshState.optInt("strokeRevision", freshState.optJSONArray("strokes")?.length() ?: 0) >=
+                            (onlineState?.optInt("strokeRevision", onlineState?.optJSONArray("strokes")?.length() ?: 0) ?: 0))
                     ) onlineState = freshState
                     connectionError = ""
                     val finished = freshState.optString("result").isNotBlank()
@@ -194,7 +196,9 @@ fun PartyXGameSessionPage(
                             val recoveredState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
                             if (!recoveredState.has("error")) {
                                 if (game != "نقاشی و حدس" ||
-                                    recoveredState.optLong("updatedAt", 0L) >= (onlineState?.optLong("updatedAt", 0L) ?: 0L)
+                                    (recoveredState.optLong("updatedAt", 0L) >= (onlineState?.optLong("updatedAt", 0L) ?: 0L) &&
+                                     recoveredState.optInt("strokeRevision", recoveredState.optJSONArray("strokes")?.length() ?: 0) >=
+                                        (onlineState?.optInt("strokeRevision", onlineState?.optJSONArray("strokes")?.length() ?: 0) ?: 0))
                                 ) onlineState = recoveredState
                                 connectionError = ""
                             }
@@ -1450,7 +1454,9 @@ fun PartyXGameSessionPage(
                     } else {
                         val fresh = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
                         if (!fresh.has("error") &&
-                            fresh.optLong("updatedAt", 0L) >= (onlineState?.optLong("updatedAt", 0L) ?: 0L)
+                            fresh.optLong("updatedAt", 0L) >= (onlineState?.optLong("updatedAt", 0L) ?: 0L) &&
+                            fresh.optInt("strokeRevision", fresh.optJSONArray("strokes")?.length() ?: 0) >=
+                                (onlineState?.optInt("strokeRevision", onlineState?.optJSONArray("strokes")?.length() ?: 0) ?: 0)
                         ) onlineState = fresh
                         connectionError = ""
                     }
