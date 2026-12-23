@@ -683,6 +683,9 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     val owned=inventory?.let { a -> (0 until a.length()).any { a.optString(it)==id } } ?: false
                     val gemPrice=item.optInt("gemPrice")
                     val price=item.optInt("price")
+                    val requiredLevel=item.optInt("minLevel",1).coerceAtLeast(1)
+                    val currentLevel=(profile?.optInt("level",1) ?: 1).coerceAtLeast(1)
+                    val levelLocked=currentLevel<requiredLevel
                     val originalPrice=if(gemPrice>0) item.optInt("originalGemPrice",gemPrice) else item.optInt("originalPrice",price)
                     val saleActive=item.optBoolean("saleEnabled",false) && originalPrice>(if(gemPrice>0) gemPrice else price)
                     val preview=item.optString("preview","✨")
@@ -741,17 +744,18 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 if(saleActive) Text(if(gemPrice>0) "💎 $originalPrice جم" else "🪙 $originalPrice سکه",color=Color(0xFFC6AD78),fontSize=10.sp,textDecoration=TextDecoration.LineThrough)
                                 Text(if(gemPrice>0) "💎 $gemPrice جم • غیرفعال" else "🪙 $price سکه",color=if(gemPrice>0) Color(0xFFB7A7D8) else if(saleActive) Color(0xFFFF8B78) else rareColor,fontWeight=FontWeight.Black,fontSize=14.sp)
                                 if(owned) Text("قبلاً خریداری شده",color=Color(0xFF72D7A5),fontSize=9.sp)
+                                if(levelLocked) Text("🔒 نیاز به لول $requiredLevel  •  لول فعلی: $currentLevel",color=Color(0xFFFFB36B),fontSize=10.sp,fontWeight=FontWeight.Bold)
                             }
                             if(owned && type=="drawing_canvas") {
                                 OutlinedButton(onClick={runRequest("/api/profile/equip",JSONObject().put("itemId",id)) { result -> profile=result.optJSONObject("profile") ?: profile; profile?.let(onProfileUpdated); response="بوم برای نوبت نقاشی بعدی انتخاب شد." }},enabled=!busy,modifier=Modifier.padding(end=6.dp)) { Text(if(profile?.optString("equippedDrawingCanvas")==id) "انتخاب‌شده" else "انتخاب بوم",fontSize=10.sp) }
                             }
                             Button(
                                 onClick={previewShopItem=JSONObject(item.toString())},
-                                enabled=!busy && !owned && gemPrice<=0 && coinsNow>=price,
+                                enabled=!busy && !owned && !levelLocked && gemPrice<=0 && coinsNow>=price,
                                 contentPadding=PaddingValues(horizontal=18.dp,vertical=7.dp),
                                 colors=ButtonDefaults.buttonColors(containerColor=rareColor,contentColor=Color(0xFF211A0F),disabledContainerColor=Color(0xFF493719),disabledContentColor=Color(0xFFC6AD78)),
                                 shape=RoundedCornerShape(13.dp)
-                            ) { Text(if(owned) "خریداری‌شده" else if(gemPrice>0) "فعلاً غیرفعال" else "خرید با سکه",fontWeight=FontWeight.Black,fontSize=11.sp) }
+                            ) { Text(if(owned) "خریداری‌شده" else if(levelLocked) "قفل لولی" else if(gemPrice>0) "فعلاً غیرفعال" else "خرید با سکه",fontWeight=FontWeight.Black,fontSize=11.sp) }
                         }
                     }
                 }
@@ -797,6 +801,9 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     val previewOwned=profile?.optJSONArray("inventory")?.let { inv -> (0 until inv.length()).any { inv.optString(it)==previewId } } ?: false
                     val previewGemPrice=previewItem.optInt("gemPrice")
                     val previewPrice=previewItem.optInt("price")
+                    val previewRequiredLevel=previewItem.optInt("minLevel",1).coerceAtLeast(1)
+                    val previewCurrentLevel=(profile?.optInt("level",1) ?: 1).coerceAtLeast(1)
+                    val previewLevelLocked=previewCurrentLevel<previewRequiredLevel
                     AlertDialog(
                         onDismissRequest={previewShopItem=null},
                         title={Text("پیش‌نمایش آیتم",fontWeight=FontWeight.Black)},
@@ -812,17 +819,18 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 Text(previewItem.optString("name"),color=textColor,fontWeight=FontWeight.Black,fontSize=17.sp,modifier=Modifier.padding(top=12.dp))
                                 Text(previewItem.optString("description","آیتم اختصاصی PARTY X"),color=mutedColor,fontSize=11.sp,modifier=Modifier.padding(top=5.dp))
                                 Text(if(previewGemPrice>0) "فعلاً خرید با جم غیرفعال است" else "قیمت: " + previewPrice + " سکه",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=10.dp))
+                                if(previewRequiredLevel>1) Text(if(previewLevelLocked) "🔒 برای خرید به لول $previewRequiredLevel نیاز داری (لول فعلی: $previewCurrentLevel)" else "✓ شرط لول $previewRequiredLevel باز شده",color=if(previewLevelLocked) Color(0xFFCF7043) else Color(0xFF26965D),fontSize=11.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=6.dp))
                             }
                         },
                         confirmButton={
-                            TextButton(enabled=!busy && !previewOwned && previewGemPrice<=0 && (profile?.optInt("coins") ?: 0)>=previewPrice,onClick={
+                            TextButton(enabled=!busy && !previewOwned && !previewLevelLocked && previewGemPrice<=0 && (profile?.optInt("coins") ?: 0)>=previewPrice,onClick={
                                 runRequest("/api/shop/buy",JSONObject().put("itemId",previewId)) { result ->
                                     profile=result.optJSONObject("profile") ?: profile
                                     profile?.let(onProfileUpdated)
                                     response="خرید " + previewItem.optString("name") + " انجام شد."
                                     previewShopItem=null
                                 }
-                            }) { Text(if(previewOwned) "خریداری‌شده" else if(previewGemPrice>0) "غیرفعال" else "خرید با سکه") }
+                            }) { Text(if(previewOwned) "خریداری‌شده" else if(previewLevelLocked) "لول کافی نیست" else if(previewGemPrice>0) "غیرفعال" else "خرید با سکه") }
                         },
                         dismissButton={TextButton(onClick={previewShopItem=null}) { Text("بستن") }}
                     )
