@@ -145,7 +145,7 @@ fun PartyXLoadingPage(
                 )
                 Box(
                     Modifier.size(108.dp).shadow(22.dp, RoundedCornerShape(24.dp))
-                        .background(Brush.linearGradient(listOf(gold, Color(0xFF4DE1E8), Color(0xFF151F35))), RoundedCornerShape(34.dp))
+                        .background(Brush.linearGradient(listOf(Color(0xFFFFE08A), gold, panelBackground)), RoundedCornerShape(34.dp))
                         .padding(3.dp).background(if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF17130D), RoundedCornerShape(22.dp)),
                     contentAlignment = Alignment.Center
                 ) {
@@ -166,7 +166,7 @@ fun PartyXLoadingPage(
                 Text("PARTY", color = cream, fontSize = 37.sp, fontWeight = FontWeight.Black, letterSpacing = (-1).sp)
                 Text(" X", color = gold, fontSize = 43.sp, fontWeight = FontWeight.Black)
             }
-            Text("ONLINE GAME ARENA", color = Color(0xFF9B83FF), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+            Text("ONLINE GAME ARENA", color = gold, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
             Spacer(Modifier.height(30.dp))
             Surface(color=panelBackground,shape=RoundedCornerShape(17.dp),border=BorderStroke(1.dp,gold.copy(alpha=.24f)),modifier=Modifier.fillMaxWidth().padding(horizontal=8.dp), shadowElevation = 8.dp) { Column(Modifier.padding(horizontal=18.dp,vertical=16.dp),horizontalAlignment=Alignment.CenterHorizontally) { Text("در حال آماده‌سازی دنیای بازی$dots", color = cream, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center); Text("بررسی همه آدرس‌های ذخیره‌شده و انتخاب سرور فعال", color = muted, fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 7.dp)); LinearProgressIndicator(modifier=Modifier.fillMaxWidth().padding(top=14.dp),color=gold,trackColor=gold.copy(alpha=.12f)) } }
             Spacer(Modifier.weight(1f))
