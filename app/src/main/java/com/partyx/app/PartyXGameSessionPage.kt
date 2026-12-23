@@ -71,7 +71,7 @@ private fun guideFor(game: String): GameGuide = when (game) {
     "دار کلمات" -> GameGuide("کلمهٔ پنهان را پیش از تمام شدن فرصت حدس بزن.", listOf("هر بار یک حرف پیشنهاد بده.", "حرف درست در جای خودش نمایش داده می‌شود.", "با کامل شدن کلمه برنده می‌شوی."), "حرف‌ها را از صفحه‌کلید انتخاب کن.")
     "چهار در یک خط" -> GameGuide("چهار مهرهٔ هم‌رنگ را افقی، عمودی یا مورب کنار هم قرار بده.", listOf("بازیکنان به نوبت مهره می‌اندازند.", "مهره در پایین‌ترین خانهٔ خالی ستون می‌نشیند.", "اولین بازیکنی که چهار مهرهٔ پیوسته بسازد برنده است."), "ستون موردنظر را انتخاب کن.")
     "اونو" -> GameGuide("زودتر از بقیه کارت‌هایت را تمام کن.", listOf("دسته ۱۲۰ کارت دارد و در شروع به هر بازیکن ۷ کارت داده می‌شود.", "کارت‌های عددی چهار رنگ، پرش، برعکس، +۲، تغییر رنگ و +۴ وجود دارند.", "کارت‌های ویژه: روح، ایکس‌ری، هدف، سپر و سفید؛ هرکدام اثر جداگانه دارند.", "کارت هم‌رنگ یا هم‌شماره بازی کن؛ اگر کارت قابل بازی نداری، از دسته کارت بکش.", "وقتی یک کارت باقی ماند، دکمهٔ اعلام UNO را بزن."), "کارت‌ها را لمس کن تا بازی شوند؛ برای کارت‌های ویژه هدف یا رنگ را انتخاب کن.")
-    "اسم و فامیل" -> GameGuide("برای حرف اعلام‌شده پاسخ‌های معتبر پیدا کن.", listOf("برای هر موضوع یک پاسخ بنویس.", "ربات اول حرف آغازین و ربات دوم معنی پاسخ را بررسی می‌کند.", "پاسخ معتبر ۱ امتیاز دارد؛ اگر حداقل یک نفر آن موضوع را خالی گذاشته باشد، پاسخ معتبر تو ۲ امتیاز می‌گیرد.", "اگر ربات اشتباه کرد، پاسخ ردشده را گزارش کن تا مدیر سرور بررسی کند.", "در پایان، جواب‌های همهٔ بازیکنان و امتیازها نمایش داده می‌شود."), "خانه‌های موضوعات را پر کن و در پایان پاسخ‌ها را ثبت کن.")
+    "اسم و فامیل" -> GameGuide("با یک حرف مشخص، خانه‌های جدول را با جواب‌های درست پر کن.", listOf("برای هر موضوع فقط یک جواب بنویس که با حرف این دور شروع شود.", "همهٔ بازیکنان در زمان یکسان جواب می‌دهند؛ جواب خالی یا نامعتبر امتیاز ندارد.", "جواب درست و متفاوت ۱۰ امتیاز دارد؛ جواب درستِ تکراری ۵ امتیاز.", "ربات حرف اول و درست‌بودن موضوع را بررسی می‌کند؛ جواب‌های ناشناخته را می‌توان گزارش کرد.", "در پایان، پاسخ‌ها و امتیاز هر بازیکن نمایش داده می‌شود."), "موضوع‌ها را کامل کن و دکمهٔ «ثبت پاسخ‌ها» را بزن.")
     "نقاشی و حدس" -> GameGuide("با نقاشی سرنخ بده و کلمهٔ مخفی را حدس بزن.", listOf("نقاش نباید خود کلمه را بنویسد.", "بقیه بازیکنان حدس خود را ارسال می‌کنند.", "حدس درست امتیاز می‌گیرد و نوبت نقاش عوض می‌شود."), "برای نقاشی از ابزار قلم استفاده کن و حدس را در کادر پیام بنویس.")
     else -> GameGuide("هدف بازی را از راهنمای آن دنبال کن.", listOf("نوبت‌ها را رعایت کن.", "قوانین بازی را پیش از حرکت بخوان.", "برای پایان مسابقه شرط برد را کامل کن."), "طبق دستورهای روی صفحه عمل کن.")
 }
@@ -301,7 +301,7 @@ fun PartyXGameSessionPage(
                     if (debugSendStatus.isNotBlank()) Text(debugSendStatus, color = SessionMuted, fontSize = 10.sp)
                 }
                 if (game == "اسم و فامیل") {
-                    Text("تم اختصاصی اسم‌وفامیل", color = Color(0xFFFF83D2), fontWeight = FontWeight.Bold)
+                    Text("ظاهر بازی اسم‌وفامیل", color = sessionAccent, fontWeight = FontWeight.Bold)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("صورتی", color = SessionMuted, fontSize = 11.sp)
                         Switch(checked = alternateNameFamilyTheme, onCheckedChange = { alternateNameFamilyTheme = it })
@@ -1336,17 +1336,17 @@ fun PartyXGameSessionPage(
                 var showTurnPrompt by remember(matchId, currentTurn) { mutableStateOf(myTurn && currentTurn.isNotBlank()) }
                 if (showTurnPrompt && myTurn && !alreadySubmitted && result.isEmpty()) {
                     AlertDialog(onDismissRequest={showTurnPrompt=false},
-                        title={Text("نوبت شما",fontWeight=FontWeight.Black,color=Color(0xFFFF6BCB))},
-                        text={Text("زمان شما برای پاسخ‌دادن: " + turnRemaining + " ثانیه",color=SessionCream)},
-                        confirmButton={TextButton(onClick={showTurnPrompt=false}){Text("شروع پاسخ‌گویی",color=Color(0xFFFF6BCB))}})
+                        title={Text("نوبت شما",fontWeight=FontWeight.Black,color=sessionAccent)},
+                        text={Text("زمان پاسخ‌گویی: " + turnRemaining + " ثانیه",color=if(lightTheme) Color(0xFF59431F) else SessionCream)},
+                        confirmButton={TextButton(onClick={showTurnPrompt=false}){Text("شروع",color=sessionAccent)}})
                 }
                 val letter = onlineState?.optString("letter", "م") ?: "م"
                 Surface(Modifier.fillMaxWidth().padding(top = 14.dp), color = Color(0xFF2A1D3D),
                     shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, sessionAccent.copy(alpha = .55f)), shadowElevation = 7.dp) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("حرف این دور", color = SessionMuted, fontSize = 10.sp)
-                            Text("با «$letter» شروع کن", color = SessionCream, fontSize = 17.sp, fontWeight = FontWeight.Black)
+                            Text("حرف این دور", color = if(lightTheme) Color(0xFF8A6A32) else SessionMuted, fontSize = 10.sp)
+                            Text("جواب‌ها با «$letter» شروع می‌شوند", color = if(lightTheme) Color(0xFF4A3516) else SessionCream, fontSize = 17.sp, fontWeight = FontWeight.Black)
                         }
                         Surface(color = sessionAccent, shape = RoundedCornerShape(15.dp), shadowElevation = 9.dp) {
                             Text(letter, color = Color(0xFF211A0B), fontSize = 30.sp, fontWeight = FontWeight.Black,
@@ -1354,13 +1354,13 @@ fun PartyXGameSessionPage(
                         }
                     }
                 }
-                Text("پاسخ هر موضوع را وارد کن؛ پس از ثبت همهٔ بازیکنان، امتیازها نمایش داده می‌شود.",
-                    color = SessionMuted, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 10.dp))
-                Surface(color=Color(0xFF2A2340),shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,Color(0xFFFF6BCB).copy(alpha=.45f)),modifier=Modifier.fillMaxWidth().padding(bottom=8.dp)) {
+                Text("برای هر موضوع یک جواب درست بنویس. جواب‌ها پس از پایان دور بررسی می‌شوند.",
+                    color = if(lightTheme) Color(0xFF80663A) else SessionMuted, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 10.dp))
+                Surface(color=if(lightTheme) Color(0xFFFFF1D1) else Color(0xFF342A18),shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,sessionAccent.copy(alpha=.45f)),modifier=Modifier.fillMaxWidth().padding(bottom=8.dp)) {
                     Column(Modifier.padding(11.dp)) {
-                        Text(if(myTurn) "نوبت شماست" else "نوبت بازیکن: " + currentTurn,color=Color(0xFFFF83D2),fontWeight=FontWeight.Black,fontSize=14.sp)
-                        Text("زمان باقی‌مانده: " + turnRemaining + " ثانیه",color=SessionCream,fontSize=12.sp)
-                        if(!myTurn) Text("تا پایان نوبت بازیکن فعلی صبر کن.",color=SessionMuted,fontSize=10.sp)
+                        Text(if(myTurn) "نوبت شماست" else "نوبت بازیکن: " + currentTurn,color=sessionAccent,fontWeight=FontWeight.Black,fontSize=14.sp)
+                        Text("زمان باقی‌مانده: " + turnRemaining + " ثانیه",color=if(lightTheme) Color(0xFF59431F) else SessionCream,fontSize=12.sp)
+                        if(!myTurn) Text("تا پایان نوبت بازیکن فعلی صبر کن.",color=if(lightTheme) Color(0xFF80663A) else SessionMuted,fontSize=10.sp)
                     }
                 }
                 categories.forEachIndexed { index, item ->
@@ -1401,7 +1401,7 @@ fun PartyXGameSessionPage(
                     if (messages.length() > 0) {
                         Surface(Modifier.fillMaxWidth().padding(top = 8.dp), color = Color(0xFF252A33), shape = RoundedCornerShape(13.dp), shadowElevation = 7.dp) {
                             Column(Modifier.padding(10.dp)) {
-                                Text("گزارش ربات بررسی حرف و معنی", color = SessionGold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Text("نتیجهٔ بررسی پاسخ‌ها", color = SessionGold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 for (i in 0 until messages.length()) Text(messages.optString(i), color = SessionCream, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp))
                             }
                         }
