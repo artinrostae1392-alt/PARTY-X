@@ -425,7 +425,7 @@ fun PartyXGameSessionPage(
             Card(
                 modifier = Modifier.fillMaxWidth().padding(top = 22.dp),
                 shape = RoundedCornerShape(28.dp),
-                colors = CardDefaults.cardColors(containerColor = if (didWin) Color(0xFF183B2A) else if (isDraw) Color(0xFF493719) else Color(0xFF3B2020)),
+                colors = CardDefaults.cardColors(containerColor = if (lightTheme) { if (didWin) Color(0xFFEAF8E9) else if (isDraw) Color(0xFFFFF4D8) else Color(0xFFFFECE8) } else { if (didWin) Color(0xFF183B2A) else if (isDraw) Color(0xFF493719) else Color(0xFF3B2020) }),
                 border = BorderStroke(1.5.dp, if (didWin) Color(0xFF55D98A) else if (isDraw) Color(0xFF79B9FF) else Color(0xFFFF806D)),
                 elevation = CardDefaults.cardElevation(defaultElevation = 14.dp)
             ) {
@@ -438,7 +438,7 @@ fun PartyXGameSessionPage(
                             didWin -> "تبریک! برنده شدی"
                             else -> "این بار باختی"
                         },
-                        color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Black,
+                        color = if (lightTheme) Color(0xFF35270F) else Color.White, fontSize = 27.sp, fontWeight = FontWeight.Black,
                         textAlign = TextAlign.Center, modifier = Modifier.padding(top = 12.dp)
                     )
                     Text(
@@ -450,10 +450,10 @@ fun PartyXGameSessionPage(
                             isDraw -> "هیچ‌کس برنده نشد؛ رقابت نزدیک بود."
                             else -> "مسابقه به پایان رسید."
                         },
-                        color = Color.White.copy(alpha = .82f), fontSize = 14.sp,
+                        color = if (lightTheme) Color(0xFF6D5A3A) else Color.White.copy(alpha = .82f), fontSize = 14.sp,
                         textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp)
                     )
-                    Text("$game • نتیجهٔ نهایی", color = SessionGold, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
+                    Text("$game • نتیجهٔ نهایی", color = if (lightTheme) Color(0xFF94620D) else SessionGold, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
                     if (game == "اسم و فامیل") {
                         val categories = onlineState?.optJSONArray("activeCategories")?.let { arr ->
                             (0 until arr.length()).mapNotNull { i -> arr.optJSONObject(i)?.let { it.optString("title") to it.optString("id") } }
@@ -462,17 +462,17 @@ fun PartyXGameSessionPage(
                         val rawAll = onlineState?.optJSONObject("rawSubmissions")
                         val validationAll = onlineState?.optJSONObject("validation")
                         val scoresAll = onlineState?.optJSONObject("scores")
-                        Surface(Modifier.fillMaxWidth().padding(top=12.dp),color=Color(0xFF2A2340),shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,SessionGold.copy(alpha=.35f))) {
+                        Surface(Modifier.fillMaxWidth().padding(top=12.dp),color=if(lightTheme) Color(0xFFFFF8E8) else Color(0xFF2A2116),shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,SessionGold.copy(alpha=.45f))) {
                             Column(Modifier.padding(12.dp)) {
-                                Text("پاسخ‌های تمام بازیکنان",color=SessionGold,fontWeight=FontWeight.Black,fontSize=15.sp)
+                                Text("پاسخ‌های تمام بازیکنان",color=if(lightTheme) Color(0xFF81530A) else SessionGold,fontWeight=FontWeight.Black,fontSize=15.sp)
                                 if(allPlayers!=null) for (playerIndex in 0 until allPlayers.length()) {
                                     val playerName=allPlayers.optString(playerIndex)
                                     val playerRaw=rawAll?.optJSONObject(playerName)
                                     val playerValidation=validationAll?.optJSONObject(playerName)
-                                    Surface(Modifier.fillMaxWidth().padding(top=8.dp),color=Color(0xFF392D48),shape=RoundedCornerShape(12.dp)) {
+                                    Surface(Modifier.fillMaxWidth().padding(top=8.dp),color=if(lightTheme) Color.White else Color(0xFF382C1C),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,if(lightTheme) Color(0xFFEFE1C4) else Color(0xFF5A4528))) {
                                         Column(Modifier.padding(9.dp)) {
                                             Row(verticalAlignment=Alignment.CenterVertically) {
-                                                Text(playerName,color=Color.White,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
+                                                Text(playerName,color=if(lightTheme) Color(0xFF35270F) else Color.White,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
                                                 Text("${scoresAll?.optInt(playerName) ?: 0} امتیاز",color=SessionGold,fontSize=10.sp,fontWeight=FontWeight.Bold)
                                             }
                                             categories.forEach { item ->
