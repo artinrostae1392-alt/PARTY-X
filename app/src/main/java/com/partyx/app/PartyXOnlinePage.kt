@@ -540,16 +540,13 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 val gemsNow = profile?.optInt("gems") ?: 0
                 var shopCategory by remember { mutableStateOf("همه") }
                 val categories = listOf("همه","پیشنهاد ویژه","بازی‌ها","بوم نقاشی","پروفایل","قاب","نشان","ایموجی","چت")
-                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("فروشگاه",color=textColor,fontSize=25.sp,fontWeight=FontWeight.Black)
-                        Text("پیشنهادهای ویژه و آیتم‌های تازه PARTY X",color=mutedColor,fontSize=11.sp,modifier=Modifier.padding(top=3.dp))
+                        Text("ویترین آیتم‌ها", color = textColor, fontSize = 17.sp, fontWeight = FontWeight.Black)
+                        Text("انتخاب و شخصی‌سازی ظاهر بازی", color = mutedColor, fontSize = 10.sp)
                     }
-                    Surface(color=OnlineGold.copy(alpha=.15f),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.35f))) {
-                        Row(Modifier.padding(horizontal=11.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
-                            Icon(Icons.Default.Storefront,null,tint=OnlineGold,modifier=Modifier.size(17.dp))
-                            Text(" ${shop.size}",color=OnlineGold,fontWeight=FontWeight.Black,fontSize=13.sp)
-                        }
+                    Surface(color = accentSurface, shape = RoundedCornerShape(12.dp)) {
+                        Text("${shop.size} آیتم", color = if (lightTheme) Color(0xFF80520E) else OnlineGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 11.dp, vertical = 8.dp))
                     }
                 }
                 Surface(Modifier.fillMaxWidth().padding(top=12.dp),color=if(lightTheme) Color(0xFFFFF7E5) else Color(0xFF493719),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.35f))) {
@@ -1152,35 +1149,13 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
             }
             "چت" -> {
-                Surface(
-                    color = panelColor,
-                    shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .42f)),
-                    shadowElevation = 6.dp,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        Modifier.background(Brush.linearGradient(listOf(Color(0xFF342A18), Color(0xFF282116), Color(0xFF493719))))
-                            .padding(horizontal = 15.dp, vertical = 17.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Surface(color = OnlineGold.copy(alpha = .16f), shape = RoundedCornerShape(15.dp), shadowElevation = 5.dp) {
-                            Icon(Icons.Default.Forum, null, tint = OnlineGold, modifier = Modifier.padding(12.dp).size(29.dp))
-                        }
-                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                            Text(
-                                if (selectedGroupCode.isNotBlank()) "گفت‌وگوی گروه"
-                                else if (selectedChatUser.isBlank()) "مرکز پیام‌ها" else selectedChatUser,
-                                color = OnlineCream, fontSize = 18.sp, fontWeight = FontWeight.Black
-                            )
-                            Text("پیام خصوصی و گروه‌های دوستانه", color = OnlineMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 3.dp))
-                        }
-                        Surface(color = OnlineGold.copy(alpha = .13f), shape = RoundedCornerShape(12.dp), shadowElevation = 5.dp) {
-                            Column(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("${chatThreads.size + groups.size}", color = OnlineGold, fontWeight = FontWeight.Black, fontSize = 17.sp)
-                                Text("گفت‌وگو", color = OnlineMuted, fontSize = 9.sp)
-                            }
-                        }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(if (selectedGroupCode.isNotBlank()) "گفت‌وگوی گروه" else if (selectedChatUser.isBlank()) "پیام‌های شما" else selectedChatUser, color = textColor, fontSize = 17.sp, fontWeight = FontWeight.Black)
+                        Text("پیام‌های خصوصی و گروهی در یک جا", color = mutedColor, fontSize = 10.sp)
+                    }
+                    Surface(color = accentSurface, shape = RoundedCornerShape(13.dp)) {
+                        Text("${chatThreads.size + groups.size} گفتگو", color = if (lightTheme) Color(0xFF80520E) else OnlineGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 11.dp, vertical = 8.dp))
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1906,16 +1881,10 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
             }
             "تنظیمات" -> {
-                Surface(Modifier.fillMaxWidth().padding(bottom=12.dp),color=if(lightTheme) Color.White else panelColor,shape=RoundedCornerShape(20.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.42f)),shadowElevation=8.dp) {
-                    Row(Modifier.fillMaxWidth().background(if(lightTheme) Brush.horizontalGradient(listOf(Color(0xFFFFFFFF),Color(0xFFFFF4D6))) else Brush.horizontalGradient(listOf(Color(0xFF342A18),Color(0xFF342A18),Color(0xFF493719))),RoundedCornerShape(20.dp)).padding(15.dp),verticalAlignment=Alignment.CenterVertically) {
-                        Surface(color=OnlineGold.copy(alpha=.15f),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.3f))) {
-                            Icon(Icons.Default.Tune,null,tint=OnlineGold,modifier=Modifier.padding(13.dp).size(28.dp))
-                        }
-                        Column(Modifier.weight(1f).padding(start=12.dp)) {
-                            Text("تنظیمات PARTY X",color=textColor,fontWeight=FontWeight.Black,fontSize=19.sp)
-                            Text("حساب، امنیت، اتصال، صدا و عملکرد",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
-                            Text(if(serverConnected) "● سرور متصل است" else "● وضعیت سرور بررسی نشده",color=if(serverConnected) Color(0xFF55B98A) else Color(0xFFE4A84D),fontWeight=FontWeight.Bold,fontSize=10.sp,modifier=Modifier.padding(top=6.dp))
-                        }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("تنظیمات برنامه", color = textColor, fontSize = 17.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
+                    Surface(color = if (serverConnected) Color(0xFF1F7D4A).copy(alpha = .12f) else accentSurface, shape = RoundedCornerShape(20.dp)) {
+                        Text(if (serverConnected) "سرور متصل" else "وضعیت اتصال", color = if (serverConnected) Color(0xFF27945A) else if (lightTheme) Color(0xFF80520E) else OnlineGold, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp))
                     }
                 }
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom=10.dp),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
@@ -2217,27 +2186,12 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
             }
             "پروفایل" -> {
-                Surface(
-                    color=panelColor,
-                    shape=RoundedCornerShape(16.dp),
-                    border=BorderStroke(1.dp,OnlineGold.copy(alpha=.42f)),
-                    shadowElevation = 6.dp,
-                    modifier=Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        Modifier.background(Brush.linearGradient(listOf(Color(0xFF342A18),Color(0xFF282116),Color(0xFF493719))))
-                            .padding(horizontal=15.dp,vertical=17.dp),
-                        verticalAlignment=Alignment.CenterVertically
-                    ) {
-                        Surface(color=OnlineGold.copy(alpha=.16f),shape=RoundedCornerShape(16.dp), shadowElevation = 5.dp) {
-                            Icon(Icons.Default.AccountCircle,null,tint=OnlineGold,modifier=Modifier.padding(13.dp).size(32.dp))
-                        }
-                        Column(Modifier.weight(1f).padding(start=12.dp)) {
-                            Text("کارت بازیکن",color=Color(0xFFFFF2D4),fontSize=19.sp,fontWeight=FontWeight.Black)
-                            Text("پیشرفت، آمار و شخصی‌سازی حساب",color=Color(0xFFC6AD78),fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
-                        }
-                        Icon(Icons.Default.AutoAwesome,null,tint=OnlineGold,modifier=Modifier.size(24.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("نمایهٔ بازیکن", color = textColor, fontSize = 17.sp, fontWeight = FontWeight.Black)
+                        Text("آمار، سطح و آیتم‌های انتخاب‌شده", color = mutedColor, fontSize = 10.sp)
                     }
+                    Icon(Icons.Default.AutoAwesome, null, tint = OnlineGold, modifier = Modifier.size(22.dp))
                 }
                 profile?.let { p ->
                     val xp = p.optInt("xp")
