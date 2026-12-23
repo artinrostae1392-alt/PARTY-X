@@ -48,14 +48,14 @@ fun PartyXReferenceHome(
     lightTheme: Boolean = true
 ) {
     val games = listOf(
-        LobbyGame2("دوز", "✕", "۲ نفر", Color(0xFF4A90E2), "رقابت سریع و دونفره"),
-        LobbyGame2("مافیا", "♟", "۴ تا ۱۰ نفر", Color(0xFF9A72D8), "نقش‌ها را پیدا کن"),
-        LobbyGame2("منچ", "🎲", "۲ تا ۴ نفر", Color(0xFF36A987), "مهره‌ها را به خانه برسان"),
-        LobbyGame2("اونو", "UNO", "۲ تا ۱۰ نفر", Color(0xFFE6534B), "کارت آخر را زودتر تمام کن"),
-        LobbyGame2("اسم و فامیل", "ش", "۲ تا ۸ نفر", Color(0xFFDE9B32), "ذهن و سرعتت را بسنج"),
-        LobbyGame2("چهار در یک خط", "●", "۲ نفر", Color(0xFF3998B8), "چهار مهره را ردیف کن"),
-        LobbyGame2("دار کلمات", "ABC", "۲ تا ۸ نفر", Color(0xFF5C9B65), "کلمه پنهان را حدس بزن"),
-        LobbyGame2("نقاشی و حدس", "✎", "۲ تا ۸ نفر", Color(0xFFE47BA7), "بکش تا بقیه حدس بزنند")
+        LobbyGame2("دوز", "✕", "۲ نفر", Color(0xFFFFC857), "رقابت سریع و دونفره"),
+        LobbyGame2("مافیا", "♟", "۴ تا ۱۰ نفر", Color(0xFFFFA928), "نقش‌ها را پیدا کن"),
+        LobbyGame2("منچ", "🎲", "۲ تا ۴ نفر", Color(0xFFE5A52E), "مهره‌ها را به خانه برسان"),
+        LobbyGame2("اونو", "UNO", "۲ تا ۱۰ نفر", Color(0xFFFFB938), "کارت آخر را زودتر تمام کن"),
+        LobbyGame2("اسم و فامیل", "ش", "۲ تا ۸ نفر", Color(0xFFD99A27), "ذهن و سرعتت را بسنج"),
+        LobbyGame2("چهار در یک خط", "●", "۲ نفر", Color(0xFFFFD978), "چهار مهره را ردیف کن"),
+        LobbyGame2("دار کلمات", "ABC", "۲ تا ۸ نفر", Color(0xFFE9B64D), "کلمه پنهان را حدس بزن"),
+        LobbyGame2("نقاشی و حدس", "✎", "۲ تا ۸ نفر", Color(0xFFFF9E3D), "بکش تا بقیه حدس بزنند")
     )
     val coins = profile?.optInt("coins")?.toString() ?: "—"
     val gems = profile?.optInt("gems")?.toString() ?: "—"
@@ -118,7 +118,7 @@ fun PartyXReferenceHome(
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         HomeStat(Icons.Default.MonetizationOn, "سکه", coins, Color(0xFFE6A01C), Modifier.weight(1f), lightTheme) { onOpenPage("فروشگاه") }
-                        HomeStat(Icons.Default.Diamond, "جم", gems, Color(0xFF438ED5), Modifier.weight(1f), lightTheme) { onOpenPage("فروشگاه") }
+                        HomeStat(Icons.Default.Diamond, "جم", gems, Color(0xFFE5A52E), Modifier.weight(1f), lightTheme) { onOpenPage("فروشگاه") }
                         HomeStat(Icons.Default.EmojiEvents, "جام", trophies, Color(0xFFB77B16), Modifier.weight(1f), lightTheme) { onOpenPage("رتبه‌بندی") }
                     }
                 }
@@ -146,13 +146,13 @@ fun PartyXReferenceHome(
         }
 
         PressableHomeCard(onClick = { onOpenPage("رویدادها") }) {
-            Row(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Color(0xFF33284B), Color(0xFF594071), Color(0xFF30233F)))).padding(14.dp),
+            Row(Modifier.fillMaxWidth().background(Brush.linearGradient(if (lightTheme) listOf(Color(0xFFFFD978), Color(0xFFFFB52E), Color(0xFFFFE8B0)) else listOf(Color(0xFF493719), Color(0xFF302516), Color(0xFF211A0F)))).padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("رویداد ویژه", color = Color(0xFFFFD978), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    Text("نبرد موجودات", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Black)
-                    Text("تیمت را ارتقا بده و وارد میدان شو", color = Color(0xFFE2D6EF), fontSize = 10.sp)
-                    Text("مشاهده رویداد  ←", color = Color(0xFFFFD978), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("رویداد ویژه", color = if (lightTheme) Color(0xFF765016) else Color(0xFFFFD978), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("نبرد موجودات", color = if (lightTheme) Color(0xFF3B2A17) else Color.White, fontSize = 17.sp, fontWeight = FontWeight.Black)
+                    Text("تیمت را ارتقا بده و وارد میدان شو", color = if (lightTheme) Color(0xFF72501E) else Color(0xFFFFE9BE), fontSize = 10.sp)
+                    Text("مشاهده رویداد  ←", color = if (lightTheme) Color(0xFF765016) else Color(0xFFFFD978), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
                 Surface(Modifier.size(66.dp), shape = RoundedCornerShape(21.dp), color = Color.White.copy(alpha=.10f),
                     border = BorderStroke(1.dp, Color.White.copy(alpha=.18f))) {
