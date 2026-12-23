@@ -928,8 +928,8 @@ fun PartyXGameSessionPage(
                     ).padding(14.dp)) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("UNO", color = Color(0xFFFFF8E8), fontSize = 28.sp, fontWeight = FontWeight.Black)
-                                Text("120 کارت • بازی گروهی", color = Color(0xFF9FC7B8), fontSize = 10.sp)
+                                Text("UNO", color = if(lightTheme) Color(0xFF493719) else Color(0xFFFFF8E8), fontSize = 28.sp, fontWeight = FontWeight.Black)
+                                Text("۱۲۰ کارت • بازی گروهی", color = if(lightTheme) Color(0xFF806F54) else Color(0xFF9FC7B8), fontSize = 10.sp)
                             }
                             Surface(shape = RoundedCornerShape(50.dp), color = if (myTurn) Color(0xFFB7F36B) else Color(0xFF203D35), shadowElevation = 7.dp) {
                                 Text(if (result == "won") "پایان بازی" else if (myTurn) "نوبت تو" else "نوبت $currentPlayer",
@@ -956,10 +956,10 @@ fun PartyXGameSessionPage(
                                         color = turnCardColor,
                                         border = BorderStroke(1.dp, turnBorderColor), shadowElevation = 7.dp) {
                                         Column(Modifier.padding(vertical = 8.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Text(if (playerName == me) "تو" else playerName, color = if (active) Color(0xFFDBFFAD) else Color(0xFFE4F1EB),
+                                            Text(if (playerName == me) "تو" else playerName, color = if(lightTheme) Color(0xFF493719) else if (active) Color(0xFFDBFFAD) else Color(0xFFE4F1EB),
                                                 fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                                             val playerCardCount = handCounts?.optInt(playerName, 0) ?: 0
-                                            Text("$playerCardCount کارت", color = Color(0xFFA8C6B9), fontSize = 9.sp)
+                                            Text("$playerCardCount کارت", color = if(lightTheme) Color(0xFF806F54) else Color(0xFFA8C6B9), fontSize = 9.sp)
                                             Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                                                 for (cardIndex in 0 until minOf(playerCardCount, 7)) {
                                                     var backVisible by remember(matchId, playerName, cardIndex) { mutableStateOf(false) }
@@ -987,7 +987,7 @@ fun PartyXGameSessionPage(
                         val discardProgress by animateFloatAsState(targetValue = if (discardVisible) 1f else .72f,
                             animationSpec = tween(300), label = "uno-discard-enter")
                         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("میز بازی", color = Color(0xFFA8C6B9), fontSize = 11.sp, fontWeight=FontWeight.Bold)
+                            Text("میز بازی", color = if(lightTheme) Color(0xFF806F54) else Color(0xFFA8C6B9), fontSize = 11.sp, fontWeight=FontWeight.Bold)
                             Surface(Modifier.padding(top = 7.dp).width(108.dp).height(148.dp).graphicsLayer {
                                 scaleX = discardProgress
                                 scaleY = discardProgress
@@ -1057,7 +1057,7 @@ fun PartyXGameSessionPage(
                             fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
                         if (hand?.length() == 1) Text("UNO! فقط یک کارت باقی مانده است.", color = SessionGold,
                             fontWeight = FontWeight.Black, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
-                        Text("کارت‌های تو  •  ${hand?.length() ?: 0} کارت", color = Color(0xFFE5F4EB), fontSize = 14.sp,
+                        Text("کارت‌های تو  •  ${hand?.length() ?: 0} کارت", color = if(lightTheme) Color(0xFF493719) else Color(0xFFE5F4EB), fontSize = 14.sp,
                             fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 15.dp, bottom = 8.dp))
                         if (canCallUno || canCatchUno) {
                             Row(Modifier.fillMaxWidth().padding(bottom = 9.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
