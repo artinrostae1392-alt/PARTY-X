@@ -475,7 +475,7 @@ fun PartyXApp(
                 ) {
                     Row(Modifier.fillMaxWidth().height(72.dp).background(if(lightTheme) Brush.verticalGradient(listOf(Color.White,Color(0xFFFFF0C9))) else Brush.verticalGradient(listOf(Color(0xFF342A18),Color(0xFF211A0F)))).padding(horizontal = 7.dp, vertical = 6.dp),
                         horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
-                        listOf("خانه", "پیام‌ها", "فروشگاه", "رتبه‌بندی", "حساب کاربری").forEach { item ->
+                        listOf("خانه", "پیام‌ها", "فروشگاه", "رتبه‌بندی", "حساب کاربری", "تنظیمات").forEach { item ->
                             val targetPage = when (item) {
                                 "حساب کاربری" -> "پروفایل"
                                 "پیام‌ها" -> "چت"
@@ -487,6 +487,7 @@ fun PartyXApp(
                                 "چت" -> Icons.Default.ChatBubbleOutline
                                 "فروشگاه" -> Icons.Default.Storefront
                                 "رتبه‌بندی" -> Icons.Default.EmojiEvents
+                                "تنظیمات" -> Icons.Default.Settings
                                 else -> Icons.Default.Person
                             }
                             PartyXNavItem(item, navIcon, selected, Modifier.weight(1f), lightTheme) { page = targetPage }
