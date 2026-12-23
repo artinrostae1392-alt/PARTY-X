@@ -220,14 +220,18 @@ object PartyXApi {
         }
         var lastError: Exception? = null
         var unauthorizedResult: String? = null
-        repeat(3) { round ->
+        // Live match traffic should fail over quickly instead of spending several
+        // long retry rounds on an unavailable phone-hosted endpoint.
+        val realtimeGameRequest = path.startsWith("/api/game/")
+        val retryRounds = if (realtimeGameRequest) 1 else 3
+        repeat(retryRounds) { round ->
             val endpoints = candidateEndpoints(context)
             for (endpoint in endpoints) {
                 var connection: HttpURLConnection? = null
                 try {
                     connection = (URL(endpoint + path).openConnection() as HttpURLConnection).apply {
-                        connectTimeout = 4500
-                        readTimeout = 5500
+                        connectTimeout = if (realtimeGameRequest) 1800 else 4500
+                        readTimeout = if (realtimeGameRequest) 2800 else 5500
                         requestMethod = if (data == null) "GET" else "POST"
                         setRequestProperty("Accept", "application/json")
                         if (authenticated && token(context).isNotBlank()) setRequestProperty("Authorization", "Bearer " + token(context))
@@ -257,9 +261,13 @@ object PartyXApi {
                     connection?.disconnect()
                 }
             }
-            // Refresh the cached server list and probe known alternatives after a network change.
-            for (source in endpoints) refreshOfficialEndpoints(context, source)
-            if (round < 2) delay(350L * (round + 1))
+            // Non-game requests may refresh endpoint discovery and retry.
+            // Live game requests leave recovery to the match screen, avoiding a long
+            // stall on every polling tick when the host is offline.
+            if (!realtimeGameRequest) {
+                for (source in endpoints) refreshOfficialEndpoints(context, source)
+                if (round < retryRounds - 1) delay(250L * (round + 1))
+            }
         }
         if (unauthorizedResult != null) {
             clearSession(context)
