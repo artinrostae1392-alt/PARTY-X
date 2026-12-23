@@ -1358,7 +1358,7 @@ fun PartyXGameSessionPage(
                     color = if(lightTheme) Color(0xFF80663A) else SessionMuted, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 10.dp))
                 Surface(color=if(lightTheme) Color(0xFFFFF1D1) else Color(0xFF342A18),shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,sessionAccent.copy(alpha=.45f)),modifier=Modifier.fillMaxWidth().padding(bottom=8.dp)) {
                     Column(Modifier.padding(11.dp)) {
-                        Text(if(myTurn) "نوبت شماست" else "نوبت بازیکن: " + currentTurn,color=sessionAccent,fontWeight=FontWeight.Black,fontSize=14.sp)
+                        Text(if(alreadySubmitted) "جواب تو ثبت شد" else "همهٔ بازیکنان هم‌زمان جواب می‌دهند",color=sessionAccent,fontWeight=FontWeight.Black,fontSize=14.sp)
                         Text("زمان باقی‌مانده: " + turnRemaining + " ثانیه",color=if(lightTheme) Color(0xFF59431F) else SessionCream,fontSize=12.sp)
                         if(!myTurn) Text("تا پایان نوبت بازیکن فعلی صبر کن.",color=if(lightTheme) Color(0xFF80663A) else SessionMuted,fontSize=10.sp)
                     }
