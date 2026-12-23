@@ -190,6 +190,11 @@ fun PartyXApp(
     var serverUnavailable by remember { mutableStateOf("") }
     var serverCheckComplete by remember { mutableStateOf(false) }
     var retryServerCheck by remember { mutableIntStateOf(0) }
+    var pendingMatchName by remember { mutableStateOf("") }
+    var pendingMatchId by remember { mutableStateOf("") }
+    var entryAnnouncement by remember { mutableStateOf<JSONObject?>(null) }
+    var liveServerNotice by remember { mutableStateOf<JSONObject?>(null) }
+    var noticeSeconds by remember { mutableIntStateOf(0) }
     var lastSoundPage by remember { mutableStateOf(page) }
     LaunchedEffect(page) {
         if (lastSoundPage != page) {
@@ -236,6 +241,37 @@ fun PartyXApp(
         maintenanceMode = serverConfig?.optBoolean("maintenanceMode",false) == true
         serverUnavailable = if(serverConfig == null) PartyXApi.connectionHint(context) else ""
         serverCheckComplete = true
+    }
+    LaunchedEffect(authenticated) {
+        while (authenticated) {
+            try {
+                val status = PartyXApi.request(context, "/api/announcements")
+                liveServerNotice = status
+                val remaining = status.optLong("remainingMs", 0L)
+                noticeSeconds = if (remaining > 0L) ((remaining + 999L) / 1000L).toInt() else 0
+            } catch (_: Exception) { }
+            if (authenticated) delay(1000)
+        }
+    }
+    LaunchedEffect(pendingMatchId) {
+        if (pendingMatchId.isNotBlank()) {
+            val gameName = pendingMatchName
+            val matchId = pendingMatchId
+            val notice = try { PartyXApi.request(context, "/api/announcements") } catch (_: Exception) { JSONObject() }
+            val target = notice.optString("game", "همه بازی‌ها")
+            val applies = notice.optBoolean("enabled", false) &&
+                notice.optBoolean("showOnGameEntry", true) &&
+                (target == "همه بازی‌ها" || target == gameName)
+            if (applies && notice.optString("message").isNotBlank()) {
+                entryAnnouncement = JSONObject(notice.toString())
+            } else {
+                matchedGameName = gameName
+                matchedGameId = matchId
+                activeGame = gameName
+                page = "اتاق بازی"
+                pendingMatchId = ""
+            }
+        }
     }
     LaunchedEffect(authenticated) {
         if (authenticated) {
@@ -455,7 +491,7 @@ fun PartyXApp(
                                     onOpenUpdates = { page = "آپدیت" },
                                     onGameMatched = { matchedGame, matchId ->
                                         if (matchedGame.isBlank()) page = "خانه"
-                                        else { matchedGameName = matchedGame; matchedGameId = matchId; activeGame = matchedGame; page = "اتاق بازی" }
+                                        else { pendingMatchName = matchedGame; pendingMatchId = matchId }
                                     },
                                     onOpenGuide = { guideGame ->
                                         if (guideGame.isBlank()) page = "خانه"
@@ -464,6 +500,44 @@ fun PartyXApp(
                                     onStartEventGame = { activeGame = "نبرد موجودات"; page = "بازی عمومی" }
                                 )
                             )
+                        }
+                    }
+                }
+                if (entryAnnouncement != null) {
+                    val notice = entryAnnouncement!!
+                    AlertDialog(
+                        onDismissRequest = {},
+                        icon = { Icon(Icons.Default.Campaign, null, tint = Gold, modifier = Modifier.size(30.dp)) },
+                        title = { Text(notice.optString("title", "اطلاعیه PARTY X"), fontWeight = FontWeight.Black) },
+                        text = { Column {
+                            Text(notice.optString("message"), textAlign = TextAlign.Start)
+                            if (noticeSeconds > 0) Text("زمان باقی‌مانده تا خاموشی: $noticeSeconds ثانیه", color = Color(0xFFE09A18), fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
+                        } },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                matchedGameName = pendingMatchName
+                                matchedGameId = pendingMatchId
+                                activeGame = pendingMatchName
+                                page = "اتاق بازی"
+                                pendingMatchId = ""
+                                entryAnnouncement = null
+                            }) { Text(notice.optString("buttonLabel", "متوجه شدم")) }
+                        },
+                        containerColor = if (lightTheme) Color.White else Color(0xFF282116),
+                        titleContentColor = if (lightTheme) Color(0xFF302719) else Color(0xFFFFF2D4),
+                        textContentColor = if (lightTheme) Color(0xFF806F54) else Color(0xFFC6AD78)
+                    )
+                }
+                if (liveServerNotice?.optBoolean("countdownActive") == true && noticeSeconds > 0) {
+                    Surface(
+                        color = if (lightTheme) Color(0xFFFFE7B0) else Color(0xFF3A2A12),
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, Gold.copy(alpha=.65f)),
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)
+                    ) {
+                        Row(Modifier.padding(horizontal = 13.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Timer, null, tint = Gold)
+                            Text("  \${liveServerNotice?.optString("countdownMessage", "خاموشی سرور")}  •  $noticeSeconds ثانیه", color = if(lightTheme) Color(0xFF553A0C) else Color(0xFFFFE5A8), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
