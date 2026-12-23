@@ -774,17 +774,28 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     val unlocked=chest.optBoolean("unlocked")
                     val claimed=chest.optBoolean("claimed")
                     val rewards=chest.optJSONArray("rewards") ?: JSONArray()
-                    Column(Modifier.fillMaxWidth().padding(vertical=5.dp).shadow(9.dp,RoundedCornerShape(18.dp))
-                        .background(Brush.linearGradient(if(unlocked) listOf(Color(0xFFFFF1C6),Color(0xFFFFD978)) else listOf(Color(0xFFE9E2D3),Color(0xFFD8CFBD))),RoundedCornerShape(18.dp))
-                        .border(1.dp,Color(0xFFC99B42),RoundedCornerShape(18.dp)).padding(12.dp)) {
+                    val chestColors=when(chestId) {
+                        "chest_gold" -> listOf(Color(0xFFFFE7A0),Color(0xFFFFC13D),Color(0xFFFFF3C9))
+                        "chest_silver" -> listOf(Color(0xFFF8FAFF),Color(0xFFD9E2EF),Color(0xFFEAF0F8))
+                        else -> listOf(Color(0xFFFFE5C7),Color(0xFFE9B17C),Color(0xFFFFF0DC))
+                    }
+                    Column(Modifier.fillMaxWidth().padding(vertical=7.dp).shadow(14.dp,RoundedCornerShape(23.dp))
+                        .background(Brush.linearGradient(chestColors),RoundedCornerShape(23.dp))
+                        .border(1.5.dp,Color.White.copy(alpha=.9f),RoundedCornerShape(23.dp))
+                        .padding(14.dp).animateContentSize()) {
                         Row(verticalAlignment=Alignment.CenterVertically) {
-                            Text(chest.optString("preview","🎁"),fontSize=38.sp)
-                            Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
-                                Text(chest.optString("name"),color=Color(0xFF493719),fontWeight=FontWeight.Black,fontSize=14.sp)
-                                Text(if(claimed) "جایزه دریافت شده" else if(unlocked) "آماده دریافت • رایگان" else "قفل تا لول $required",color=Color(0xFF73521B),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                            Box(Modifier.size(62.dp).shadow(7.dp,CircleShape).background(Brush.radialGradient(listOf(Color.White,Color(0xFFFFF8E8))),CircleShape)
+                                .border(1.dp,Color(0xFFD9A33B),CircleShape),contentAlignment=Alignment.Center) {
+                                Text(chest.optString("preview","🎁"),fontSize=35.sp)
                             }
-                            if(claimed) Text("✓",color=Color(0xFF21834B),fontSize=22.sp,fontWeight=FontWeight.Black)
-                            else if(unlocked) Button(onClick={
+                            Column(Modifier.weight(1f).padding(horizontal=12.dp)) {
+                                Text(chest.optString("name"),color=Color(0xFF3B2A13),fontWeight=FontWeight.Black,fontSize=16.sp)
+                                Text("بازشدنی از لول ۳",color=Color(0xFF73521B),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                Text(if(claimed) "✓ جایزه دریافت شده" else "● آماده دریافت • رایگان",color=if(claimed) Color(0xFF21834B) else Color(0xFF795015),fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=3.dp))
+                            }
+                            if(claimed) {
+                                Surface(color=Color(0xFF21834B),shape=CircleShape) { Text("✓",color=Color.White,fontSize=18.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(horizontal=11.dp,vertical=7.dp)) }
+                            } else Button(onClick={
                                 runRequest("/api/chests/claim",JSONObject().put("chestId",chestId)) { result ->
                                     profile=result.optJSONObject("profile") ?: profile
                                     profile?.let(onProfileUpdated)
@@ -792,15 +803,21 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                     response="جایزه صندوق: "+(prize?.optString("label") ?: "دریافت شد")
                                     runRequest("/api/chests") { fresh -> val a=fresh.optJSONArray("chests"); levelChests=if(a==null) emptyList() else (0 until a.length()).map{a.getJSONObject(it)} }
                                 }
-                            },enabled=!busy,colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF9A681B),contentColor=Color.White),shape=RoundedCornerShape(12.dp)) { Text("بازکردن",fontSize=10.sp,fontWeight=FontWeight.Bold) }
-                            else Text("🔒",fontSize=18.sp)
+                            },enabled=!busy,colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF80520E),contentColor=Color.White),shape=RoundedCornerShape(14.dp),contentPadding=PaddingValues(horizontal=14.dp,vertical=9.dp)) {
+                                Text("بازکردن ✦",fontSize=10.sp,fontWeight=FontWeight.Black)
+                            }
                         }
-                        Text("جایزه‌های ممکن:",color=Color(0xFF493719),fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=8.dp,bottom=4.dp))
-                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                        Text(chest.optString("description"),color=Color(0xFF63471F),fontSize=10.sp,modifier=Modifier.padding(top=10.dp))
+                        Row(verticalAlignment=Alignment.CenterVertically,modifier=Modifier.padding(top=10.dp,bottom=6.dp)) {
+                            Text("جایزه‌های احتمالی",color=Color(0xFF493719),fontSize=11.sp,fontWeight=FontWeight.Black)
+                            Spacer(Modifier.weight(1f))
+                            Text("${rewards.length()} جایزه",color=Color(0xFF795015),fontSize=9.sp)
+                        }
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                             for(i in 0 until rewards.length()) {
                                 val prize=rewards.optJSONObject(i) ?: continue
-                                Surface(color=Color.White.copy(alpha=.72f),shape=RoundedCornerShape(9.dp)) {
-                                    Text(prize.optString("label"),color=Color(0xFF493719),fontSize=9.sp,modifier=Modifier.padding(horizontal=9.dp,vertical=6.dp))
+                                Surface(color=Color.White.copy(alpha=.86f),shape=RoundedCornerShape(11.dp),border=BorderStroke(1.dp,Color(0xFFD6AE62))) {
+                                    Text("✦  "+prize.optString("label"),color=Color(0xFF493719),fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=11.dp,vertical=8.dp))
                                 }
                             }
                         }
