@@ -665,7 +665,7 @@ private fun PartyXNavItem(
             .clickable(onClick = onClick)
             .background(
                 if (selected && lightTheme) Brush.verticalGradient(listOf(Color(0xFFFFE7A8), Color(0xFFFFF4D6)))
-                else if (selected) Brush.verticalGradient(listOf(Color(0xFF254F70), Color(0xFF26345C)))
+                else if (selected) Brush.verticalGradient(listOf(Color(0xFF493719), Color(0xFF302516)))
                 else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent)),
                 RoundedCornerShape(16.dp)
             )
