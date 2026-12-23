@@ -176,7 +176,9 @@ fun PartyXGameSessionPage(
             while (true) {
                 try {
                     val freshState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
-                    onlineState = freshState
+                    if (game != "نقاشی و حدس" ||
+                        freshState.optLong("updatedAt", 0L) >= (onlineState?.optLong("updatedAt", 0L) ?: 0L)
+                    ) onlineState = freshState
                     connectionError = ""
                     val finished = freshState.optString("result").isNotBlank()
                     if (finished && !finishHandled) {
@@ -191,7 +193,9 @@ fun PartyXGameSessionPage(
                         if (recoveredEndpoint != null) {
                             val recoveredState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
                             if (!recoveredState.has("error")) {
-                                onlineState = recoveredState
+                                if (game != "نقاشی و حدس" ||
+                                    recoveredState.optLong("updatedAt", 0L) >= (onlineState?.optLong("updatedAt", 0L) ?: 0L)
+                                ) onlineState = recoveredState
                                 connectionError = ""
                             }
                         }
@@ -1398,7 +1402,19 @@ fun PartyXGameSessionPage(
                         delay(1400)
                     }
                 }
-                val activeStroke = remember(matchId) { mutableStateListOf<Offset>() }
+                val activeStroke = remember(matchId, drawing.optLong("turnStartedAt", 0L)) { mutableStateListOf<Offset>() }
+                val pendingDrawingStrokes = remember(matchId, drawing.optLong("turnStartedAt", 0L)) { mutableStateListOf<JSONObject>() }
+                var strokeUploadBusy by remember(matchId, drawing.optLong("turnStartedAt", 0L)) { mutableStateOf(false) }
+                var pendingStrokeBaseRevision by remember(matchId, drawing.optLong("turnStartedAt", 0L)) {
+                    mutableIntStateOf(drawing.optInt("strokeRevision", strokes.length()))
+                }
+                LaunchedEffect(strokes.length(), drawing.optInt("strokeRevision"), pendingDrawingStrokes.size) {
+                    val revision = drawing.optInt("strokeRevision", strokes.length())
+                    while (pendingDrawingStrokes.isNotEmpty() &&
+                        pendingDrawingStrokes.first().optInt("expectedRevision", Int.MAX_VALUE) <= revision
+                    ) pendingDrawingStrokes.removeAt(0)
+                    if (pendingDrawingStrokes.isEmpty()) pendingStrokeBaseRevision = revision
+                }
                 var selectedDrawingColor by remember(matchId) { mutableStateOf("#2C3E50") }
                 var selectedBrushWidth by remember(matchId) { mutableIntStateOf(5) }
                 var ownedDrawingBrushes by remember(matchId) { mutableStateOf(setOf<String>()) }
@@ -1432,65 +1448,103 @@ fun PartyXGameSessionPage(
                             else -> "عملیات انجام نشد: ${response.optString("error")}"
                         }
                     } else {
-                        onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
+                        val fresh = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
+                        if (!fresh.has("error") &&
+                            fresh.optLong("updatedAt", 0L) >= (onlineState?.optLong("updatedAt", 0L) ?: 0L)
+                        ) onlineState = fresh
                         connectionError = ""
+                    }
+                }
+                suspend fun uploadPendingDrawingStrokes() {
+                    if (strokeUploadBusy) return
+                    strokeUploadBusy = true
+                    try {
+                        while (true) {
+                            val pending = pendingDrawingStrokes.firstOrNull { !it.optBoolean("uploaded", false) } ?: break
+                            val payload = JSONObject()
+                                .put("type", "add_stroke")
+                                .put("color", pending.optString("color"))
+                                .put("width", pending.optInt("width", 5))
+                                .put("points", JSONArray(pending.optJSONArray("points")?.toString() ?: "[]"))
+                            val response = PartyXApi.request(
+                                context, "/api/game/action",
+                                JSONObject().put("matchId", matchId).put("action", payload)
+                            )
+                            if (response.has("error")) {
+                                connectionError = if (response.optString("error") == "invalid_stroke")
+                                    "خط نقاشی بیش از حد طولانی بود؛ دوباره امتحان کن."
+                                else "ارسال خط نقاشی ناموفق بود؛ خط روی بوم نگه داشته شده است."
+                                break
+                            }
+                            pending.put("uploaded", true)
+                            val fresh = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
+                            if (!fresh.has("error") &&
+                                fresh.optLong("updatedAt", 0L) >= (onlineState?.optLong("updatedAt", 0L) ?: 0L)
+                            ) onlineState = fresh
+                            connectionError = ""
+                        }
+                    } catch (_: Exception) {
+                        connectionError = "ارتباط هنگام ذخیرهٔ نقاشی قطع شد؛ خط‌های ارسال‌نشده روی بوم باقی می‌مانند."
+                    } finally {
+                        strokeUploadBusy = false
                     }
                 }
                 Surface(
                     Modifier.fillMaxWidth().padding(top = 10.dp),
-                    color = Color.Transparent,
-                    shape = RoundedCornerShape(26.dp),
-                    border = BorderStroke(1.5.dp, Color(0xFFFFD071)),
-                    shadowElevation = 18.dp
+                    color = Color(0xFF111827),
+                    shape = RoundedCornerShape(24.dp),
+                    border = BorderStroke(1.dp, Color(0xFF334155)),
+                    shadowElevation = 14.dp
                 ) {
-                    Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFFFFFEFA), Color(0xFFFFF5DB), Color(0xFFFFEBC2))), RoundedCornerShape(26.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                    Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFF111827), Color(0xFF1E293B), Color(0xFF172033))), RoundedCornerShape(24.dp)).padding(13.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                         val turnSeconds = drawing.optInt("turnSeconds", 60).coerceIn(15, 120)
                         val turnRemaining = drawing.optLong("turnRemainingMs", turnSeconds * 1000L).coerceAtLeast(0L)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("🎨 استودیوی نقاشی", color = Color(0xFF493716), fontSize = 20.sp, fontWeight = FontWeight.Black)
-                                Text(if (isDrawer) "✨ نوبت توست؛ شاهکارت را بکش!" else "🖌️ نقاش این دور: $drawer", color = Color(0xFF8B7654), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-                                Surface(color = if (isDrawer) Color(0xFFFFE5A8) else Color(0xFFE8F4E8), shape = RoundedCornerShape(30.dp)) { Text(if (isDrawer) "نقاش فعال" else "حالت حدس‌زدن", color = Color(0xFF76501A), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)) }
+                                Text("DRAW LAB", color = Color(0xFF7DD3FC), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                                Text("استودیوی نقاشی", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Black)
+                                Text(if (isDrawer) "نوبت توست؛ بوم منتظر ایدهٔ توست." else "نقاش این دور: $drawer", color = Color(0xFFB8C5D8), fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                                Surface(color = if (isDrawer) Color(0xFF164E63) else Color(0xFF263449), shape = RoundedCornerShape(30.dp), border = BorderStroke(1.dp, if (isDrawer) Color(0xFF22D3EE) else Color(0xFF475569))) { Text(if (isDrawer) "● نقاش فعال" else "● حالت حدس‌زدن", color = Color(0xFFE0F2FE), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)) }
                             }
-                            Surface(Modifier.graphicsLayer { scaleX = if (urgentTimer) timerPulse else 1f; scaleY = if (urgentTimer) timerPulse else 1f }, color = if (urgentTimer) Color(0xFFFFE1D9) else Color(0xFFFFE9B9), shape = RoundedCornerShape(17.dp), border = BorderStroke(1.5.dp, if (urgentTimer) Color(0xFFFF8A70) else Color(0xFFFFC95C)), shadowElevation = 5.dp) {
+                            Surface(Modifier.graphicsLayer { scaleX = if (urgentTimer) timerPulse else 1f; scaleY = if (urgentTimer) timerPulse else 1f }, color = if (urgentTimer) Color(0xFF4A2528) else Color(0xFF263449), shape = RoundedCornerShape(17.dp), border = BorderStroke(1.5.dp, if (urgentTimer) Color(0xFFFB7185) else Color(0xFF475569)), shadowElevation = 5.dp) {
                                 Column(Modifier.padding(horizontal = 11.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text("⏳ زمان باقی‌مانده", color = Color(0xFF8B7654), fontSize = 8.sp)
+                                    Text("زمان باقی‌مانده", color = Color(0xFFB8C5D8), fontSize = 8.sp)
                                     Text("%02d:%02d".format((turnRemaining / 60000L).toInt(), ((turnRemaining % 60000L) / 1000L).toInt()),
-                                        color = if (urgentTimer) Color(0xFFE74C3C) else Color(0xFF493716), fontSize = 17.sp, fontWeight = FontWeight.Black)
+                                        color = if (urgentTimer) Color(0xFFFDA4AF) else Color.White, fontSize = 17.sp, fontWeight = FontWeight.Black)
                                 }
                             }
                         }
                         LinearProgressIndicator(progress = { (turnRemaining.toFloat() / (turnSeconds * 1000f)).coerceIn(0f, 1f) },
                             modifier = Modifier.fillMaxWidth().height(6.dp),
-                            color = if (turnRemaining <= 10000L) Color(0xFFE74C3C) else Color(0xFFFFB347), trackColor = Color(0xFFFFE8C2))
-                        Surface(color = Color(0xFFFFF8E9), shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, Color(0xFFFFE3B2))) {
-                            Text("راهنما: ${drawing.optString("categoryHint", "اشیا")}", color = Color(0xFF8B5A19),
+                            color = if (turnRemaining <= 10000L) Color(0xFFFB7185) else Color(0xFF38BDF8), trackColor = Color(0xFF334155))
+                        Surface(color = Color(0xFF202D40), shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, Color(0xFF334155))) {
+                            Text("راهنما: ${drawing.optString("categoryHint", "اشیا")}", color = Color(0xFFBAE6FD),
                                 fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().padding(9.dp), textAlign = TextAlign.Center)
                         }
                         if (correctGuessers.length() > 0) {
-                            Surface(color = Color(0xFFFFF8E9), shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, Color(0xFFFFE3B2))) {
+                            Surface(color = Color(0xFF202D40), shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, Color(0xFF334155))) {
                                 Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    Text("🏆 جدول حدس‌های درست", color = Color(0xFF8B5A19), fontWeight = FontWeight.Black, fontSize = 12.sp)
+                                    Text("🏆 جدول حدس‌های درست", color = Color(0xFFBAE6FD), fontWeight = FontWeight.Black, fontSize = 12.sp)
                                     for (i in 0 until correctGuessers.length()) {
                                         val name = correctGuessers.optString(i)
                                         val coins = listOf(30, 20, 15, 10).getOrElse(i) { 5 }
                                         val cups = listOf(10, 7, 5, 3).getOrElse(i) { 2 }
                                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Text("${i + 1}. @${name}", color = Color(0xFF493716), fontSize = 11.sp, modifier = Modifier.weight(1f))
-                                            Text("+${coins} سکه • +${cups} جام", color = Color(0xFF9A6B21), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                            Text("${i + 1}. @${name}", color = Color(0xFFE2E8F0), fontSize = 11.sp, modifier = Modifier.weight(1f))
+                                            Text("+${coins} سکه • +${cups} جام", color = Color(0xFFFBBF24), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }
                             }
                         }
                         if (isDrawer) {
-                            Surface(color = Color(0xFFFFF1D9), shape = RoundedCornerShape(12.dp)) {
-                                Text("کلمهٔ مخفی: ${drawing.optString("word")}", color = Color(0xFFF59E0B), fontWeight = FontWeight.Bold,
+                            Surface(color = Color(0xFF302B22), shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, Color(0xFFF59E0B))) {
+                                Text("کلمهٔ مخفی: ${drawing.optString("word")}", color = Color(0xFFFCD34D), fontWeight = FontWeight.Bold,
                                     modifier = Modifier.fillMaxWidth().padding(10.dp), textAlign = TextAlign.Center)
                             }
-                            Text("فقط همین کلمه را نقاشی کن؛ نوشتن حروف یا خود کلمه مجاز نیست.", color = Color(0xFF7F8C8D), fontSize = 10.sp)
+                            Text("فقط همین کلمه را نقاشی کن؛ نوشتن حروف یا خود کلمه مجاز نیست.", color = Color(0xFF94A3B8), fontSize = 10.sp)
                         } else {
-                            Text("حدست را در گفت‌وگوی بازی بفرست؛ پیام‌ها برای نقاش و خودت قابل مشاهده‌اند.", color = Color(0xFF7F8C8D), fontSize = 10.sp)
+                            Text("حدست را در گفت‌وگوی بازی بفرست؛ پیام‌ها برای نقاش و خودت قابل مشاهده‌اند.", color = Color(0xFF94A3B8), fontSize = 10.sp)
                         }
                         if (isDrawer) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1508,9 +1562,9 @@ fun PartyXGameSessionPage(
                                 listOf(3, 5, 8, 12).forEach { width ->
                                     val chosen = selectedBrushWidth == width
                                     Surface(Modifier.clickable(enabled = drawingResult.isBlank()) { selectedBrushWidth = width },
-                                        color = if (chosen) Color(0xFFFFE8C2) else Color.White, shape = RoundedCornerShape(9.dp),
-                                        border = BorderStroke(1.dp, if (chosen) Color(0xFFF59E0B) else Color(0xFFECECEC)) ) {
-                                        Text("$width", color = Color(0xFF2C3E50), fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                                        color = if (chosen) Color(0xFF164E63) else Color(0xFF263449), shape = RoundedCornerShape(9.dp),
+                                        border = BorderStroke(1.dp, if (chosen) Color(0xFF22D3EE) else Color(0xFF475569)) ) {
+                                        Text("$width", color = Color(0xFFE2E8F0), fontSize = 10.sp, fontWeight = FontWeight.Bold,
                                             modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp))
                                     }
                                 }
@@ -1520,26 +1574,35 @@ fun PartyXGameSessionPage(
                             modifier = Modifier.fillMaxWidth(),
                             color = Color.White,
                             shape = RoundedCornerShape(18.dp),
-                            border = BorderStroke(1.dp, Color(0xFFFFD98A)),
-                            shadowElevation = 5.dp
+                            border = BorderStroke(1.dp, Color(0xFF475569)),
+                            shadowElevation = 8.dp
                         ) {
                         Canvas(
                             Modifier.fillMaxWidth().padding(6.dp).height(310.dp)
                                 .background(canvasBackground, RoundedCornerShape(14.dp))
-                                .pointerInput(isDrawer, drawingResult, selectedDrawingColor, selectedBrushWidth) {
+                                .pointerInput(isDrawer, drawingResult) {
                                     if (isDrawer && drawingResult.isBlank()) {
                                         detectDragGestures(
                                             onDragStart = { activeStroke.clear(); activeStroke.add(it) },
                                             onDrag = { change, _ -> change.consume(); activeStroke.add(change.position) },
                                             onDragEnd = {
                                                 if (activeStroke.size >= 2) {
+                                                    val rawPoints = activeStroke.toList()
+                                                    val sampledPoints = if (rawPoints.size <= 80) rawPoints else
+                                                        (0 until 80).map { index -> rawPoints[index * (rawPoints.size - 1) / 79] }
                                                     val points = JSONArray()
-                                                    activeStroke.forEach { p ->
+                                                    sampledPoints.forEach { p ->
                                                         points.put(JSONObject().put("x", (p.x / size.width).coerceIn(0f,1f).toDouble())
                                                             .put("y", (p.y / size.height).coerceIn(0f,1f).toDouble()))
                                                     }
-                                                    val payload = JSONObject().put("type","add_stroke").put("color",selectedDrawingColor).put("width",selectedBrushWidth).put("points",points)
-                                                    scope.launch { try { drawingAction(payload) } catch (_: Exception) { connectionError = "ارسال نقاشی ناموفق بود." } }
+                                                    val pending = JSONObject()
+                                                        .put("color", selectedDrawingColor)
+                                                        .put("width", selectedBrushWidth)
+                                                        .put("points", points)
+                                                        .put("expectedRevision", pendingStrokeBaseRevision + pendingDrawingStrokes.size + 1)
+                                                        .put("uploaded", false)
+                                                    pendingDrawingStrokes.add(pending)
+                                                    scope.launch { uploadPendingDrawingStrokes() }
                                                 }
                                                 activeStroke.clear()
                                             }
@@ -1574,6 +1637,11 @@ fun PartyXGameSessionPage(
                                 val stroke = strokes.optJSONObject(i) ?: continue
                                 renderLine(stroke.optJSONArray("points") ?: JSONArray(), Color(android.graphics.Color.parseColor(stroke.optString("color","#172554"))),
                                     (stroke.optDouble("width",5.0) * density).toFloat())
+                            }
+                            for (pending in pendingDrawingStrokes) {
+                                renderLine(pending.optJSONArray("points") ?: JSONArray(),
+                                    Color(android.graphics.Color.parseColor(pending.optString("color", "#172554"))),
+                                    (pending.optDouble("width", 5.0) * density).toFloat())
                             }
                             for (i in 1 until activeStroke.size) drawLine(drawingColor, activeStroke[i-1], activeStroke[i], strokeWidth = selectedBrushWidth.dp.toPx(), cap = StrokeCap.Round)
                         }
