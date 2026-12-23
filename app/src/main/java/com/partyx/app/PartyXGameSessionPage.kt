@@ -1383,11 +1383,11 @@ fun PartyXGameSessionPage(
                         enabled = myTurn && !alreadySubmitted && result.isEmpty() && !actionBusy,
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = sessionAccent,
-                            unfocusedBorderColor = Color(0xFF76532D),
+                            unfocusedBorderColor = if (lightTheme) Color(0xFFE5C98F) else Color(0xFF76532D),
                             focusedLabelColor = sessionAccent,
-                            unfocusedLabelColor = SessionMuted,
-                            focusedTextColor = SessionCream,
-                            unfocusedTextColor = SessionCream,
+                            unfocusedLabelColor = if (lightTheme) Color(0xFF8A6A32) else SessionMuted,
+                            focusedTextColor = if (lightTheme) Color(0xFF493719) else SessionCream,
+                            unfocusedTextColor = if (lightTheme) Color(0xFF493719) else SessionCream,
                             cursorColor = sessionAccent
                         ),
                         shape = RoundedCornerShape(15.dp),
@@ -1399,10 +1399,10 @@ fun PartyXGameSessionPage(
                 Text("ثبت‌شده: ${submissions?.length() ?: 0}/${onlineState?.optJSONArray("players")?.length() ?: 0}", color = SessionMuted, fontSize = 12.sp)
                 botMessages?.let { messages ->
                     if (messages.length() > 0) {
-                        Surface(Modifier.fillMaxWidth().padding(top = 8.dp), color = Color(0xFF252A33), shape = RoundedCornerShape(13.dp), shadowElevation = 7.dp) {
+                        Surface(Modifier.fillMaxWidth().padding(top = 8.dp), color = if(lightTheme) Color(0xFFFFF8E8) else Color(0xFF252A33), shape = RoundedCornerShape(13.dp), shadowElevation = 7.dp) {
                             Column(Modifier.padding(10.dp)) {
                                 Text("نتیجهٔ بررسی پاسخ‌ها", color = SessionGold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                for (i in 0 until messages.length()) Text(messages.optString(i), color = SessionCream, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp))
+                                for (i in 0 until messages.length()) Text(messages.optString(i), color = if(lightTheme) Color(0xFF493719) else SessionCream, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp))
                             }
                         }
                     }
@@ -1420,13 +1420,13 @@ fun PartyXGameSessionPage(
                         val playerVerdicts = validation?.optJSONObject(player)
                         Surface(Modifier.fillMaxWidth().padding(top = 7.dp), color = if (lightTheme) Color(0xFFFFF1D1) else Color(0xFF342A18), shape = RoundedCornerShape(13.dp), border = BorderStroke(1.dp, SessionGold.copy(alpha = .22f)), shadowElevation = 7.dp) {
                             Column(Modifier.padding(10.dp)) {
-                                Text(player, color = SessionGold, fontWeight = FontWeight.Black, fontSize = 12.sp)
+                                Text(player, color = if(lightTheme) Color(0xFF8A5A00) else SessionGold, fontWeight = FontWeight.Black, fontSize = 12.sp)
                                 categories.forEach { item ->
                                     val accepted = playerAnswers?.optString(item.second).orEmpty()
                                     val raw = playerRaw?.optString(item.second).orEmpty()
                                     val verdict = playerVerdicts?.optString(item.second).orEmpty()
                                     Row(Modifier.fillMaxWidth().padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Text("${item.first}: ${if (accepted.isNotBlank()) accepted else if (raw.isNotBlank()) "ردشده: $raw" else "—"}", color = if (accepted.isNotBlank()) SessionCream else SessionMuted, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                                        Text("${item.first}: ${if (accepted.isNotBlank()) accepted else if (raw.isNotBlank()) "ردشده: $raw" else "—"}", color = if (accepted.isNotBlank()) (if(lightTheme) Color(0xFF493719) else SessionCream) else SessionMuted, fontSize = 10.sp, modifier = Modifier.weight(1f))
                                         if (raw.isNotBlank()) {
                                             TextButton(onClick = {
                                                 scope.launch {
@@ -1440,7 +1440,7 @@ fun PartyXGameSessionPage(
                                         }
                                     }
                                 }
-                                Text("${scores?.optInt(player) ?: 0} امتیاز", color = SessionGold, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.padding(top = 5.dp))
+                                Text("${scores?.optInt(player) ?: 0} امتیاز", color = if(lightTheme) Color(0xFF8A5A00) else SessionGold, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.padding(top = 5.dp))
                             }
                         }
                     }
