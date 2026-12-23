@@ -212,6 +212,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     var rows by remember { mutableStateOf(listOf<JSONObject>()) }
     var shop by remember { mutableStateOf(listOf<JSONObject>()) }
     var dailyOffers by remember { mutableStateOf(listOf<JSONObject>()) }
+    var chestPreviews by remember { mutableStateOf(listOf<JSONObject>()) }
     var dailyMissions by remember { mutableStateOf(listOf<JSONObject>()) }
     var creatureEventData by remember { mutableStateOf<JSONObject?>(null) }
     var profile by remember { mutableStateOf<JSONObject?>(null) }
@@ -347,6 +348,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 shop = if (array == null) emptyList() else (0 until array.length()).map { array.getJSONObject(it) }
             }
             runRequest("/api/shop/daily") { result -> val a=result.optJSONArray("offers"); dailyOffers=if(a==null) emptyList() else (0 until a.length()).map{a.getJSONObject(it)} }
+            runRequest("/api/chest/previews") { result -> val a=result.optJSONArray("previews"); chestPreviews=if(a==null) emptyList() else (0 until a.length()).map{a.getJSONObject(it)} }
             runRequest("/api/missions") { result -> val a=result.optJSONArray("missions"); dailyMissions=if(a==null) emptyList() else (0 until a.length()).map{a.getJSONObject(it)} }
             runRequest("/api/profile") { profile = it; onProfileUpdated(it) }
         }
@@ -577,6 +579,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         val chest = entry.first
                         val cost = entry.second
                         val coinReward = when(chest.first) { "wood" -> 100; "iron" -> 300; else -> 700 }
+                        val preview = chestPreviews.firstOrNull { it.optString("type")==chest.first }
                         Surface(
                             Modifier.width(150.dp),
                             color=if(lightTheme) Color(0xFFFFF8E8) else Color(0xFF302719),
@@ -589,7 +592,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                     Text(chest.second,fontSize=43.sp)
                                 }
                                 Text(chest.third,color=textColor,fontWeight=FontWeight.Black,fontSize=12.sp,modifier=Modifier.padding(top=7.dp))
-                                Text("جایزه تضمینی: $coinReward سکه + آیتم تازه",color=mutedColor,fontSize=9.sp,textAlign=TextAlign.Center,modifier=Modifier.padding(top=4.dp))
+                                Text("پاداش قطعی: "+(preview?.optString("rewardName") ?: "در حال دریافت پیش‌نمایش"),color=textColor,fontSize=10.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center,modifier=Modifier.padding(top=5.dp))
+                                Text("$coinReward سکه اضافه + 💎 $cost جم هزینه",color=mutedColor,fontSize=9.sp,textAlign=TextAlign.Center,modifier=Modifier.padding(top=3.dp))
                                 Button(
                                     onClick={
                                         runRequest("/api/chest/open",JSONObject().put("chestType",chest.first)) { result ->
@@ -599,9 +603,10 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                             response=if(prize?.optString("type")=="item") {
                                                 "صندوق باز شد؛ ${prize.optString("name")} و $coinReward سکه دریافت کردی."
                                             } else "صندوق باز شد؛ $coinReward سکه دریافت کردی."
+                                            runRequest("/api/chest/previews") { fresh -> val a=fresh.optJSONArray("previews"); chestPreviews=if(a==null) emptyList() else (0 until a.length()).map{a.getJSONObject(it)} }
                                         }
                                     },
-                                    enabled=!busy && gemsNow>=cost,
+                                    enabled=!busy && gemsNow>=cost && preview!=null,
                                     modifier=Modifier.fillMaxWidth().padding(top=8.dp),
                                     contentPadding=PaddingValues(horizontal=7.dp,vertical=6.dp),
                                     colors=ButtonDefaults.buttonColors(containerColor=OnlineGold,contentColor=Color(0xFF302719))
