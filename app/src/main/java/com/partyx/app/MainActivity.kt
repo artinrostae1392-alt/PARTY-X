@@ -562,31 +562,44 @@ fun PartyXApp(
                         }
                     }
                 }
-                if (page != "اتاق بازی") Surface(
-                    modifier = Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 8.dp),
-                    color = if(lightTheme) Color.White else Color(0xFF282116),
-                    shape = RoundedCornerShape(20.dp),
-                    border = BorderStroke(1.dp, if(lightTheme) Color(0xFFEED9A6) else Color(0xFF8B6B2B).copy(alpha = .35f)),
-                    shadowElevation = 0.dp
-                ) {
-                    Row(Modifier.fillMaxWidth().height(72.dp).background(if(lightTheme) Brush.verticalGradient(listOf(Color.White,Color(0xFFFFF0C9))) else Brush.verticalGradient(listOf(Color(0xFF342A18),Color(0xFF211A0F)))).padding(horizontal = 7.dp, vertical = 6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
-                        listOf("خانه", "پیام‌ها", "فروشگاه", "رتبه‌بندی", "حساب کاربری", "تنظیمات").forEach { item ->
-                            val targetPage = when (item) {
-                                "حساب کاربری" -> "پروفایل"
-                                "پیام‌ها" -> "چت"
-                                else -> item
+                if (page != "اتاق بازی") {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 8.dp),
+                        color = if (lightTheme) Color.White else Color(0xFF242018),
+                        shape = RoundedCornerShape(22.dp),
+                        border = BorderStroke(1.dp, if (lightTheme) Color(0xFFEDE3CF) else Color(0xFF4C4230)),
+                        shadowElevation = 5.dp
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().height(68.dp).padding(horizontal = 10.dp, vertical = 7.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            listOf("خانه", "پیام‌ها", "حساب کاربری").forEach { item ->
+                                val targetPage = if (item == "پیام‌ها") "چت" else if (item == "حساب کاربری") "پروفایل" else "خانه"
+                                val selected = page == targetPage
+                                val navIcon = when (targetPage) {
+                                    "خانه" -> Icons.Default.Home
+                                    "چت" -> Icons.Default.ChatBubbleOutline
+                                    else -> Icons.Default.Person
+                                }
+                                val selectedColor = if (lightTheme) Color(0xFFFFF0C2) else Color(0xFF493719)
+                                val textColor = if (selected) Color(0xFF9A6810) else if (lightTheme) Color(0xFF897B62) else Color(0xFFB9AA8D)
+                                Surface(
+                                    modifier = Modifier.weight(1f).fillMaxHeight().clickable { page = targetPage },
+                                    color = if (selected) selectedColor else Color.Transparent,
+                                    shape = RoundedCornerShape(15.dp)
+                                ) {
+                                    Column(
+                                        Modifier.fillMaxSize().padding(vertical = 3.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center
+                                    ) {
+                                        Icon(navIcon, null, tint = textColor, modifier = Modifier.size(19.dp))
+                                        Text(item, color = textColor, fontSize = 9.sp, fontWeight = if (selected) FontWeight.Black else FontWeight.Medium, modifier = Modifier.padding(top = 3.dp))
+                                    }
+                                }
                             }
-                            val selected = page == targetPage || (page == "اتاق بازی" && targetPage == "خانه")
-                            val navIcon = when (targetPage) {
-                                "خانه" -> Icons.Default.Home
-                                "چت" -> Icons.Default.ChatBubbleOutline
-                                "فروشگاه" -> Icons.Default.Storefront
-                                "رتبه‌بندی" -> Icons.Default.EmojiEvents
-                                "تنظیمات" -> Icons.Default.Settings
-                                else -> Icons.Default.Person
-                            }
-                            PartyXNavItem(item, navIcon, selected, Modifier.weight(1f), lightTheme) { page = targetPage }
                         }
                     }
                 }
