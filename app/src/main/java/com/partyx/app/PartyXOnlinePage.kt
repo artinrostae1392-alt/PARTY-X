@@ -218,6 +218,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     var profile by remember { mutableStateOf<JSONObject?>(null) }
     var previewShopItem by remember { mutableStateOf<JSONObject?>(null) }
     var showWalletHistory by remember { mutableStateOf(false) }
+    var chestRewardMessage by remember { mutableStateOf("") }
     var settingsCategory by remember(page) { mutableStateOf("همه") }
     var recoveryCode by remember { mutableStateOf("") }
     var showRecoveryCode by remember { mutableStateOf(false) }
@@ -801,6 +802,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                     profile?.let(onProfileUpdated)
                                     val prize=result.optJSONObject("reward")
                                     response="جایزه صندوق: "+(prize?.optString("label") ?: "دریافت شد")
+                                    chestRewardMessage=prize?.optString("label") ?: "جایزه دریافت شد"
                                     runRequest("/api/chests") { fresh -> val a=fresh.optJSONArray("chests"); levelChests=if(a==null) emptyList() else (0 until a.length()).map{a.getJSONObject(it)} }
                                 }
                             },enabled=!busy,colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF80520E),contentColor=Color.White),shape=RoundedCornerShape(14.dp),contentPadding=PaddingValues(horizontal=14.dp,vertical=9.dp)) {
@@ -857,6 +859,23 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                     },
                     confirmButton={TextButton(onClick={showWalletHistory=false}) { Text("بستن") }}
+                )
+                if(chestRewardMessage.isNotBlank()) AlertDialog(
+                    onDismissRequest={chestRewardMessage=""},
+                    containerColor=if(lightTheme) Color(0xFFFFF8E8) else Color(0xFF2C2418),
+                    title={Text("صندوق باز شد!",color=if(lightTheme) Color(0xFF493719) else Color(0xFFFFD36B),fontWeight=FontWeight.Black,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth())},
+                    text={
+                        Column(Modifier.fillMaxWidth().padding(vertical=8.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                            Box(Modifier.size(112.dp).shadow(16.dp,CircleShape).background(Brush.radialGradient(listOf(Color.White,Color(0xFFFFD66B),Color(0xFFFFB52E))),CircleShape)
+                                .border(2.dp,Color(0xFFFFE7A0),CircleShape),contentAlignment=Alignment.Center) { Text("🎁",fontSize=62.sp) }
+                            Text("جایزه تو",color=if(lightTheme) Color(0xFF8A6427) else Color(0xFFFFD36B),fontSize=12.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=14.dp))
+                            Surface(color=if(lightTheme) Color(0xFFFFE5A3) else Color(0xFF59431F),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,Color(0xFFFFC857))) {
+                                Text(chestRewardMessage,color=if(lightTheme) Color(0xFF493719) else Color.White,fontSize=18.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(horizontal=22.dp,vertical=13.dp))
+                            }
+                            Text("جایزه به موجودی حسابت اضافه شد.",color=if(lightTheme) Color(0xFF725A35) else Color(0xFFE8D6B2),fontSize=11.sp,modifier=Modifier.padding(top=10.dp))
+                        }
+                    },
+                    confirmButton={Button(onClick={chestRewardMessage=""},colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFFFB52E),contentColor=Color(0xFF493719)),shape=RoundedCornerShape(13.dp)) { Text("عالیه!",fontWeight=FontWeight.Black) }}
                 )
                 previewShopItem?.let { previewItem ->
                     val previewId=previewItem.optString("id")
