@@ -431,12 +431,11 @@ fun PartyXApp(
                 }
                 if (page == "خانه") {
                     Box(Modifier.weight(1f).fillMaxWidth()) {
-                        PartyXReferenceHome(
+                        PartyXMainHome(
                             username = PartyXApi.username(context),
                             profile = playerProfile,
                             onSelectGame = { selected -> activeGame = selected; page = "بازی عمومی" },
                             onOpenPage = { target -> page = target },
-                            activeEndpoint = PartyXApi.server(context),
                             lightTheme = lightTheme
                         )
                         if (resumeMatchId.isNotBlank() && System.currentTimeMillis() <= resumeMatchUntil) {
@@ -566,37 +565,28 @@ fun PartyXApp(
                     Surface(
                         modifier = Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 8.dp),
                         color = if (lightTheme) Color.White else Color(0xFF242018),
-                        shape = RoundedCornerShape(22.dp),
+                        shape = RoundedCornerShape(24.dp),
                         border = BorderStroke(1.dp, if (lightTheme) Color(0xFFEDE3CF) else Color(0xFF4C4230)),
-                        shadowElevation = 5.dp
+                        shadowElevation = 8.dp
                     ) {
-                        Row(
-                            Modifier.fillMaxWidth().height(68.dp).padding(horizontal = 10.dp, vertical = 7.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            listOf("خانه", "پیام‌ها", "حساب کاربری").forEach { item ->
-                                val targetPage = if (item == "پیام‌ها") "چت" else if (item == "حساب کاربری") "پروفایل" else "خانه"
-                                val selected = page == targetPage
-                                val navIcon = when (targetPage) {
-                                    "خانه" -> Icons.Default.Home
-                                    "چت" -> Icons.Default.ChatBubbleOutline
-                                    else -> Icons.Default.Person
-                                }
-                                val selectedColor = if (lightTheme) Color(0xFFFFF0C2) else Color(0xFF493719)
+                        Row(Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 5.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
+                            listOf(
+                                Triple("خانه", "خانه", Icons.Default.Home),
+                                Triple("فروشگاه", "فروشگاه", Icons.Default.Storefront),
+                                Triple("گفت‌وگو", "چت", Icons.Default.ChatBubbleOutline),
+                                Triple("حساب کاربری", "پروفایل", Icons.Default.Person),
+                                Triple("تنظیمات", "تنظیمات", Icons.Default.Settings)
+                            ).forEach { item ->
+                                val selected = page == item.second
                                 val textColor = if (selected) Color(0xFF9A6810) else if (lightTheme) Color(0xFF897B62) else Color(0xFFB9AA8D)
                                 Surface(
-                                    modifier = Modifier.weight(1f).fillMaxHeight().clickable { page = targetPage },
-                                    color = if (selected) selectedColor else Color.Transparent,
-                                    shape = RoundedCornerShape(15.dp)
+                                    modifier = Modifier.weight(1f).fillMaxHeight().clickable { page = item.second },
+                                    color = if (selected) (if (lightTheme) Color(0xFFFFF0C2) else Color(0xFF493719)) else Color.Transparent,
+                                    shape = RoundedCornerShape(17.dp)
                                 ) {
-                                    Column(
-                                        Modifier.fillMaxSize().padding(vertical = 3.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.Center
-                                    ) {
-                                        Icon(navIcon, null, tint = textColor, modifier = Modifier.size(19.dp))
-                                        Text(item, color = textColor, fontSize = 9.sp, fontWeight = if (selected) FontWeight.Black else FontWeight.Medium, modifier = Modifier.padding(top = 3.dp))
+                                    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                                        Icon(item.third, null, tint = textColor, modifier = Modifier.size(20.dp))
+                                        Text(item.first, color = textColor, fontSize = 9.sp, fontWeight = if (selected) FontWeight.Black else FontWeight.Medium, modifier = Modifier.padding(top = 4.dp), maxLines = 1)
                                     }
                                 }
                             }
