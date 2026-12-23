@@ -111,7 +111,10 @@ class MainActivity : ComponentActivity() {
                     onSoundEffectsChanged = { soundEffectsEnabled = it; PartyXApi.saveSoundEffectsEnabled(context, it) },
                     onSoundEffectsVolumeChanged = { soundEffectsVolume = it; PartyXApi.saveSoundEffectsVolume(context, it) },
                     onVisualEffectsChanged = { visualEffectsEnabled = it; PartyXApi.saveVisualEffectsEnabled(context, it) },
-                    onPlayUiSound = { if (soundEffectsEnabled) soundEffects.click() }
+                    onPlayUiSound = { if (soundEffectsEnabled) soundEffects.click() },
+                    onPlayGameStart = { if (soundEffectsEnabled) soundEffects.gameStart() },
+                    onPlayGameEvent = { if (soundEffectsEnabled) soundEffects.card() },
+                    onPlayGameResult = { won -> if (soundEffectsEnabled) { if (won) soundEffects.win() else soundEffects.lose() } }
                 )
                 if (crashReport.isNotBlank()) {
                     AlertDialog(
@@ -170,7 +173,10 @@ fun PartyXApp(
     onSoundEffectsChanged: (Boolean) -> Unit,
     onSoundEffectsVolumeChanged: (Float) -> Unit,
     onVisualEffectsChanged: (Boolean) -> Unit,
-    onPlayUiSound: () -> Unit
+    onPlayUiSound: () -> Unit,
+    onPlayGameStart: () -> Unit,
+    onPlayGameEvent: () -> Unit,
+    onPlayGameResult: (Boolean) -> Unit
 ) {
     val context = LocalContext.current
     var authenticated by remember { mutableStateOf(PartyXApi.token(context).isNotBlank()) }
@@ -198,7 +204,7 @@ fun PartyXApp(
     var lastSoundPage by remember { mutableStateOf(page) }
     LaunchedEffect(page) {
         if (lastSoundPage != page) {
-            if (soundEffectsEnabled) onPlayUiSound()
+            if (soundEffectsEnabled) { if (page == "اتاق بازی") onPlayGameStart() else onPlayUiSound() }
             lastSoundPage = page
         }
     }
@@ -376,7 +382,14 @@ fun PartyXApp(
                 musicVolume = musicVolume,
                 onMusicChanged = onMusicChanged,
                 onMusicVolumeChanged = onMusicVolumeChanged,
+                soundEffectsEnabled = soundEffectsEnabled,
+                soundEffectsVolume = soundEffectsVolume,
+                onSoundEffectsChanged = onSoundEffectsChanged,
+                onSoundEffectsVolumeChanged = onSoundEffectsVolumeChanged,
                 onProfileUpdated = { playerProfile = it },
+                onPlayUiSound = onPlayUiSound,
+                onPlayGameEvent = onPlayGameEvent,
+                onPlayGameResult = onPlayGameResult,
                 lightTheme = lightTheme
             )
         }
@@ -458,6 +471,12 @@ fun PartyXApp(
                             onMusicVolumeChanged = onMusicVolumeChanged,
                             onProfileUpdated = { playerProfile = it },
                             onPlayUiSound = onPlayUiSound,
+                            onPlayGameEvent = onPlayGameEvent,
+                            onPlayGameResult = onPlayGameResult,
+                            soundEffectsEnabled = soundEffectsEnabled,
+                            soundEffectsVolume = soundEffectsVolume,
+                            onSoundEffectsChanged = onSoundEffectsChanged,
+                            onSoundEffectsVolumeChanged = onSoundEffectsVolumeChanged,
                             lightTheme = lightTheme,
                             onBack = { page = "خانه" }
                         )
