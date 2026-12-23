@@ -212,7 +212,6 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     var rows by remember { mutableStateOf(listOf<JSONObject>()) }
     var shop by remember { mutableStateOf(listOf<JSONObject>()) }
     var dailyOffers by remember { mutableStateOf(listOf<JSONObject>()) }
-    var chestPreviews by remember { mutableStateOf(listOf<JSONObject>()) }
     var dailyMissions by remember { mutableStateOf(listOf<JSONObject>()) }
     var creatureEventData by remember { mutableStateOf<JSONObject?>(null) }
     var profile by remember { mutableStateOf<JSONObject?>(null) }
@@ -290,7 +289,6 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     "message_empty" -> "متن پیام خالی است."
                     "cannot_message_self" -> "نمی‌توانی به خودت پیام بدهی."
                     "not_enough_coins" -> "سکه کافی برای خرید این آیتم نداری."
-                    "not_enough_gems" -> "جم کافی برای بازکردن این صندوق نداری."
                     "not_enough_gems" -> "جم کافی برای خرید این آیتم نداری."
                     "currency_low" -> "ارز اختصاصی رویداد برای ارتقای این موجود کافی نیست."
                     "max_level" -> "این موجود به بالاترین سطح رسیده است."
@@ -348,7 +346,6 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 shop = if (array == null) emptyList() else (0 until array.length()).map { array.getJSONObject(it) }
             }
             runRequest("/api/shop/daily") { result -> val a=result.optJSONArray("offers"); dailyOffers=if(a==null) emptyList() else (0 until a.length()).map{a.getJSONObject(it)} }
-            runRequest("/api/chest/previews") { result -> val a=result.optJSONArray("previews"); chestPreviews=if(a==null) emptyList() else (0 until a.length()).map{a.getJSONObject(it)} }
             runRequest("/api/missions") { result -> val a=result.optJSONArray("missions"); dailyMissions=if(a==null) emptyList() else (0 until a.length()).map{a.getJSONObject(it)} }
             runRequest("/api/profile") { profile = it; onProfileUpdated(it) }
         }
@@ -561,62 +558,6 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     }
                 }
 
-                Row(Modifier.fillMaxWidth().padding(top=18.dp,bottom=8.dp),verticalAlignment=Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("صندوق‌های جایزه",color=textColor,fontWeight=FontWeight.Black,fontSize=18.sp)
-                        Text("ترتیب جوایز ثابت و شفاف است؛ آیتم تکراری دریافت نمی‌کنی.",color=mutedColor,fontSize=10.sp)
-                    }
-                    Surface(color=Color(0xFFB69AFF).copy(alpha=.14f),shape=RoundedCornerShape(9.dp)) {
-                        Text("با جم",color=Color(0xFFB69AFF),fontWeight=FontWeight.Black,fontSize=10.sp,modifier=Modifier.padding(horizontal=9.dp,vertical=6.dp))
-                    }
-                }
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-                    listOf(
-                        Triple("wood","🪵","صندوق چوبی") to 10,
-                        Triple("iron","⚙️","صندوق آهنی") to 25,
-                        Triple("gold","👑","صندوق طلایی") to 50
-                    ).forEach { entry ->
-                        val chest = entry.first
-                        val cost = entry.second
-                        val coinReward = when(chest.first) { "wood" -> 100; "iron" -> 300; else -> 700 }
-                        val preview = chestPreviews.firstOrNull { it.optString("type")==chest.first }
-                        Surface(
-                            Modifier.width(150.dp),
-                            color=if(lightTheme) Color(0xFFFFF8E8) else Color(0xFF302719),
-                            shape=RoundedCornerShape(18.dp),
-                            border=BorderStroke(1.dp,OnlineGold.copy(alpha=.45f)),
-                            shadowElevation=8.dp
-                        ) {
-                            Column(Modifier.padding(11.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                                Box(Modifier.fillMaxWidth().height(78.dp).background(Brush.verticalGradient(listOf(OnlineGold.copy(alpha=.24f),Color.Transparent)),RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center) {
-                                    Text(chest.second,fontSize=43.sp)
-                                }
-                                Text(chest.third,color=textColor,fontWeight=FontWeight.Black,fontSize=12.sp,modifier=Modifier.padding(top=7.dp))
-                                Text("پاداش قطعی: "+(preview?.optString("rewardName") ?: "در حال دریافت پیش‌نمایش"),color=textColor,fontSize=10.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center,modifier=Modifier.padding(top=5.dp))
-                                Text("$coinReward سکه اضافه + 💎 $cost جم هزینه",color=mutedColor,fontSize=9.sp,textAlign=TextAlign.Center,modifier=Modifier.padding(top=3.dp))
-                                Button(
-                                    onClick={
-                                        runRequest("/api/chest/open",JSONObject().put("chestType",chest.first)) { result ->
-                                            profile=result.optJSONObject("profile") ?: profile
-                                            profile?.let(onProfileUpdated)
-                                            val prize=result.optJSONObject("reward")
-                                            response=if(prize?.optString("type")=="item") {
-                                                "صندوق باز شد؛ ${prize.optString("name")} و $coinReward سکه دریافت کردی."
-                                            } else "صندوق باز شد؛ $coinReward سکه دریافت کردی."
-                                            runRequest("/api/chest/previews") { fresh -> val a=fresh.optJSONArray("previews"); chestPreviews=if(a==null) emptyList() else (0 until a.length()).map{a.getJSONObject(it)} }
-                                        }
-                                    },
-                                    enabled=!busy && gemsNow>=cost && preview!=null,
-                                    modifier=Modifier.fillMaxWidth().padding(top=8.dp),
-                                    contentPadding=PaddingValues(horizontal=7.dp,vertical=6.dp),
-                                    colors=ButtonDefaults.buttonColors(containerColor=OnlineGold,contentColor=Color(0xFF302719))
-                                ) {
-                                    Text("💎 $cost • بازکردن",fontSize=10.sp,fontWeight=FontWeight.Black)
-                                }
-                            }
-                        }
-                    }
-                }
                 Row(Modifier.fillMaxWidth().padding(top=17.dp,bottom=8.dp),verticalAlignment=Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("پیشنهادهای روزانه",color=textColor,fontWeight=FontWeight.Black,fontSize=18.sp)
