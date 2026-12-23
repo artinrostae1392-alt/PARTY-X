@@ -73,7 +73,7 @@ jobs:
             --out dist/party-x.apk "$APK_PATH"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs dist/party-x.apk | tee dist/SIGNING-CERTIFICATE.txt
           BADGING="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging dist/party-x.apk)"
-          echo "$BADGING" | grep -F "package: name='com.partyx.app' versionCode='75' versionName='1.0.75'"
+          echo "$BADGING" | grep -F "package: name='com.partyx.app' versionCode='76' versionName='1.0.76'"
           echo "$BADGING" | grep -F "sdkVersion:'21'"
           test "$(stat -c%s dist/party-x.apk)" -gt 5000000
           cd dist
