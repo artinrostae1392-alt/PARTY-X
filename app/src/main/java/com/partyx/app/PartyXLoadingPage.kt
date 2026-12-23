@@ -33,11 +33,15 @@ import kotlinx.coroutines.delay
 @Composable
 fun PartyXLoadingPage(
     currentEndpoint: String,
-    onApplyEndpoint: (String) -> Unit
+    onApplyEndpoint: (String) -> Unit,
+    lightTheme: Boolean = true
 ) {
-    val gold = Color(0xFF4DE1E8)
-    val cream = Color(0xFFF3F6FF)
-    val muted = Color(0xFF9AAAC5)
+    val gold = Color(0xFFFFC857)
+    val cream = if (lightTheme) Color(0xFF302719) else Color(0xFFFFF2D4)
+    val muted = if (lightTheme) Color(0xFF806F54) else Color(0xFFC6AD78)
+    val pageBackground = if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF17130D)
+    val panelBackground = if (lightTheme) Color.White else Color(0xFF282116)
+    val panelBorder = if (lightTheme) Color(0xFFEED9A6) else Color(0xFF8B6B2B).copy(alpha = .42f)
     var showConnection by remember { mutableStateOf(false) }
     var endpoint by remember(currentEndpoint) { mutableStateOf(currentEndpoint) }
     var hint by remember { mutableStateOf("") }
@@ -54,11 +58,11 @@ fun PartyXLoadingPage(
 
     Box(
         Modifier.fillMaxSize().background(
-            Brush.verticalGradient(listOf(Color(0xFF14264A), Color(0xFF0A1428), Color(0xFF070B16)))
+            Brush.verticalGradient(if (lightTheme) listOf(Color(0xFFFFF1D1), pageBackground, Color(0xFFFFFDF7)) else listOf(Color(0xFF211A0F), pageBackground, Color(0xFF100D08)))
         )
     ) {
         Box(Modifier.fillMaxWidth().height(220.dp).align(Alignment.TopCenter).background(
-            Brush.verticalGradient(listOf(Color(0xFF3D4F91).copy(alpha = .30f), Color.Transparent))
+            Brush.verticalGradient(listOf(Color(0xFFFFC857).copy(alpha = if (lightTheme) .20f else .12f), Color.Transparent))
         ))
         Column(
             Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 22.dp),
@@ -67,7 +71,7 @@ fun PartyXLoadingPage(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 Row(
                     Modifier.clip(CircleShape).clickable { showConnection = !showConnection }
-                        .background(Color(0xFF17233B).copy(alpha = .68f))
+                        .background(panelBackground.copy(alpha = .88f))
                         .border(1.dp, gold.copy(alpha = .24f), CircleShape)
                         .padding(horizontal = 11.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -85,7 +89,7 @@ fun PartyXLoadingPage(
                 Column(
                     Modifier.fillMaxWidth().padding(top = 8.dp)
                         .shadow(14.dp, RoundedCornerShape(18.dp))
-                        .background(Color(0xFF151F35), RoundedCornerShape(18.dp))
+                        .background(panelBackground, RoundedCornerShape(18.dp))
                         .border(1.dp, gold.copy(alpha = .40f), RoundedCornerShape(18.dp))
                         .padding(13.dp)
                 ) {
@@ -104,7 +108,7 @@ fun PartyXLoadingPage(
                         placeholder = { Text("http://192.168.1.10:8787") },
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = gold, unfocusedBorderColor = Color(0xFF526A8C),
+                            focusedBorderColor = gold, unfocusedBorderColor = panelBorder,
                             focusedLabelColor = gold, cursorColor = gold,
                             focusedTextColor = cream, unfocusedTextColor = cream
                         )
@@ -120,7 +124,7 @@ fun PartyXLoadingPage(
                             } else hint = "آدرس معتبر نیست؛ با http:// یا https:// وارد کن."
                         },
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = Color(0xFF071A2C)),
+                        colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = if (lightTheme) Color(0xFF493716) else Color(0xFF17130D)),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Icon(Icons.Default.Save, null, modifier = Modifier.size(16.dp))
@@ -141,8 +145,8 @@ fun PartyXLoadingPage(
                 )
                 Box(
                     Modifier.size(108.dp).shadow(22.dp, RoundedCornerShape(24.dp))
-                        .background(Brush.linearGradient(listOf(Color(0xFF9B83FF), Color(0xFF4DE1E8), Color(0xFF151F35))), RoundedCornerShape(34.dp))
-                        .padding(3.dp).background(Color(0xFF10182B), RoundedCornerShape(22.dp)),
+                        .background(Brush.linearGradient(listOf(gold, Color(0xFF4DE1E8), Color(0xFF151F35))), RoundedCornerShape(34.dp))
+                        .padding(3.dp).background(if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF17130D), RoundedCornerShape(22.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -164,9 +168,9 @@ fun PartyXLoadingPage(
             }
             Text("ONLINE GAME ARENA", color = Color(0xFF9B83FF), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
             Spacer(Modifier.height(30.dp))
-            Surface(color=Color(0xFF111D33),shape=RoundedCornerShape(17.dp),border=BorderStroke(1.dp,Color(0xFF4DE1E8).copy(alpha=.24f)),modifier=Modifier.fillMaxWidth().padding(horizontal=8.dp), shadowElevation = 8.dp) { Column(Modifier.padding(horizontal=18.dp,vertical=16.dp),horizontalAlignment=Alignment.CenterHorizontally) { Text("در حال آماده‌سازی دنیای بازی$dots", color = cream, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center); Text("بررسی همه آدرس‌های ذخیره‌شده و انتخاب سرور فعال", color = muted, fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 7.dp)); LinearProgressIndicator(modifier=Modifier.fillMaxWidth().padding(top=14.dp),color=gold,trackColor=gold.copy(alpha=.12f)) } }
+            Surface(color=panelBackground,shape=RoundedCornerShape(17.dp),border=BorderStroke(1.dp,gold.copy(alpha=.24f)),modifier=Modifier.fillMaxWidth().padding(horizontal=8.dp), shadowElevation = 8.dp) { Column(Modifier.padding(horizontal=18.dp,vertical=16.dp),horizontalAlignment=Alignment.CenterHorizontally) { Text("در حال آماده‌سازی دنیای بازی$dots", color = cream, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center); Text("بررسی همه آدرس‌های ذخیره‌شده و انتخاب سرور فعال", color = muted, fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 7.dp)); LinearProgressIndicator(modifier=Modifier.fillMaxWidth().padding(top=14.dp),color=gold,trackColor=gold.copy(alpha=.12f)) } }
             Spacer(Modifier.weight(1f))
-            Text("PLAY TOGETHER  •  PARTY X", color = Color(0xFF7186A8), fontSize = 8.sp, letterSpacing = 1.5.sp)
+            Text("PLAY TOGETHER  •  PARTY X", color = muted, fontSize = 8.sp, letterSpacing = 1.5.sp)
         }
     }
 }
