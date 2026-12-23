@@ -301,13 +301,9 @@ fun PartyXGameSessionPage(
                     if (debugSendStatus.isNotBlank()) Text(debugSendStatus, color = SessionMuted, fontSize = 10.sp)
                 }
                 if (game == "اسم و فامیل") {
-                    Text("ظاهر بازی اسم‌وفامیل", color = sessionAccent, fontWeight = FontWeight.Bold)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("صورتی", color = SessionMuted, fontSize = 11.sp)
-                        Switch(checked = alternateNameFamilyTheme, onCheckedChange = { alternateNameFamilyTheme = it })
-                        Text("بنفش", color = SessionMuted, fontSize = 11.sp)
-                    }
-                    Text("زمان هر نوبت از سرور: " + (onlineState?.optInt("turnSeconds", 35) ?: 35) + " ثانیه", color = SessionMuted, fontSize = 11.sp)
+                    Text("تنظیمات مسابقه", color = sessionAccent, fontWeight = FontWeight.Bold)
+                    Text("زمان پاسخ‌گویی این دور: " + (onlineState?.optInt("turnSeconds", 60) ?: 60) + " ثانیه", color = SessionMuted, fontSize = 11.sp)
+                    Text("همهٔ بازیکنان هم‌زمان پاسخ می‌دهند؛ رنگ بازی با تم اصلی برنامه هماهنگ است.", color = SessionMuted, fontSize = 10.sp)
                 }
                 TextButton(onClick = { showLeaveConfirm = true; showMatchSettings = false }) { Text("خروج موقت از مسابقه", color = Color(0xFFD94A4A)) }
             } },
@@ -1333,15 +1329,11 @@ fun PartyXGameSessionPage(
                 val currentTurn = onlineState?.optString("currentTurn", "") ?: ""
                 val myTurn = currentTurn.isBlank() || currentTurn == myName
                 val turnRemaining = ((onlineState?.optLong("turnRemainingMs", 0L) ?: 0L) + 999L) / 1000L
-                var showTurnPrompt by remember(matchId, currentTurn) { mutableStateOf(myTurn && currentTurn.isNotBlank()) }
-                if (showTurnPrompt && myTurn && !alreadySubmitted && result.isEmpty()) {
-                    AlertDialog(onDismissRequest={showTurnPrompt=false},
-                        title={Text("نوبت شما",fontWeight=FontWeight.Black,color=sessionAccent)},
-                        text={Text("زمان پاسخ‌گویی: " + turnRemaining + " ثانیه",color=if(lightTheme) Color(0xFF59431F) else SessionCream)},
-                        confirmButton={TextButton(onClick={showTurnPrompt=false}){Text("شروع",color=sessionAccent)}})
-                }
+                val roundDuration = (onlineState?.optInt("turnSeconds", 60) ?: 60).coerceAtLeast(1)
+                val timerProgress = (turnRemaining.toFloat() / roundDuration.toFloat()).coerceIn(0f, 1f)
+                val filledAnswers = answers.count { it.isNotBlank() }
                 val letter = onlineState?.optString("letter", "م") ?: "م"
-                Surface(Modifier.fillMaxWidth().padding(top = 14.dp), color = Color(0xFF2A1D3D),
+                Surface(Modifier.fillMaxWidth().padding(top = 14.dp), color = if(lightTheme) Color(0xFFFFF8E8) else Color(0xFF2D2618),
                     shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, sessionAccent.copy(alpha = .55f)), shadowElevation = 7.dp) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -1354,16 +1346,31 @@ fun PartyXGameSessionPage(
                         }
                     }
                 }
-                Text("برای هر موضوع یک جواب درست بنویس. جواب‌ها پس از پایان دور بررسی می‌شوند.",
-                    color = if(lightTheme) Color(0xFF80663A) else SessionMuted, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 10.dp))
-                Surface(color=if(lightTheme) Color(0xFFFFF1D1) else Color(0xFF342A18),shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,sessionAccent.copy(alpha=.45f)),modifier=Modifier.fillMaxWidth().padding(bottom=8.dp)) {
-                    Column(Modifier.padding(11.dp)) {
-                        Text(if(alreadySubmitted) "جواب تو ثبت شد" else "همهٔ بازیکنان هم‌زمان جواب می‌دهند",color=sessionAccent,fontWeight=FontWeight.Black,fontSize=14.sp)
-                        Text("زمان باقی‌مانده: " + turnRemaining + " ثانیه",color=if(lightTheme) Color(0xFF59431F) else SessionCream,fontSize=12.sp)
-                        if(!myTurn) Text("تا پایان نوبت بازیکن فعلی صبر کن.",color=if(lightTheme) Color(0xFF80663A) else SessionMuted,fontSize=10.sp)
+                Text("جدول پاسخ‌ها", color = SessionCream, fontSize = 18.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 12.dp))
+                Text("برای هر موضوع یک جواب با حرف «$letter» بنویس. همهٔ بازیکنان هم‌زمان بازی می‌کنند.",
+                    color = if(lightTheme) Color(0xFF80663A) else SessionMuted, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 6.dp))
+                Surface(color=if(lightTheme) Color(0xFFFFF1D1) else Color(0xFF342A18),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,SessionGold.copy(alpha=.5f)),modifier=Modifier.fillMaxWidth().padding(bottom=8.dp)) {
+                    Column(Modifier.padding(12.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(if(alreadySubmitted) "پاسخ‌ها ثبت شدند" else "فرصت این دور",color=if(lightTheme) Color(0xFF8A5A00) else SessionGold,fontWeight=FontWeight.Black,fontSize=14.sp)
+                                Text(if(alreadySubmitted) "منتظر تکمیل پاسخ دیگر بازیکنان بمان." else filledAnswers.toString() + " از " + categories.size + " موضوع تکمیل شده",color=if(lightTheme) Color(0xFF59431F) else SessionCream,fontSize=11.sp)
+                            }
+                            Text(turnRemaining.toString() + " ثانیه",color=if(turnRemaining <= 10) Color(0xFFE45D42) else SessionGold,fontWeight=FontWeight.Black,fontSize=18.sp)
+                        }
+                        LinearProgressIndicator(progress = { timerProgress }, modifier = Modifier.fillMaxWidth().padding(top = 9.dp).height(7.dp), color = if(turnRemaining <= 10) Color(0xFFE45D42) else SessionGold, trackColor = if(lightTheme) Color(0xFFE7D7B7) else Color(0xFF59472B))
+                        LinearProgressIndicator(progress = { if(categories.isEmpty()) 0f else filledAnswers.toFloat()/categories.size }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp).height(5.dp), color = Color(0xFF39A879), trackColor = if(lightTheme) Color(0xFFE7D7B7) else Color(0xFF59472B))
                     }
                 }
                 categories.forEachIndexed { index, item ->
+                    Surface(color = if(lightTheme) Color.White else Color(0xFF29251D), shape = RoundedCornerShape(15.dp),
+                        border = BorderStroke(1.dp, if(answers[index].isNotBlank()) Color(0xFF39A879).copy(alpha=.65f) else SessionGold.copy(alpha=.25f)),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                        Column(Modifier.padding(horizontal = 10.dp, vertical = 7.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text((index + 1).toString() + ". " + item.first, color = if(lightTheme) Color(0xFF8A5A00) else SessionGold, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                Text(if(answers[index].isNotBlank()) "تکمیل شد ✓" else "در انتظار پاسخ", color = if(answers[index].isNotBlank()) Color(0xFF27966A) else SessionMuted, fontSize = 9.sp)
+                            }
                     OutlinedTextField(
                         value = answers[index],
                         onValueChange = { value ->
@@ -1391,12 +1398,14 @@ fun PartyXGameSessionPage(
                             cursorColor = sessionAccent
                         ),
                         shape = RoundedCornerShape(15.dp),
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                        modifier = Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 3.dp)
                     )
+                        }
+                    }
                 }
                 if (botInputMessage.isNotBlank()) Text(botInputMessage, color = Color(0xFFFFB36B), fontSize = 11.sp)
                 if (alreadySubmitted) Text("پاسخ تو ثبت شده؛ منتظر بقیه بازیکنان بمان.", color = SessionGold, fontWeight = FontWeight.Bold)
-                Text("ثبت‌شده: ${submissions?.length() ?: 0}/${onlineState?.optJSONArray("players")?.length() ?: 0}", color = SessionMuted, fontSize = 12.sp)
+                Text("بازیکنان آماده: " + (submissions?.length() ?: 0) + " از " + (onlineState?.optJSONArray("players")?.length() ?: 0), color = SessionMuted, fontSize = 12.sp)
                 botMessages?.let { messages ->
                     if (messages.length() > 0) {
                         Surface(Modifier.fillMaxWidth().padding(top = 8.dp), color = if(lightTheme) Color(0xFFFFF8E8) else Color(0xFF252A33), shape = RoundedCornerShape(13.dp), shadowElevation = 7.dp) {
