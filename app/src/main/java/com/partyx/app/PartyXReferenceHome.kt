@@ -92,8 +92,14 @@ fun PartyXReferenceHome(
         label = "heroGlow"
     )
 
+    var homeEntered by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { homeEntered = true }
+    val homeAlpha by animateFloatAsState(if (homeEntered) 1f else 0f, tween(520, easing = FastOutSlowInEasing), label = "homeFade")
+    val homeOffset by animateFloatAsState(if (homeEntered) 0f else 24f, tween(620, easing = FastOutSlowInEasing), label = "homeRise")
+
     Column(
         Modifier.fillMaxSize()
+            .graphicsLayer { alpha = homeAlpha; translationY = homeOffset }
             .background(background)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 17.dp, vertical = 13.dp),
