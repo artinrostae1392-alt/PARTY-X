@@ -1582,15 +1582,14 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Text("صف بازی",color=OnlineGold,fontSize=22.sp,fontWeight=FontWeight.Black)
                 }
                 Text("بازی انتخاب‌شده: $game",color=textColor,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=8.dp))
-                Surface(color=panelColor,shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.30f)),modifier=Modifier.fillMaxWidth().padding(top=12.dp), shadowElevation = 5.dp) {
-                    Column(Modifier.padding(16.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                Surface(color=panelColor,shape=RoundedCornerShape(20.dp),border=BorderStroke(1.5.dp,OnlineGold.copy(alpha=.48f)),modifier=Modifier.fillMaxWidth().padding(top=12.dp), shadowElevation = 13.dp) {
+                    Column(Modifier.background(Brush.verticalGradient(if(lightTheme) listOf(Color(0xFFFFFEFA),Color(0xFFFFF3D5),Color(0xFFFFE6B0)) else listOf(Color(0xFF3B2D1A),Color(0xFF282116),Color(0xFF1D1912))),RoundedCornerShape(20.dp)).padding(18.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                         if(countdown>0) {
-                            Text("شروع بازی",color=mutedColor,fontSize=12.sp)
-                            Text(countdown.toString(),color=OnlineGold,fontSize=54.sp,fontWeight=FontWeight.Black)
+                            Text("شروع بازی",color=mutedColor,fontSize=12.sp,fontWeight=FontWeight.Bold)
+                            Text(countdown.toString(),color=OnlineGold,fontSize=60.sp,fontWeight=FontWeight.Black)
                         } else {
-                            Text("زمان باقی‌مانده",color=mutedColor,fontSize=12.sp)
-                            Text(queueSeconds.toString(),color=OnlineGold,fontSize=48.sp,fontWeight=FontWeight.Black)
-                        }
+                            Text("زمان باقی‌مانده",color=mutedColor,fontSize=12.sp,fontWeight=FontWeight.Bold)
+                            Text(queueSeconds.toString(),color=OnlineGold,fontSize=56.sp,fontWeight=FontWeight.Black)
                         Text("$queueCount از $maxPlayers جایگاه • حداقل $requiredPlayers نفر",color=textColor,fontWeight=FontWeight.Bold)
                         Text(response.ifBlank { "در حال پیدا کردن بازیکنان..." },color=mutedColor,fontSize=11.sp)
                         if(busy) LinearProgressIndicator(modifier=Modifier.fillMaxWidth().padding(top=12.dp),color=OnlineGold)
