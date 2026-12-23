@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 class PartyXMusic {
     private val running = AtomicBoolean(false)
     @Volatile private var track: AudioTrack? = null
-    @Volatile private var volume = 0.26f
+    @Volatile private var volume = 0.20f
 
     fun setVolume(value: Float) {
         volume = value.coerceIn(0f, 1f)
@@ -55,16 +55,16 @@ class PartyXMusic {
         }
         thread(name = "PartyX-Original-Music", isDaemon = true) {
             val melody = intArrayOf(
-                76, 79, 83, 79, 81, 79, 76, 74,
-                72, 76, 79, 76, 74, 76, 79, 81,
-                76, 79, 84, 83, 79, 76, 74, 76,
-                72, 76, 79, 81, 79, 76, 74, 72
+                72, 76, 79, 76, 74, 76, 79, 76,
+                72, 76, 81, 79, 76, 74, 72, 74,
+                76, 79, 83, 79, 76, 79, 81, 79,
+                74, 76, 79, 76, 72, 74, 76, 72
             )
-            val roots = intArrayOf(45, 40, 41, 36)
+            val roots = intArrayOf(41, 36, 38, 33)
             val chordIntervals = intArrayOf(0, 4, 7, 11)
             val buffer = ShortArray(1024)
-            val beatSamples = rate / 2
-            val noteSamples = rate / 4
+            val beatSamples = rate * 60 / 76
+            val noteSamples = beatSamples
             var absoluteSample = 0L
             var noteIndex = 0
             var notePosition = 0
@@ -80,32 +80,26 @@ class PartyXMusic {
                     val leadPhase = 2.0 * PI * melodyHz * notePosition / rate
                     val attack = (notePosition.toFloat() / (rate * .018f)).coerceIn(0f, 1f)
                     val release = ((noteSamples - notePosition).toFloat() / (rate * .075f)).coerceIn(0f, 1f)
-                    val lead = (sin(leadPhase) * .78 + sin(leadPhase * 2.0) * .12) * minOf(attack, release)
+                    val lead = (sin(leadPhase) * .68 + sin(leadPhase * 2.0) * .06) * minOf(attack, release)
 
                     val rootHz = 440.0 * 2.0.pow((root - 69) / 12.0)
-                    val pad = sin(2.0 * PI * rootHz * 2.0 * t) * .26 +
-                        sin(2.0 * PI * rootHz * 2.0 * 1.259921 * t) * .20 +
-                        sin(2.0 * PI * rootHz * 2.0 * 1.498307 * t) * .16 +
-                        sin(2.0 * PI * rootHz * 2.0 * 1.887749 * t) * .07
-                    val bass = sin(2.0 * PI * rootHz * t) * .20
+                    val pad = sin(2.0 * PI * rootHz * 2.0 * t) * .30 +
+                        sin(2.0 * PI * rootHz * 2.0 * 1.259921 * t) * .24 +
+                        sin(2.0 * PI * rootHz * 2.0 * 1.498307 * t) * .18 +
+                        sin(2.0 * PI * rootHz * 2.0 * 1.887749 * t) * .08
+                    val bass = sin(2.0 * PI * rootHz * t) * .13
 
                     val arpStep = (absoluteSample / (rate / 4)).toInt() % 4
                     val arpMidi = root + 12 + chordIntervals[arpStep]
                     val arpHz = 440.0 * 2.0.pow((arpMidi - 69) / 12.0)
                     val arpAge = (absoluteSample % (rate / 4)).toInt()
                     val arp = sin(2.0 * PI * arpHz * arpAge / rate) *
-                        exp(-arpAge.toDouble() / (rate * .085)) * .12
+                        exp(-arpAge.toDouble() / (rate * .16)) * .075
 
                     val kickEnv = exp(-beatPosition.toDouble() / (rate * .075))
                     val kickHz = 48.0 + 34.0 * exp(-beatPosition.toDouble() / (rate * .025))
-                    val kick = sin(2.0 * PI * kickHz * beatPosition / rate) * kickEnv * .18
-                    val clap = if (beat % 4 == 1 || beat % 4 == 3) {
-                        val n = ((absoluteSample * 1103515245L + 12345L) ushr 16).toInt()
-                        (n.toDouble() / 32768.0 - 1.0) *
-                            exp(-beatPosition.toDouble() / (rate * .035)) * .035
-                    } else 0.0
-
-                    val sample = ((lead * .34 + pad * .34 + bass + arp + kick + clap) * 7200.0)
+                    val kick = if (beat % 4 == 0) sin(2.0 * PI * kickHz * beatPosition / rate) * kickEnv * .028 else 0.0
+                    val sample = ((lead * .18 + pad * .56 + bass + arp + kick) * 7200.0)
                         .toInt().coerceIn(-15000, 15000)
                     buffer[i] = sample.toShort()
                     notePosition++
