@@ -1590,6 +1590,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         } else {
                             Text("زمان باقی‌مانده",color=mutedColor,fontSize=12.sp,fontWeight=FontWeight.Bold)
                             Text(queueSeconds.toString(),color=OnlineGold,fontSize=56.sp,fontWeight=FontWeight.Black)
+                        }
                         Text("$queueCount از $maxPlayers جایگاه • حداقل $requiredPlayers نفر",color=textColor,fontWeight=FontWeight.Bold)
                         Text(response.ifBlank { "در حال پیدا کردن بازیکنان..." },color=mutedColor,fontSize=11.sp)
                         if(busy) LinearProgressIndicator(modifier=Modifier.fillMaxWidth().padding(top=12.dp),color=OnlineGold)
