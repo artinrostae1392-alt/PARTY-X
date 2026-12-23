@@ -339,11 +339,20 @@ fun PartyXGameSessionPage(
     }
     val sessionAccent = SessionGold
     val sessionDeep = Color(0xFFFFF8E8)
+    val arenaTransition = rememberInfiniteTransition()
+    val arenaGlow by arenaTransition.animateFloat(
+        initialValue = 0.985f,
+        targetValue = 1.012f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2600, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        )
+    )
     Column(Modifier.fillMaxSize().animateContentSize().background(Brush.verticalGradient(if(lightTheme) listOf(Color(0xFFFFFBF0),Color(0xFFFFF3D9),Color(0xFFFFE8B5)) else listOf(Color(0xFF211A0F),Color(0xFF17130D),Color(0xFF100D08))))
         .verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Surface(color = Color.Transparent, shape = RoundedCornerShape(18.dp),
             border = BorderStroke(1.dp, sessionAccent.copy(alpha = .52f)), shadowElevation = 16.dp,
-            modifier = Modifier.fillMaxWidth().graphicsLayer { rotationX=1.8f; cameraDistance=22f*density }) {
+            modifier = Modifier.fillMaxWidth().graphicsLayer { rotationX=1.8f; cameraDistance=22f*density; scaleX=arenaGlow; scaleY=arenaGlow }) {
             Row(Modifier.background(Brush.linearGradient(if(lightTheme) listOf(Color(0xFFFFE7A8), Color(0xFFFFF6DF)) else listOf(Color(0xFF493719), Color(0xFF302516))), RoundedCornerShape(18.dp))
                 .padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
