@@ -566,7 +566,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Surface(color=Color(0xFF54C98A).copy(alpha=.15f),shape=RoundedCornerShape(9.dp)) { Text("رایگان",color=Color(0xFF54C98A),fontWeight=FontWeight.Black,fontSize=10.sp,modifier=Modifier.padding(horizontal=9.dp,vertical=6.dp)) }
                 }
                 if(dailyOffers.isEmpty()) {
-                    Surface(Modifier.fillMaxWidth(),color=panelColor,shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,mutedColor.copy(alpha=.2f))) {
+                    Surface(Modifier.fillMaxWidth(),color=if(lightTheme) Color(0xFFFFFCF5) else panelColor,shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,mutedColor.copy(alpha=.2f))) {
                         Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically) {
                             Text("🎁",fontSize=27.sp)
                             Column(Modifier.padding(start=10.dp)) {
@@ -612,7 +612,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     val claimed=mission.optBoolean("claimed")
                     val fraction=(progress.toFloat()/target.toFloat()).coerceIn(0f,1f)
                     val icon=when(mission.optString("id")) { "win_one" -> Icons.Default.EmojiEvents; "play_three" -> Icons.Default.LocalFireDepartment; else -> Icons.Default.SportsEsports }
-                    Surface(Modifier.fillMaxWidth().padding(vertical=4.dp),color=panelColor,shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,if(completed&&!claimed) OnlineGold.copy(alpha=.65f) else mutedColor.copy(alpha=.17f))) {
+                    Surface(Modifier.fillMaxWidth().padding(vertical=4.dp),color=if(lightTheme) Color(0xFFFFFCF5) else panelColor,shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,if(completed&&!claimed) OnlineGold.copy(alpha=.65f) else mutedColor.copy(alpha=.17f))) {
                         Column(Modifier.padding(12.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
                                 Surface(color=OnlineGold.copy(alpha=.14f),shape=RoundedCornerShape(12.dp)) { Icon(icon,null,tint=OnlineGold,modifier=Modifier.padding(9.dp).size(21.dp)) }
@@ -635,7 +635,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     }
                 }
 
-                Surface(Modifier.fillMaxWidth().padding(top=10.dp),color=if(lightTheme) Color(0xFFF4F0FF) else Color(0xFF211D3A),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFE0A52E).copy(alpha=.45f))) {
+                Surface(Modifier.fillMaxWidth().padding(top=10.dp),color=if(lightTheme) Color(0xFFFFF5E5) else Color(0xFF211D3A),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFE0A52E).copy(alpha=.45f))) {
                     Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
                         Icon(Icons.Default.Diamond,null,tint=Color(0xFFE0A52E),modifier=Modifier.size(23.dp))
                         Column(Modifier.weight(1f).padding(start=9.dp)) {
@@ -645,7 +645,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     }
                 }
                 OutlinedButton(onClick={showWalletHistory=true},modifier=Modifier.fillMaxWidth().padding(top=8.dp),colors=ButtonDefaults.outlinedButtonColors(contentColor=OnlineGold)) { Icon(Icons.Default.ReceiptLong,null); Text("  تاریخچه سکه، جم و خریدها") }
-                Surface(Modifier.fillMaxWidth().padding(top=12.dp),color=panelColor,shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.22f))) {
+                Surface(Modifier.fillMaxWidth().padding(top=12.dp),color=if(lightTheme) Color(0xFFFFFCF5) else panelColor,shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.22f))) {
                     Column(Modifier.padding(11.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
                         Row(verticalAlignment=Alignment.CenterVertically) { Icon(Icons.Default.Palette,null,tint=OnlineGold,modifier=Modifier.size(19.dp)); Column(Modifier.weight(1f).padding(start=8.dp)) { Text("شخصی‌سازی سریع",color=textColor,fontWeight=FontWeight.Black,fontSize=13.sp); Text("آواتار و رنگ مشترک بازی‌ها",color=mutedColor,fontSize=9.sp) } }
                         Row(verticalAlignment=Alignment.CenterVertically) { ProfileFrameAvatar(profile?.optString("equippedFrame") ?: "",selectedAvatar,selectedAvatarUri,Modifier.size(54.dp)); Column(Modifier.weight(1f).padding(horizontal=10.dp)) { Text("تصویر پروفایل",color=textColor,fontWeight=FontWeight.Bold,fontSize=11.sp); Text(if(selectedAvatarUri.isBlank()) "آواتار آماده" else "عکس شخصی انتخاب‌شده",color=mutedColor,fontSize=9.sp) }; TextButton(onClick={ selectedAvatarUri=""; profilePrefs.edit().remove("avatar_uri").apply(); response="عکس پروفایل حذف شد و آواتار آماده جایگزین شد." },enabled=selectedAvatarUri.isNotBlank()) { Text("حذف عکس",fontSize=10.sp,color=Color(0xFFFF8B8B)) } }
@@ -664,7 +664,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                     categories.forEach { category ->
-                        FilterChip(selected=shopCategory==category,onClick={shopCategory=category},label={Text(category,fontSize=10.sp)},colors=FilterChipDefaults.filterChipColors(selectedContainerColor=OnlineGold,selectedLabelColor=Color.Black))
+                        FilterChip(selected=shopCategory==category,onClick={shopCategory=category},label={Text(category,fontSize=10.sp)},colors=FilterChipDefaults.filterChipColors(selectedContainerColor=OnlineGold,selectedLabelColor=Color(0xFF30220A),containerColor=if(lightTheme) Color(0xFFFFFCF5) else panelColor,labelColor=textColor,iconColor=mutedColor))
                     }
                 }
                 val visibleItems = shop.filter {
