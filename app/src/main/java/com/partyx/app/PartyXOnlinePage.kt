@@ -2168,7 +2168,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
                 Text("برای دسترسی سریع، دستهٔ موردنظرت را انتخاب کن.", color = mutedColor, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(top = 1.dp, bottom = 5.dp))
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("همه" to Icons.Default.Dashboard, "اتصال" to Icons.Default.Wifi, "ظاهر و صدا" to Icons.Default.Palette, "عملکرد" to Icons.Default.Speed, "امنیت" to Icons.Default.Security).forEach { (label, icon) ->
+                    listOf("همه" to Icons.Default.Dashboard, "اتصال" to Icons.Default.Wifi, "ظاهر و صدا" to Icons.Default.Palette, "عملکرد" to Icons.Default.Tune, "امنیت" to Icons.Default.Security).forEach { (label, icon) ->
                         FilterChip(
                             selected = settingsCategory == label,
                             onClick = { settingsCategory = label },
@@ -2384,10 +2384,6 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Speed, null, tint = OnlineGold, modifier = Modifier.size(20.dp))
-                            Text("عملکرد و سرعت", color = textColor, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp))
-                        }
                                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                                     Column(Modifier.weight(1f)) {
                                                         Text("عملکرد و سرعت بازی", color = OnlineGold, fontWeight = FontWeight.Bold)
