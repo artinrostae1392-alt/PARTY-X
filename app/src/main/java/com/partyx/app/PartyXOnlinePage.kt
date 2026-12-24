@@ -629,7 +629,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             )
                             Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(start = 9.dp)) {
                                 Text("دریافتی", color = mutedColor, fontSize = 9.sp)
-                                Text("\${(gemExchangeAmount.toIntOrNull() ?: 0).coerceIn(0, 1000) * 50} سکه", color = OnlineGold, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                                Text("${(gemExchangeAmount.toIntOrNull() ?: 0).coerceIn(0, 1000) * 50} سکه", color = OnlineGold, fontWeight = FontWeight.Black, fontSize = 13.sp)
                             }
                         }
                         Button(
@@ -640,7 +640,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 } else {
                                     runRequest("/api/economy/exchange", JSONObject().put("gems", amount)) { result ->
                                         profile = result.optJSONObject("profile") ?: profile
-                                        response = "\${result.optInt("gemsSpent")} جم تبدیل شد و \${result.optInt("coinsAwarded")} سکه دریافت کردی."
+                                        response = "${result.optInt("gemsSpent")} جم تبدیل شد و ${result.optInt("coinsAwarded")} سکه دریافت کردی."
                                     }
                                 }
                             },
@@ -744,9 +744,9 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 Surface(color=OnlineGold.copy(alpha=.18f),shape=RoundedCornerShape(13.dp)) { Text("🏆",fontSize=25.sp,modifier=Modifier.padding(9.dp)) }
                                 Column(Modifier.weight(1f).padding(start=10.dp)) {
                                     Text("بتل‌پس PARTY X",color=textColor,fontWeight=FontWeight.Black,fontSize=17.sp)
-                                    Text("فصل ۳۰ روزه • \${pass.optInt("daysRemaining")} روز باقی‌مانده",color=mutedColor,fontSize=10.sp)
+                                    Text("فصل ۳۰ روزه • ${pass.optInt("daysRemaining")} روز باقی‌مانده",color=mutedColor,fontSize=10.sp)
                                 }
-                                Surface(color=OnlineGold.copy(alpha=.18f),shape=RoundedCornerShape(10.dp)) { Text("\${pass.optInt("tiersCompleted")}/30",color=OnlineGold,fontWeight=FontWeight.Black,fontSize=12.sp,modifier=Modifier.padding(horizontal=9.dp,vertical=7.dp)) }
+                                Surface(color=OnlineGold.copy(alpha=.18f),shape=RoundedCornerShape(10.dp)) { Text("${pass.optInt("tiersCompleted")}/30",color=OnlineGold,fontWeight=FontWeight.Black,fontSize=12.sp,modifier=Modifier.padding(horizontal=9.dp,vertical=7.dp)) }
                             }
                             LinearProgressIndicator(progress={passProgress},modifier=Modifier.fillMaxWidth().height(8.dp),color=OnlineGold,trackColor=mutedColor.copy(alpha=.2f))
                             Row(verticalAlignment=Alignment.CenterVertically) {
@@ -767,7 +767,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                             Text(if(finalTier) "🛡️" else reward.optString("preview","🎁"),fontSize=26.sp)
                                             Text(if(finalTier) "مرحله نهایی" else "مرحله $tier",color=textColor,fontWeight=FontWeight.Black,fontSize=11.sp)
                                             Text(reward.optString("label","جایزه"),color=mutedColor,fontSize=9.sp,maxLines=2,minLines=2)
-                                            Text("\${tier*3} مأموریت",color=mutedColor,fontSize=8.sp)
+                                            Text("${tier*3} مأموریت",color=mutedColor,fontSize=8.sp)
                                             Button(onClick={runRequest("/api/battlepass/claim",JSONObject().put("tier",tier)){result->
                                                 profile=result.optJSONObject("profile")?:profile
                                                 battlePassData=result.optJSONObject("battlePass")?:battlePassData
