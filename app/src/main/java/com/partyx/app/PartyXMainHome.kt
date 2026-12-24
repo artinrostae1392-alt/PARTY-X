@@ -70,7 +70,7 @@ fun PartyXMainHome(
             }
             Column(Modifier.weight(1f).padding(start = 11.dp)) {
                 Text("PARTY X", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
-                Text("سلام \${username.ifBlank { "بازیکن" }}، آماده‌ای؟", color = muted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("سلام ${username.ifBlank { "بازیکن" }}، آماده‌ای؟", color = muted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             HomeTopAction(Icons.Default.NotificationsNone, card, line, ink) { onOpenPage("اعلان‌ها") }
             Spacer(Modifier.width(7.dp))
@@ -199,7 +199,7 @@ private fun HomeGameTile(game: HomeGame, modifier: Modifier, card: Color, line: 
                 Text(game.description, color = muted, fontSize = 8.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
                     Icon(Icons.Default.PeopleAlt, null, tint = game.accent, modifier = Modifier.size(10.dp))
-                    Text("  \${game.players}", color = muted, fontSize = 8.sp)
+                    Text("  ${game.players}", color = muted, fontSize = 8.sp)
                 }
             }
         }
