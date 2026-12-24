@@ -1599,8 +1599,8 @@ fun PartyXGameSessionPage(
                         value = answers[index],
                         onValueChange = { value ->
                             val first = value.trimStart().firstOrNull()?.toString()
-                                ?.replace("ي", "ی")?.replace("ك", "ک")
-                            val required = letter.replace("ي", "ی").replace("ك", "ک")
+                                ?.replace("ي", "ی")?.replace("ك", "ک")?.replace("آ", "ا")?.replace("أ", "ا")?.replace("إ", "ا")
+                            val required = letter.replace("ي", "ی").replace("ك", "ک").replace("آ", "ا").replace("أ", "ا").replace("إ", "ا")
                             if (first != null && first != required) {
                                 botInputMessage = "ربات اول پاسخ «${item.first}» را حذف کرد؛ باید با «$letter» شروع شود."
                                 answerValues = answerValues + (item.second to "")
