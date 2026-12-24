@@ -2493,7 +2493,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 val items=freshShop.optJSONArray("items") ?: JSONArray()
                                 shop=(0 until items.length()).map { items.getJSONObject(it) }
                                 recoveryCode=freshSecurity.optString("recoveryCode")
-                                twoFactorEnabled=freshSecurity.optBoolean("twoFactorEnabled")                                passwordEnabled=freshSecurity.optBoolean("passwordEnabled")
+                                twoFactorEnabled=freshSecurity.optBoolean("twoFactorEnabled")
+                                passwordEnabled=freshSecurity.optBoolean("passwordEnabled")
                                 activeSessionCount=freshSecurity.optJSONArray("sessions")?.length() ?: 0
                                 serverConnected=true
                                 response="حساب، فروشگاه و تنظیمات امنیتی دوباره بارگذاری شدند."
