@@ -2332,6 +2332,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 Text("آدرس‌هایی که گزینه «وصل نشو» برایشان فعال شود، تا زمان فعال‌سازی دوباره در انتخاب خودکار شرکت نمی‌کنند.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=6.dp))
                 }
                 }
+                }
+                }
                 if(settingsCategory=="همه" || settingsCategory=="ظاهر و صدا") {
                 Surface(color=if(lightTheme) Color(0xFFFFFCF5) else panelColor,shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.30f)),shadowElevation=9.dp,modifier=Modifier.fillMaxWidth().padding(top=12.dp)) {
                     Column(Modifier.padding(14.dp)) {
