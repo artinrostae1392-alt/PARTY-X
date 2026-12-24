@@ -693,7 +693,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
 
                 Row(Modifier.fillMaxWidth().padding(top=17.dp,bottom=8.dp),verticalAlignment=Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("پیشنهادهای روزانه",color=textColor,fontWeight=FontWeight.Black,fontSize=20.sp)
+                        Text("پیشنهادهای روزانه",color=textColor,fontWeight=FontWeight.Black,fontSize=18.sp)
                         Text("هدیه‌هایی که مدیریت سرور برای بازیکنان فعال کرده",color=mutedColor,fontSize=10.sp)
                     }
                     Surface(color=Color(0xFF54C98A).copy(alpha=.15f),shape=RoundedCornerShape(9.dp)) { Text("رایگان",color=Color(0xFF54C98A),fontWeight=FontWeight.Black,fontSize=10.sp,modifier=Modifier.padding(horizontal=9.dp,vertical=6.dp)) }
@@ -2519,7 +2519,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             Row(verticalAlignment=Alignment.CenterVertically) {
                                 ProfileFrameAvatar(p.optString("equippedFrame"), selectedAvatar, selectedAvatarUri, Modifier.size(94.dp))
                                 Column(Modifier.weight(1f).padding(start=12.dp)) {
-                                    Text(p.optString("displayName",p.optString("username")),color=textColor,fontWeight=FontWeight.Black,fontSize=18.sp)
+                                    Text(p.optString("displayName",p.optString("username")),color=textColor,fontWeight=FontWeight.Black,fontSize=20.sp)
                                     Text("@${p.optString("username")}  •  بازیکن PARTY X",color=mutedColor,fontSize=10.sp)
                                     Text("سطح $level",color=OnlineGold,fontWeight=FontWeight.Bold,fontSize=13.sp)
                                 }
