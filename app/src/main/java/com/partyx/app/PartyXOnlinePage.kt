@@ -2220,7 +2220,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         "profile_background_midnight" -> listOf(Color(0xFF10182E),Color(0xFF27365B),Color(0xFF342A18))
                         "profile_background_aurora" -> listOf(Color(0xFF173B43),Color(0xFF31506C),Color(0xFF30234F))
                         "profile_background_galaxy" -> listOf(Color(0xFF281C4C),Color(0xFF182B50),Color(0xFF4A285C))
-                        else -> listOf(Color(0xFF342A18),Color(0xFF342A18),Color(0xFF211A0F))
+                        else -> if (lightTheme) listOf(Color(0xFFFFFDF7),Color(0xFFFFF1D1),Color(0xFFFFE6AC)) else listOf(Color(0xFF342A18),Color(0xFF342A18),Color(0xFF211A0F))
                     }
                     Surface(color=panelColor,shape=RoundedCornerShape(19.dp),border=BorderStroke(1.5.dp,OnlineGold.copy(alpha=.62f)),shadowElevation = 15.dp,modifier=Modifier.fillMaxWidth().padding(top=10.dp).graphicsLayer { rotationX=1.3f; cameraDistance=24f*density }) {
                         Column(Modifier.fillMaxWidth().background(Brush.linearGradient(profileBackdrop),RoundedCornerShape(16.dp)).padding(16.dp)) {
@@ -2249,7 +2249,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     }
                     val userWarnings=p.optJSONArray("warnings")
                     if(userWarnings!=null && userWarnings.length()>0) {
-                        Surface(color=Color(0xFF493719),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFE0A52E).copy(alpha=.55f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp), shadowElevation = 5.dp) {
+                        Surface(color=if(lightTheme) Color(0xFFFFF6E2) else Color(0xFF493719),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFE0A52E).copy(alpha=.55f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp), shadowElevation = 5.dp) {
                             Column(Modifier.padding(12.dp)) {
                                 Text("اخطارهای مدیریت",color=Color(0xFFFFD978),fontWeight=FontWeight.Bold,fontSize=13.sp)
                                 for(i in 0 until userWarnings.length()) {
@@ -2261,7 +2261,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     }
                     val gameNotifications=p.optJSONArray("notifications")
                     if(gameNotifications!=null && gameNotifications.length()>0) {
-                        Surface(color=Color(0xFF173B36),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFF4DE1A8).copy(alpha=.45f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp),shadowElevation=5.dp) {
+                        Surface(color=if(lightTheme) Color(0xFFEAF8EF) else Color(0xFF173B36),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFF4DE1A8).copy(alpha=.45f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp),shadowElevation=5.dp) {
                             Column(Modifier.padding(12.dp)) {
                                 Text("اعلانات و اصلاح نتیجهٔ بازی‌ها",color=Color(0xFF8BF0C2),fontWeight=FontWeight.Bold,fontSize=13.sp)
                                 for(i in 0 until gameNotifications.length()) {
@@ -2319,7 +2319,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 Text("قاب اولیه فعال است.",color=mutedColor,fontSize=10.sp)
                             }
                             Text("تصویر پروفایل",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=5.dp,bottom=2.dp))
-                    Row(Modifier.fillMaxWidth().background(panelColor,RoundedCornerShape(16.dp)).border(1.dp,OnlineGold.copy(alpha=.28f),RoundedCornerShape(16.dp)).padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().background(if(lightTheme) Color(0xFFFFF8E8) else panelColor,RoundedCornerShape(16.dp)).border(1.dp,OnlineGold.copy(alpha=.28f),RoundedCornerShape(16.dp)).padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
                         ProfileFrameAvatar(p.optString("equippedFrame"),selectedAvatar,selectedAvatarUri,Modifier.size(62.dp))
                         Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
                             Text(if(selectedAvatarUri.isBlank()) "آواتار انتخابی" else "عکس شخصی انتخاب شده",color=textColor,fontWeight=FontWeight.Bold,fontSize=12.sp)
@@ -2373,7 +2373,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         val isFrame = itemId.startsWith("frame_")
                         val isBadge = itemId.startsWith("badge_")
                         val equipped = if(isFrame) p.optString("equippedFrame") == itemId else if(isBadge) p.optString("equippedBadge") == itemId else if(itemId.startsWith("profile_background_")) p.optString("equippedProfileBackground") == itemId else false
-                        Row(Modifier.fillMaxWidth().padding(vertical=4.dp).background(panelColor,RoundedCornerShape(12.dp)).border(1.dp,OnlineGold.copy(alpha=.20f),RoundedCornerShape(12.dp)).padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxWidth().padding(vertical=4.dp).background(if(lightTheme) Color(0xFFFFF8E8) else panelColor,RoundedCornerShape(12.dp)).border(1.dp,OnlineGold.copy(alpha=.20f),RoundedCornerShape(12.dp)).padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
                             Text("✦  " + when(itemId) { "frame_gold" -> "قاب طلایی"; "frame_neon" -> "قاب نئون"; "frame_royal" -> "قاب سلطنتی"; "frame_spectrum" -> "قاب طیف رنگی"; "badge_champion" -> "نشان قهرمان"; "badge_veteran" -> "نشان بازیکن باسابقه"; "game_theme_ice" -> "پوسته یخی"; "game_theme_violet" -> "پوسته بنفش"; "game_theme_sunset" -> "پوسته غروب"; "game_theme_forest" -> "پوسته جنگل"; "game_theme_rose" -> "پوسته رز"; "game_theme_ocean" -> "پوسته اقیانوس"; "profile_background_midnight" -> "پس‌زمینه نیمه‌شب"; "profile_background_aurora" -> "پس‌زمینه شفق"; "profile_background_galaxy" -> "پس‌زمینه کهکشانی"; else -> itemId },color=textColor,modifier=Modifier.weight(1f),fontSize=11.sp)
                             if(isFrame || isBadge || itemId.startsWith("profile_background_")) OutlinedButton(onClick={
                                 runRequest("/api/profile/equip",JSONObject().put("itemId",itemId)) { result ->
