@@ -82,6 +82,7 @@ private fun guideFor(game: String): GameGuide = when (game) {
 fun PartyXGameSessionPage(
     game: String,
     matchId: String,
+    globalOnlineCount: Int = 0,
     onBack: () -> Unit,
     musicEnabled: Boolean = true,
     musicVolume: Float = 0.28f,
@@ -520,8 +521,12 @@ fun PartyXGameSessionPage(
                 Text(if (connectionError.isBlank()) "اتصال مسابقه فعال" else "در حال بازیابی اتصال",
                     color = SessionCream, fontSize = 10.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(start = 8.dp).weight(1f))
-                Text("${onlineState?.optJSONArray("onlinePlayers")?.length() ?: 0}/${onlineState?.optJSONArray("players")?.length() ?: 0} آنلاین",
-                    color = sessionAccent, fontSize = 10.sp, fontWeight = FontWeight.Black)
+                Column(horizontalAlignment = Alignment.End) {
+                    Text("${onlineState?.optJSONArray("onlinePlayers")?.length() ?: 0}/${onlineState?.optJSONArray("players")?.length() ?: 0} داخل مسابقه",
+                        color = sessionAccent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    Text("$globalOnlineCount آنلاین در کل بازی",
+                        color = Color(0xFF39B978), fontSize = 9.sp, fontWeight = FontWeight.Black)
+                }
             }
         }
         onlineState?.optJSONArray("players")?.let { playerList ->
