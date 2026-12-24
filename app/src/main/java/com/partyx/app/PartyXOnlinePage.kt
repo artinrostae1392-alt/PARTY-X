@@ -347,7 +347,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         if (latest.optBoolean("started", false) && latest.optString("matchId").isNotBlank()) {
                             privateRoomActive = false
                             onGameMatched(latest.optString("game"), latest.optString("matchId"))
-                        }                    }
+                        }
+                    }
                 } catch (_: Exception) { }
                 delay(1800)
             }
@@ -725,7 +726,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             },
                             enabled = !busy && (gemExchangeAmount.toIntOrNull() ?: 0) in 1..1000 && gemsNow >= (gemExchangeAmount.toIntOrNull() ?: 0),
                             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = OnlineGold, contentColor = Color(0xFF2B1D08)),                            shape = RoundedCornerShape(12.dp)
+                            colors = ButtonDefaults.buttonColors(containerColor = OnlineGold, contentColor = Color(0xFF2B1D08)),
+                            shape = RoundedCornerShape(12.dp)
                         ) { Text("تبدیل جم به سکه", fontWeight = FontWeight.Black) }
                         if (gemsNow < (gemExchangeAmount.toIntOrNull() ?: 0)) {
                             Text("موجودی جم برای این تبدیل کافی نیست.", color = Color(0xFFD66A55), fontSize = 9.sp, modifier = Modifier.padding(top = 4.dp))
@@ -1074,7 +1076,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                     Row(Modifier.padding(10.dp),verticalAlignment=Alignment.CenterVertically) {
                                         Icon(when(entry.optString("asset")) { "gems" -> Icons.Default.Diamond; "item" -> Icons.Default.CardGiftcard; else -> Icons.Default.MonetizationOn },null,tint=OnlineGold)
                                         Text(entry.optString("text"),color=textColor,fontSize=11.sp,modifier=Modifier.padding(start=8.dp))
-                                    }                                }
+                                    }
+                                }
                             }
                         }
                     },
@@ -1423,7 +1426,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {                    OutlinedTextField(value = chatTarget, onValueChange = { chatTarget = it.take(20) },
+                Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(value = chatTarget, onValueChange = { chatTarget = it.take(20) },
                         placeholder = { Text("جست‌وجوی نام کاربری یا کد گروه") },
                         leadingIcon = { Icon(Icons.Default.Search, null, tint = OnlineGold) }, singleLine = true,
                         shape = RoundedCornerShape(16.dp), modifier = Modifier.weight(1f),
