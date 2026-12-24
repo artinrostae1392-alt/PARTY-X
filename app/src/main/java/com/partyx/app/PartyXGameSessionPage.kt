@@ -1526,6 +1526,7 @@ fun PartyXGameSessionPage(
                 val validation = onlineState?.optJSONObject("validation")
                 val botMessages = onlineState?.optJSONArray("botMessages")
                 val scores = onlineState?.optJSONObject("scores")
+                val categoryScores = onlineState?.optJSONObject("categoryScores")
                 val earlyFinishRemainingMs = onlineState?.optLong("earlyFinishRemainingMs", 0L) ?: 0L
                 val myName = PartyXApi.username(context)
                 val alreadySubmitted = submissions?.has(myName) == true
@@ -1656,7 +1657,9 @@ fun PartyXGameSessionPage(
                                     val raw = playerRaw?.optString(item.second).orEmpty()
                                     val verdict = playerVerdicts?.optString(item.second).orEmpty()
                                     Row(Modifier.fillMaxWidth().padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        val earned = categoryScores?.optJSONObject(item.second)?.optInt(player, 0) ?: 0
                                         Text("${item.first}: ${if (accepted.isNotBlank()) accepted else if (raw.isNotBlank()) "ردشده: $raw" else "—"}", color = if (accepted.isNotBlank()) (if(lightTheme) Color(0xFF493719) else SessionCream) else SessionMuted, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                                        Text("+$earned", color = if (earned > 0) Color(0xFF27966A) else SessionMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                         if (raw.isNotBlank()) {
                                             TextButton(onClick = {
                                                 scope.launch {
