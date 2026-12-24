@@ -582,11 +582,11 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                         Text("بسته‌های سکه", color = OnlineGold, fontWeight = FontWeight.Black, fontSize = 13.sp, modifier = Modifier.padding(top = 13.dp, bottom = 6.dp))
                         val coinPacks = listOf(
-                            "۵۰۰ سکه" to "۵٬۰۰۰ تومان",
-                            "۱٬۲۰۰ سکه" to "۱۰٬۰۰۰ تومان",
-                            "۳٬۰۰۰ سکه" to "۲۲٬۰۰۰ تومان",
-                            "۷٬۵۰۰ سکه" to "۴۹٬۰۰۰ تومان",
-                            "۱۸٬۰۰۰ سکه" to "۹۹٬۰۰۰ تومان"
+                            "۲۵۰ سکه" to "۱۰٬۰۰۰ تومان",
+                            "۶۰۰ سکه" to "۲۰٬۰۰۰ تومان",
+                            "۱٬۵۰۰ سکه" to "۴۵٬۰۰۰ تومان",
+                            "۴٬۰۰۰ سکه" to "۹۹٬۰۰۰ تومان",
+                            "۱۰٬۰۰۰ سکه" to "۲۱۹٬۰۰۰ تومان"
                         )
                         coinPacks.forEach { pack ->
                             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).background(if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF302719), RoundedCornerShape(11.dp)).padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -597,10 +597,10 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                         Text("بسته‌های جم ویژه", color = Color(0xFFB69AFF), fontWeight = FontWeight.Black, fontSize = 13.sp, modifier = Modifier.padding(top = 13.dp, bottom = 6.dp))
                         val gemPacks = listOf(
-                            "۵ جم" to "۱۵٬۰۰۰ تومان",
-                            "۱۵ جم" to "۳۹٬۰۰۰ تومان",
-                            "۴۰ جم" to "۸۹٬۰۰۰ تومان",
-                            "۱۰۰ جم" to "۱۹۹٬۰۰۰ تومان"
+                            "۳ جم" to "۱۹٬۰۰۰ تومان",
+                            "۱۰ جم" to "۴۹٬۰۰۰ تومان",
+                            "۲۵ جم" to "۱۰۹٬۰۰۰ تومان",
+                            "۶۰ جم" to "۲۲۹٬۰۰۰ تومان"
                         )
                         gemPacks.forEach { pack ->
                             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).background(if (lightTheme) Color(0xFFF5F0FF) else Color(0xFF2C243A), RoundedCornerShape(11.dp)).padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -615,7 +615,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             Icon(Icons.Default.SwapHoriz, null, tint = OnlineGold, modifier = Modifier.size(21.dp))
                             Text("تبدیل جم به سکه", color = textColor, fontWeight = FontWeight.Black, fontSize = 14.sp, modifier = Modifier.padding(start = 7.dp))
                         }
-                        Text("هر ۱ جم = ۲۰۰ سکه؛ جم ارز کمیاب‌تر و ارزشمندتر بازی است.", color = mutedColor, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp))
+                        Text("هر ۱ جم = ۵۰ سکه؛ جم ارز ویژه و بسیار کمیاب بازی است.", color = mutedColor, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp))
                         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             OutlinedTextField(
                                 value = gemExchangeAmount,
@@ -627,7 +627,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             )
                             Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(start = 9.dp)) {
                                 Text("دریافتی", color = mutedColor, fontSize = 9.sp)
-                                Text("\${(gemExchangeAmount.toIntOrNull() ?: 0).coerceIn(0, 1000) * 200} سکه", color = OnlineGold, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                                Text("\${(gemExchangeAmount.toIntOrNull() ?: 0).coerceIn(0, 1000) * 50} سکه", color = OnlineGold, fontWeight = FontWeight.Black, fontSize = 13.sp)
                             }
                         }
                         Button(
