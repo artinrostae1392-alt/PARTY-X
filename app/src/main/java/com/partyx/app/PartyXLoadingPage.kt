@@ -61,7 +61,7 @@ fun PartyXLoadingPage(
         }
     }
 
-    Box(Modifier.fillMaxSize().background(page)) {
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(if (lightTheme) listOf(Color(0xFFFFFCF5), Color(0xFFFFF3D8), Color(0xFFFFE7B0)) else listOf(Color(0xFF17140F), Color(0xFF211A10), Color(0xFF302516))))) {
         Box(
             Modifier.fillMaxWidth().height(270.dp).align(Alignment.TopCenter)
                 .background(Brush.verticalGradient(listOf(gold.copy(alpha = if (lightTheme) .25f else .10f), Color.Transparent)))
@@ -130,12 +130,12 @@ fun PartyXLoadingPage(
                         .border(1.dp, gold.copy(alpha = .30f), CircleShape)
                 )
                 Box(
-                    Modifier.size(112.dp).clip(RoundedCornerShape(32.dp))
+                    Modifier.size(120.dp).clip(RoundedCornerShape(36.dp))
                         .background(Brush.linearGradient(listOf(Color(0xFFFFE58B), gold, Color(0xFFF39A19)))),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.SportsEsports, null, tint = Color(0xFF49330A), modifier = Modifier.size(42.dp))
+                        Icon(Icons.Default.SportsEsports, null, tint = Color(0xFF49330A), modifier = Modifier.size(48.dp))
                         Text("PX", color = Color(0xFF49330A), fontSize = 19.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
                     }
                 }
@@ -145,15 +145,15 @@ fun PartyXLoadingPage(
                 )
             }
             Spacer(Modifier.height(25.dp))
-            Text("دنیای رقابت،", color = ink, fontSize = 23.sp, fontWeight = FontWeight.Black)
+            Text("دنیای رقابت،", color = ink, fontSize = 25.sp, fontWeight = FontWeight.Black)
             Text("در چند لحظه آماده می‌شود$dots", color = muted, fontSize = 12.sp, modifier = Modifier.padding(top = 5.dp))
             Spacer(Modifier.height(25.dp))
             Surface(
                 Modifier.fillMaxWidth(),
                 color = panel,
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(24.dp),
                 border = BorderStroke(1.dp, border),
-                shadowElevation = 2.dp
+                shadowElevation = 6.dp
             ) {
                 Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
