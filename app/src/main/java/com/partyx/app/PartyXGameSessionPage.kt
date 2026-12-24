@@ -1537,14 +1537,13 @@ fun PartyXGameSessionPage(
                 val timerProgress = (turnRemaining.toFloat() / roundDuration.toFloat()).coerceIn(0f, 1f)
                 val filledAnswers = answers.count { it.isNotBlank() }
                 val letter = onlineState?.optString("letter", "م") ?: "م"
-                val usedLetterCount = onlineState?.optJSONArray("usedLetters")?.length() ?: 1
                 Surface(Modifier.fillMaxWidth().padding(top = 14.dp), color = if(lightTheme) Color(0xFFFFF8E8) else Color(0xFF2D2618),
                     shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, sessionAccent.copy(alpha = .55f)), shadowElevation = 7.dp) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("حرف این دور", color = if(lightTheme) Color(0xFF8A6A32) else SessionMuted, fontSize = 10.sp)
                             Text("جواب‌ها با «$letter» شروع می‌شوند", color = if(lightTheme) Color(0xFF4A3516) else SessionCream, fontSize = 17.sp, fontWeight = FontWeight.Black)
-                            Text("حرف $usedLetterCount از ۳۲ حرف • بدون تکرار در مسابقه", color = if(lightTheme) Color(0xFF8A6A32) else SessionMuted, fontSize = 9.sp, fontWeight = FontWeight.Medium)
+                            Text("انتخاب کاملاً تصادفی از میان ۳۲ حرف فارسی", color = if(lightTheme) Color(0xFF8A6A32) else SessionMuted, fontSize = 9.sp, fontWeight = FontWeight.Medium)
                         }
                         Surface(color = sessionAccent, shape = RoundedCornerShape(15.dp), shadowElevation = 9.dp) {
                             Text(letter, color = Color(0xFF211A0B), fontSize = 30.sp, fontWeight = FontWeight.Black,
