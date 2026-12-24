@@ -546,21 +546,55 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 var shopCategory by remember { mutableStateOf("همه") }
                 var gemExchangeAmount by remember { mutableStateOf("1") }
                 val categories = listOf("همه","پیشنهاد ویژه","بازی‌ها","بوم نقاشی","پروفایل","قاب","نشان","ایموجی","چت")
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("ویترین آیتم‌ها", color = textColor, fontSize = 17.sp, fontWeight = FontWeight.Black)
-                        Text("انتخاب و شخصی‌سازی ظاهر بازی", color = mutedColor, fontSize = 10.sp)
-                    }
-                    Surface(color = accentSurface, shape = RoundedCornerShape(12.dp)) {
-                        Text("${shop.size} آیتم", color = if (lightTheme) Color(0xFF80520E) else OnlineGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 11.dp, vertical = 8.dp))
-                    }
-                }
-                Surface(Modifier.fillMaxWidth().padding(top=12.dp),color=if(lightTheme) Color(0xFFFFF7E5) else Color(0xFF493719),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.35f))) {
-                    Row(Modifier.padding(horizontal=13.dp,vertical=11.dp),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
-                        Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically) { Text("🪙",fontSize=19.sp); Column(Modifier.padding(start=7.dp)) { Text("سکه",color=mutedColor,fontSize=9.sp); Text(coinsNow.toString(),color=OnlineGold,fontWeight=FontWeight.Black,fontSize=16.sp) } }
-                        Box(Modifier.width(1.dp).height(30.dp).background(mutedColor.copy(alpha=.25f)))
-                        Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically) { Text("💎",fontSize=19.sp); Column(Modifier.padding(start=7.dp)) { Text("جم",color=mutedColor,fontSize=9.sp); Text(gemsNow.toString(),color=Color(0xFFB69AFF),fontWeight=FontWeight.Black,fontSize=16.sp) } }
-                        TextButton(onClick={showWalletHistory=true},contentPadding=PaddingValues(horizontal=5.dp,vertical=2.dp)) { Icon(Icons.Default.ReceiptLong,null,tint=OnlineGold,modifier=Modifier.size(18.dp)) }
+                Surface(
+                    Modifier.fillMaxWidth(),
+                    color = Color.Transparent,
+                    shape = RoundedCornerShape(23.dp),
+                    shadowElevation = 5.dp
+                ) {
+                    Column(
+                        Modifier.background(
+                            if (lightTheme) Brush.linearGradient(listOf(Color(0xFFFFE9A8), Color(0xFFFFF7E4), Color(0xFFFFD56B)))
+                            else Brush.linearGradient(listOf(Color(0xFF493719), Color(0xFF2C2418), Color(0xFF211A10))),
+                            RoundedCornerShape(23.dp)
+                        ).padding(15.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Surface(color = OnlineGold.copy(alpha = .22f), shape = RoundedCornerShape(13.dp)) {
+                                Icon(Icons.Default.Storefront, null, tint = if (lightTheme) Color(0xFF80520E) else OnlineGold, modifier = Modifier.padding(10.dp).size(23.dp))
+                            }
+                            Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                                Text("بازار PARTY X", color = textColor, fontSize = 19.sp, fontWeight = FontWeight.Black)
+                                Text("آیتم‌های ویژه، صندوق‌ها و جایزه‌های روزانه", color = mutedColor, fontSize = 10.sp)
+                            }
+                            Surface(color = if (lightTheme) Color.White.copy(alpha = .72f) else Color.Black.copy(alpha = .18f), shape = RoundedCornerShape(10.dp)) {
+                                Text("${shop.size} آیتم", color = if (lightTheme) Color(0xFF80520E) else OnlineGold, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 9.dp, vertical = 7.dp))
+                            }
+                        }
+                        Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Surface(Modifier.weight(1f), color = if (lightTheme) Color.White.copy(alpha = .82f) else Color.Black.copy(alpha = .18f), shape = RoundedCornerShape(15.dp)) {
+                                Row(Modifier.padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text("🪙", fontSize = 21.sp)
+                                    Column(Modifier.padding(start = 8.dp)) {
+                                        Text("موجودی سکه", color = mutedColor, fontSize = 9.sp)
+                                        Text(coinsNow.toString(), color = textColor, fontWeight = FontWeight.Black, fontSize = 17.sp)
+                                    }
+                                }
+                            }
+                            Surface(Modifier.weight(1f), color = if (lightTheme) Color.White.copy(alpha = .82f) else Color.Black.copy(alpha = .18f), shape = RoundedCornerShape(15.dp)) {
+                                Row(Modifier.padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text("💎", fontSize = 21.sp)
+                                    Column(Modifier.padding(start = 8.dp)) {
+                                        Text("موجودی جم", color = mutedColor, fontSize = 9.sp)
+                                        Text(gemsNow.toString(), color = textColor, fontWeight = FontWeight.Black, fontSize = 17.sp)
+                                    }
+                                }
+                            }
+                        }
+                        TextButton(onClick = { showWalletHistory = true }, modifier = Modifier.align(Alignment.End), contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)) {
+                            Icon(Icons.Default.ReceiptLong, null, tint = if (lightTheme) Color(0xFF80520E) else OnlineGold, modifier = Modifier.size(16.dp))
+                            Text(" تاریخچه کیف پول", color = if (lightTheme) Color(0xFF80520E) else OnlineGold, fontSize = 10.sp)
+                        }
                     }
                 }
 
@@ -619,7 +653,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             Icon(Icons.Default.SwapHoriz, null, tint = OnlineGold, modifier = Modifier.size(21.dp))
                             Text("تبدیل جم به سکه", color = textColor, fontWeight = FontWeight.Black, fontSize = 14.sp, modifier = Modifier.padding(start = 7.dp))
                         }
-                        Text("هر ۱ جم = ۵۰ سکه؛ جم ارز ویژه و بسیار کمیاب بازی است.", color = mutedColor, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp))
+                        Text("هر ۱ جم = ۲۰۰ سکه؛ جم ارز ویژه و کمیاب بازی است.", color = mutedColor, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp))
                         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             OutlinedTextField(
                                 value = gemExchangeAmount,
@@ -631,7 +665,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             )
                             Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(start = 9.dp)) {
                                 Text("دریافتی", color = mutedColor, fontSize = 9.sp)
-                                Text("${(gemExchangeAmount.toIntOrNull() ?: 0).coerceIn(0, 1000) * 50} سکه", color = OnlineGold, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                                Text("${(gemExchangeAmount.toIntOrNull() ?: 0).coerceIn(0, 1000) * 200} سکه", color = OnlineGold, fontWeight = FontWeight.Black, fontSize = 13.sp)
                             }
                         }
                         Button(
