@@ -1676,7 +1676,7 @@ fun PartyXGameSessionPage(
                     ) pendingDrawingStrokes.removeAt(0)
                     if (pendingDrawingStrokes.isEmpty()) pendingStrokeBaseRevision = revision
                 }
-                var selectedDrawingColor by remember(matchId) { mutableStateOf("#263238") }
+                var selectedDrawingColor by remember(matchId) { mutableStateOf("#FFD45C") }
                 var selectedBrushWidth by remember(matchId) { mutableIntStateOf(5) }
                 var ownedDrawingBrushes by remember(matchId) { mutableStateOf(setOf<String>()) }
                 LaunchedEffect(matchId) {
