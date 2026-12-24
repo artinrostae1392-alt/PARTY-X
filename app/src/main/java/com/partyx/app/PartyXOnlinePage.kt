@@ -1158,6 +1158,24 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         Text("${chatThreads.size + groups.size} گفتگو", color = if (lightTheme) Color(0xFF80520E) else OnlineGold, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 11.dp, vertical = 8.dp))
                     }
                 }
+                Surface(modifier = Modifier.fillMaxWidth().padding(top = 9.dp), color = if (lightTheme) Color(0xFFFFF4D8) else Color(0xFF302719), shape = RoundedCornerShape(17.dp), border = BorderStroke(1.dp, OnlineGold.copy(alpha = .30f))) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Forum, null, tint = if (lightTheme) Color(0xFF9A6814) else OnlineGold, modifier = Modifier.size(21.dp))
+                        Column(Modifier.weight(1f).padding(start = 9.dp)) {
+                            Text("ارتباط با بازیکن‌ها", color = textColor, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                            Text("پیام خصوصی، گروه عمومی یا گروه خصوصی؛ همه از همین بخش", color = mutedColor, fontSize = 9.sp)
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text("${chatThreads.size}", color = if (lightTheme) Color(0xFF80520E) else OnlineGold, fontWeight = FontWeight.Black, fontSize = 15.sp)
+                            Text("خصوصی", color = mutedColor, fontSize = 8.sp)
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text("${groups.size}", color = if (lightTheme) Color(0xFF80520E) else OnlineGold, fontWeight = FontWeight.Black, fontSize = 15.sp)
+                            Text("گروه", color = mutedColor, fontSize = 8.sp)
+                        }
+                    }
+                }
                 Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(value = chatTarget, onValueChange = { chatTarget = it.take(20) },
                         placeholder = { Text("جست‌وجوی نام کاربری یا کد گروه") },
@@ -1260,7 +1278,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     LazyColumn(Modifier.fillMaxWidth().heightIn(max=330.dp)) {
                         items(groupMessages) { item ->
                             Row(Modifier.fillMaxWidth(),horizontalArrangement=if(item.optString("sender").equals(username,true)) Arrangement.End else Arrangement.Start) {
-                                Column(Modifier.widthIn(max=270.dp).padding(vertical=3.dp).shadow(7.dp,RoundedCornerShape(13.dp)).background(panelColor,RoundedCornerShape(13.dp)).padding(10.dp)) {
+                                Column(Modifier.widthIn(max=270.dp).padding(vertical=3.dp).shadow(7.dp,RoundedCornerShape(13.dp)).background(if(lightTheme) Color(0xFFFFF8E8) else panelColor,RoundedCornerShape(13.dp)).border(1.dp,if(item.optString("sender").equals(username,true)) OnlineGold.copy(alpha=.32f) else shellStroke,RoundedCornerShape(13.dp)).padding(10.dp)) {
                                     Text(item.optString("text"),color=textColor,fontSize=13.sp)
                                     Text("@${item.optString("sender")}",color=mutedColor,fontSize=9.sp)
                                 }
@@ -1291,9 +1309,9 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         items(directMessages) { item ->
                             val mine = item.optString("sender").equals(username, true)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
-                                Column(Modifier.widthIn(max = 270.dp).padding(vertical = 3.dp).background(if (mine) Color(0xFF263A5C) else panelColor, RoundedCornerShape(13.dp)).padding(10.dp)) {
-                                    Text(item.optString("text"), color = if (mine) Color(0xFF493719) else textColor, fontSize = 13.sp)
-                                    Text(if (mine) "شما" else if(item.optBoolean("senderVerified")) "پشتیبانی رسمی  ✓" else "@"+item.optString("sender"), color = if (mine) Color(0xFF5C4514) else if(item.optBoolean("senderVerified")) Color(0xFFFFC857) else mutedColor, fontSize = 9.sp)
+                                Column(Modifier.widthIn(max = 270.dp).padding(vertical = 3.dp).background(if (mine) { if (lightTheme) Color(0xFFFFE6A6) else Color(0xFF5A4522) } else panelColor, RoundedCornerShape(13.dp)).border(1.dp, if(mine) OnlineGold.copy(alpha=.28f) else shellStroke, RoundedCornerShape(13.dp)).padding(10.dp)) {
+                                    Text(item.optString("text"), color = textColor, fontSize = 13.sp)
+                                    Text(if (mine) "شما" else if(item.optBoolean("senderVerified")) "پشتیبانی رسمی  ✓" else "@"+item.optString("sender"), color = if (mine) Color(0xFF80520E) else if(item.optBoolean("senderVerified")) Color(0xFFFFC857) else mutedColor, fontSize = 9.sp)
                                 }
                             }
                         }
@@ -1887,6 +1905,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         Text(if (serverConnected) "سرور متصل" else "وضعیت اتصال", color = if (serverConnected) Color(0xFF27945A) else if (lightTheme) Color(0xFF80520E) else OnlineGold, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp))
                     }
                 }
+                Text("هر بخش تنظیمات مستقل است؛ برای پیدا کردن گزینه‌ها دستهٔ مربوط را انتخاب کن.", color = mutedColor, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 3.dp))
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom=10.dp),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                     listOf("همه" to Icons.Default.Dashboard,"اتصال" to Icons.Default.Wifi,"ظاهر و صدا" to Icons.Default.Palette,"امنیت" to Icons.Default.Security).forEach { (label,icon) ->
                         FilterChip(selected=settingsCategory==label,onClick={settingsCategory=label},label={Text(label,fontSize=10.sp)},leadingIcon={Icon(icon,null,modifier=Modifier.size(15.dp))},colors=FilterChipDefaults.filterChipColors(selectedContainerColor=OnlineGold,selectedLabelColor=Color(0xFF30220A)))
