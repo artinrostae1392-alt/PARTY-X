@@ -238,6 +238,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     var showWalletHistory by remember { mutableStateOf(false) }
     var chestRewardMessage by remember { mutableStateOf("") }
     var settingsCategory by remember(page) { mutableStateOf("همه") }
+    var showEndpointManager by remember(page) { mutableStateOf(false) }
     var recoveryCode by remember { mutableStateOf("") }
     var showRecoveryCode by remember { mutableStateOf(false) }
     var twoFactorEnabled by remember { mutableStateOf(false) }
@@ -2348,8 +2349,24 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Text("  ذخیره و آزمایش آدرس فعال")
                 }
                 Divider(Modifier.padding(vertical=12.dp),color=mutedColor.copy(alpha=.25f))
-                Text("مدیریت چند آدرس سرور",color=OnlineGold,fontWeight=FontWeight.Bold,fontSize=14.sp)
-                Text("برنامه ابتدا آدرس فعال را امتحان می‌کند. تا وقتی پاسخ‌گو باشد جابه‌جا نمی‌شود؛ اگر از دسترس خارج شود، آدرس بعدی را امتحان می‌کند.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=4.dp,bottom=8.dp))
+                Surface(
+                    onClick = { showEndpointManager = !showEndpointManager },
+                    color = if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF2A241A),
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .28f)),
+                    modifier = Modifier.fillMaxWidth().animateContentSize()
+                ) {
+                    Row(Modifier.padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Dns, null, tint = OnlineGold, modifier = Modifier.size(19.dp))
+                        Column(Modifier.weight(1f).padding(horizontal = 9.dp)) {
+                            Text("مدیریت چند آدرس سرور", color = textColor, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Text(if (showEndpointManager) "فهرست آدرس‌ها باز است" else "آدرس‌های جایگزین و شخصی", color = mutedColor, fontSize = 9.sp)
+                        }
+                        Icon(if (showEndpointManager) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, tint = OnlineGold)
+                    }
+                }
+                if (showEndpointManager) {
+                Text("برنامه ابتدا آدرس فعال را امتحان می‌کند. تا وقتی پاسخ‌گو باشد جابه‌جا نمی‌شود؛ اگر از دسترس خارج شود، آدرس بعدی را امتحان می‌کند.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=8.dp,bottom=8.dp))
                 OutlinedTextField(value=endpointInput,onValueChange={endpointInput=it},label={Text("آدرس شخصی جدید")},placeholder={Text("http://192.168.1.10:8787")},singleLine=true,modifier=Modifier.fillMaxWidth())
                 Button(onClick={
                     if(PartyXApi.addPersonalEndpoint(context,endpointInput)) {
@@ -2433,6 +2450,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     }
                 },modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Icon(Icons.Default.Refresh,null); Text("  بررسی وضعیت همه آدرس‌ها") }
                 Text("آدرس‌هایی که گزینه «وصل نشو» برایشان فعال شود، تا زمان فعال‌سازی دوباره در انتخاب خودکار شرکت نمی‌کنند.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=6.dp))
+                }
+                }
                 }
                 }
                 }
