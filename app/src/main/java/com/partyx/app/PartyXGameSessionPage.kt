@@ -350,14 +350,14 @@ fun PartyXGameSessionPage(
     val arenaOffset by animateFloatAsState(if (arenaEntered) 0f else 20f, animationSpec = tween(560, easing = FastOutSlowInEasing), label = "arenaRise")
     Column(Modifier.fillMaxSize().animateContentSize().graphicsLayer { alpha = arenaAlpha; translationY = arenaOffset }.background(Brush.verticalGradient(if(lightTheme) listOf(Color(0xFFFFFFFF),Color(0xFFFFF8E8),Color(0xFFFFEBC2),Color(0xFFFFE2A3)) else listOf(Color(0xFF302516),Color(0xFF211A0F),Color(0xFF17130D),Color(0xFF0D0B08))))
         .verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Surface(color = Color.Transparent, shape = RoundedCornerShape(18.dp),
-            border = BorderStroke(1.dp, sessionAccent.copy(alpha = .72f)), shadowElevation = 22.dp,
+        Surface(color = Color.Transparent, shape = RoundedCornerShape(24.dp),
+            border = BorderStroke(1.dp, sessionAccent.copy(alpha = .78f)), shadowElevation = 25.dp,
             modifier = Modifier.fillMaxWidth().graphicsLayer { rotationX=1.8f; cameraDistance=22f*density; scaleX=arenaGlow; scaleY=arenaGlow }) {
-            Row(Modifier.background(Brush.linearGradient(if(lightTheme) listOf(Color(0xFFFFE7A8), Color(0xFFFFF6DF)) else listOf(Color(0xFF493719), Color(0xFF302516))), RoundedCornerShape(18.dp))
-                .padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.background(Brush.linearGradient(if(lightTheme) listOf(Color(0xFFFFE7A8), Color(0xFFFFF6DF)) else listOf(Color(0xFF493719), Color(0xFF302516))), RoundedCornerShape(24.dp))
+                .padding(horizontal = 15.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("PARTY X  /  ARENA", color = SessionMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing=1.5.sp)
-                    Text(game, color = if(lightTheme) Color(0xFF81500C) else Color(0xFFFFD978), fontSize = 21.sp, fontWeight = FontWeight.Black, letterSpacing = .25.sp)
+                    Text(game, color = if(lightTheme) Color(0xFF81500C) else Color(0xFFFFD978), fontSize = 23.sp, fontWeight = FontWeight.Black, letterSpacing = .35.sp)
                     Text("مسابقهٔ زنده • اتاق $matchId", color = SessionMuted, fontSize = 9.sp)
                 }
                 Surface(color = Color(0xFF1D2E20), shape = RoundedCornerShape(13.dp),
@@ -371,13 +371,13 @@ fun PartyXGameSessionPage(
         }
         Surface(color = Color.Transparent, shape = RoundedCornerShape(17.dp),
             border = BorderStroke(1.dp, sessionAccent.copy(alpha = .22f)),
-            modifier = Modifier.fillMaxWidth().padding(top = 6.dp), shadowElevation = 5.dp) {
+            modifier = Modifier.fillMaxWidth().padding(top = 9.dp), shadowElevation = 7.dp) {
             Row(Modifier.background(if(lightTheme) Color(0xFFFFFDF7) else Color(0xFF302516), RoundedCornerShape(17.dp)).padding(horizontal=6.dp, vertical=6.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 @Composable fun ArenaAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit, danger: Boolean = false) {
-                    Surface(Modifier.weight(1f).height(40.dp).clickable { onClick() },
+                    Surface(Modifier.weight(1f).height(44.dp).clickable { onClick() },
                         color=if(danger) Color(0xFFFFE4DC) else if(lightTheme) Color(0xFFFFF3D5) else Color(0xFF493719),
-                        shape=RoundedCornerShape(16.dp),
+                        shape=RoundedCornerShape(17.dp),
                         border=BorderStroke(1.dp,if(danger) Color(0xFFE47767).copy(alpha=.5f) else sessionAccent.copy(alpha=.28f)), shadowElevation = 7.dp) {
                         Row(horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically) {
                             Icon(icon,null,tint=if(danger) Color(0xFFD94A4A) else if(lightTheme) Color(0xFF9A6414) else Color(0xFFFFD978),modifier=Modifier.size(15.dp))
