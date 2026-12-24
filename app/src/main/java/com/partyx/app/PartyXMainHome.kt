@@ -12,6 +12,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,16 +46,18 @@ fun PartyXMainHome(
     val line = if (lightTheme) Color(0xFFEFE5D3) else Color(0xFF3B3529)
     val level = (profile?.optInt("level", 1) ?: 1).coerceAtLeast(1)
     val xp = (profile?.optInt("xp", 0) ?: 0).coerceAtLeast(0)
+    var selectedGameCategory by remember { mutableStateOf("همه") }
     val games = listOf(
-        HomeGame("مافیا", "♟", "۴ تا ۱۰ نفر", "نقش مخفی و استدلال", Color(0xFFD87955)),
-        HomeGame("منچ", "🎲", "۲ تا ۴ نفر", "رقابت کلاسیک", Color(0xFF37A982)),
-        HomeGame("اونو", "UNO", "۲ تا ۱۰ نفر", "کارت و غافلگیری", Color(0xFFE35C54)),
-        HomeGame("نقاشی و حدس", "✎", "۲ تا ۸ نفر", "بکش و کلمه را پیدا کن", Color(0xFF8B78D7)),
-        HomeGame("اسم و فامیل", "ش", "۲ تا ۸ نفر", "سرعت و اطلاعات", Color(0xFF4A9BC5)),
-        HomeGame("چهار در یک خط", "●", "۲ نفر", "حرکت حساب‌شده", Color(0xFFD49A31)),
-        HomeGame("دوز", "✕", "۲ نفر", "رقابت سریع", Color(0xFF6D9A69)),
-        HomeGame("دار کلمات", "ABC", "۲ تا ۸ نفر", "حروف را پیدا کن", Color(0xFFB47A54))
+        HomeGame("مافیا", "♟", "۴ تا ۱۰ نفر", "نقش مخفی و استدلال", Color(0xFFD87955), "مهمانی"),
+        HomeGame("منچ", "🎲", "۲ تا ۴ نفر", "رقابت کلاسیک", Color(0xFF37A982), "رومیزی"),
+        HomeGame("اونو", "UNO", "۲ تا ۱۰ نفر", "کارت و غافلگیری", Color(0xFFE35C54), "رومیزی"),
+        HomeGame("نقاشی و حدس", "✎", "۲ تا ۸ نفر", "بکش و کلمه را پیدا کن", Color(0xFF8B78D7), "خلاقانه"),
+        HomeGame("اسم و فامیل", "ش", "۲ تا ۸ نفر", "سرعت و اطلاعات", Color(0xFF4A9BC5), "خلاقانه"),
+        HomeGame("چهار در یک خط", "●", "۲ نفر", "حرکت حساب‌شده", Color(0xFFD49A31), "رومیزی"),
+        HomeGame("دوز", "✕", "۲ نفر", "رقابت سریع", Color(0xFF6D9A69), "رومیزی"),
+        HomeGame("دار کلمات", "ABC", "۲ تا ۸ نفر", "حروف را پیدا کن", Color(0xFFB47A54), "خلاقانه")
     )
+    val visibleGames = if (selectedGameCategory == "همه") games else games.filter { it.category == selectedGameCategory }
 
     Column(
         Modifier.fillMaxSize().background(canvas).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 13.dp),
@@ -123,15 +129,41 @@ fun PartyXMainHome(
         Row(verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f)) {
                 Text("بازی‌ها", color = ink, fontSize = 21.sp, fontWeight = FontWeight.Black)
-                Text("یک بازی انتخاب کن و وارد رقابت شو", color = muted, fontSize = 10.sp)
+                Text("بر اساس حال‌وهوای بازی انتخاب کن", color = muted, fontSize = 10.sp)
             }
             Surface(color = if (lightTheme) Color(0xFFFFEFC5) else Color(0xFF493719), shape = CircleShape) {
-                Text("۰۸ بازی", color = if (lightTheme) Color(0xFF8B620F) else Color(0xFFFFD978), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp))
+                Text("${visibleGames.size.toString().padStart(2, '0')} بازی", color = if (lightTheme) Color(0xFF8B620F) else Color(0xFFFFD978), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp))
+            }
+        }
+
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            listOf("همه", "مهمانی", "رومیزی", "خلاقانه").forEach { category ->
+                FilterChip(
+                    selected = selectedGameCategory == category,
+                    onClick = { selectedGameCategory = category },
+                    label = { Text(category, fontSize = 10.sp, fontWeight = FontWeight.Bold) },
+                    shape = RoundedCornerShape(13.dp),
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = HomeGold,
+                        selectedLabelColor = Color(0xFF3B2A0B),
+                        containerColor = card,
+                        labelColor = muted
+                    ),
+                    border = FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = selectedGameCategory == category,
+                        borderColor = line,
+                        selectedBorderColor = HomeOrange
+                    )
+                )
             }
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            games.chunked(2).forEach { pair ->
+            visibleGames.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     pair.forEach { game ->
                         HomeGameTile(game, Modifier.weight(1f), card, line, ink, muted) { onSelectGame(game.name) }
@@ -157,7 +189,7 @@ fun PartyXMainHome(
     }
 }
 
-private data class HomeGame(val name: String, val symbol: String, val players: String, val description: String, val accent: Color)
+private data class HomeGame(val name: String, val symbol: String, val players: String, val description: String, val accent: Color, val category: String)
 
 @Composable
 private fun HomeTopAction(icon: androidx.compose.ui.graphics.vector.ImageVector, background: Color, line: Color, tint: Color, onClick: () -> Unit) {
