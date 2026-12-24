@@ -27,6 +27,7 @@ import org.json.JSONObject
 fun PartyXMainHome(
     username: String,
     profile: JSONObject?,
+    onlinePlayers: Int = 0,
     onSelectGame: (String) -> Unit,
     onOpenPage: (String) -> Unit,
     lightTheme: Boolean = true
@@ -69,6 +70,10 @@ fun PartyXMainHome(
             Column(Modifier.weight(1f).padding(start = 10.dp)) {
                 Text("PARTY X", color = ink, fontSize = 15.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp)
                 Text("سلام، ${username.ifBlank { "بازیکن" }}", color = muted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 3.dp)) {
+                    Box(Modifier.size(6.dp).background(Color(0xFF39B978), CircleShape))
+                    Text(" ${onlinePlayers} بازیکن آنلاین در کل بازی", color = muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                }
             }
             HomeIconAction(Icons.Default.NotificationsNone, card, line, ink) { onOpenPage("اعلان‌ها") }
             Spacer(Modifier.width(7.dp))
