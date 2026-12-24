@@ -662,7 +662,12 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 Text("فروشگاه", color = OnlineGold, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp))
                             }
                         }
-                        Text("بسته‌های سکه", color = OnlineGold, fontWeight = FontWeight.Black, fontSize = 13.sp, modifier = Modifier.padding(top = 13.dp, bottom = 6.dp))
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text("بسته‌های سکه", color = OnlineGold, fontWeight = FontWeight.Black, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                            Surface(color = OnlineGold.copy(alpha = .14f), shape = RoundedCornerShape(8.dp)) {
+                                Text("نمایشی", color = OnlineGold, fontWeight = FontWeight.Bold, fontSize = 9.sp, modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp))
+                            }
+                        }
                         val coinPacks = listOf(
                             "۲۵۰ سکه" to "۱۰٬۰۰۰ تومان",
                             "۶۰۰ سکه" to "۲۰٬۰۰۰ تومان",
@@ -670,25 +675,62 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             "۴٬۰۰۰ سکه" to "۹۹٬۰۰۰ تومان",
                             "۱۰٬۰۰۰ سکه" to "۲۱۹٬۰۰۰ تومان"
                         )
-                        coinPacks.forEach { pack ->
-                            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).background(if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF302719), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text("🪙", fontSize = 17.sp)
-                                Text(pack.first, color = textColor, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.weight(1f).padding(start = 8.dp))
-                                Text(pack.second, color = OnlineGold, fontWeight = FontWeight.Black, fontSize = 11.sp)
+                        coinPacks.chunked(2).forEach { packRow ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                packRow.forEach { pack ->
+                                    Surface(
+                                        Modifier.weight(1f).padding(vertical = 3.dp),
+                                        color = if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF302719),
+                                        shape = RoundedCornerShape(15.dp),
+                                        border = BorderStroke(1.dp, OnlineGold.copy(alpha = .22f))
+                                    ) {
+                                        Column(Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Text("🪙", fontSize = 19.sp)
+                                                Spacer(Modifier.weight(1f))
+                                                Icon(Icons.Default.Lock, null, tint = mutedColor.copy(alpha = .8f), modifier = Modifier.size(13.dp))
+                                            }
+                                            Text(pack.first, color = textColor, fontWeight = FontWeight.Black, fontSize = 12.sp)
+                                            Text(pack.second, color = OnlineGold, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                                        }
+                                    }
+                                }
+                                if (packRow.size == 1) Spacer(Modifier.weight(1f))
                             }
                         }
-                        Text("بسته‌های جم ویژه", color = Color(0xFFB69AFF), fontWeight = FontWeight.Black, fontSize = 13.sp, modifier = Modifier.padding(top = 13.dp, bottom = 6.dp))
+                        Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("بسته‌های جم ویژه", color = Color(0xFFB69AFF), fontWeight = FontWeight.Black, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                            Surface(color = Color(0xFFB69AFF).copy(alpha = .14f), shape = RoundedCornerShape(8.dp)) {
+                                Text("نمایشی", color = Color(0xFFB69AFF), fontWeight = FontWeight.Bold, fontSize = 9.sp, modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp))
+                            }
+                        }
                         val gemPacks = listOf(
                             "۳ جم" to "۱۹٬۰۰۰ تومان",
                             "۱۰ جم" to "۴۹٬۰۰۰ تومان",
                             "۲۵ جم" to "۱۰۹٬۰۰۰ تومان",
                             "۶۰ جم" to "۲۲۹٬۰۰۰ تومان"
                         )
-                        gemPacks.forEach { pack ->
-                            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).background(if (lightTheme) Color(0xFFF5F0FF) else Color(0xFF2C243A), RoundedCornerShape(11.dp)).padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text("💎", fontSize = 17.sp)
-                                Text(pack.first, color = textColor, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.weight(1f).padding(start = 8.dp))
-                                Text(pack.second, color = Color(0xFFB69AFF), fontWeight = FontWeight.Black, fontSize = 11.sp)
+                        gemPacks.chunked(2).forEach { packRow ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                packRow.forEach { pack ->
+                                    Surface(
+                                        Modifier.weight(1f).padding(vertical = 3.dp),
+                                        color = if (lightTheme) Color(0xFFF5F0FF) else Color(0xFF2C243A),
+                                        shape = RoundedCornerShape(15.dp),
+                                        border = BorderStroke(1.dp, Color(0xFFB69AFF).copy(alpha = .25f))
+                                    ) {
+                                        Column(Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Text("💎", fontSize = 19.sp)
+                                                Spacer(Modifier.weight(1f))
+                                                Icon(Icons.Default.Lock, null, tint = mutedColor.copy(alpha = .8f), modifier = Modifier.size(13.dp))
+                                            }
+                                            Text(pack.first, color = textColor, fontWeight = FontWeight.Black, fontSize = 12.sp)
+                                            Text(pack.second, color = Color(0xFF9A79D5), fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                                        }
+                                    }
+                                }
+                                if (packRow.size == 1) Spacer(Modifier.weight(1f))
                             }
                         }
                         Text("خرید آنلاین هنوز به درگاه پرداخت متصل نشده؛ قیمت‌ها فعلاً برای نمایش و نهایی‌سازی اقتصاد بازی هستند.", color = mutedColor, fontSize = 9.sp, modifier = Modifier.padding(top = 9.dp))
