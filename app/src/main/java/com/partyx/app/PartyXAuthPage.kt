@@ -81,30 +81,75 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "", 
                 Icon(Icons.Default.Shield, null, tint = AuthGold, modifier = Modifier.padding(11.dp).size(18.dp))
             }
         }
-        Spacer(Modifier.height(27.dp))
-        Box(Modifier.size(132.dp), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(126.dp).graphicsLayer { scaleX = pulse; scaleY = pulse }.clip(CircleShape).background(Brush.radialGradient(listOf(AuthGold.copy(alpha = .30f), Color.Transparent))))
-            Surface(Modifier.size(91.dp).shadow(12.dp, RoundedCornerShape(29.dp)), color = panel, shape = RoundedCornerShape(29.dp), border = BorderStroke(1.5.dp, AuthGold)) {
-                Box(Modifier.background(Brush.linearGradient(listOf(AuthGold.copy(alpha = .23f), panel))), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.SportsEsports, null, tint = AuthGold, modifier = Modifier.size(43.dp))
+        Spacer(Modifier.height(18.dp))
+        Surface(
+            Modifier.fillMaxWidth(),
+            color = Color.Transparent,
+            shape = RoundedCornerShape(28.dp),
+            shadowElevation = 5.dp
+        ) {
+            Row(
+                Modifier.background(
+                    Brush.linearGradient(
+                        if (lightTheme) listOf(Color(0xFFFFEAAE), Color(0xFFFFD05C), Color(0xFFFFB33C))
+                        else listOf(Color(0xFF493719), Color(0xFF342713), Color(0xFF241D12))
+                    ),
+                    RoundedCornerShape(28.dp)
+                ).padding(horizontal = 17.dp, vertical = 17.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("آماده‌ای وارد بازی شوی؟", color = if (lightTheme) Color(0xFF62430C) else Color(0xFFFFE7A8), fontSize = 19.sp, fontWeight = FontWeight.Black)
+                    Text("یک حساب بساز یا به حساب قبلی‌ات برگرد.", color = if (lightTheme) Color(0xFF795C27) else Color(0xFFE0C88F), fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp))
+                    Row(
+                        Modifier.padding(top = 12.dp).clip(CircleShape)
+                            .background(Color.White.copy(alpha = .28f)).padding(horizontal = 9.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.Groups, null, tint = if (lightTheme) Color(0xFF75500E) else Color(0xFFFFD978), modifier = Modifier.size(13.dp))
+                        Text("  بازی گروهی • رقابت دوستانه", color = if (lightTheme) Color(0xFF75500E) else Color(0xFFFFE7B0), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+                Box(Modifier.size(76.dp).clip(RoundedCornerShape(24.dp))
+                    .background(Color.White.copy(alpha = .28f)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.SportsEsports, null, tint = if (lightTheme) Color(0xFF75500E) else Color(0xFFFFD978), modifier = Modifier.size(39.dp))
                 }
             }
         }
-        Text("وارد میدان شو", color = ink, fontSize = 27.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 10.dp))
-        Text("دوستات منتظر شروع رقابت‌اند.", color = muted, fontSize = 11.sp, modifier = Modifier.padding(top = 5.dp))
-        Spacer(Modifier.height(23.dp))
+        Spacer(Modifier.height(17.dp))
 
-        Surface(Modifier.fillMaxWidth(), color = panel, shape = RoundedCornerShape(26.dp), border = BorderStroke(1.dp, line), shadowElevation = 7.dp) {
+        Surface(Modifier.fillMaxWidth(), color = panel, shape = RoundedCornerShape(27.dp), border = BorderStroke(1.dp, line), shadowElevation = 9.dp) {
             Column(Modifier.padding(17.dp).animateContentSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(if (mode == "ورود") "خوش برگشتی!" else "حساب تازه بساز", color = ink, fontSize = 21.sp, fontWeight = FontWeight.Black)
-                Text(if (mode == "ورود") "مشخصات حسابت را وارد کن تا بازی را ادامه بدهی." else "یک نام برای نمایش و یک شناسه یکتا انتخاب کن.", color = muted, fontSize = 10.sp)
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(if (lightTheme) Color(0xFFFFF4D9) else Color(0xFF191711)).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(if (mode == "ورود") "خوش برگشتی!" else "حساب تازه بساز", color = ink, fontSize = 21.sp, fontWeight = FontWeight.Black)
+                        Text(if (mode == "ورود") "برای ادامه، اطلاعات ورودت را وارد کن." else "شناسه و نام نمایشی خودت را انتخاب کن.", color = muted, fontSize = 10.sp, modifier = Modifier.padding(top = 3.dp))
+                    }
+                    Surface(color = if (lightTheme) Color(0xFFFFF1CF) else Color(0xFF493719), shape = RoundedCornerShape(14.dp)) {
+                        Icon(if (mode == "ورود") Icons.Default.Login else Icons.Default.PersonAdd, null,
+                            tint = AuthGold, modifier = Modifier.padding(11.dp).size(20.dp))
+                    }
+                }
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp))
+                        .background(if (lightTheme) Color(0xFFFFF2D3) else Color(0xFF191711)).padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
                     listOf("ورود", "ساخت حساب").forEach { item ->
                         val selected = mode == item
-                        Surface(Modifier.weight(1f).clickable { mode = item; message = ""; needsTwoFactor = false; password = ""; showPassword = false }, color = if (selected) AuthGold else Color.Transparent, shape = RoundedCornerShape(12.dp)) {
-                            Row(Modifier.padding(vertical = 11.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                                Icon(if (item == "ورود") Icons.Default.Login else Icons.Default.PersonAdd, null, tint = if (selected) AuthInk else muted, modifier = Modifier.size(15.dp))
-                                Text("  $item", color = if (selected) AuthInk else muted, fontSize = 11.sp, fontWeight = FontWeight.Black)
+                        Surface(
+                            Modifier.weight(1f).height(47.dp).clickable {
+                                mode = item; message = ""; needsTwoFactor = false; password = ""; showPassword = false
+                            },
+                            color = if (selected) AuthGold else Color.Transparent,
+                            shape = RoundedCornerShape(13.dp),
+                            shadowElevation = if (selected) 2.dp else 0.dp
+                        ) {
+                            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                                Icon(if (item == "ورود") Icons.Default.Login else Icons.Default.PersonAdd, null,
+                                    tint = if (selected) AuthInk else muted, modifier = Modifier.size(16.dp))
+                                Text("  $item", color = if (selected) AuthInk else muted, fontSize = 11.sp,
+                                    fontWeight = if (selected) FontWeight.Black else FontWeight.Medium)
                             }
                         }
                     }
@@ -190,7 +235,7 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "", 
                     enabled = !busy && username.isNotBlank() && (mode == "ورود" || displayName.trim().length >= 2) &&
                         (mode == "ورود" || !usePassword || password.length >= 8) &&
                         (mode != "ورود" || recoveryCode.isNotBlank()) && ((mode != "ورود" || !needsTwoFactor) || password.isNotBlank()),
-                    modifier = Modifier.fillMaxWidth().height(54.dp),
+                    modifier = Modifier.fillMaxWidth().height(56.dp).shadow(5.dp, RoundedCornerShape(16.dp)),
                     colors = ButtonDefaults.buttonColors(containerColor = AuthGold, contentColor = AuthInk, disabledContainerColor = Color(0xFF806B3D)),
                     shape = RoundedCornerShape(15.dp)
                 ) {
