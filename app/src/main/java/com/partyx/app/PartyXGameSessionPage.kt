@@ -3,6 +3,7 @@ package com.partyx.app
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
@@ -1697,7 +1698,7 @@ fun PartyXGameSessionPage(
                 val pulseTransition = rememberInfiniteTransition(label = "drawingPulse")
                 val timerPulse by pulseTransition.animateFloat(1f, 1.075f, infiniteRepeatable(tween(430, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "timerPulse")
                 val canvasId = drawing.optString("canvasId", "")
-                val canvasBackground = when(canvasId) { "drawing_canvas_sky" -> Color(0xFFE6F4FF); "drawing_canvas_rose" -> Color(0xFFFFE4EF); "drawing_canvas_night" -> Color(0xFF17211D); "drawing_canvas_mint" -> Color(0xFFDDF7E9); "drawing_canvas_sunset" -> Color(0xFFFFD7A8); "drawing_canvas_rainbow" -> Color(0xFFFFE6C7); else -> Color(0xFFFFFCF4) }
+                val canvasBackground = when(canvasId) { "drawing_canvas_sky" -> Color(0xFFE6F4FF); "drawing_canvas_rose" -> Color(0xFFFFE4EF); "drawing_canvas_night" -> Color(0xFF17211D); "drawing_canvas_mint" -> Color(0xFFDDF7E9); "drawing_canvas_sunset" -> Color(0xFFFFD7A8); "drawing_canvas_rainbow" -> Color(0xFFFFE6C7); "drawing_canvas_forest" -> Color(0xFFDDF2D2); "drawing_canvas_lavender" -> Color(0xFFEEE6FF); "drawing_canvas_lemon" -> Color(0xFFFFF3B8); else -> Color(0xFFFFFCF4) }
                 suspend fun drawingAction(payload: JSONObject) {
                     val response = PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", payload))
                     if (response.has("error")) {
@@ -1880,7 +1881,7 @@ fun PartyXGameSessionPage(
                             shadowElevation = 8.dp
                         ) {
                         Canvas(
-                            Modifier.fillMaxWidth().padding(6.dp).height(330.dp)
+                            Modifier.fillMaxWidth().padding(6.dp).height(380.dp)
                                 .background(canvasBackground, RoundedCornerShape(14.dp))
                                 .pointerInput(isDrawer, drawingResult) {
                                     if (isDrawer && drawingResult.isBlank()) {
@@ -1912,19 +1913,6 @@ fun PartyXGameSessionPage(
                                     }
                                 }
                         ) {
-                            // شبکهٔ ظریف کاغذ برای ظاهر دفتر طراحی
-                            val gridColor = Color(0xFFD8C9A8)
-                            val step = 32.dp.toPx()
-                            var gx = step
-                            while (gx < size.width) {
-                                drawLine(gridColor.copy(alpha = .14f), Offset(gx, 0f), Offset(gx, size.height), 1.dp.toPx())
-                                gx += step
-                            }
-                            var gy = step
-                            while (gy < size.height) {
-                                drawLine(gridColor.copy(alpha = .14f), Offset(0f, gy), Offset(size.width, gy), 1.dp.toPx())
-                                gy += step
-                            }
                             fun renderLine(points: JSONArray, color: Color, width: Float) {
                                 if (points.length() < 2) return
                                 for (i in 1 until points.length()) {
@@ -1987,7 +1975,7 @@ fun PartyXGameSessionPage(
                                                     val word = choices.optString(index)
                                                     val selected = alreadyGuessed && myGuessIndex == index
                                                     Surface(
-                                                        modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                                        modifier = Modifier.weight(1f).heightIn(min = 54.dp)
                                                             .clickable(enabled = !alreadyGuessed && !actionBusy && drawingResult.isBlank()) {
                                                                 actionBusy = true
                                                                 scope.launch {
@@ -2016,8 +2004,11 @@ fun PartyXGameSessionPage(
                                                         border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) Color(0xFFB87916) else Color(0xFFE8D6B2)),
                                                         shadowElevation = if (selected) 3.dp else 1.dp
                                                     ) {
-                                                        Box(Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 11.dp), contentAlignment = Alignment.Center) {
-                                                            Text(word, color = Color(0xFF493719), fontSize = 11.sp, fontWeight = if (selected) FontWeight.Black else FontWeight.SemiBold, textAlign = TextAlign.Center)
+                                                        Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
+                                                            Text(word, color = Color(0xFF493719), fontSize = 12.sp, fontWeight = if (selected) FontWeight.Black else FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp))
+                                                            Surface(Modifier.align(Alignment.CenterEnd), color = if (selected) Color(0xFF493719) else Color(0xFFFFE9B8), shape = CircleShape) {
+                                                                Text(if (selected) "✓" else "${index + 1}", color = if (selected) Color.White else Color(0xFF765016), fontSize = 9.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp))
+                                                            }
                                                         }
                                                     }
                                                 }
