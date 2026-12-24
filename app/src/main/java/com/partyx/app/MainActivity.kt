@@ -189,6 +189,7 @@ fun PartyXApp(
     var page by remember { mutableStateOf("خانه") }
     var selectedGame by remember { mutableStateOf<String?>(null) }
     var playerProfile by remember { mutableStateOf<JSONObject?>(null) }
+    var globalOnlinePlayers by remember { mutableIntStateOf(0) }
     var mandatoryUpdate by remember { mutableStateOf(false) }
     var mandatoryManifest by remember { mutableStateOf<JSONObject?>(null) }
     var optionalUpdateManifest by remember { mutableStateOf<JSONObject?>(null) }
@@ -294,6 +295,7 @@ fun PartyXApp(
             while (authenticated) {
                 try {
                     val heartbeat = PartyXApi.request(context, "/api/presence/heartbeat", JSONObject())
+                    if (heartbeat.has("onlineUsers")) globalOnlinePlayers = heartbeat.optInt("onlineUsers").coerceAtLeast(0)
                     if (heartbeat.optString("error") == "unauthorized") {
                         PartyXApi.clearSession(context)
                         authenticated = false
@@ -434,6 +436,7 @@ fun PartyXApp(
                         PartyXMainHome(
                             username = PartyXApi.username(context),
                             profile = playerProfile,
+                            onlinePlayers = globalOnlinePlayers,
                             onSelectGame = { selected -> activeGame = selected; page = "بازی عمومی" },
                             onOpenPage = { target -> page = target },
                             lightTheme = lightTheme
@@ -464,6 +467,7 @@ fun PartyXApp(
                         PartyXGameSessionPage(
                             game = matchedGameName,
                             matchId = matchedGameId,
+                            globalOnlineCount = globalOnlinePlayers,
                             musicEnabled = musicEnabled,
                             musicVolume = musicVolume,
                             onMusicChanged = onMusicChanged,
