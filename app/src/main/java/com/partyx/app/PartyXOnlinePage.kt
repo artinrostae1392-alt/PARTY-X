@@ -693,7 +693,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
 
                 Row(Modifier.fillMaxWidth().padding(top=17.dp,bottom=8.dp),verticalAlignment=Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("پیشنهادهای روزانه",color=textColor,fontWeight=FontWeight.Black,fontSize=18.sp)
+                        Text("پیشنهادهای روزانه",color=textColor,fontWeight=FontWeight.Black,fontSize=20.sp)
                         Text("هدیه‌هایی که مدیریت سرور برای بازیکنان فعال کرده",color=mutedColor,fontSize=10.sp)
                     }
                     Surface(color=Color(0xFF54C98A).copy(alpha=.15f),shape=RoundedCornerShape(9.dp)) { Text("رایگان",color=Color(0xFF54C98A),fontWeight=FontWeight.Black,fontSize=10.sp,modifier=Modifier.padding(horizontal=9.dp,vertical=6.dp)) }
@@ -2514,13 +2514,13 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         "profile_background_galaxy" -> listOf(Color(0xFF281C4C),Color(0xFF182B50),Color(0xFF4A285C))
                         else -> if (lightTheme) listOf(Color(0xFFFFFDF7),Color(0xFFFFF1D1),Color(0xFFFFE6AC)) else listOf(Color(0xFF342A18),Color(0xFF342A18),Color(0xFF211A0F))
                     }
-                    Surface(color=panelColor,shape=RoundedCornerShape(19.dp),border=BorderStroke(1.5.dp,OnlineGold.copy(alpha=.62f)),shadowElevation = 15.dp,modifier=Modifier.fillMaxWidth().padding(top=10.dp).graphicsLayer { rotationX=1.3f; cameraDistance=24f*density }) {
-                        Column(Modifier.fillMaxWidth().background(Brush.linearGradient(profileBackdrop),RoundedCornerShape(16.dp)).padding(16.dp)) {
+                    Surface(color=panelColor,shape=RoundedCornerShape(25.dp),border=BorderStroke(1.5.dp,OnlineGold.copy(alpha=.72f)),shadowElevation = 18.dp,modifier=Modifier.fillMaxWidth().padding(top=12.dp).graphicsLayer { rotationX=0.8f; cameraDistance=28f*density }) {
+                        Column(Modifier.fillMaxWidth().background(Brush.linearGradient(profileBackdrop),RoundedCornerShape(23.dp)).padding(18.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
-                                ProfileFrameAvatar(p.optString("equippedFrame"), selectedAvatar, selectedAvatarUri, Modifier.size(84.dp))
+                                ProfileFrameAvatar(p.optString("equippedFrame"), selectedAvatar, selectedAvatarUri, Modifier.size(94.dp))
                                 Column(Modifier.weight(1f).padding(start=12.dp)) {
                                     Text(p.optString("displayName",p.optString("username")),color=textColor,fontWeight=FontWeight.Black,fontSize=18.sp)
-                                    Text("@${p.optString("username")}",color=mutedColor,fontSize=11.sp)
+                                    Text("@${p.optString("username")}  •  بازیکن PARTY X",color=mutedColor,fontSize=10.sp)
                                     Text("سطح $level",color=OnlineGold,fontWeight=FontWeight.Bold,fontSize=13.sp)
                                 }
                                 Icon(Icons.Default.EmojiEvents,null,tint=OnlineGold,modifier=Modifier.size(30.dp))
