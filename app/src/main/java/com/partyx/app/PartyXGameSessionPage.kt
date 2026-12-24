@@ -1936,13 +1936,35 @@ fun PartyXGameSessionPage(
                                         strokeWidth = width, cap = StrokeCap.Round)
                                 }
                             }
-                            // Subtle paper/chalk texture only; the drawing layer stays empty until a player draws.
-                            for (row in 0..15) {
-                                for (col in 0..11) {
-                                    val x = size.width * (col + 0.35f + ((row * 7 + col * 3) % 5) * 0.08f) / 12f
-                                    val y = size.height * (row + 0.25f + ((row * 3 + col * 5) % 5) * 0.08f) / 16f
-                                    drawCircle(Color.White.copy(alpha = 0.035f), radius = 0.7.dp.toPx(), center = Offset(x, y))
-                                }
+                            // Layered, deterministic chalk/paper grain. This is part of the board surface,
+                            // not a drawing stroke, so it remains when the drawer clears the board.
+                            val textureLight = canvasId == "drawing_canvas_night" || canvasId == "drawing_canvas_ink"
+                            val grainLight = if (textureLight) Color.White else Color(0xFF20352A)
+                            val grainDark = if (textureLight) Color(0xFF08131B) else Color(0xFF10251D)
+                            // Broad, very soft worn areas create the cloudy texture of a real chalkboard.
+                            for (i in 0 until 54) {
+                                val px = ((i * 73 + 19) % 997) / 997f * size.width
+                                val py = ((i * 137 + 41) % 991) / 991f * size.height
+                                val radius = (8 + (i * 17 % 31)).dp.toPx()
+                                val shade = if (i % 3 == 0) grainLight else grainDark
+                                drawCircle(shade.copy(alpha = if (i % 3 == 0) 0.025f else 0.018f), radius, Offset(px, py))
+                            }
+                            // Fine irregular grain, with no visible repeating grid.
+                            for (i in 0 until 520) {
+                                val px = ((i * 197 + i * i * 13 + 29) % 997) / 997f * size.width
+                                val py = ((i * 313 + i * i * 7 + 53) % 991) / 991f * size.height
+                                val radius = (0.25f + (i % 5) * 0.16f).dp.toPx()
+                                val shade = if (i % 4 == 0) grainLight else grainDark
+                                drawCircle(shade.copy(alpha = 0.045f + (i % 4) * 0.008f), radius, Offset(px, py))
+                            }
+                            // A few faded, short chalk rub marks add natural surface wear.
+                            for (i in 0 until 38) {
+                                val x = ((i * 89 + 7) % 983) / 983f * size.width
+                                val y = ((i * 151 + 17) % 977) / 977f * size.height
+                                val length = (5 + (i * 11 % 19)).dp.toPx()
+                                drawLine(grainLight.copy(alpha = 0.025f), Offset(x, y),
+                                    Offset(x + length, y + length * (((i % 5) - 2) * 0.08f)),
+                                    strokeWidth = (0.35f + (i % 3) * 0.18f).dp.toPx(), cap = StrokeCap.Round)
                             }
                             for (i in 0 until strokes.length()) {
                                 val stroke = strokes.optJSONObject(i) ?: continue
