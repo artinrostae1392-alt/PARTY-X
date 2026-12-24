@@ -1899,16 +1899,62 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
             }
             "تنظیمات" -> {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("تنظیمات برنامه", color = textColor, fontSize = 17.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
-                    Surface(color = if (serverConnected) Color(0xFF1F7D4A).copy(alpha = .12f) else accentSurface, shape = RoundedCornerShape(20.dp)) {
-                        Text(if (serverConnected) "سرور متصل" else "وضعیت اتصال", color = if (serverConnected) Color(0xFF27945A) else if (lightTheme) Color(0xFF80520E) else OnlineGold, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp))
+                Surface(
+                    color = if (lightTheme) Color.White else panelColor,
+                    shape = RoundedCornerShape(20.dp),
+                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = if (lightTheme) .42f else .28f)),
+                    shadowElevation = 8.dp,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 9.dp)
+                ) {
+                    Row(
+                        Modifier.background(
+                            if (lightTheme) Brush.horizontalGradient(listOf(Color(0xFFFFFCF4), Color(0xFFFFF1CC)))
+                            else Brush.horizontalGradient(listOf(Color(0xFF211A10), Color(0xFF3A2B17)))
+                        ).padding(horizontal = 14.dp, vertical = 13.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Surface(color = OnlineGold.copy(alpha = .18f), shape = RoundedCornerShape(14.dp)) {
+                            Icon(Icons.Default.Tune, null, tint = OnlineGold, modifier = Modifier.padding(10.dp).size(23.dp))
+                        }
+                        Column(Modifier.weight(1f).padding(start = 11.dp)) {
+                            Text("تنظیمات برنامه", color = textColor, fontSize = 17.sp, fontWeight = FontWeight.Black)
+                            Text("مدیریت ظاهر، اتصال و امنیت حساب", color = mutedColor, fontSize = 10.sp, modifier = Modifier.padding(top = 2.dp))
+                        }
+                        Surface(
+                            color = if (serverConnected) Color(0xFF1F7D4A).copy(alpha = .13f) else accentSurface,
+                            shape = RoundedCornerShape(20.dp),
+                            border = BorderStroke(1.dp, if (serverConnected) Color(0xFF55B982).copy(alpha = .45f) else mutedColor.copy(alpha = .22f))
+                        ) {
+                            Row(Modifier.padding(horizontal = 9.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.size(6.dp).background(if (serverConnected) Color(0xFF27945A) else mutedColor, CircleShape))
+                                Text(if (serverConnected) "متصل" else "آفلاین", color = if (serverConnected) Color(0xFF27945A) else mutedColor, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 5.dp))
+                            }
+                        }
                     }
                 }
-                Text("هر بخش تنظیمات مستقل است؛ برای پیدا کردن گزینه‌ها دستهٔ مربوط را انتخاب کن.", color = mutedColor, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 3.dp))
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom=10.dp),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                    listOf("همه" to Icons.Default.Dashboard,"اتصال" to Icons.Default.Wifi,"ظاهر و صدا" to Icons.Default.Palette,"امنیت" to Icons.Default.Security).forEach { (label,icon) ->
-                        FilterChip(selected=settingsCategory==label,onClick={settingsCategory=label},label={Text(label,fontSize=10.sp)},leadingIcon={Icon(icon,null,modifier=Modifier.size(15.dp))},colors=FilterChipDefaults.filterChipColors(selectedContainerColor=OnlineGold,selectedLabelColor=Color(0xFF30220A)))
+                Text("برای دسترسی سریع، دستهٔ موردنظرت را انتخاب کن.", color = mutedColor, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(top = 1.dp, bottom = 5.dp))
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("همه" to Icons.Default.Dashboard, "اتصال" to Icons.Default.Wifi, "ظاهر و صدا" to Icons.Default.Palette, "امنیت" to Icons.Default.Security).forEach { (label, icon) ->
+                        FilterChip(
+                            selected = settingsCategory == label,
+                            onClick = { settingsCategory = label },
+                            label = { Text(label, fontSize = 10.sp, fontWeight = if (settingsCategory == label) FontWeight.Bold else FontWeight.Medium) },
+                            leadingIcon = { Icon(icon, null, modifier = Modifier.size(15.dp)) },
+                            shape = RoundedCornerShape(13.dp),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true, selected = settingsCategory == label,
+                                borderColor = mutedColor.copy(alpha = .25f),
+                                selectedBorderColor = OnlineGold
+                            ),
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = if (lightTheme) Color.White else panelColor,
+                                labelColor = textColor,
+                                iconColor = mutedColor,
+                                selectedContainerColor = OnlineGold,
+                                selectedLabelColor = Color(0xFF30220A),
+                                selectedLeadingIconColor = Color(0xFF30220A)
+                            )
+                        )
                     }
                 }
                 if(settingsCategory=="همه" || settingsCategory=="اتصال") {
@@ -2107,7 +2153,15 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
                 }
                 if(settingsCategory=="همه" || settingsCategory=="امنیت") {
-                Row(Modifier.fillMaxWidth().padding(top=14.dp,bottom=6.dp),verticalAlignment=Alignment.CenterVertically) {
+                Surface(
+                    color = if (lightTheme) Color.White else panelColor,
+                    shape = RoundedCornerShape(18.dp),
+                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .32f)),
+                    shadowElevation = 8.dp,
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+                ) {
+                Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                Row(Modifier.fillMaxWidth().padding(bottom=7.dp),verticalAlignment=Alignment.CenterVertically) {
                     Icon(Icons.Default.Security,null,tint=OnlineGold,modifier=Modifier.size(20.dp))
                     Text("امنیت حساب", color=OnlineGold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(start=8.dp))
                 }
@@ -2198,7 +2252,10 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 },enabled=!busy,modifier=Modifier.fillMaxWidth().padding(top=6.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF8A2828))) { Text("بیرون انداختن تمام نشست‌ها") }
                 Button(onClick={ scope.launch { try { PartyXApi.request(context,"/api/auth/logout",JSONObject()) } catch (_:Exception) { }; PartyXApi.clearSession(context); onLogout() } },modifier=Modifier.fillMaxWidth().padding(top=8.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF8A2828))) { Text("خروج از حساب") }
                 profile?.let {
-                    Text("لول ${it.optInt("level")}  •  ${it.optInt("coins")} سکه  •  ${it.optInt("trophies")} جام", color=textColor, modifier=Modifier.padding(10.dp))
+                    Surface(color = if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF352A18), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
+                        Text("لول ${it.optInt("level")}  •  ${it.optInt("coins")} سکه  •  ${it.optInt("trophies")} جام", color=textColor, fontWeight=FontWeight.Bold, modifier=Modifier.padding(horizontal = 12.dp, vertical = 10.dp))
+                    }
+                }
                 }
                 }
                 }
