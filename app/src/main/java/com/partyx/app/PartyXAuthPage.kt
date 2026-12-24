@@ -69,7 +69,7 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "", 
     val pulse by motion.animateFloat(.96f, 1.04f, infiniteRepeatable(tween(1600), RepeatMode.Reverse), label = "authPulse")
 
     Column(
-        Modifier.fillMaxSize().background(page).verticalScroll(rememberScrollState()).padding(horizontal = 21.dp, vertical = 17.dp),
+        Modifier.fillMaxSize().background(page).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 19.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -85,8 +85,8 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "", 
         Surface(
             Modifier.fillMaxWidth(),
             color = Color.Transparent,
-            shape = RoundedCornerShape(28.dp),
-            shadowElevation = 5.dp
+            shape = RoundedCornerShape(30.dp),
+            shadowElevation = 9.dp
         ) {
             Row(
                 Modifier.background(
@@ -94,8 +94,8 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "", 
                         if (lightTheme) listOf(Color(0xFFFFEAAE), Color(0xFFFFD05C), Color(0xFFFFB33C))
                         else listOf(Color(0xFF493719), Color(0xFF342713), Color(0xFF241D12))
                     ),
-                    RoundedCornerShape(28.dp)
-                ).padding(horizontal = 17.dp, vertical = 17.dp),
+                    RoundedCornerShape(30.dp)
+                ).padding(horizontal = 19.dp, vertical = 19.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
@@ -118,8 +118,8 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "", 
         }
         Spacer(Modifier.height(17.dp))
 
-        Surface(Modifier.fillMaxWidth(), color = panel, shape = RoundedCornerShape(27.dp), border = BorderStroke(1.dp, line), shadowElevation = 9.dp) {
-            Column(Modifier.padding(17.dp).animateContentSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Surface(Modifier.fillMaxWidth(), color = panel, shape = RoundedCornerShape(30.dp), border = BorderStroke(1.dp, line), shadowElevation = 12.dp) {
+            Column(Modifier.padding(19.dp).animateContentSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(if (mode == "ورود") "خوش برگشتی!" else "حساب تازه بساز", color = ink, fontSize = 21.sp, fontWeight = FontWeight.Black)
