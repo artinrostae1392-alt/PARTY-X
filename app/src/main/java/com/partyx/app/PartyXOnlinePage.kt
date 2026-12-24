@@ -213,6 +213,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     var shop by remember { mutableStateOf(listOf<JSONObject>()) }
     var dailyOffers by remember { mutableStateOf(listOf<JSONObject>()) }
     var dailyMissions by remember { mutableStateOf(listOf<JSONObject>()) }
+    var battlePassData by remember { mutableStateOf<JSONObject?>(null) }
     var levelChests by remember { mutableStateOf(listOf<JSONObject>()) }
     var creatureEventData by remember { mutableStateOf<JSONObject?>(null) }
     var profile by remember { mutableStateOf<JSONObject?>(null) }
@@ -350,6 +351,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             }
             runRequest("/api/shop/daily") { result -> val a=result.optJSONArray("offers"); dailyOffers=if(a==null) emptyList() else (0 until a.length()).map{a.getJSONObject(it)} }
             runRequest("/api/missions") { result -> val a=result.optJSONArray("missions"); dailyMissions=if(a==null) emptyList() else (0 until a.length()).map{a.getJSONObject(it)} }
+            runRequest("/api/battlepass") { battlePassData = it }
             runRequest("/api/chests") { result -> val a=result.optJSONArray("chests"); levelChests=if(a==null) emptyList() else (0 until a.length()).map{a.getJSONObject(it)} }
             runRequest("/api/profile") { profile = it; onProfileUpdated(it) }
         }
@@ -698,7 +700,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
                 Row(Modifier.fillMaxWidth().padding(top=18.dp,bottom=8.dp),verticalAlignment=Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) { Text("ماموریت‌های روزانه",color=textColor,fontWeight=FontWeight.Black,fontSize=18.sp); Text("بازی کن، پیشرفت کن و سکه بگیر",color=mutedColor,fontSize=10.sp) }
-                    Surface(color=OnlineGold.copy(alpha=.15f),shape=RoundedCornerShape(9.dp)) { Text("تا ۱۶۰ سکه",color=OnlineGold,fontWeight=FontWeight.Black,fontSize=10.sp,modifier=Modifier.padding(horizontal=9.dp,vertical=6.dp)) }
+                    Surface(color=OnlineGold.copy(alpha=.15f),shape=RoundedCornerShape(9.dp)) { Text("تا ۵۰ سکه",color=OnlineGold,fontWeight=FontWeight.Black,fontSize=10.sp,modifier=Modifier.padding(horizontal=9.dp,vertical=6.dp)) }
                 }
                 dailyMissions.forEach { mission ->
                     val progress=mission.optInt("progress").coerceAtLeast(0)
@@ -722,10 +724,62 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 Text(when { claimed -> "جایزه به حسابت اضافه شده"; completed -> "ماموریت کامل شد؛ جایزه‌ات آماده است"; else -> "ادامه بده تا جایزه آزاد شود" },color=if(claimed) Color(0xFF54C98A) else mutedColor,fontSize=9.sp,modifier=Modifier.weight(1f))
                                 if(!claimed) Button(onClick={runRequest("/api/missions/claim",JSONObject().put("missionId",mission.optString("id"))){result->
                                     profile=result.optJSONObject("profile")?:profile
+                                    result.optJSONObject("battlePass")?.let { battlePassData=it }
                                     dailyMissions=dailyMissions.map{current->if(current.optString("id")==mission.optString("id"))JSONObject(current.toString()).put("claimed",true) else current}
                                     response="جایزه "+result.optInt("reward")+" سکه‌ای مأموریت دریافت شد."
                                 }},enabled=completed&&!busy,colors=ButtonDefaults.buttonColors(containerColor=if(completed) OnlineGold else mutedColor.copy(alpha=.2f),contentColor=Color(0xFF2D2416)),contentPadding=PaddingValues(horizontal=12.dp,vertical=5.dp),shape=RoundedCornerShape(9.dp)) { Text(if(completed) "دریافت جایزه" else "قفل",fontSize=9.sp,fontWeight=FontWeight.Black) }
                             }
+                        }
+                    }
+                }
+
+                battlePassData?.let { pass ->
+                    val passTiers = pass.optJSONArray("tiers") ?: org.json.JSONArray()
+                    val completedMissions = pass.optInt("completedMissions").coerceAtLeast(0)
+                    val totalMissions = pass.optInt("totalTiers",30) * pass.optInt("missionsPerTier",3)
+                    val passProgress = (completedMissions.toFloat()/totalMissions.coerceAtLeast(1)).coerceIn(0f,1f)
+                    Surface(Modifier.fillMaxWidth().padding(top=14.dp),color=if(lightTheme) Color(0xFFFFF8E9) else Color(0xFF292318),shape=RoundedCornerShape(20.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.55f))) {
+                        Column(Modifier.padding(13.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
+                            Row(verticalAlignment=Alignment.CenterVertically) {
+                                Surface(color=OnlineGold.copy(alpha=.18f),shape=RoundedCornerShape(13.dp)) { Text("🏆",fontSize=25.sp,modifier=Modifier.padding(9.dp)) }
+                                Column(Modifier.weight(1f).padding(start=10.dp)) {
+                                    Text("بتل‌پس PARTY X",color=textColor,fontWeight=FontWeight.Black,fontSize=17.sp)
+                                    Text("فصل ۳۰ روزه • \${pass.optInt("daysRemaining")} روز باقی‌مانده",color=mutedColor,fontSize=10.sp)
+                                }
+                                Surface(color=OnlineGold.copy(alpha=.18f),shape=RoundedCornerShape(10.dp)) { Text("\${pass.optInt("tiersCompleted")}/30",color=OnlineGold,fontWeight=FontWeight.Black,fontSize=12.sp,modifier=Modifier.padding(horizontal=9.dp,vertical=7.dp)) }
+                            }
+                            LinearProgressIndicator(progress={passProgress},modifier=Modifier.fillMaxWidth().height(8.dp),color=OnlineGold,trackColor=mutedColor.copy(alpha=.2f))
+                            Row(verticalAlignment=Alignment.CenterVertically) {
+                                Text("$completedMissions / $totalMissions مأموریت تکمیل‌شده",color=mutedColor,fontSize=10.sp,modifier=Modifier.weight(1f))
+                                Text("هر ۳ مأموریت = یک جایزه",color=OnlineGold,fontSize=9.sp,fontWeight=FontWeight.Bold)
+                            }
+                            Text("مسیر جوایز",color=textColor,fontWeight=FontWeight.Black,fontSize=13.sp)
+                            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                for (index in 0 until passTiers.length()) {
+                                    val tierData = passTiers.optJSONObject(index) ?: continue
+                                    val tier = tierData.optInt("tier")
+                                    val reward = tierData.optJSONObject("reward") ?: JSONObject()
+                                    val unlocked = tierData.optBoolean("unlocked")
+                                    val claimed = tierData.optBoolean("claimed")
+                                    val finalTier = tier == 30
+                                    Surface(Modifier.width(126.dp),color=if(finalTier) (if(lightTheme) Color(0xFFFFE6B5) else Color(0xFF46351C)) else if(unlocked) (if(lightTheme) Color(0xFFFFF0CC) else Color(0xFF3A3020)) else panelColor,shape=RoundedCornerShape(14.dp),border=BorderStroke(if(finalTier) 2.dp else 1.dp,if(finalTier) OnlineGold else mutedColor.copy(alpha=.25f))) {
+                                        Column(Modifier.padding(9.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                                            Text(if(finalTier) "🛡️" else reward.optString("preview","🎁"),fontSize=26.sp)
+                                            Text(if(finalTier) "مرحله نهایی" else "مرحله $tier",color=textColor,fontWeight=FontWeight.Black,fontSize=11.sp)
+                                            Text(reward.optString("label","جایزه"),color=mutedColor,fontSize=9.sp,maxLines=2,minLines=2)
+                                            Text("\${tier*3} مأموریت",color=mutedColor,fontSize=8.sp)
+                                            Button(onClick={runRequest("/api/battlepass/claim",JSONObject().put("tier",tier)){result->
+                                                profile=result.optJSONObject("profile")?:profile
+                                                battlePassData=result.optJSONObject("battlePass")?:battlePassData
+                                                response="جایزه مرحله $tier دریافت شد: "+(result.optJSONObject("reward")?.optString("label")?:"جایزه")
+                                            }},enabled=unlocked&&!claimed&&!busy,modifier=Modifier.fillMaxWidth(),contentPadding=PaddingValues(horizontal=4.dp,vertical=5.dp),colors=ButtonDefaults.buttonColors(containerColor=if(claimed) Color(0xFF54C98A) else OnlineGold,contentColor=Color(0xFF2D2416),disabledContainerColor=mutedColor.copy(alpha=.15f),disabledContentColor=mutedColor),shape=RoundedCornerShape(9.dp)) {
+                                                Text(if(claimed) "دریافت شد" else if(unlocked) "دریافت جایزه" else "قفل",fontSize=9.sp,fontWeight=FontWeight.Black)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Text("جایزه آخر فصل: صندوق آهنی • با تکمیل ۹۰ مأموریت",color=OnlineGold,fontSize=10.sp,fontWeight=FontWeight.Bold)
                         }
                     }
                 }
