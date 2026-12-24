@@ -530,7 +530,7 @@ fun PartyXGameSessionPage(
             }
         }
         onlineState?.optJSONArray("players")?.let { playerList ->
-            Row(Modifier.fillMaxWidth().padding(top = 7.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 7.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 val onlineNames = onlineState?.optJSONArray("onlinePlayers")
                 for (i in 0 until playerList.length()) {
                     val playerName = playerList.optString(i)
