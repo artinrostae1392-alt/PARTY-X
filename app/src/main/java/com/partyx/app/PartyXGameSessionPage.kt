@@ -1699,6 +1699,19 @@ fun PartyXGameSessionPage(
                 val timerPulse by pulseTransition.animateFloat(1f, 1.075f, infiniteRepeatable(tween(430, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "timerPulse")
                 val canvasId = drawing.optString("canvasId", "")
                 val canvasBackground = when(canvasId) { "drawing_canvas_sky" -> Color(0xFFE6F4FF); "drawing_canvas_rose" -> Color(0xFFFFE4EF); "drawing_canvas_night" -> Color(0xFF17211D); "drawing_canvas_mint" -> Color(0xFFDDF7E9); "drawing_canvas_sunset" -> Color(0xFFFFD7A8); "drawing_canvas_rainbow" -> Color(0xFFFFE6C7); "drawing_canvas_forest" -> Color(0xFFDDF2D2); "drawing_canvas_lavender" -> Color(0xFFEEE6FF); "drawing_canvas_lemon" -> Color(0xFFFFF3B8); "drawing_canvas_ocean" -> Color(0xFFC9F0F2); "drawing_canvas_coral" -> Color(0xFFFFD6C9); "drawing_canvas_berry" -> Color(0xFFE9D5F5); "drawing_canvas_sand" -> Color(0xFFF0E0C2); "drawing_canvas_slate" -> Color(0xFFDCE4EA); "drawing_canvas_ink" -> Color(0xFF243247); "drawing_canvas_peach" -> Color(0xFFFFE0C2); "drawing_canvas_ice" -> Color(0xFFDDF7FF); "drawing_canvas_meadow" -> Color(0xFFD8EACB); else -> Color(0xFFFFFCF4) }
+                val canvasBrush = when(canvasId) {
+                    "drawing_canvas_ocean" -> Brush.linearGradient(listOf(Color(0xFFE0FBFC), Color(0xFF8EDCE6), Color(0xFFB8E9F0)))
+                    "drawing_canvas_coral" -> Brush.linearGradient(listOf(Color(0xFFFFE6DC), Color(0xFFFFB8A2), Color(0xFFFFD1C2)))
+                    "drawing_canvas_berry" -> Brush.linearGradient(listOf(Color(0xFFF9E5F5), Color(0xFFD9B5E8), Color(0xFFEBD7FA)))
+                    "drawing_canvas_sand" -> Brush.linearGradient(listOf(Color(0xFFFFF1D6), Color(0xFFE7C99D), Color(0xFFF6E3BE)))
+                    "drawing_canvas_slate" -> Brush.linearGradient(listOf(Color(0xFFEAF0F5), Color(0xFFB8C7D5), Color(0xFFD5E0E9)))
+                    "drawing_canvas_ink" -> Brush.linearGradient(listOf(Color(0xFF40516D), Color(0xFF1E2B42), Color(0xFF33435E)))
+                    "drawing_canvas_peach" -> Brush.linearGradient(listOf(Color(0xFFFFF0DE), Color(0xFFFFC99E), Color(0xFFFFE0C2)))
+                    "drawing_canvas_ice" -> Brush.linearGradient(listOf(Color(0xFFF0FCFF), Color(0xFFA8E3F3), Color(0xFFDDF7FF)))
+                    "drawing_canvas_meadow" -> Brush.linearGradient(listOf(Color(0xFFEAF5DF), Color(0xFFB6D59B), Color(0xFFD8EACB)))
+                    "drawing_canvas_night" -> Brush.linearGradient(listOf(Color(0xFF263B34), Color(0xFF101A17), Color(0xFF1B3029)))
+                    else -> Brush.linearGradient(listOf(canvasBackground.copy(alpha=.96f), canvasBackground.copy(alpha=.78f), canvasBackground))
+                }
                 suspend fun drawingAction(payload: JSONObject) {
                     val response = PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", payload))
                     if (response.has("error")) {
@@ -1882,7 +1895,7 @@ fun PartyXGameSessionPage(
                         ) {
                         Canvas(
                             Modifier.fillMaxWidth().padding(6.dp).height(380.dp)
-                                .background(Brush.linearGradient(listOf(canvasBackground.copy(alpha=.96f), canvasBackground.copy(alpha=.78f), canvasBackground)), RoundedCornerShape(14.dp))
+                                .background(canvasBrush, RoundedCornerShape(14.dp))
                                 .pointerInput(isDrawer, drawingResult) {
                                     if (isDrawer && drawingResult.isBlank()) {
                                         detectDragGestures(
