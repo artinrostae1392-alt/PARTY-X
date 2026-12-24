@@ -912,14 +912,13 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 Divider(Modifier.padding(vertical=12.dp),color=mutedColor.copy(alpha=.35f))
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Text("🎁",fontSize=22.sp)
-                    Text("صندوق‌های جایزه لولی",color=textColor,fontSize=17.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(start=7.dp))
+                    Text("صندوق‌های قابل خرید",color=textColor,fontSize=17.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(start=7.dp))
                 }
-                Text("این صندوق‌ها با رسیدن به لول مشخص رایگان باز می‌شوند؛ محتویات هر صندوق قبل از دریافت نمایش داده شده است.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=4.dp,bottom=8.dp))
+                Text("هر صندوق را با سکه بخر و همان لحظه جایزه تصادفی‌اش را دریافت کن؛ خرید در هر لولی آزاد است.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=4.dp,bottom=8.dp))
                 levelChests.forEach { chest ->
                     val chestId=chest.optString("id")
-                    val required=chest.optInt("requiredLevel",1)
-                    val unlocked=chest.optBoolean("unlocked")
-                    val claimed=chest.optBoolean("claimed")
+                    val price=chest.optInt("priceCoins")
+                    val canBuy=chest.optBoolean("canBuy")
                     val rewards=chest.optJSONArray("rewards") ?: JSONArray()
                     val chestColors=when(chestId) {
                         "chest_gold" -> listOf(Color(0xFFFFE7A0),Color(0xFFFFC13D),Color(0xFFFFF3C9))
@@ -937,13 +936,11 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             }
                             Column(Modifier.weight(1f).padding(horizontal=12.dp)) {
                                 Text(chest.optString("name"),color=Color(0xFF3B2A13),fontWeight=FontWeight.Black,fontSize=16.sp)
-                                Text("بازشدنی از لول ۳",color=Color(0xFF73521B),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                                Text(if(claimed) "✓ جایزه دریافت شده" else "● آماده دریافت • رایگان",color=if(claimed) Color(0xFF21834B) else Color(0xFF795015),fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=3.dp))
+                                Text("بدون محدودیت لول",color=Color(0xFF73521B),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                Text(price.toString()+" سکه",color=Color(0xFF795015),fontSize=12.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(top=3.dp))
                             }
-                            if(claimed) {
-                                Surface(color=Color(0xFF21834B),shape=CircleShape) { Text("✓",color=Color.White,fontSize=18.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(horizontal=11.dp,vertical=7.dp)) }
-                            } else Button(onClick={
-                                runRequest("/api/chests/claim",JSONObject().put("chestId",chestId)) { result ->
+                            Button(onClick={
+                                runRequest("/api/chests/buy",JSONObject().put("chestId",chestId)) { result ->
                                     profile=result.optJSONObject("profile") ?: profile
                                     profile?.let(onProfileUpdated)
                                     val prize=result.optJSONObject("reward")
@@ -951,15 +948,15 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                     chestRewardMessage=prize?.optString("label") ?: "جایزه دریافت شد"
                                     runRequest("/api/chests") { fresh -> val a=fresh.optJSONArray("chests"); levelChests=if(a==null) emptyList() else (0 until a.length()).map{a.getJSONObject(it)} }
                                 }
-                            },enabled=!busy,colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF80520E),contentColor=Color.White),shape=RoundedCornerShape(14.dp),contentPadding=PaddingValues(horizontal=14.dp,vertical=9.dp)) {
-                                Text("بازکردن ✦",fontSize=10.sp,fontWeight=FontWeight.Black)
+                            },enabled=!busy && canBuy,colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF80520E),contentColor=Color.White,disabledContainerColor=Color(0xFFB9A88A)),shape=RoundedCornerShape(14.dp),contentPadding=PaddingValues(horizontal=12.dp,vertical=9.dp)) {
+                                Text(if(canBuy) "خرید و بازکردن" else "سکه کافی نیست",fontSize=10.sp,fontWeight=FontWeight.Black)
                             }
                         }
                         Text(chest.optString("description"),color=Color(0xFF63471F),fontSize=10.sp,modifier=Modifier.padding(top=10.dp))
                         Row(verticalAlignment=Alignment.CenterVertically,modifier=Modifier.padding(top=10.dp,bottom=6.dp)) {
                             Text("جایزه‌های احتمالی",color=Color(0xFF493719),fontSize=11.sp,fontWeight=FontWeight.Black)
                             Spacer(Modifier.weight(1f))
-                            Text("${rewards.length()} جایزه",color=Color(0xFF795015),fontSize=9.sp)
+                            Text(rewards.length().toString()+" جایزه",color=Color(0xFF795015),fontSize=9.sp)
                         }
                         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                             for(i in 0 until rewards.length()) {
@@ -971,7 +968,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                     }
                 }
-                Row(verticalAlignment=Alignment.CenterVertically) {
+                                Row(verticalAlignment=Alignment.CenterVertically) {
                     Icon(Icons.Default.CardGiftcard,null,tint=OnlineGold,modifier=Modifier.size(22.dp))
                     Text("کد جایزه",color=OnlineGold,fontSize=18.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(start=7.dp))
                 }
