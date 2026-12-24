@@ -112,16 +112,16 @@ private fun ProfileFrameAvatar(frameId: String, avatar: String, photoUri: String
 
 
 @Composable
-private fun ProfileStatCard(label: String, value: String, accent: Color, modifier: Modifier = Modifier) {
+private fun ProfileStatCard(label: String, value: String, accent: Color, modifier: Modifier = Modifier, lightTheme: Boolean = false) {
     Surface(
         modifier = modifier,
-        color = Color(0xFF493719),
+        color = if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF493719),
         shape = RoundedCornerShape(17.dp),
         border = BorderStroke(1.dp, accent.copy(alpha = .32f))
     , shadowElevation = 5.dp) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)) {
-            Text(label, color = OnlineMuted, fontSize = 10.sp)
-            Text(value, color = accent, fontWeight = FontWeight.Black, fontSize = 19.sp)
+            Text(label, color = if (lightTheme) Color(0xFF806B48) else OnlineMuted, fontSize = 10.sp)
+            Text(value, color = if (lightTheme) Color(0xFF80520E) else accent, fontWeight = FontWeight.Black, fontSize = 19.sp)
         }
     }
 }
@@ -2218,12 +2218,12 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             LinearProgressIndicator(progress={progress},modifier=Modifier.fillMaxWidth().padding(top=5.dp),color=OnlineGold,trackColor=mutedColor.copy(alpha=.2f))
                             Column(Modifier.fillMaxWidth().padding(top=14.dp), verticalArrangement=Arrangement.spacedBy(8.dp)) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                                    ProfileStatCard("بردها",p.optInt("wins").toString(),OnlineCream,Modifier.weight(1f))
-                                    ProfileStatCard("باخت‌ها",p.optInt("losses").toString(),OnlineMuted,Modifier.weight(1f))
+                                    ProfileStatCard("بردها",p.optInt("wins").toString(),OnlineCream,Modifier.weight(1f),lightTheme)
+                                    ProfileStatCard("باخت‌ها",p.optInt("losses").toString(),OnlineMuted,Modifier.weight(1f),lightTheme)
                                 }
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                                    ProfileStatCard("جام‌ها",p.optInt("trophies").toString(),OnlineGold,Modifier.weight(1f))
-                                    ProfileStatCard("سکه‌ها",p.optInt("coins").toString(),OnlineGold,Modifier.weight(1f))
+                                    ProfileStatCard("جام‌ها",p.optInt("trophies").toString(),OnlineGold,Modifier.weight(1f),lightTheme)
+                                    ProfileStatCard("سکه‌ها",p.optInt("coins").toString(),OnlineGold,Modifier.weight(1f),lightTheme)
                                 }
                             }
                         }
