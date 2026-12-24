@@ -1182,8 +1182,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         leadingIcon = { Icon(Icons.Default.Search, null, tint = OnlineGold) }, singleLine = true,
                         shape = RoundedCornerShape(16.dp), modifier = Modifier.weight(1f),
                         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = OnlineGold,
-                            unfocusedBorderColor = OnlineGold.copy(alpha = .30f), focusedContainerColor = panelColor,
-                            unfocusedContainerColor = panelColor))
+                            unfocusedBorderColor = OnlineGold.copy(alpha = .30f), focusedContainerColor = if (lightTheme) Color(0xFFFFFCF5) else panelColor,
+                            unfocusedContainerColor = if (lightTheme) Color(0xFFFFFCF5) else panelColor))
                     IconButton(enabled = !busy && chatTarget.trim().isNotBlank(), onClick = {
                         val query = chatTarget.trim()
                         if (query.matches(Regex("[0-9]{6}"))) {
@@ -1213,7 +1213,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     }
                 }
                 if (showCreateGroup && selectedChatUser.isBlank() && selectedGroupCode.isBlank()) {
-                    Surface(color = panelColor, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, OnlineGold.copy(alpha = .38f)),
+                    Surface(color = if (lightTheme) Color(0xFFFFFCF5) else panelColor, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, OnlineGold.copy(alpha = .38f)),
                         shadowElevation = 6.dp, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
                         Column(Modifier.padding(13.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1946,7 +1946,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
                 Text("حساب: $username", color=textColor, modifier=Modifier.fillMaxWidth().padding(top=5.dp))
                 OutlinedButton(onClick=onOpenUpdates,modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Icon(Icons.Default.SystemUpdate,null); Text("  بررسی و دریافت آپدیت بازی") }
-                Surface(color=if(serverConnected) Color(0xFF493719) else panelColor,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,if(serverConnected) Color(0xFF55D99A) else mutedColor.copy(alpha=.35f)),shadowElevation=7.dp,modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
+                Surface(color=if(serverConnected) { if(lightTheme) Color(0xFFEAF8EF) else Color(0xFF493719) } else if(lightTheme) Color(0xFFFFF8E8) else panelColor,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,if(serverConnected) Color(0xFF55D99A) else mutedColor.copy(alpha=.35f)),shadowElevation=7.dp,modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
                     Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
                         Icon(if(serverConnected) Icons.Default.CloudDone else Icons.Default.CloudOff,null,tint=if(serverConnected) Color(0xFF55D99A) else mutedColor)
                         Column(Modifier.weight(1f).padding(start=9.dp)) {
@@ -1982,7 +1982,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     val isCurrent=PartyXApi.server(context)==endpoint
                     val isBlocked=endpoint in blockedEndpointState
                     val tested=endpointStatuses[endpoint]
-                    Surface(color=panelColor,shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,if(isCurrent) Color(0xFFFFC857) else mutedColor.copy(alpha=.25f)),shadowElevation=6.dp,modifier=Modifier.fillMaxWidth().padding(top=7.dp)) {
+                    Surface(color=if(lightTheme) Color(0xFFFFFCF5) else panelColor,shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,if(isCurrent) Color(0xFFFFC857) else mutedColor.copy(alpha=.25f)),shadowElevation=6.dp,modifier=Modifier.fillMaxWidth().padding(top=7.dp)) {
                         Column(Modifier.padding(10.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
