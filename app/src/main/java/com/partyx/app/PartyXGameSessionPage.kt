@@ -1526,6 +1526,7 @@ fun PartyXGameSessionPage(
                 val validation = onlineState?.optJSONObject("validation")
                 val botMessages = onlineState?.optJSONArray("botMessages")
                 val scores = onlineState?.optJSONObject("scores")
+                val earlyFinishRemainingMs = onlineState?.optLong("earlyFinishRemainingMs", 0L) ?: 0L
                 val myName = PartyXApi.username(context)
                 val alreadySubmitted = submissions?.has(myName) == true
                 val currentTurn = onlineState?.optString("currentTurn", "") ?: ""
@@ -1573,7 +1574,10 @@ fun PartyXGameSessionPage(
                                 Text(if(alreadySubmitted) "پاسخ‌ها ثبت شدند" else "فرصت این دور",color=if(lightTheme) Color(0xFF8A5A00) else SessionGold,fontWeight=FontWeight.Black,fontSize=14.sp)
                                 Text(if(alreadySubmitted) "منتظر تکمیل پاسخ دیگر بازیکنان بمان." else filledAnswers.toString() + " از " + categories.size + " موضوع تکمیل شده",color=if(lightTheme) Color(0xFF59431F) else SessionCream,fontSize=11.sp)
                             }
-                            Text(turnRemaining.toString() + " ثانیه",color=if(turnRemaining <= 10) Color(0xFFE45D42) else SessionGold,fontWeight=FontWeight.Black,fontSize=18.sp)
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(if (earlyFinishRemainingMs > 0L) "پایان در " + ((earlyFinishRemainingMs + 999L) / 1000L).toString() + " ثانیه" else turnRemaining.toString() + " ثانیه", color=if(earlyFinishRemainingMs > 0L || turnRemaining <= 10) Color(0xFFE45D42) else SessionGold,fontWeight=FontWeight.Black,fontSize=14.sp)
+                                if (earlyFinishRemainingMs > 0L) Text("فرصت نهایی برای بقیه", color=SessionMuted, fontSize=8.sp)
+                            }
                         }
                         LinearProgressIndicator(progress = { timerProgress }, modifier = Modifier.fillMaxWidth().padding(top = 9.dp).height(7.dp), color = if(turnRemaining <= 10) Color(0xFFE45D42) else SessionGold, trackColor = if(lightTheme) Color(0xFFE7D7B7) else Color(0xFF59472B))
                         LinearProgressIndicator(progress = { if(categories.isEmpty()) 0f else filledAnswers.toFloat()/categories.size }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp).height(5.dp), color = Color(0xFF39A879), trackColor = if(lightTheme) Color(0xFFE7D7B7) else Color(0xFF59472B))
@@ -1679,7 +1683,7 @@ fun PartyXGameSessionPage(
                         actionBusy = true
                         scope.launch {
                             try {
-                                PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", JSONObject().put("type", "submit_round").put("answers", payload)))
+                                PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", JSONObject().put("type", "finish_round").put("answers", payload)))
                                 onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
                                 connectionError = ""
                             } catch (_: Exception) {
@@ -1689,7 +1693,7 @@ fun PartyXGameSessionPage(
                     },
                     enabled = categories.isNotEmpty() && !alreadySubmitted && result.isEmpty() && !actionBusy,
                     modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
-                ) { Text(if (actionBusy) "در حال ثبت..." else "ثبت نهایی پاسخ‌ها") }
+                ) { Text(if (actionBusy) "در حال ثبت..." else "ثبت پاسخ‌ها و اعلام پایان زودتر") }
             }
             "دار کلمات" -> {
                 var guessLetter by remember(matchId) { mutableStateOf("") }
