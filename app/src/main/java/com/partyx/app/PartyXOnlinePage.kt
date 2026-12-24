@@ -788,7 +788,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
                         Icon(Icons.Default.Diamond,null,tint=Color(0xFFE0A52E),modifier=Modifier.size(23.dp))
                         Column(Modifier.weight(1f).padding(start=9.dp)) {
-                            Text("جم فقط با هدیه مدیریت سرور",color=textColor,fontWeight=FontWeight.Bold,fontSize=12.sp)
+                            Text("کاربرد جم در فروشگاه",color=textColor,fontWeight=FontWeight.Bold,fontSize=12.sp)
                             Text("جم فقط برای خرید صندوق‌ها و تبدیل به سکه استفاده می‌شود؛ تمام آیتم‌های فروشگاه با سکه خریداری می‌شوند.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
                         }
                     }
