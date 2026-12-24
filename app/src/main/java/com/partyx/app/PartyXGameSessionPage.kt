@@ -312,7 +312,7 @@ fun PartyXGameSessionPage(
                                 ) {
                                     Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                         Box(
-                                            Modifier.size(58.dp).background(Brush.linearGradient(if (index == 0) listOf(Color(0xFFFFD978), Color(0xFFB97818)) else listOf(Color(0xFF77C8FF), Color(0xFF315C9B)), CircleShape),
+                                            Modifier.size(58.dp).background(Brush.linearGradient(if (index == 0) listOf(Color(0xFFFFD978), Color(0xFFB97818)) else listOf(Color(0xFF77C8FF), Color(0xFF315C9B))), CircleShape),
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Text(playerName.take(1).uppercase(), color = Color(0xFF17130D), fontSize = 25.sp, fontWeight = FontWeight.Black)
