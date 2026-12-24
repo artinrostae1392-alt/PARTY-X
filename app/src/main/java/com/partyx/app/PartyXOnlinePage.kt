@@ -549,15 +549,15 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 Surface(
                     Modifier.fillMaxWidth(),
                     color = Color.Transparent,
-                    shape = RoundedCornerShape(23.dp),
-                    shadowElevation = 5.dp
+                    shape = RoundedCornerShape(27.dp),
+                    shadowElevation = 9.dp
                 ) {
                     Column(
                         Modifier.background(
                             if (lightTheme) Brush.linearGradient(listOf(Color(0xFFFFE9A8), Color(0xFFFFF7E4), Color(0xFFFFD56B)))
                             else Brush.linearGradient(listOf(Color(0xFF493719), Color(0xFF2C2418), Color(0xFF211A10))),
-                            RoundedCornerShape(23.dp)
-                        ).padding(15.dp)
+                            RoundedCornerShape(27.dp)
+                        ).padding(18.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Surface(color = OnlineGold.copy(alpha = .22f), shape = RoundedCornerShape(13.dp)) {
@@ -572,8 +572,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             }
                         }
                         Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            Surface(Modifier.weight(1f), color = if (lightTheme) Color.White.copy(alpha = .82f) else Color.Black.copy(alpha = .18f), shape = RoundedCornerShape(15.dp)) {
-                                Row(Modifier.padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Surface(Modifier.weight(1f), color = if (lightTheme) Color.White.copy(alpha = .82f) else Color.Black.copy(alpha = .18f), shape = RoundedCornerShape(18.dp)) {
+                                Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Text("🪙", fontSize = 21.sp)
                                     Column(Modifier.padding(start = 8.dp)) {
                                         Text("موجودی سکه", color = mutedColor, fontSize = 9.sp)
@@ -601,11 +601,11 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 Surface(
                     Modifier.fillMaxWidth().padding(top = 12.dp),
                     color = if (lightTheme) Color.White else panelColor,
-                    shape = RoundedCornerShape(18.dp),
-                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .38f)),
-                    shadowElevation = 6.dp
+                    shape = RoundedCornerShape(23.dp),
+                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .48f)),
+                    shadowElevation = 9.dp
                 ) {
-                    Column(Modifier.padding(13.dp)) {
+                    Column(Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Surface(color = OnlineGold.copy(alpha = .16f), shape = RoundedCornerShape(12.dp)) {
                                 Icon(Icons.Default.ShoppingCart, null, tint = OnlineGold, modifier = Modifier.padding(9.dp).size(22.dp))
@@ -627,7 +627,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             "۱۰٬۰۰۰ سکه" to "۲۱۹٬۰۰۰ تومان"
                         )
                         coinPacks.forEach { pack ->
-                            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).background(if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF302719), RoundedCornerShape(11.dp)).padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).background(if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF302719), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text("🪙", fontSize = 17.sp)
                                 Text(pack.first, color = textColor, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.weight(1f).padding(start = 8.dp))
                                 Text(pack.second, color = OnlineGold, fontWeight = FontWeight.Black, fontSize = 11.sp)
@@ -2135,16 +2135,16 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             "تنظیمات" -> {
                 Surface(
                     color = if (lightTheme) Color.White else panelColor,
-                    shape = RoundedCornerShape(20.dp),
-                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = if (lightTheme) .42f else .28f)),
-                    shadowElevation = 8.dp,
+                    shape = RoundedCornerShape(25.dp),
+                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = if (lightTheme) .48f else .34f)),
+                    shadowElevation = 11.dp,
                     modifier = Modifier.fillMaxWidth().padding(bottom = 9.dp)
                 ) {
                     Row(
                         Modifier.background(
                             if (lightTheme) Brush.horizontalGradient(listOf(Color(0xFFFFFCF4), Color(0xFFFFF1CC)))
                             else Brush.horizontalGradient(listOf(Color(0xFF211A10), Color(0xFF3A2B17)))
-                        ).padding(horizontal = 14.dp, vertical = 13.dp),
+                        ).padding(horizontal = 17.dp, vertical = 16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(color = OnlineGold.copy(alpha = .18f), shape = RoundedCornerShape(14.dp)) {
