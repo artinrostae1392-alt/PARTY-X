@@ -563,30 +563,52 @@ fun PartyXApp(
                 }
                 if (page != "اتاق بازی") {
                     Surface(
-                        modifier = Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 8.dp),
-                        color = if (lightTheme) Color.White else Color(0xFF242018),
-                        shape = RoundedCornerShape(24.dp),
-                        border = BorderStroke(1.dp, if (lightTheme) Color(0xFFEDE3CF) else Color(0xFF4C4230)),
-                        shadowElevation = 8.dp
+                        modifier = Modifier.fillMaxWidth().padding(top = 7.dp, bottom = 9.dp),
+                        color = if (lightTheme) Color(0xFFFFFEFA) else Color(0xFF201C15),
+                        shape = RoundedCornerShape(topStart = 25.dp, topEnd = 25.dp, bottomStart = 19.dp, bottomEnd = 19.dp),
+                        border = BorderStroke(1.dp, if (lightTheme) Color(0xFFE8D9B9) else Color(0xFF51442D)),
+                        shadowElevation = 11.dp
                     ) {
-                        Row(Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 5.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            Modifier.fillMaxWidth().height(76.dp).padding(horizontal = 7.dp, vertical = 7.dp),
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             listOf(
                                 Triple("خانه", "خانه", Icons.Default.Home),
-                                Triple("فروشگاه", "فروشگاه", Icons.Default.Storefront),
                                 Triple("گفت‌وگو", "چت", Icons.Default.ChatBubbleOutline),
-                                Triple("حساب کاربری", "پروفایل", Icons.Default.Person),
+                                Triple("فروشگاه", "فروشگاه", Icons.Default.Storefront),
+                                Triple("پروفایل", "پروفایل", Icons.Default.Person),
                                 Triple("تنظیمات", "تنظیمات", Icons.Default.Settings)
-                            ).forEach { item ->
+                            ).forEachIndexed { index, item ->
                                 val selected = page == item.second
-                                val textColor = if (selected) Color(0xFF9A6810) else if (lightTheme) Color(0xFF897B62) else Color(0xFFB9AA8D)
+                                val activeBg = if (lightTheme) Color(0xFFFFE9A8) else Color(0xFF493719)
+                                val activeFg = if (lightTheme) Color(0xFF76500A) else Color(0xFFFFD978)
                                 Surface(
-                                    modifier = Modifier.weight(1f).fillMaxHeight().clickable { page = item.second },
-                                    color = if (selected) (if (lightTheme) Color(0xFFFFF0C2) else Color(0xFF493719)) else Color.Transparent,
-                                    shape = RoundedCornerShape(17.dp)
+                                    modifier = Modifier.weight(if (selected) 1.18f else 1f).fillMaxHeight().clickable { page = item.second },
+                                    color = if (selected) activeBg else Color.Transparent,
+                                    shape = RoundedCornerShape(if (selected) 18.dp else 15.dp),
+                                    border = if (selected) BorderStroke(1.dp, Gold.copy(alpha = .55f)) else null
                                 ) {
-                                    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                                        Icon(item.third, null, tint = textColor, modifier = Modifier.size(20.dp))
-                                        Text(item.first, color = textColor, fontSize = 9.sp, fontWeight = if (selected) FontWeight.Black else FontWeight.Medium, modifier = Modifier.padding(top = 4.dp), maxLines = 1)
+                                    Column(
+                                        Modifier.fillMaxSize().padding(vertical = 4.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            if (selected) {
+                                                Box(Modifier.size(31.dp).background(Color.White.copy(alpha = if (lightTheme) .58f else .08f), CircleShape))
+                                            }
+                                            Icon(item.third, null, tint = if (selected) activeFg else secondaryText, modifier = Modifier.size(if (selected) 21.dp else 19.dp))
+                                        }
+                                        Text(
+                                            item.first,
+                                            color = if (selected) activeFg else secondaryText,
+                                            fontSize = if (selected) 9.sp else 8.sp,
+                                            fontWeight = if (selected) FontWeight.Black else FontWeight.Medium,
+                                            modifier = Modifier.padding(top = 3.dp),
+                                            maxLines = 1
+                                        )
                                     }
                                 }
                             }
