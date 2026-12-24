@@ -36,6 +36,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -2453,7 +2455,6 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Surface(color = if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF352A18), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
                         Text("لول ${it.optInt("level")}  •  ${it.optInt("coins")} سکه  •  ${it.optInt("trophies")} جام", color=textColor, fontWeight=FontWeight.Bold, modifier=Modifier.padding(horizontal = 12.dp, vertical = 10.dp))
                     }
-                }
                 }
                 }
                 }
