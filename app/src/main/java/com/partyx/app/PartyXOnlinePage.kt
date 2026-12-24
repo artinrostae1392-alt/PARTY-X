@@ -2375,6 +2375,9 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             }
                             Switch(checked=visualEffectsEnabled,onCheckedChange=onVisualEffectsChanged)
                         }
+                    }
+                }
+                }
                 if(settingsCategory=="همه" || settingsCategory=="عملکرد") {
                 Surface(
                     color = if (lightTheme) Color.White else panelColor,
@@ -2499,6 +2502,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Surface(color = if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF352A18), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
                         Text("لول ${it.optInt("level")}  •  ${it.optInt("coins")} سکه  •  ${it.optInt("trophies")} جام", color=textColor, fontWeight=FontWeight.Bold, modifier=Modifier.padding(horizontal = 12.dp, vertical = 10.dp))
                     }
+                }
                 }
                 }
                 }
