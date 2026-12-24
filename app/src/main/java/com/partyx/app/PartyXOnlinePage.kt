@@ -115,15 +115,30 @@ private fun ProfileFrameAvatar(frameId: String, avatar: String, photoUri: String
 
 @Composable
 private fun ProfileStatCard(label: String, value: String, accent: Color, modifier: Modifier = Modifier, lightTheme: Boolean = false) {
+    val surface = if (lightTheme) Color(0xFFFFFEFA) else Color(0xFF28231A)
+    val ink = if (lightTheme) Color(0xFF5C4215) else Color(0xFFFFE9B5)
+    val muted = if (lightTheme) Color(0xFF8A795D) else Color(0xFFC6AD78)
     Surface(
         modifier = modifier,
-        color = if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF493719),
-        shape = RoundedCornerShape(17.dp),
-        border = BorderStroke(1.dp, accent.copy(alpha = .32f))
-    , shadowElevation = 5.dp) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)) {
-            Text(label, color = if (lightTheme) Color(0xFF806B48) else OnlineMuted, fontSize = 10.sp)
-            Text(value, color = if (lightTheme) Color(0xFF80520E) else accent, fontWeight = FontWeight.Black, fontSize = 19.sp)
+        color = Color.Transparent,
+        shape = RoundedCornerShape(20.dp),
+        shadowElevation = 7.dp,
+        border = BorderStroke(1.dp, accent.copy(alpha = .38f))
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.linearGradient(
+                        if (lightTheme) listOf(Color.White, Color(0xFFFFF8E9), accent.copy(alpha = .10f))
+                        else listOf(Color(0xFF332A1B), surface, Color(0xFF211D16))
+                    )
+                )
+                .padding(horizontal = 13.dp, vertical = 12.dp)
+        ) {
+            Box(Modifier.width(25.dp).height(3.dp).background(accent, RoundedCornerShape(5.dp)))
+            Text(label, color = muted, fontSize = 10.sp, modifier = Modifier.padding(top = 8.dp))
+            Text(value, color = ink, fontWeight = FontWeight.Black, fontSize = 21.sp, modifier = Modifier.padding(top = 2.dp))
         }
     }
 }
