@@ -295,7 +295,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     "currency_low" -> "ارز اختصاصی رویداد برای ارتقای این موجود کافی نیست."
                     "max_level" -> "این موجود به بالاترین سطح رسیده است."
                     "event_disabled" -> "رویداد فعلاً توسط مدیر سرور غیرفعال شده است."
-                    "invalid_gem_amount" -> "مقدار تبدیل جم معتبر نیست."
+                    "invalid_gem_amount" -> "مقدار تبدیل جم باید بین ۱ تا ۱۰۰۰ باشد."
+                    "coin_balance_limit" -> "موجودی سکه به سقف مجاز رسیده است."
                     "already_owned" -> "این آیتم را قبلاً خریده‌ای."
                     "shop_item_not_found" -> "این آیتم در فروشگاه موجود نیست."
                     "item_not_owned" -> "این آیتم در حساب تو نیست."
@@ -539,6 +540,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 val coinsNow = profile?.optInt("coins") ?: 0
                 val gemsNow = profile?.optInt("gems") ?: 0
                 var shopCategory by remember { mutableStateOf("همه") }
+                var gemExchangeAmount by remember { mutableStateOf("1") }
                 val categories = listOf("همه","پیشنهاد ویژه","بازی‌ها","بوم نقاشی","پروفایل","قاب","نشان","ایموجی","چت")
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -555,6 +557,99 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         Box(Modifier.width(1.dp).height(30.dp).background(mutedColor.copy(alpha=.25f)))
                         Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically) { Text("💎",fontSize=19.sp); Column(Modifier.padding(start=7.dp)) { Text("جم",color=mutedColor,fontSize=9.sp); Text(gemsNow.toString(),color=Color(0xFFB69AFF),fontWeight=FontWeight.Black,fontSize=16.sp) } }
                         TextButton(onClick={showWalletHistory=true},contentPadding=PaddingValues(horizontal=5.dp,vertical=2.dp)) { Icon(Icons.Default.ReceiptLong,null,tint=OnlineGold,modifier=Modifier.size(18.dp)) }
+                    }
+                }
+
+                Surface(
+                    Modifier.fillMaxWidth().padding(top = 12.dp),
+                    color = if (lightTheme) Color.White else panelColor,
+                    shape = RoundedCornerShape(18.dp),
+                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .38f)),
+                    shadowElevation = 6.dp
+                ) {
+                    Column(Modifier.padding(13.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Surface(color = OnlineGold.copy(alpha = .16f), shape = RoundedCornerShape(12.dp)) {
+                                Icon(Icons.Default.ShoppingCart, null, tint = OnlineGold, modifier = Modifier.padding(9.dp).size(22.dp))
+                            }
+                            Column(Modifier.weight(1f).padding(start = 9.dp)) {
+                                Text("خرید درون‌برنامه‌ای", color = textColor, fontWeight = FontWeight.Black, fontSize = 16.sp)
+                                Text("بسته‌های سکه و جم با قیمت مشخص", color = mutedColor, fontSize = 10.sp)
+                            }
+                            Surface(color = OnlineGold.copy(alpha = .14f), shape = RoundedCornerShape(9.dp)) {
+                                Text("فروشگاه", color = OnlineGold, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp))
+                            }
+                        }
+                        Text("بسته‌های سکه", color = OnlineGold, fontWeight = FontWeight.Black, fontSize = 13.sp, modifier = Modifier.padding(top = 13.dp, bottom = 6.dp))
+                        val coinPacks = listOf(
+                            "۵۰۰ سکه" to "۵٬۰۰۰ تومان",
+                            "۱٬۲۰۰ سکه" to "۱۰٬۰۰۰ تومان",
+                            "۳٬۰۰۰ سکه" to "۲۲٬۰۰۰ تومان",
+                            "۷٬۵۰۰ سکه" to "۴۹٬۰۰۰ تومان",
+                            "۱۸٬۰۰۰ سکه" to "۹۹٬۰۰۰ تومان"
+                        )
+                        coinPacks.forEach { pack ->
+                            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).background(if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF302719), RoundedCornerShape(11.dp)).padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text("🪙", fontSize = 17.sp)
+                                Text(pack.first, color = textColor, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.weight(1f).padding(start = 8.dp))
+                                Text(pack.second, color = OnlineGold, fontWeight = FontWeight.Black, fontSize = 11.sp)
+                            }
+                        }
+                        Text("بسته‌های جم ویژه", color = Color(0xFFB69AFF), fontWeight = FontWeight.Black, fontSize = 13.sp, modifier = Modifier.padding(top = 13.dp, bottom = 6.dp))
+                        val gemPacks = listOf(
+                            "۵ جم" to "۱۵٬۰۰۰ تومان",
+                            "۱۵ جم" to "۳۹٬۰۰۰ تومان",
+                            "۴۰ جم" to "۸۹٬۰۰۰ تومان",
+                            "۱۰۰ جم" to "۱۹۹٬۰۰۰ تومان"
+                        )
+                        gemPacks.forEach { pack ->
+                            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).background(if (lightTheme) Color(0xFFF5F0FF) else Color(0xFF2C243A), RoundedCornerShape(11.dp)).padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text("💎", fontSize = 17.sp)
+                                Text(pack.first, color = textColor, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.weight(1f).padding(start = 8.dp))
+                                Text(pack.second, color = Color(0xFFB69AFF), fontWeight = FontWeight.Black, fontSize = 11.sp)
+                            }
+                        }
+                        Text("خرید آنلاین هنوز به درگاه پرداخت متصل نشده؛ قیمت‌ها فعلاً برای نمایش و نهایی‌سازی اقتصاد بازی هستند.", color = mutedColor, fontSize = 9.sp, modifier = Modifier.padding(top = 9.dp))
+                        Divider(color = mutedColor.copy(alpha = .18f), modifier = Modifier.padding(vertical = 10.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.SwapHoriz, null, tint = OnlineGold, modifier = Modifier.size(21.dp))
+                            Text("تبدیل جم به سکه", color = textColor, fontWeight = FontWeight.Black, fontSize = 14.sp, modifier = Modifier.padding(start = 7.dp))
+                        }
+                        Text("هر ۱ جم = ۲۰۰ سکه؛ جم ارز کمیاب‌تر و ارزشمندتر بازی است.", color = mutedColor, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp))
+                        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            OutlinedTextField(
+                                value = gemExchangeAmount,
+                                onValueChange = { gemExchangeAmount = it.filter(Char::isDigit).take(4) },
+                                label = { Text("تعداد جم") },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                modifier = Modifier.weight(1f)
+                            )
+                            Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(start = 9.dp)) {
+                                Text("دریافتی", color = mutedColor, fontSize = 9.sp)
+                                Text("\${(gemExchangeAmount.toIntOrNull() ?: 0).coerceIn(0, 1000) * 200} سکه", color = OnlineGold, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                            }
+                        }
+                        Button(
+                            onClick = {
+                                val amount = gemExchangeAmount.toIntOrNull()
+                                if (amount == null || amount !in 1..1000) {
+                                    response = "تعداد جم باید بین ۱ تا ۱۰۰۰ باشد."
+                                } else {
+                                    runRequest("/api/economy/exchange", JSONObject().put("gems", amount)) { result ->
+                                        profile = result.optJSONObject("profile") ?: profile
+                                        response = "\${result.optInt("gemsSpent")} جم تبدیل شد و \${result.optInt("coinsAwarded")} سکه دریافت کردی."
+                                    }
+                                }
+                            },
+                            enabled = !busy && (gemExchangeAmount.toIntOrNull() ?: 0) in 1..1000 && gemsNow >= (gemExchangeAmount.toIntOrNull() ?: 0),
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = OnlineGold, contentColor = Color(0xFF2B1D08)),
+                            shape = RoundedCornerShape(12.dp)
+                        ) { Text("تبدیل جم به سکه", fontWeight = FontWeight.Black) }
+                        if (gemsNow < (gemExchangeAmount.toIntOrNull() ?: 0)) {
+                            Text("موجودی جم برای این تبدیل کافی نیست.", color = Color(0xFFD66A55), fontSize = 9.sp, modifier = Modifier.padding(top = 4.dp))
+                        }
                     }
                 }
 
