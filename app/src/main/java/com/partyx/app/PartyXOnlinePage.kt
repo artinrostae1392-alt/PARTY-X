@@ -2562,6 +2562,13 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                     ProfileStatCard("جام‌ها",p.optInt("trophies").toString(),OnlineGold,Modifier.weight(1f),lightTheme)
                                     ProfileStatCard("سکه‌ها",p.optInt("coins").toString(),OnlineGold,Modifier.weight(1f),lightTheme)
                                 }
+
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    val played = (p.optInt("wins") + p.optInt("losses")).coerceAtLeast(0)
+                                    val winRate = if (played == 0) 0 else (p.optInt("wins") * 100 / played)
+                                    ProfileStatCard("جم‌ها",p.optInt("gems").toString(),Color(0xFFB69AFF),Modifier.weight(1f),lightTheme)
+                                    ProfileStatCard("نرخ برد","$winRate٪",Color(0xFF55B982),Modifier.weight(1f),lightTheme)
+                                }
                             }
                         }
                     }
