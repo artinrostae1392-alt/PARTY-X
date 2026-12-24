@@ -1024,65 +1024,104 @@ fun PartyXGameSessionPage(
                                 }
                             }
                         }
-                        Spacer(Modifier.height(15.dp))
+                        Spacer(Modifier.height(10.dp))
                         var discardVisible by remember(matchId, topCard) { mutableStateOf(false) }
                         LaunchedEffect(matchId, topCard) { discardVisible = true }
                         val discardProgress by animateFloatAsState(targetValue = if (discardVisible) 1f else .72f,
                             animationSpec = tween(300), label = "uno-discard-enter")
-                        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("میز بازی", color = if(lightTheme) Color(0xFF806F54) else Color(0xFFA8C6B9), fontSize = 11.sp, fontWeight=FontWeight.Bold)
-                            Surface(Modifier.padding(top = 7.dp).width(108.dp).height(148.dp).graphicsLayer {
-                                scaleX = discardProgress
-                                scaleY = discardProgress
-                                rotationZ = (1f - discardProgress) * -18f
-                                translationY = (1f - discardProgress) * 28f
-                            }, shape = RoundedCornerShape(18.dp),
-                                color = if (topParts.firstOrNull() == "ویژه" || topParts.firstOrNull() == "وحشی") Color(0xFF17191F) else colorValues[topParts.firstOrNull()] ?: Color(0xFFE0A52E),
-                                border = BorderStroke(3.dp, Color(0xFFFFF4D6)), shadowElevation = 22.dp) {
-                                Box(Modifier.fillMaxSize().padding(7.dp), contentAlignment = Alignment.Center) {
-                                    Surface(Modifier.fillMaxSize(), shape = RoundedCornerShape(13.dp),
-                                        color = Color.White.copy(alpha=.08f), border = BorderStroke(1.dp, Color.White.copy(alpha=.42f))) {}
-                                    Text(topFace, color = Color.White.copy(alpha=.92f), fontSize = 10.sp, fontWeight = FontWeight.Black,
-                                        modifier = Modifier.align(Alignment.TopStart).padding(5.dp))
-                                    Surface(shape = RoundedCornerShape(50), color = Color.White.copy(alpha = .2f), shadowElevation = 10.dp) {
-                                        Text(when (topFace) {
-                                                "برعکس" -> "↶"
-                                                "+2" -> "+۲"
-                                                "پرش" -> "⊘"
-                                                "تغییر رنگ" -> "W"
-                                                "روح" -> "👻"
-                                                "ایکس‌ری" -> "◉"
-                                                "هدف" -> "◎"
-                                                "سپر" -> "◇"
-                                                "سفید" -> "✦"
-                                                "+4" -> "+۴"
-                                                else -> topFace.ifBlank { "—" }
-                                            }, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Black,
-                                            modifier = Modifier.padding(horizontal = 15.dp, vertical = 11.dp).then(if (topFace == "برعکس") Modifier.rotate(directionRotation) else Modifier))
-                                    }
-                                    Text(topFace, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.align(Alignment.BottomEnd).padding(5.dp))
+                        Surface(
+                            Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(18.dp),
+                            color = if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF142A2D),
+                            border = BorderStroke(1.dp, Color(0xFFD8B86A).copy(alpha = .55f)),
+                            shadowElevation = 8.dp
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(10.dp)) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Text("میز بازی", color = if (lightTheme) Color(0xFF806F54) else Color(0xFFA8C6B9),
+                                        fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                    Text("جهت بازی", color = if (lightTheme) Color(0xFF806F54) else Color(0xFFA8C6B9), fontSize = 9.sp)
+                                    Text(if (direction < 0) "↶" else "↷", color = SessionGold, fontSize = 18.sp,
+                                        fontWeight = FontWeight.Black, modifier = Modifier.padding(start = 4.dp).rotate(directionRotation))
                                 }
-                            }
-                            Text("رنگ فعال: $currentColor", color = colorValues[currentColor] ?: SessionCream, fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 7.dp))
-                            Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Surface(Modifier.width(42.dp).height(58.dp), shape = RoundedCornerShape(9.dp), color = Color(0xFF202C43),
-                                        border = BorderStroke(2.dp, SessionGold), shadowElevation = 9.dp) {
-                                        Box(contentAlignment = Alignment.Center) { Text("UNO", color = SessionGold, fontWeight = FontWeight.Black, fontSize = 10.sp) }
+                                Row(
+                                    Modifier.fillMaxWidth().padding(top = 8.dp),
+                                    horizontalArrangement = Arrangement.SpaceEvenly,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
+                                        Surface(Modifier.width(62.dp).height(90.dp), shape = RoundedCornerShape(11.dp),
+                                            color = Color(0xFF202C43), border = BorderStroke(2.dp, SessionGold), shadowElevation = 7.dp) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Text("UNO", color = SessionGold, fontWeight = FontWeight.Black, fontSize = 15.sp)
+                                                Text("✦", color = Color.White.copy(alpha = .45f), fontSize = 22.sp,
+                                                    modifier = Modifier.align(Alignment.BottomEnd).padding(5.dp))
+                                            }
+                                        }
+                                        Text("دسته برداشت", color = if (lightTheme) Color(0xFF806F54) else SessionMuted, fontSize = 9.sp,
+                                            modifier = Modifier.padding(top = 5.dp))
+                                        Text("${onlineState?.optInt("drawPileCount", 0) ?: 0} کارت",
+                                            color = if (lightTheme) Color(0xFF493719) else SessionCream, fontWeight = FontWeight.Bold, fontSize = 10.sp)
                                     }
-                                    Text("دسته برداشت", color = SessionMuted, fontSize = 9.sp)
-                                    Text("${onlineState?.optInt("drawPileCount", 0) ?: 0} کارت", color = SessionCream, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1.25f)) {
+                                        Surface(Modifier.width(96.dp).height(132.dp).graphicsLayer {
+                                            scaleX = discardProgress
+                                            scaleY = discardProgress
+                                            rotationZ = (1f - discardProgress) * -18f
+                                            translationY = (1f - discardProgress) * 20f
+                                        }, shape = RoundedCornerShape(16.dp),
+                                            color = if (topParts.firstOrNull() == "ویژه" || topParts.firstOrNull() == "وحشی") Color(0xFF17191F) else colorValues[topParts.firstOrNull()] ?: Color(0xFFE0A52E),
+                                            border = BorderStroke(3.dp, Color(0xFFFFF4D6)), shadowElevation = 15.dp) {
+                                            Box(Modifier.fillMaxSize().padding(7.dp), contentAlignment = Alignment.Center) {
+                                                Surface(Modifier.fillMaxSize(), shape = RoundedCornerShape(11.dp),
+                                                    color = Color.White.copy(alpha = .08f), border = BorderStroke(1.dp, Color.White.copy(alpha = .42f))) {}
+                                                Text(topFace, color = Color.White.copy(alpha = .92f), fontSize = 9.sp, fontWeight = FontWeight.Black,
+                                                    modifier = Modifier.align(Alignment.TopStart).padding(4.dp))
+                                                Surface(shape = RoundedCornerShape(50), color = Color.White.copy(alpha = .2f), shadowElevation = 7.dp) {
+                                                    Text(when (topFace) {
+                                                        "برعکس" -> "↶"
+                                                        "+2" -> "+۲"
+                                                        "پرش" -> "⊘"
+                                                        "تغییر رنگ" -> "W"
+                                                        "روح" -> "👻"
+                                                        "ایکس‌ری" -> "◉"
+                                                        "هدف" -> "◎"
+                                                        "سپر" -> "◇"
+                                                        "سفید" -> "✦"
+                                                        "+4" -> "+۴"
+                                                        else -> topFace.ifBlank { "—" }
+                                                    }, color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Black,
+                                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp).then(if (topFace == "برعکس") Modifier.rotate(directionRotation) else Modifier))
+                                                }
+                                                Text(topFace, color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold,
+                                                    modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp))
+                                            }
+                                        }
+                                        Text("کارت وسط", color = if (lightTheme) Color(0xFF806F54) else SessionMuted, fontSize = 9.sp,
+                                            modifier = Modifier.padding(top = 5.dp))
+                                    }
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
+                                        Surface(Modifier.width(62.dp).height(90.dp), shape = RoundedCornerShape(11.dp),
+                                            color = Color(0xFF303849), border = BorderStroke(1.dp, Color.White.copy(alpha = .55f)), shadowElevation = 6.dp) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Text("▤", color = Color.White, fontSize = 27.sp)
+                                            }
+                                        }
+                                        Text("کارت‌های بازی‌شده", color = if (lightTheme) Color(0xFF806F54) else SessionMuted, fontSize = 9.sp,
+                                            textAlign = TextAlign.Center, modifier = Modifier.padding(top = 5.dp))
+                                        Text("${onlineState?.optInt("discardPileCount", 1) ?: 1} کارت",
+                                            color = if (lightTheme) Color(0xFF493719) else SessionCream, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                                    }
                                 }
-                                Spacer(Modifier.width(24.dp))
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Surface(Modifier.width(42.dp).height(58.dp), shape = RoundedCornerShape(9.dp), color = Color(0xFF303849),
-                                        border = BorderStroke(1.dp, Color.White.copy(alpha=.55f)), shadowElevation = 5.dp) {
-                                        Box(contentAlignment = Alignment.Center) { Text("▤", color = SessionCream, fontSize = 22.sp) }
+                                Surface(Modifier.fillMaxWidth().padding(top = 9.dp), color = if (lightTheme) Color(0xFFFFE9B8) else Color(0xFF203A35),
+                                    shape = RoundedCornerShape(11.dp), border = BorderStroke(1.dp, SessionGold.copy(alpha = .24f))) {
+                                    Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Text("رنگ فعال", color = if (lightTheme) Color(0xFF76501A) else Color(0xFFA8C6B9), fontSize = 9.sp,
+                                            modifier = Modifier.weight(1f))
+                                        Box(Modifier.size(10.dp).background(colorValues[currentColor] ?: SessionGold, CircleShape))
+                                        Text(currentColor.ifBlank { "—" }, color = if (lightTheme) Color(0xFF493719) else SessionCream,
+                                            fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 6.dp))
                                     }
-                                    Text("کارت‌های بازی‌شده", color = SessionMuted, fontSize = 9.sp)
-                                    Text("${onlineState?.optInt("discardPileCount", 1) ?: 1} کارت", color = SessionCream, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                                 }
                             }
                         }
