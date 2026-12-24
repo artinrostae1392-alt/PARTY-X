@@ -695,7 +695,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         Modifier.fillMaxWidth().padding(vertical=8.dp)
                             .graphicsLayer { rotationX=2.5f; cameraDistance=18f*density }
                             .shadow(18.dp,RoundedCornerShape(22.dp))
-                            .background(Brush.linearGradient(listOf(Color(0xFF5B451D),Color(0xFF493719),Color(0xFF211A0F))),RoundedCornerShape(22.dp))
+                            .background(Brush.linearGradient(if(lightTheme) listOf(Color(0xFFFFFDF8),Color(0xFFFFF4D9),Color(0xFFFFE9B5)) else listOf(Color(0xFF5B451D),Color(0xFF493719),Color(0xFF211A0F))),RoundedCornerShape(22.dp))
                             .border(1.4.dp,rareColor.copy(alpha=.68f),RoundedCornerShape(22.dp))
                             .padding(11.dp)
                     ) {
@@ -708,7 +708,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                         Box(
                             Modifier.fillMaxWidth().padding(top=9.dp).height(126.dp)
-                                .background(Brush.linearGradient(listOf(rareColor.copy(alpha=.24f),Color(0xFF493719),Color(0xFF211A0F))),RoundedCornerShape(18.dp))
+                                .background(Brush.linearGradient(if(lightTheme) listOf(Color.White,rareColor.copy(alpha=.16f),Color(0xFFFFF0D0)) else listOf(rareColor.copy(alpha=.24f),Color(0xFF493719),Color(0xFF211A0F))),RoundedCornerShape(18.dp))
                                 .border(1.dp,rareColor.copy(alpha=.28f),RoundedCornerShape(18.dp)),
                             contentAlignment=Alignment.Center
                         ) {
@@ -732,8 +732,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 else -> Text(preview,fontSize=62.sp,modifier=Modifier.graphicsLayer { rotationY=12f; rotationX=7f; shadowElevation=18f })
                             }
                         }
-                        Text(item.optString("name"),color=Color(0xFFFFF2D4),fontWeight=FontWeight.Black,fontSize=15.sp,modifier=Modifier.fillMaxWidth().padding(top=11.dp))
-                        Text(when(type) { "drawing_canvas" -> "وقتی نقاش انتخابش کند، همه بازیکنان همین بوم را می‌بینند"; "game_theme" -> "پوسته هماهنگ برای ظاهر تمام بازی‌ها"; "profile_frame" -> "قاب نمایشی برای تصویر پروفایل"; "profile_background" -> "پس‌زمینه اختصاصی کارت بازیکن"; else -> "آیتم تزئینی PARTY X" },color=Color(0xFFC6AD78),fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
+                        Text(item.optString("name"),color=if(lightTheme) Color(0xFF493719) else Color(0xFFFFF2D4),fontWeight=FontWeight.Black,fontSize=15.sp,modifier=Modifier.fillMaxWidth().padding(top=11.dp))
+                        Text(when(type) { "drawing_canvas" -> "وقتی نقاش انتخابش کند، همه بازیکنان همین بوم را می‌بینند"; "game_theme" -> "پوسته هماهنگ برای ظاهر تمام بازی‌ها"; "profile_frame" -> "قاب نمایشی برای تصویر پروفایل"; "profile_background" -> "پس‌زمینه اختصاصی کارت بازیکن"; else -> "آیتم تزئینی PARTY X" },color=if(lightTheme) Color(0xFF806B48) else Color(0xFFC6AD78),fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
                         if(saleActive) {
                             Surface(color=Color(0xFF8F352D),shape=RoundedCornerShape(8.dp),modifier=Modifier.padding(top=7.dp)) {
                                 Text(item.optString("promoText","تخفیف ویژه"),color=Color.White,fontSize=9.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=9.dp,vertical=5.dp))
@@ -741,7 +741,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                         Row(Modifier.fillMaxWidth().padding(top=10.dp),verticalAlignment=Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                if(saleActive) Text(if(gemPrice>0) "💎 $originalPrice جم" else "🪙 $originalPrice سکه",color=Color(0xFFC6AD78),fontSize=10.sp,textDecoration=TextDecoration.LineThrough)
+                                if(saleActive) Text(if(gemPrice>0) "💎 $originalPrice جم" else "🪙 $originalPrice سکه",color=if(lightTheme) Color(0xFF9B896A) else Color(0xFFC6AD78),fontSize=10.sp,textDecoration=TextDecoration.LineThrough)
                                 Text(if(gemPrice>0) "💎 $gemPrice جم • غیرفعال" else "🪙 $price سکه",color=if(gemPrice>0) Color(0xFFB7A7D8) else if(saleActive) Color(0xFFFF8B78) else rareColor,fontWeight=FontWeight.Black,fontSize=14.sp)
                                 if(owned) Text("قبلاً خریداری شده",color=Color(0xFF72D7A5),fontSize=9.sp)
                                 if(levelLocked) Text("🔒 نیاز به لول $requiredLevel  •  لول فعلی: $currentLevel",color=Color(0xFFFFB36B),fontSize=10.sp,fontWeight=FontWeight.Bold)
@@ -753,7 +753,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                 onClick={previewShopItem=JSONObject(item.toString())},
                                 enabled=!busy && !owned && !levelLocked && gemPrice<=0 && coinsNow>=price,
                                 contentPadding=PaddingValues(horizontal=18.dp,vertical=7.dp),
-                                colors=ButtonDefaults.buttonColors(containerColor=rareColor,contentColor=Color(0xFF211A0F),disabledContainerColor=Color(0xFF493719),disabledContentColor=Color(0xFFC6AD78)),
+                                colors=ButtonDefaults.buttonColors(containerColor=rareColor,contentColor=Color(0xFF211A0F),disabledContainerColor=if(lightTheme) Color(0xFFE7D8B9) else Color(0xFF493719),disabledContentColor=if(lightTheme) Color(0xFF806B48) else Color(0xFFC6AD78)),
                                 shape=RoundedCornerShape(13.dp)
                             ) { Text(if(owned) "خریداری‌شده" else if(levelLocked) "قفل لولی" else if(gemPrice>0) "فعلاً غیرفعال" else "خرید با سکه",fontWeight=FontWeight.Black,fontSize=11.sp) }
                         }
