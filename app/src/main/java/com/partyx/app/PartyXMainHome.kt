@@ -51,7 +51,7 @@ fun PartyXMainHome(
     )
 
     Column(
-        Modifier.fillMaxSize().background(canvas).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
+        Modifier.fillMaxSize().background(canvas).verticalScroll(rememberScrollState()).padding(horizontal = 17.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         // New top bar: player identity and utility actions are grouped together.
@@ -77,9 +77,9 @@ fun PartyXMainHome(
 
         // New player summary layout: level card first, currencies below it.
         Surface(
-            shape = RoundedCornerShape(25.dp),
+            shape = RoundedCornerShape(28.dp),
             color = Color.Transparent,
-            shadowElevation = 5.dp
+            shadowElevation = 9.dp
         ) {
             Column(
                 Modifier.fillMaxWidth().background(
@@ -87,8 +87,8 @@ fun PartyXMainHome(
                         if (lightTheme) listOf(Color(0xFFFFE89B), Color(0xFFFFC642), Color(0xFFFFAD32))
                         else listOf(Color(0xFF493719), Color(0xFF302617), Color(0xFF211A10))
                     )
-                ).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                ).padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -118,7 +118,7 @@ fun PartyXMainHome(
         Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Surface(
                 onClick = { onOpenPage("اتاق خصوصی") },
-                modifier = Modifier.weight(1.25f).height(104.dp),
+                modifier = Modifier.weight(1.25f).height(112.dp),
                 shape = RoundedCornerShape(21.dp),
                 color = card,
                 border = BorderStroke(1.dp, gold.copy(alpha = .65f)),
@@ -134,7 +134,7 @@ fun PartyXMainHome(
             }
             Surface(
                 onClick = { onOpenPage("فروشگاه") },
-                modifier = Modifier.weight(1f).height(104.dp),
+                modifier = Modifier.weight(1f).height(112.dp),
                 shape = RoundedCornerShape(21.dp),
                 color = if (lightTheme) Color(0xFFFFF3D5) else Color(0xFF302617),
                 border = BorderStroke(1.dp, line),
@@ -161,23 +161,23 @@ fun PartyXMainHome(
         }
 
         // Games are now full-width horizontal cards rather than the old two-column tiles.
-        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
             games.forEachIndexed { index, g ->
                 val accent = Color(android.graphics.Color.parseColor("#${g[4]}"))
                 Surface(
                     onClick = { onSelectGame(g[0]) },
-                    modifier = Modifier.fillMaxWidth().height(83.dp).animateContentSize(),
-                    shape = RoundedCornerShape(19.dp),
+                    modifier = Modifier.fillMaxWidth().height(91.dp).animateContentSize(),
+                    shape = RoundedCornerShape(22.dp),
                     color = card,
                     border = BorderStroke(1.dp, line),
-                    shadowElevation = 2.dp
+                    shadowElevation = 5.dp
                 ) {
                     Row(
                         Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 9.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
-                            Modifier.size(52.dp).clip(RoundedCornerShape(16.dp))
+                            Modifier.size(58.dp).clip(RoundedCornerShape(18.dp))
                                 .background(Brush.linearGradient(listOf(accent.copy(alpha = .24f), accent.copy(alpha = .07f)))),
                             contentAlignment = Alignment.Center
                         ) {
