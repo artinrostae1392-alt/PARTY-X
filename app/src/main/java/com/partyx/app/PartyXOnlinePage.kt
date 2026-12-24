@@ -789,7 +789,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         Icon(Icons.Default.Diamond,null,tint=Color(0xFFE0A52E),modifier=Modifier.size(23.dp))
                         Column(Modifier.weight(1f).padding(start=9.dp)) {
                             Text("جم فقط با هدیه مدیریت سرور",color=textColor,fontWeight=FontWeight.Bold,fontSize=12.sp)
-                            Text("فعلاً تبدیل جم به سکه و خرید آیتم با جم غیرفعال است؛ خریدهای فروشگاه فقط با سکه انجام می‌شود.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
+                            Text("جم فقط برای خرید صندوق‌ها و تبدیل به سکه استفاده می‌شود؛ تمام آیتم‌های فروشگاه با سکه خریداری می‌شوند.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
                         }
                     }
                 }
@@ -914,10 +914,10 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Text("🎁",fontSize=22.sp)
                     Text("صندوق‌های قابل خرید",color=textColor,fontSize=17.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(start=7.dp))
                 }
-                Text("هر صندوق را با سکه بخر و همان لحظه جایزه تصادفی‌اش را دریافت کن؛ خرید در هر لولی آزاد است.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=4.dp,bottom=8.dp))
+                Text("صندوق‌ها فقط با جم خریداری می‌شوند؛ هر صندوق یک جایزه تصادفی دارد و خرید در هر لولی آزاد است.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=4.dp,bottom=8.dp))
                 levelChests.forEach { chest ->
                     val chestId=chest.optString("id")
-                    val price=chest.optInt("priceCoins")
+                    val price=chest.optInt("priceGems")
                     val canBuy=chest.optBoolean("canBuy")
                     val rewards=chest.optJSONArray("rewards") ?: JSONArray()
                     val chestColors=when(chestId) {
@@ -937,7 +937,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             Column(Modifier.weight(1f).padding(horizontal=12.dp)) {
                                 Text(chest.optString("name"),color=Color(0xFF3B2A13),fontWeight=FontWeight.Black,fontSize=16.sp)
                                 Text("بدون محدودیت لول",color=Color(0xFF73521B),fontSize=10.sp,fontWeight=FontWeight.Bold)
-                                Text(price.toString()+" سکه",color=Color(0xFF795015),fontSize=12.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(top=3.dp))
+                                Text("💎 "+price.toString()+" جم",color=Color(0xFF795015),fontSize=12.sp,fontWeight=FontWeight.Black,modifier=Modifier.padding(top=3.dp))
                             }
                             Button(onClick={
                                 runRequest("/api/chests/buy",JSONObject().put("chestId",chestId)) { result ->
@@ -949,7 +949,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                     runRequest("/api/chests") { fresh -> val a=fresh.optJSONArray("chests"); levelChests=if(a==null) emptyList() else (0 until a.length()).map{a.getJSONObject(it)} }
                                 }
                             },enabled=!busy && canBuy,colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF80520E),contentColor=Color.White,disabledContainerColor=Color(0xFFB9A88A)),shape=RoundedCornerShape(14.dp),contentPadding=PaddingValues(horizontal=12.dp,vertical=9.dp)) {
-                                Text(if(canBuy) "خرید و بازکردن" else "سکه کافی نیست",fontSize=10.sp,fontWeight=FontWeight.Black)
+                                Text(if(canBuy) "خرید و بازکردن" else "جم کافی نیست",fontSize=10.sp,fontWeight=FontWeight.Black)
                             }
                         }
                         Text(chest.optString("description"),color=Color(0xFF63471F),fontSize=10.sp,modifier=Modifier.padding(top=10.dp))
