@@ -1882,7 +1882,7 @@ fun PartyXGameSessionPage(
                         ) {
                         Canvas(
                             Modifier.fillMaxWidth().padding(6.dp).height(380.dp)
-                                .background(canvasBackground, RoundedCornerShape(14.dp))
+                                .background(Brush.linearGradient(listOf(canvasBackground.copy(alpha=.96f), canvasBackground.copy(alpha=.78f), canvasBackground)), RoundedCornerShape(14.dp))
                                 .pointerInput(isDrawer, drawingResult) {
                                     if (isDrawer && drawingResult.isBlank()) {
                                         detectDragGestures(
@@ -1921,6 +1921,14 @@ fun PartyXGameSessionPage(
                                     drawLine(color, Offset((a.optDouble("x") * size.width).toFloat(), (a.optDouble("y") * size.height).toFloat()),
                                         Offset((b.optDouble("x") * size.width).toFloat(), (b.optDouble("y") * size.height).toFloat()),
                                         strokeWidth = width, cap = StrokeCap.Round)
+                                }
+                            }
+                            // Subtle paper/chalk texture only; the drawing layer stays empty until a player draws.
+                            for (row in 0..15) {
+                                for (col in 0..11) {
+                                    val x = size.width * (col + 0.35f + ((row * 7 + col * 3) % 5) * 0.08f) / 12f
+                                    val y = size.height * (row + 0.25f + ((row * 3 + col * 5) % 5) * 0.08f) / 16f
+                                    drawCircle(Color.White.copy(alpha = 0.035f), radius = 0.7.dp.toPx(), center = Offset(x, y))
                                 }
                             }
                             for (i in 0 until strokes.length()) {
