@@ -379,16 +379,16 @@ fun PartyXGameSessionPage(
                         color=if(danger) Color(0xFFFFE4DC) else if(lightTheme) Color(0xFFFFF3D5) else Color(0xFF493719),
                         shape=RoundedCornerShape(16.dp),
                         border=BorderStroke(1.dp,if(danger) Color(0xFFE47767).copy(alpha=.5f) else sessionAccent.copy(alpha=.28f)), shadowElevation = 7.dp) {
-                        Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-                            Icon(icon,null,tint=if(danger) Color(0xFFD94A4A) else if(lightTheme) Color(0xFF9A6414) else Color(0xFFFFD978),modifier=Modifier.size(16.dp))
-                            Text(label,color=if(danger) Color(0xFFB63F35) else if(lightTheme) Color(0xFF493716) else Color(0xFFFFF2D4),fontSize=9.sp,fontWeight=FontWeight.Bold)
+                        Row(horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically) {
+                            Icon(icon,null,tint=if(danger) Color(0xFFD94A4A) else if(lightTheme) Color(0xFF9A6414) else Color(0xFFFFD978),modifier=Modifier.size(15.dp))
+                            Text(label,color=if(danger) Color(0xFFB63F35) else if(lightTheme) Color(0xFF493716) else Color(0xFFFFF2D4),fontSize=9.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(start=4.dp))
                         }
                     }
                 }
+                ArenaAction(Icons.Default.ExitToApp,"خروج",{showLeaveConfirm=true},true)
+                ArenaAction(Icons.Default.Tune,"تنظیمات",{showMatchSettings=true})
                 ArenaAction(Icons.Default.MenuBook,"راهنما",{showGuide=true})
                 ArenaAction(Icons.Default.VolumeUp,"موسیقی",{onMusicChanged(!musicEnabled)})
-                ArenaAction(Icons.Default.Tune,"تنظیمات",{showMatchSettings=true})
-                ArenaAction(Icons.Default.ExitToApp,"خروج",{showLeaveConfirm=true},true)
             }
         }
         Surface(color = Color.Transparent, shape = RoundedCornerShape(16.dp),
