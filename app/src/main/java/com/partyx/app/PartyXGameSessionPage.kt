@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.ExitToApp
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -135,6 +136,9 @@ fun PartyXGameSessionPage(
         )
     }
     var onlineState by remember(matchId) { mutableStateOf<JSONObject?>(null) }
+    var introCountdown by remember(matchId) { mutableIntStateOf(0) }
+    var showMatchIntro by remember(matchId) { mutableStateOf(false) }
+    var introStarted by remember(matchId) { mutableStateOf(false) }
     var lastSoundEventCount by remember(matchId) { mutableIntStateOf(-1) }
     val currentEventCount = onlineState?.optJSONArray("events")?.length() ?: 0
     LaunchedEffect(matchId, currentEventCount) {
@@ -240,6 +244,121 @@ fun PartyXGameSessionPage(
         if (isFinished && !resultSoundPlayed) {
             if (resultCode != "draw" && resultCode != "round_complete") onPlayGameResult(didWin)
             resultSoundPlayed = true
+        }
+    }
+    val introPlayerArray = onlineState?.optJSONArray("players")
+    val introPlayerNames = (0 until (introPlayerArray?.length() ?: 0)).map { introPlayerArray?.optString(it).orEmpty() }
+    LaunchedEffect(matchId, introPlayerNames.size) {
+        if (!introStarted && introPlayerNames.size >= 2 && onlineState?.optString("result").isNullOrBlank()) {
+            introStarted = true
+            val introPrefs = context.getSharedPreferences("partyx_match_intro", android.content.Context.MODE_PRIVATE)
+            if (!introPrefs.getBoolean(matchId, false)) {
+                introPrefs.edit().putBoolean(matchId, true).apply()
+                showMatchIntro = true
+                for (number in 3 downTo 1) {
+                    introCountdown = number
+                    onPlayUiSound()
+                    delay(1000L)
+                }
+                introCountdown = 0
+                showMatchIntro = false
+            }
+        }
+    }
+    val introPulse = animateFloatAsState(
+        targetValue = if (introCountdown > 0) 1.08f else 0.92f,
+        animationSpec = tween(260),
+        label = "matchIntroPulse"
+    )
+    if (showMatchIntro) {
+        Dialog(
+            onDismissRequest = {},
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(
+                        if (lightTheme) listOf(Color(0xFF21180B), Color(0xFF49300D), Color(0xFF17120A))
+                        else listOf(Color(0xFF080B12), Color(0xFF182234), Color(0xFF080B12))
+                    )
+                ),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 30.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text("PARTY X", color = Color(0xFFFFC857), fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 4.sp)
+                    Text("MATCH FOUND", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp, modifier = Modifier.padding(top = 8.dp))
+                    Surface(
+                        color = Color.White.copy(alpha = .08f),
+                        shape = RoundedCornerShape(50.dp),
+                        border = BorderStroke(1.dp, Color(0xFFFFC857).copy(alpha = .45f)),
+                        modifier = Modifier.padding(top = 9.dp)
+                    ) {
+                        Text(game.uppercase(), color = Color(0xFFFFD978), fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp))
+                    }
+                    Spacer(Modifier.height(34.dp))
+                    if (introPlayerNames.size == 2) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            introPlayerNames.forEachIndexed { index, playerName ->
+                                Surface(
+                                    modifier = Modifier.weight(1f).heightIn(min = 132.dp),
+                                    color = Color.White.copy(alpha = .09f),
+                                    shape = RoundedCornerShape(22.dp),
+                                    border = BorderStroke(1.dp, if (playerName == myName) Color(0xFFFFD15C) else Color.White.copy(alpha = .22f)),
+                                    shadowElevation = 12.dp
+                                ) {
+                                    Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                                        Box(
+                                            Modifier.size(58.dp).background(Brush.linearGradient(if (index == 0) listOf(Color(0xFFFFD978), Color(0xFFB97818)) else listOf(Color(0xFF77C8FF), Color(0xFF315C9B))), CircleShape),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(playerName.take(1).uppercase(), color = Color(0xFF17130D), fontSize = 25.sp, fontWeight = FontWeight.Black)
+                                        }
+                                        Text(playerName, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Black, maxLines = 1, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 11.dp))
+                                        if (playerName == myName) Text("شما", color = Color(0xFFFFD978), fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+                                    }
+                                }
+                            }
+                        }
+                        Text("VS", color = Color(0xFFFFC857), fontSize = 25.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp, modifier = Modifier.padding(top = 14.dp))
+                    } else {
+                        Text("بازیکنان مسابقه", color = Color.White.copy(alpha = .75f), fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 10.dp))
+                        introPlayerNames.chunked(2).forEach { pair ->
+                            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                pair.forEach { playerName ->
+                                    Surface(
+                                        modifier = Modifier.weight(1f),
+                                        color = Color.White.copy(alpha = .09f),
+                                        shape = RoundedCornerShape(16.dp),
+                                        border = BorderStroke(1.dp, if (playerName == myName) Color(0xFFFFD15C) else Color.White.copy(alpha = .18f))
+                                    ) {
+                                        Row(Modifier.padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            Box(Modifier.size(34.dp).background(Color(0xFFFFC857), CircleShape), contentAlignment = Alignment.Center) {
+                                                Text(playerName.take(1).uppercase(), color = Color(0xFF17130D), fontWeight = FontWeight.Black)
+                                            }
+                                            Text(playerName, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.padding(start = 8.dp))
+                                        }
+                                    }
+                                }
+                                if (pair.size == 1) Spacer(Modifier.weight(1f))
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(35.dp))
+                    Text("بازی شروع می‌شود", color = Color.White.copy(alpha = .72f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                    Text(
+                        introCountdown.toString(),
+                        color = Color(0xFFFFC857),
+                        fontSize = 92.sp,
+                        fontWeight = FontWeight.Black,
+                        modifier = Modifier.padding(top = 4.dp).scale(introPulse.value)
+                    )
+                    Text("آماده‌ای؟", color = Color.White.copy(alpha = .78f), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                }
+            }
         }
     }
     if (showMatchSettings) {
