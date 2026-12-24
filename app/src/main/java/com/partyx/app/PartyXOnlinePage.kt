@@ -905,7 +905,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                     Box(Modifier.size(68.dp).background(brushColor,CircleShape).border(3.dp,Color.White.copy(alpha=.85f),CircleShape),contentAlignment=Alignment.Center) { Text("✦",color=Color.White,fontSize=30.sp,fontWeight=FontWeight.Black) }
                                 }
                                 "drawing_canvas" -> {
-                                    val canvasColor=when(id) { "drawing_canvas_sky" -> Color(0xFFE6F4FF); "drawing_canvas_rose" -> Color(0xFFFFE4EF); "drawing_canvas_night" -> Color(0xFF493719); "drawing_canvas_mint" -> Color(0xFFDDF7E9); "drawing_canvas_sunset" -> Color(0xFFFFD7A8); "drawing_canvas_rainbow" -> Color(0xFFFFE6C7); else -> Color.White }
+                                    val canvasColor=when(id) { "drawing_canvas_sky" -> Color(0xFFE6F4FF); "drawing_canvas_rose" -> Color(0xFFFFE4EF); "drawing_canvas_night" -> Color(0xFF493719); "drawing_canvas_mint" -> Color(0xFFDDF7E9); "drawing_canvas_sunset" -> Color(0xFFFFD7A8); "drawing_canvas_rainbow" -> Color(0xFFFFE6C7); "drawing_canvas_forest" -> Color(0xFFDDF2D2); "drawing_canvas_lavender" -> Color(0xFFEEE6FF); "drawing_canvas_lemon" -> Color(0xFFFFF3B8); else -> Color.White }
                                     Box(Modifier.fillMaxWidth(.78f).height(88.dp).background(canvasColor,RoundedCornerShape(14.dp)).border(2.dp,Color(0xFFC6AD78),RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center) { Text("نقاشی PARTY X",color=if(id=="drawing_canvas_night") Color.White else Color(0xFF493719),fontWeight=FontWeight.Bold) }
                                 }
                                 "game_theme" -> {
@@ -2168,7 +2168,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
                 Text("برای دسترسی سریع، دستهٔ موردنظرت را انتخاب کن.", color = mutedColor, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(top = 1.dp, bottom = 5.dp))
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("همه" to Icons.Default.Dashboard, "اتصال" to Icons.Default.Wifi, "ظاهر و صدا" to Icons.Default.Palette, "امنیت" to Icons.Default.Security).forEach { (label, icon) ->
+                    listOf("همه" to Icons.Default.Dashboard, "اتصال" to Icons.Default.Wifi, "ظاهر و صدا" to Icons.Default.Palette, "عملکرد" to Icons.Default.Speed, "امنیت" to Icons.Default.Security).forEach { (label, icon) ->
                         FilterChip(
                             selected = settingsCategory == label,
                             onClick = { settingsCategory = label },
@@ -2375,16 +2375,28 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             }
                             Switch(checked=visualEffectsEnabled,onCheckedChange=onVisualEffectsChanged)
                         }
-                        Divider(Modifier.padding(vertical = 10.dp), color = mutedColor.copy(alpha = .25f))
+                if(settingsCategory=="همه" || settingsCategory=="عملکرد") {
+                Surface(
+                    color = if (lightTheme) Color.White else panelColor,
+                    shape = RoundedCornerShape(18.dp),
+                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .32f)),
+                    shadowElevation = 8.dp,
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text("عملکرد و سرعت بازی", color = OnlineGold, fontWeight = FontWeight.Bold)
-                                Text("سطح $performanceLevel از ۵ • " + when(performanceLevel) { 1 -> "صرفه‌جویی باتری"; 2 -> "مناسب گوشی‌های ضعیف مثل J5"; 3 -> "متعادل و پیشنهادی"; 4 -> "سریع"; else -> "بیشترین واکنش‌پذیری" }, color = mutedColor, fontSize = 10.sp)
-                            }
-                            TextButton(onClick = { performanceLevel = 3; PartyXApi.savePerformanceLevel(context, 3) }) { Text("بازنشانی ۳", color = OnlineGold) }
+                            Icon(Icons.Default.Speed, null, tint = OnlineGold, modifier = Modifier.size(20.dp))
+                            Text("عملکرد و سرعت", color = textColor, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp))
                         }
-                        Slider(value = performanceLevel.toFloat().coerceIn(1f, 5f), onValueChange = { value -> performanceLevel = (value + 0.5f).toInt().coerceIn(1, 5); PartyXApi.savePerformanceLevel(context, performanceLevel) }, valueRange = 1f..5f, steps = 3)
-                        Text("سطح پایین‌تر مصرف اینترنت و باتری را کم می‌کند؛ سطح بالاتر بازی را سریع‌تر به‌روزرسانی می‌کند اما درخواست‌های بیشتری می‌فرستد. برای گوشی‌های قدیمی سطح ۲ پیشنهاد می‌شود.", color = mutedColor, fontSize = 10.sp)
+                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                    Column(Modifier.weight(1f)) {
+                                                        Text("عملکرد و سرعت بازی", color = OnlineGold, fontWeight = FontWeight.Bold)
+                                                        Text("سطح $performanceLevel از ۵ • " + when(performanceLevel) { 1 -> "صرفه‌جویی باتری"; 2 -> "مناسب گوشی‌های ضعیف مثل J5"; 3 -> "متعادل و پیشنهادی"; 4 -> "سریع"; else -> "بیشترین واکنش‌پذیری" }, color = mutedColor, fontSize = 10.sp)
+                                                    }
+                                                    TextButton(onClick = { performanceLevel = 3; PartyXApi.savePerformanceLevel(context, 3) }) { Text("بازنشانی ۳", color = OnlineGold) }
+                                                }
+                                                Slider(value = performanceLevel.toFloat().coerceIn(1f, 5f), onValueChange = { value -> performanceLevel = (value + 0.5f).toInt().coerceIn(1, 5); PartyXApi.savePerformanceLevel(context, performanceLevel) }, valueRange = 1f..5f, steps = 3)
+                                                Text("سطح پایین‌تر مصرف اینترنت و باتری را کم می‌کند؛ سطح بالاتر بازی را سریع‌تر به‌روزرسانی می‌کند اما درخواست‌های بیشتری می‌فرستد. برای گوشی‌های قدیمی سطح ۲ پیشنهاد می‌شود.", color = mutedColor, fontSize = 10.sp)
                     }
                 }
                 }
