@@ -73,46 +73,68 @@ fun PartyXAuthPage(onAuthenticated: () -> Unit, connectionMessage: String = "", 
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("PARTY X", color = AuthGold, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 2.8.sp)
-                Text("PLAY • CONNECT • WIN", color = muted, fontSize = 8.sp, letterSpacing = 1.7.sp)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                Surface(
+                    modifier = Modifier.size(43.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    color = AuthGold,
+                    shadowElevation = 5.dp
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.SportsEsports, null, tint = AuthInk, modifier = Modifier.size(25.dp))
+                    }
+                }
+                Column {
+                    Text("PARTY X", color = ink, fontSize = 17.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
+                    Text("بازی‌های گروهی، یک‌جا", color = muted, fontSize = 9.sp)
+                }
             }
-            Surface(color = panel, shape = CircleShape, border = BorderStroke(1.dp, line)) {
-                Icon(Icons.Default.Shield, null, tint = AuthGold, modifier = Modifier.padding(11.dp).size(18.dp))
+            Spacer(Modifier.weight(1f))
+            Surface(
+                color = if (lightTheme) Color(0xFFFFF1CF) else Color(0xFF302817),
+                shape = CircleShape,
+                border = BorderStroke(1.dp, AuthGold.copy(alpha = .45f))
+            ) {
+                Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Shield, null, tint = AuthGold, modifier = Modifier.size(14.dp))
+                    Text("  حساب امن", color = if (lightTheme) AuthInk else Color(0xFFFFE7A8), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                }
             }
         }
         Spacer(Modifier.height(18.dp))
         Surface(
             Modifier.fillMaxWidth(),
             color = Color.Transparent,
-            shape = RoundedCornerShape(30.dp),
-            shadowElevation = 9.dp
+            shape = RoundedCornerShape(26.dp),
+            shadowElevation = 7.dp
         ) {
-            Row(
+            Column(
                 Modifier.background(
                     Brush.linearGradient(
-                        if (lightTheme) listOf(Color(0xFFFFEAAE), Color(0xFFFFD05C), Color(0xFFFFB33C))
-                        else listOf(Color(0xFF493719), Color(0xFF342713), Color(0xFF241D12))
+                        if (lightTheme) listOf(Color(0xFFFFEFC2), Color(0xFFFFD66E), Color(0xFFFFB94D))
+                        else listOf(Color(0xFF493719), Color(0xFF342713), Color(0xFF211A10))
                     ),
-                    RoundedCornerShape(30.dp)
-                ).padding(horizontal = 19.dp, vertical = 19.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    RoundedCornerShape(26.dp)
+                ).padding(19.dp)
             ) {
-                Column(Modifier.weight(1f)) {
-                    Text("آماده‌ای وارد بازی شوی؟", color = if (lightTheme) Color(0xFF62430C) else Color(0xFFFFE7A8), fontSize = 19.sp, fontWeight = FontWeight.Black)
-                    Text("یک حساب بساز یا به حساب قبلی‌ات برگرد.", color = if (lightTheme) Color(0xFF795C27) else Color(0xFFE0C88F), fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp))
-                    Row(
-                        Modifier.padding(top = 12.dp).clip(CircleShape)
-                            .background(Color.White.copy(alpha = .28f)).padding(horizontal = 9.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(Icons.Default.Groups, null, tint = if (lightTheme) Color(0xFF75500E) else Color(0xFFFFD978), modifier = Modifier.size(13.dp))
-                        Text("  بازی گروهی • رقابت دوستانه", color = if (lightTheme) Color(0xFF75500E) else Color(0xFFFFE7B0), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Surface(color = Color.White.copy(alpha = .30f), shape = RoundedCornerShape(12.dp)) {
+                        Row(Modifier.padding(horizontal = 9.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Groups, null, tint = if (lightTheme) Color(0xFF75500E) else Color(0xFFFFD978), modifier = Modifier.size(14.dp))
+                            Text("  فضای بازی گروهی", color = if (lightTheme) Color(0xFF75500E) else Color(0xFFFFE7B0), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        }
                     }
+                    Spacer(Modifier.weight(1f))
+                    Icon(Icons.Default.Stars, null, tint = if (lightTheme) Color(0xFF8A5B08) else Color(0xFFFFD978), modifier = Modifier.size(25.dp))
                 }
-                Box(Modifier.size(76.dp).clip(RoundedCornerShape(24.dp))
-                    .background(Color.White.copy(alpha = .28f)), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.SportsEsports, null, tint = if (lightTheme) Color(0xFF75500E) else Color(0xFFFFD978), modifier = Modifier.size(39.dp))
+                Text("بازی از همین‌جا شروع می‌شه!", color = if (lightTheme) Color(0xFF62430C) else Color(0xFFFFE7A8), fontSize = 21.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 13.dp))
+                Text("وارد حساب شو یا در چند لحظه حساب تازه بساز.", color = if (lightTheme) Color(0xFF795C27) else Color(0xFFE0C88F), fontSize = 11.sp, modifier = Modifier.padding(top = 5.dp))
+                Row(Modifier.padding(top = 15.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    listOf("منچ", "مافیا", "اونو", "نقاشی").forEach { game ->
+                        Surface(color = Color.White.copy(alpha = .28f), shape = RoundedCornerShape(9.dp)) {
+                            Text(game, color = if (lightTheme) Color(0xFF75500E) else Color(0xFFFFE7B0), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
+                        }
+                    }
                 }
             }
         }
@@ -289,7 +311,14 @@ private fun authFieldColors(lightTheme: Boolean) = OutlinedTextFieldDefaults.col
 @Composable
 private fun AuthNotice(message: String, lightTheme: Boolean, connection: Boolean) {
     val fg = if (lightTheme) Color(0xFF6D4820) else Color(0xFFFFD8C8)
-    Surface(color = if (connection) Color(0xFF3B321F) else Color(0xFF49271F), shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, AuthGold.copy(alpha = .35f)), modifier = Modifier.fillMaxWidth()) {
+    val bg = when {
+        lightTheme && connection -> Color(0xFFFFF2D9)
+        lightTheme -> Color(0xFFFFE8E2)
+        connection -> Color(0xFF3B321F)
+        else -> Color(0xFF49271F)
+    }
+    val edge = if (connection) Color(0xFFB88A32) else Color(0xFFC56B52)
+    Surface(color = bg, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, edge.copy(alpha = .45f)), modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(if (connection) Icons.Default.CloudOff else Icons.Default.Info, null, tint = AuthGold, modifier = Modifier.size(17.dp))
             Text(message, color = fg, fontSize = 10.sp, modifier = Modifier.padding(start = 7.dp))
