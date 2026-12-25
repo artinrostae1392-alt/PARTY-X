@@ -6,6 +6,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
@@ -605,6 +608,7 @@ fun PartyXGameSessionPage(
     val arenaAlpha by animateFloatAsState(if (arenaEntered) 1f else 0f, animationSpec = tween(480), label = "arenaFade")
     val arenaOffset by animateFloatAsState(if (arenaEntered) 0f else 20f, animationSpec = tween(560, easing = FastOutSlowInEasing), label = "arenaRise")
     Column(Modifier.fillMaxSize().animateContentSize().graphicsLayer { alpha = arenaAlpha; translationY = arenaOffset }.background(Brush.verticalGradient(if(lightTheme) listOf(Color(0xFFFFFFFF),Color(0xFFFFF8E8),Color(0xFFFFEBC2),Color(0xFFFFE2A3)) else listOf(Color(0xFF302516),Color(0xFF211A0F),Color(0xFF17130D),Color(0xFF0D0B08))))
+        .then(if (game == "نقاشی و حدس") Modifier.verticalScroll(rememberScrollState()) else Modifier)
         .padding(horizontal = 8.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Surface(color = Color.Transparent, shape = RoundedCornerShape(24.dp),
             border = BorderStroke(1.dp, sessionAccent.copy(alpha = .78f)), shadowElevation = 25.dp,
@@ -2185,12 +2189,24 @@ fun PartyXGameSessionPage(
                         Canvas(
                             Modifier.fillMaxWidth().padding(4.dp).height(260.dp)
                                 .background(canvasBrush, RoundedCornerShape(14.dp))
-                                .pointerInput(isDrawer, drawingResult) {
+                                .pointerInput(isDrawer, drawingResult, selectedDrawingColor, selectedBrushWidth) {
                                     if (isDrawer && drawingResult.isBlank()) {
-                                        detectDragGestures(
-                                            onDragStart = { activeStroke.clear(); activeStroke.add(it) },
-                                            onDrag = { change, _ -> change.consume(); activeStroke.add(change.position) },
-                                            onDragEnd = {
+                                        awaitEachGesture {
+                                            awaitPointerEventScope {
+                                                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                                down.consume()
+                                                activeStroke.clear()
+                                                activeStroke.add(down.position)
+                                                while (true) {
+                                                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                                    if (!change.pressed) {
+                                                        change.consume()
+                                                        break
+                                                    }
+                                                    activeStroke.add(change.position)
+                                                    change.consume()
+                                                }
                                                 if (activeStroke.size >= 2) {
                                                     val rawPoints = activeStroke.toList()
                                                     val sampledPoints = if (rawPoints.size <= 80) rawPoints else
@@ -2211,7 +2227,7 @@ fun PartyXGameSessionPage(
                                                 }
                                                 activeStroke.clear()
                                             }
-                                        )
+                                        }
                                     }
                                 }
                         ) {
