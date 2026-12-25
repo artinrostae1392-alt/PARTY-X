@@ -2796,26 +2796,48 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         mutedColor = mutedColor,
                         gold = OnlineGold
                     )
-                    val userWarnings=p.optJSONArray("warnings")
-                    if(userWarnings!=null && userWarnings.length()>0) {
-                        Surface(color=if(lightTheme) Color(0xFFFFF6E2) else Color(0xFF493719),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFE0A52E).copy(alpha=.55f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp), shadowElevation = 5.dp) {
-                            Column(Modifier.padding(12.dp)) {
-                                Text("اخطارهای مدیریت",color=Color(0xFFFFD978),fontWeight=FontWeight.Bold,fontSize=13.sp)
-                                for(i in 0 until userWarnings.length()) {
-                                    val warning=userWarnings.optJSONObject(i) ?: continue
-                                    Text("• "+warning.optString("text"),color=textColor,fontSize=11.sp,modifier=Modifier.padding(top=6.dp))
+                    val userWarnings = p.optJSONArray("warnings")
+                    if (userWarnings != null && userWarnings.length() > 0) {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                            color = if (lightTheme) Color(0xFFFFF5DF) else Color(0xFF382A16),
+                            shape = RoundedCornerShape(18.dp),
+                            border = BorderStroke(1.dp, Color(0xFFE0A52E).copy(alpha = .55f))
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.Info, null, tint = Color(0xFFE0A52E), modifier = Modifier.size(19.dp))
+                                    Text("سوابق اخطار", color = textColor, fontWeight = FontWeight.Black, fontSize = 13.sp, modifier = Modifier.weight(1f).padding(start = 8.dp))
+                                    Text(userWarnings.length().toString(), color = Color(0xFFE0A52E), fontWeight = FontWeight.Black, fontSize = 11.sp)
+                                }
+                                for (i in 0 until userWarnings.length()) {
+                                    val warning = userWarnings.optJSONObject(i) ?: continue
+                                    Surface(color = if (lightTheme) Color.White.copy(alpha = .72f) else Color.Black.copy(alpha = .16f), shape = RoundedCornerShape(11.dp)) {
+                                        Text(warning.optString("text"), color = textColor, fontSize = 11.sp, modifier = Modifier.fillMaxWidth().padding(10.dp))
+                                    }
                                 }
                             }
                         }
                     }
-                    val gameNotifications=p.optJSONArray("notifications")
-                    if(gameNotifications!=null && gameNotifications.length()>0) {
-                        Surface(color=if(lightTheme) Color(0xFFEAF8EF) else Color(0xFF173B36),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFF4DE1A8).copy(alpha=.45f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp),shadowElevation=5.dp) {
-                            Column(Modifier.padding(12.dp)) {
-                                Text("اعلانات و اصلاح نتیجهٔ بازی‌ها",color=Color(0xFF8BF0C2),fontWeight=FontWeight.Bold,fontSize=13.sp)
-                                for(i in 0 until gameNotifications.length()) {
-                                    val note=gameNotifications.optJSONObject(i) ?: continue
-                                    Text("• " + note.optString("text"),color=textColor,fontSize=11.sp,modifier=Modifier.padding(top=6.dp))
+                    val gameNotifications = p.optJSONArray("notifications")
+                    if (gameNotifications != null && gameNotifications.length() > 0) {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                            color = if (lightTheme) Color(0xFFEAF8EF) else Color(0xFF173B36),
+                            shape = RoundedCornerShape(18.dp),
+                            border = BorderStroke(1.dp, Color(0xFF4DE1A8).copy(alpha = .48f))
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.Notifications, null, tint = Color(0xFF55D99A), modifier = Modifier.size(19.dp))
+                                    Text("اعلان‌های بازی و اصلاح نتیجه", color = textColor, fontWeight = FontWeight.Black, fontSize = 13.sp, modifier = Modifier.weight(1f).padding(start = 8.dp))
+                                    Text(gameNotifications.length().toString(), color = Color(0xFF55D99A), fontWeight = FontWeight.Black, fontSize = 11.sp)
+                                }
+                                for (i in 0 until gameNotifications.length()) {
+                                    val note = gameNotifications.optJSONObject(i) ?: continue
+                                    Surface(color = if (lightTheme) Color.White.copy(alpha = .72f) else Color.Black.copy(alpha = .16f), shape = RoundedCornerShape(11.dp)) {
+                                        Text(note.optString("text"), color = textColor, fontSize = 11.sp, modifier = Modifier.fillMaxWidth().padding(10.dp))
+                                    }
                                 }
                             }
                         }
@@ -2836,19 +2858,54 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             }
                         }
                     }
-                    OutlinedTextField(value=editDisplayName,onValueChange={editDisplayName=it.take(30)},label={Text("نام برای نمایش")},singleLine=true,modifier=Modifier.fillMaxWidth())
-                    OutlinedTextField(value=editUsername,onValueChange={editUsername=it.filter { ch -> ch.isLetterOrDigit() || ch=='_' }.take(20)},label={Text("نام کاربری")},singleLine=true,modifier=Modifier.fillMaxWidth().padding(top=7.dp))
-                    Text("نام کاربری: ۳ تا ۲۰ حرف انگلیسی، عدد یا _ . نام نمایشی می‌تواند تکراری باشد.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=4.dp))
-                    Button(onClick={
-                        runRequest("/api/profile/update",JSONObject().put("displayName",editDisplayName).put("username",editUsername)) { result ->
-                            profile=result
-                            onProfileUpdated(result)
-                            PartyXApi.saveSession(context,result.optString("username"),PartyXApi.token(context))
-                            editUsername=result.optString("username")
-                            editDisplayName=result.optString("displayName")
-                            response="اطلاعات حساب ذخیره شد."
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                        color = if (lightTheme) Color(0xFFFFFCF5) else Color(0xFF211A10),
+                        shape = RoundedCornerShape(20.dp),
+                        border = BorderStroke(1.dp, OnlineGold.copy(alpha = .28f)),
+                        shadowElevation = 4.dp
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Badge, null, tint = OnlineGold, modifier = Modifier.size(20.dp))
+                                Text("اطلاعات نمایشی حساب", color = textColor, fontWeight = FontWeight.Black, fontSize = 13.sp, modifier = Modifier.padding(start = 8.dp))
+                            }
+                            OutlinedTextField(
+                                value = editDisplayName,
+                                onValueChange = { editDisplayName = it.take(30) },
+                                label = { Text("نام برای نمایش") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            OutlinedTextField(
+                                value = editUsername,
+                                onValueChange = { editUsername = it.filter { ch -> ch.isLetterOrDigit() || ch == '_' }.take(20) },
+                                label = { Text("نام کاربری") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Text("نام کاربری: ۳ تا ۲۰ حرف انگلیسی، عدد یا _ . نام نمایشی می‌تواند تکراری باشد.", color = mutedColor, fontSize = 10.sp)
+                            Button(
+                                onClick = {
+                                    runRequest("/api/profile/update", JSONObject().put("displayName", editDisplayName).put("username", editUsername)) { result ->
+                                        profile = result
+                                        onProfileUpdated(result)
+                                        PartyXApi.saveSession(context, result.optString("username"), PartyXApi.token(context))
+                                        editUsername = result.optString("username")
+                                        editDisplayName = result.optString("displayName")
+                                        response = "اطلاعات حساب ذخیره شد."
+                                    }
+                                },
+                                enabled = !busy && editDisplayName.trim().length >= 2 && editUsername.trim().length >= 3,
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(containerColor = OnlineGold, contentColor = Color(0xFF30220A)),
+                                shape = RoundedCornerShape(13.dp)
+                            ) {
+                                Icon(Icons.Default.Save, null, modifier = Modifier.size(17.dp))
+                                Text("  ذخیره تغییرات", fontWeight = FontWeight.Bold)
+                            }
                         }
-                    },enabled=!busy && editDisplayName.trim().length>=2 && editUsername.trim().length>=3,modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Text("ذخیره") }
+                    }
                     Text("برای ورود به تنظیمات حساب و برنامه از زبانه «تنظیمات» در نوار پایین استفاده کن.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=8.dp))
                     Surface(
                         color=panelColor,
