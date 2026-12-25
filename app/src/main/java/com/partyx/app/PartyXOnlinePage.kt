@@ -1421,54 +1421,58 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             }
             "چت" -> {
                 Surface(
+                    modifier = Modifier.fillMaxWidth(),
                     color = if (lightTheme) Color.White else panelColor,
-                    shape = RoundedCornerShape(19.dp),
-                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .34f)),
-                    shadowElevation = 8.dp,
-                    modifier = Modifier.fillMaxWidth()
+                    shape = RoundedCornerShape(25.dp),
+                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .32f)),
+                    shadowElevation = 7.dp
                 ) {
-                    Row(
-                        Modifier.background(
-                            if (lightTheme) Brush.horizontalGradient(listOf(Color(0xFFFFFCF5), Color(0xFFFFF0CD)))
-                            else Brush.horizontalGradient(listOf(Color(0xFF211A10), Color(0xFF3A2B17)))
-                        ).padding(13.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Surface(color = OnlineGold.copy(alpha = .18f), shape = RoundedCornerShape(14.dp)) {
-                            Icon(if (selectedGroupCode.isNotBlank()) Icons.Default.Groups else Icons.Default.Forum, null, tint = OnlineGold, modifier = Modifier.padding(10.dp).size(24.dp))
+                    Column(Modifier.fillMaxWidth().background(
+                        Brush.verticalGradient(if (lightTheme) listOf(Color(0xFFFFF8E8), Color.White) else listOf(Color(0xFF332817), Color(0xFF211E17))
+                    )).padding(15.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Surface(color = OnlineGold.copy(alpha = .18f), shape = RoundedCornerShape(16.dp)) {
+                                Icon(if (selectedGroupCode.isNotBlank()) Icons.Default.Groups else Icons.Default.Forum, null, tint = OnlineGold, modifier = Modifier.padding(12.dp).size(27.dp))
+                            }
+                            Column(Modifier.weight(1f).padding(start = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(if (selectedGroupCode.isNotBlank()) "گفت‌وگوی گروه" else if (selectedChatUser.isBlank()) "مرکز پیام‌ها" else selectedChatUser,
+                                    color = textColor, fontSize = 18.sp, fontWeight = FontWeight.Black)
+                                Text(if (selectedChatUser.isNotBlank()) "گفت‌وگوی خصوصی با بازیکن" else if (selectedGroupCode.isNotBlank()) "پیام‌های اعضای گروه" else "ارتباط خصوصی و گروهی در یک فضای واحد",
+                                    color = mutedColor, fontSize = 10.sp)
+                            }
+                            Surface(color = if (lightTheme) Color(0xFFFFE9B5) else Color(0xFF493719), shape = RoundedCornerShape(12.dp)) {
+                                Column(Modifier.padding(horizontal = 11.dp, vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text("${chatThreads.size + groups.size}", color = OnlineGold, fontSize = 18.sp, fontWeight = FontWeight.Black)
+                                    Text("گفت‌وگو", color = mutedColor, fontSize = 8.sp)
+                                }
+                            }
                         }
-                        Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                            Text(
-                                if (selectedGroupCode.isNotBlank()) "گفت‌وگوی گروه" else if (selectedChatUser.isBlank()) "مرکز گفت‌وگوها" else selectedChatUser,
-                                color = textColor, fontSize = 17.sp, fontWeight = FontWeight.Black
-                            )
-                            Text(
-                                if (selectedChatUser.isNotBlank()) "گفت‌وگوی خصوصی با بازیکن" else if (selectedGroupCode.isNotBlank()) "پیام‌های اعضای گروه" else "پیام خصوصی و گروهی در یک جا",
-                                color = mutedColor, fontSize = 10.sp
-                            )
-                        }
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text("${chatThreads.size + groups.size}", color = if (lightTheme) Color(0xFF80520E) else OnlineGold, fontSize = 17.sp, fontWeight = FontWeight.Black)
-                            Text("گفت‌وگو", color = mutedColor, fontSize = 9.sp)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Surface(Modifier.weight(1f), color = if (lightTheme) Color(0xFFFFF5DC) else Color(0xFF302719), shape = RoundedCornerShape(14.dp)) {
+                                Row(Modifier.padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.Person, null, tint = OnlineGold, modifier = Modifier.size(17.dp))
+                                    Text("${chatThreads.size} خصوصی", color = textColor, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 7.dp))
+                                }
+                            }
+                            Surface(Modifier.weight(1f), color = if (lightTheme) Color(0xFFFFF5DC) else Color(0xFF302719), shape = RoundedCornerShape(14.dp)) {
+                                Row(Modifier.padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.Groups, null, tint = OnlineGold, modifier = Modifier.size(17.dp))
+                                    Text("${groups.size} گروه", color = textColor, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 7.dp))
+                                }
+                            }
                         }
                     }
                 }
-                Surface(modifier = Modifier.fillMaxWidth().padding(top = 9.dp), color = if (lightTheme) Color(0xFFFFF4D8) else Color(0xFF302719), shape = RoundedCornerShape(17.dp), border = BorderStroke(1.dp, OnlineGold.copy(alpha = .30f))) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Forum, null, tint = if (lightTheme) Color(0xFF9A6814) else OnlineGold, modifier = Modifier.size(21.dp))
-                        Column(Modifier.weight(1f).padding(start = 9.dp)) {
-                            Text("ارتباط با بازیکن‌ها", color = textColor, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                            Text("پیام خصوصی، گروه عمومی یا گروه خصوصی؛ همه از همین بخش", color = mutedColor, fontSize = 9.sp)
-                        }
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text("${chatThreads.size}", color = if (lightTheme) Color(0xFF80520E) else OnlineGold, fontWeight = FontWeight.Black, fontSize = 15.sp)
-                            Text("خصوصی", color = mutedColor, fontSize = 8.sp)
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text("${groups.size}", color = if (lightTheme) Color(0xFF80520E) else OnlineGold, fontWeight = FontWeight.Black, fontSize = 15.sp)
-                            Text("گروه", color = mutedColor, fontSize = 8.sp)
-                        }
+                Surface(
+                    modifier = Modifier.fillMaxWidth().padding(top = 9.dp),
+                    color = if (lightTheme) Color(0xFFFFFCF5) else panelColor,
+                    shape = RoundedCornerShape(18.dp),
+                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .26f))
+                ) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Search, null, tint = OnlineGold, modifier = Modifier.size(19.dp))
+                        Text("بازیکن یا کد گروه را پیدا کن", color = mutedColor, fontSize = 10.sp, modifier = Modifier.weight(1f).padding(start = 8.dp))
+                        Text("جست‌وجو", color = OnlineGold, fontWeight = FontWeight.Bold, fontSize = 10.sp)
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
