@@ -2284,33 +2284,85 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                     }
                 }
-                Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    listOf(
-                        Triple("همه", Icons.Default.Dashboard, "نمای کلی همهٔ تنظیمات"),
-                        Triple("اتصال", Icons.Default.Wifi, "سرور، شبکه و نسخهٔ برنامه"),
-                        Triple("ظاهر و صدا", Icons.Default.Palette, "تم، موسیقی و جلوه‌ها"),
-                        Triple("عملکرد", Icons.Default.Tune, "سرعت و مصرف منابع"),
-                        Triple("امنیت", Icons.Default.Security, "رمز، نشست‌ها و کد بازیابی")
-                    ).forEach { (label, icon, description) ->
-                        val selected = settingsCategory == label
-                        Surface(
-                            onClick = { settingsCategory = label },
-                            modifier = Modifier.fillMaxWidth().partyXPressFeedback(),
-                            color = if (selected) accentSurface.copy(alpha = if (lightTheme) .72f else .42f) else panelColor,
-                            shape = RoundedCornerShape(15.dp),
-                            border = BorderStroke(1.dp, if (selected) OnlineGold.copy(alpha = .7f) else shellStroke)
+                val settingsCategories = listOf(
+                    Triple("همه", Icons.Default.Dashboard, "نمای کلی"),
+                    Triple("اتصال", Icons.Default.Wifi, "سرور و نسخه"),
+                    Triple("ظاهر و صدا", Icons.Default.Palette, "تم و صدا"),
+                    Triple("عملکرد", Icons.Default.Tune, "سرعت و مصرف"),
+                    Triple("امنیت", Icons.Default.Security, "حفاظت حساب")
+                )
+                Column(
+                    Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    settingsCategories.chunked(2).forEach { categoryRow ->
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(9.dp)
                         ) {
-                            Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Surface(color = if (selected) OnlineGold.copy(alpha = .25f) else accentSurface.copy(alpha = .55f), shape = RoundedCornerShape(12.dp)) {
-                                    Icon(icon, null, tint = if (selected) Color(0xFF9A650C) else mutedColor, modifier = Modifier.padding(9.dp).size(20.dp))
+                            categoryRow.forEach { (label, icon, description) ->
+                                val selected = settingsCategory == label
+                                Surface(
+                                    onClick = { settingsCategory = label },
+                                    modifier = Modifier.weight(1f).height(82.dp).partyXPressFeedback(),
+                                    color = if (selected) {
+                                        if (lightTheme) Color(0xFFFFE7A8) else Color(0xFF493719)
+                                    } else if (lightTheme) Color.White else panelColor,
+                                    shape = RoundedCornerShape(18.dp),
+                                    border = BorderStroke(
+                                        if (selected) 1.8.dp else 1.dp,
+                                        if (selected) OnlineGold else shellStroke
+                                    ),
+                                    shadowElevation = if (selected) 7.dp else 2.dp
+                                ) {
+                                    Row(
+                                        Modifier.fillMaxSize().padding(horizontal = 11.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Surface(
+                                            color = OnlineGold.copy(alpha = if (selected) .28f else .13f),
+                                            shape = RoundedCornerShape(13.dp)
+                                        ) {
+                                            Icon(
+                                                icon,
+                                                null,
+                                                tint = if (selected) {
+                                                    if (lightTheme) Color(0xFF80520E) else OnlineGold
+                                                } else mutedColor,
+                                                modifier = Modifier.padding(9.dp).size(21.dp)
+                                            )
+                                        }
+                                        Column(
+                                            Modifier.weight(1f).padding(start = 9.dp),
+                                            verticalArrangement = Arrangement.Center
+                                        ) {
+                                            Text(
+                                                label,
+                                                color = textColor,
+                                                fontSize = 11.sp,
+                                                fontWeight = if (selected) FontWeight.Black else FontWeight.Bold,
+                                                maxLines = 1
+                                            )
+                                            Text(
+                                                description,
+                                                color = mutedColor,
+                                                fontSize = 8.sp,
+                                                maxLines = 1,
+                                                modifier = Modifier.padding(top = 3.dp)
+                                            )
+                                        }
+                                        if (selected) {
+                                            Icon(
+                                                Icons.Default.CheckCircle,
+                                                null,
+                                                tint = OnlineGold,
+                                                modifier = Modifier.size(15.dp)
+                                            )
+                                        }
+                                    }
                                 }
-                                Column(Modifier.weight(1f).padding(horizontal = 11.dp)) {
-                                    Text(label, color = textColor, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Black else FontWeight.SemiBold)
-                                    Text(description, color = mutedColor, fontSize = 9.sp, modifier = Modifier.padding(top = 2.dp))
-                                }
-                                if (selected) Icon(Icons.Default.CheckCircle, null, tint = OnlineGold, modifier = Modifier.size(18.dp))
-                                else Icon(Icons.Default.ChevronLeft, null, tint = mutedColor, modifier = Modifier.size(18.dp))
                             }
+                            if (categoryRow.size == 1) Spacer(Modifier.weight(1f))
                         }
                     }
                 }
