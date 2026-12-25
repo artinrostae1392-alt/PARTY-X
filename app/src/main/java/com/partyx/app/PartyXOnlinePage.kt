@@ -2750,12 +2750,32 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
                 }
             "پروفایل" -> {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("نمایهٔ بازیکن", color = textColor, fontSize = 17.sp, fontWeight = FontWeight.Black)
-                        Text("آمار، سطح و آیتم‌های انتخاب‌شده", color = mutedColor, fontSize = 10.sp)
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(22.dp),
+                    color = if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF241D12),
+                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .30f)),
+                    shadowElevation = 5.dp
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(15.dp),
+                            color = OnlineGold.copy(alpha = .18f),
+                            border = BorderStroke(1.dp, OnlineGold.copy(alpha = .35f))
+                        ) {
+                            Icon(Icons.Default.AutoAwesome, null, tint = OnlineGold, modifier = Modifier.padding(10.dp).size(23.dp))
+                        }
+                        Column(Modifier.weight(1f).padding(start = 11.dp)) {
+                            Text("نمایهٔ بازیکن", color = textColor, fontSize = 17.sp, fontWeight = FontWeight.Black)
+                            Text("هویت، پیشرفت، آمار و آیتم‌های انتخاب‌شده", color = mutedColor, fontSize = 10.sp)
+                        }
+                        Surface(color = OnlineGold, shape = RoundedCornerShape(10.dp)) {
+                            Text("PLAYER", color = Color(0xFF30220A), fontSize = 8.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp))
+                        }
                     }
-                    Icon(Icons.Default.AutoAwesome, null, tint = OnlineGold, modifier = Modifier.size(22.dp))
                 }
                 profile?.let { p ->
                     val xp = p.optInt("xp")
@@ -2800,13 +2820,20 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             }
                         }
                     }
-                    Row(Modifier.fillMaxWidth().padding(top=18.dp,bottom=8.dp),verticalAlignment=Alignment.CenterVertically) {
-                        Surface(color=OnlineGold.copy(alpha=.14f),shape=RoundedCornerShape(11.dp)) {
-                            Icon(Icons.Default.Edit,null,tint=OnlineGold,modifier=Modifier.padding(8.dp).size(18.dp))
-                        }
-                        Column(Modifier.padding(start=9.dp)) {
-                            Text("نام و نام کاربری",color=OnlineGold,fontWeight=FontWeight.Black,fontSize=15.sp)
-                            Text("نامی که دیگران می‌بینند و نام ورودت را انتخاب کن.",color=mutedColor,fontSize=10.sp)
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 8.dp),
+                        shape = RoundedCornerShape(17.dp),
+                        color = if (lightTheme) Color(0xFFFFF9ED) else Color(0xFF211A10),
+                        border = BorderStroke(1.dp, OnlineGold.copy(alpha = .24f))
+                    ) {
+                        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Surface(color = OnlineGold.copy(alpha = .16f), shape = RoundedCornerShape(12.dp)) {
+                                Icon(Icons.Default.Edit, null, tint = OnlineGold, modifier = Modifier.padding(9.dp).size(19.dp))
+                            }
+                            Column(Modifier.padding(start = 10.dp)) {
+                                Text("ویرایش هویت حساب", color = textColor, fontWeight = FontWeight.Black, fontSize = 14.sp)
+                                Text("نام نمایشی و شناسهٔ ورودت را مدیریت کن.", color = mutedColor, fontSize = 10.sp)
+                            }
                         }
                     }
                     OutlinedTextField(value=editDisplayName,onValueChange={editDisplayName=it.take(30)},label={Text("نام برای نمایش")},singleLine=true,modifier=Modifier.fillMaxWidth())
