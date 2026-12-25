@@ -194,7 +194,7 @@ private data class HomeGame(val name: String, val symbol: String, val players: S
 
 @Composable
 private fun HomeTopAction(icon: androidx.compose.ui.graphics.vector.ImageVector, background: Color, line: Color, tint: Color, onClick: () -> Unit) {
-    Surface(onClick = onClick, shape = RoundedCornerShape(15.dp), color = background, border = BorderStroke(1.dp, line), shadowElevation = 2.dp) {
+    Surface(onClick = onClick, modifier = Modifier.partyXPressFeedback(), shape = RoundedCornerShape(15.dp), color = background, border = BorderStroke(1.dp, line), shadowElevation = 2.dp) {
         Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) {
             Icon(icon, null, tint = tint, modifier = Modifier.size(19.dp))
         }
@@ -203,7 +203,7 @@ private fun HomeTopAction(icon: androidx.compose.ui.graphics.vector.ImageVector,
 
 @Composable
 private fun HomeQuickAction(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, card: Color, line: Color, ink: Color, muted: Color, highlighted: Boolean, onClick: () -> Unit) {
-    Surface(onClick = onClick, modifier = modifier.height(91.dp), shape = RoundedCornerShape(21.dp), color = if (highlighted) HomeGold else card, border = BorderStroke(1.dp, if (highlighted) HomeOrange else line), shadowElevation = if (highlighted) 5.dp else 2.dp) {
+    Surface(onClick = onClick, modifier = modifier.height(91.dp).partyXPressFeedback(), shape = RoundedCornerShape(21.dp), color = if (highlighted) HomeGold else card, border = BorderStroke(1.dp, if (highlighted) HomeOrange else line), shadowElevation = if (highlighted) 5.dp else 2.dp) {
         Row(Modifier.fillMaxSize().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Surface(color = if (highlighted) Color.White.copy(alpha = .35f) else if (card == Color.White) Color(0xFFFFF1CF) else Color(0xFF493719), shape = RoundedCornerShape(13.dp)) {
                 Icon(icon, null, tint = if (highlighted) Color(0xFF63430A) else HomeGold, modifier = Modifier.padding(10.dp).size(22.dp))
@@ -218,7 +218,7 @@ private fun HomeQuickAction(title: String, subtitle: String, icon: androidx.comp
 
 @Composable
 private fun HomeGameTile(game: HomeGame, modifier: Modifier, card: Color, line: Color, ink: Color, muted: Color, onClick: () -> Unit) {
-    Surface(onClick = onClick, modifier = modifier.height(132.dp).animateContentSize(), shape = RoundedCornerShape(21.dp), color = card, border = BorderStroke(1.dp, line), shadowElevation = 3.dp) {
+    Surface(onClick = onClick, modifier = modifier.height(132.dp).animateContentSize().partyXPressFeedback(), shape = RoundedCornerShape(21.dp), color = card, border = BorderStroke(1.dp, line), shadowElevation = 3.dp) {
         Column(Modifier.fillMaxSize().padding(11.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(43.dp).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(game.accent.copy(alpha = .24f), game.accent.copy(alpha = .07f)))), contentAlignment = Alignment.Center) {
