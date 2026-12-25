@@ -2243,7 +2243,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                                     result.optJSONObject("battlePass")?.let { battlePassData=it }
                                                     dailyMissions=dailyMissions.map{current->if(current.optString("id")==mission.optString("id"))JSONObject(current.toString()).put("claimed",true) else current}
                                                     response="جایزه "+result.optInt("reward")+" سکه‌ای مأموریت دریافت شد."
-                                                }},enabled=completed&&!busy,colors=ButtonDefaults.buttonColors(containerColor=if(completed) OnlineGold else mutedColor.copy(alpha=.2f),contentColor=Color(0xFF2D2416)),contentPadding=PaddingValues(horizontal=12.dp,vertical=5.dp),shape=RoundedCornerShape(9.dp)) { Text(if(completed) "دریافت جایزه" else "قفل",fontSize=9.sp,fontWeight=FontWeight.Black) }
+                                                }},modifier=Modifier.partyXPressFeedback(),enabled=completed&&!busy,colors=ButtonDefaults.buttonColors(containerColor=if(completed) OnlineGold else mutedColor.copy(alpha=.2f),contentColor=Color(0xFF2D2416)),contentPadding=PaddingValues(horizontal=12.dp,vertical=5.dp),shape=RoundedCornerShape(9.dp)) { Text(if(completed) "دریافت جایزه" else "قفل",fontSize=9.sp,fontWeight=FontWeight.Black) }
                                             }
                                         }
                                     }
