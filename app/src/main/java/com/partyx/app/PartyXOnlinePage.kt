@@ -3249,112 +3249,111 @@ private fun PartyXProfileShowcase(
     val winRate = if (played == 0) 0 else wins * 100 / played
     val progress = (xp % 100) / 100f
     val backgroundId = profile.optString("equippedProfileBackground")
-    val backdrop = when (backgroundId) {
-        "profile_background_midnight" -> listOf(Color(0xFF10182E), Color(0xFF27365B), Color(0xFF342A18))
-        "profile_background_aurora" -> listOf(Color(0xFF173B43), Color(0xFF31506C), Color(0xFF30234F))
-        "profile_background_galaxy" -> listOf(Color(0xFF281C4C), Color(0xFF182B50), Color(0xFF4A285C))
-        else -> if (lightTheme) listOf(Color(0xFFFFFDF7), Color(0xFFFFF1D1), Color(0xFFFFE6AC))
-            else listOf(Color(0xFF342A18), Color(0xFF342A18), Color(0xFF211A0F))
+    val customBackdrop = when (backgroundId) {
+        "profile_background_midnight" -> listOf(Color(0xFF10182E), Color(0xFF27365B))
+        "profile_background_aurora" -> listOf(Color(0xFF173B43), Color(0xFF31506C))
+        "profile_background_galaxy" -> listOf(Color(0xFF281C4C), Color(0xFF182B50))
+        else -> if (lightTheme) listOf(Color(0xFFFFFDF7), Color(0xFFFFE7AE))
+            else listOf(Color(0xFF29251D), Color(0xFF171612))
     }
     val customDark = backgroundId in setOf("profile_background_midnight", "profile_background_aurora", "profile_background_galaxy")
-    val ink = if (customDark || !lightTheme) Color(0xFFFFF5DD) else Color(0xFF49330F)
-    val secondaryInk = if (customDark || !lightTheme) Color(0xFFD8CBAE) else Color(0xFF806B48)
-    val panel = if (customDark || !lightTheme) Color(0xFF17140F).copy(alpha = .62f) else Color.White.copy(alpha = .78f)
-    val panelBorder = gold.copy(alpha = if (customDark || !lightTheme) .30f else .42f)
+    val ink = if (customDark || !lightTheme) Color(0xFFFFF8E8) else Color(0xFF34250D)
+    val secondaryInk = if (customDark || !lightTheme) Color(0xFFD4C7AA) else Color(0xFF796443)
+    val panel = if (customDark || !lightTheme) Color(0xFF111827).copy(alpha = .46f) else Color.White.copy(alpha = .78f)
+    val outline = gold.copy(alpha = if (customDark || !lightTheme) .34f else .48f)
+
     Column(
-        Modifier.fillMaxWidth()
-            .padding(top = 12.dp)
-            .shadow(16.dp, RoundedCornerShape(28.dp))
-            .clip(RoundedCornerShape(28.dp))
-            .background(Brush.linearGradient(backdrop))
-            .border(1.5.dp, gold.copy(alpha = .78f), RoundedCornerShape(28.dp))
-            .padding(15.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        Modifier.fillMaxWidth().padding(top = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(11.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("PLAYER PROFILE", color = secondaryInk, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp)
-                Text("کارت بازیکن", color = ink, fontSize = 17.sp, fontWeight = FontWeight.Black)
-            }
-            Surface(color = gold.copy(alpha = .18f), shape = RoundedCornerShape(11.dp), border = BorderStroke(1.dp, gold.copy(alpha = .48f))) {
-                Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Star, null, tint = gold, modifier = Modifier.size(14.dp))
-                    Text(" سطح $level", color = ink, fontSize = 11.sp, fontWeight = FontWeight.Black)
-                }
-            }
-        }
-        Surface(color = panel, shape = RoundedCornerShape(22.dp), border = BorderStroke(1.dp, panelBorder)) {
-            Row(
-                Modifier.fillMaxWidth().padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(11.dp)
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(26.dp),
+            color = Color.Transparent,
+            border = BorderStroke(1.dp, outline),
+            shadowElevation = 8.dp
+        ) {
+            Column(
+                Modifier.background(Brush.linearGradient(customBackdrop))
+                    .padding(15.dp),
+                verticalArrangement = Arrangement.spacedBy(13.dp)
             ) {
-                Box(
-                    Modifier.size(82.dp).clip(CircleShape)
-                        .background(Brush.linearGradient(listOf(gold.copy(alpha = .32f), gold.copy(alpha = .06f))))
-                        .border(1.5.dp, gold.copy(alpha = .72f), CircleShape)
-                        .padding(4.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    ProfileFrameAvatar(profile.optString("equippedFrame"), selectedAvatar, selectedAvatarUri, Modifier.fillMaxSize())
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text(
-                        profile.optString("displayName", profile.optString("username")),
-                        color = ink, fontWeight = FontWeight.Black, fontSize = 18.sp, maxLines = 1
-                    )
-                    Text("@${profile.optString("username")}", color = secondaryInk, fontSize = 11.sp, maxLines = 1)
-                    Text("عضو PARTY X", color = gold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Surface(color = gold.copy(alpha = .16f), shape = RoundedCornerShape(15.dp), border = BorderStroke(1.dp, gold.copy(alpha = .36f))) {
-                        Column(Modifier.padding(horizontal = 12.dp, vertical = 9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.Default.EmojiEvents, null, tint = gold, modifier = Modifier.size(23.dp))
-                            Text(profile.optInt("trophies").toString(), color = ink, fontSize = 15.sp, fontWeight = FontWeight.Black)
-                        }
-                    }
-                    Text("جام", color = secondaryInk, fontSize = 9.sp)
-                }
-            }
-        }
-        Surface(color = panel, shape = RoundedCornerShape(19.dp), border = BorderStroke(1.dp, panelBorder)) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("مسیر پیشرفت", color = ink, fontSize = 12.sp, fontWeight = FontWeight.Black)
-                        Text("تا رسیدن به سطح بعدی", color = secondaryInk, fontSize = 9.sp)
+                        Text("PLAYER CARD", color = secondaryInk, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.7.sp)
+                        Text("کارت بازیکن", color = ink, fontSize = 17.sp, fontWeight = FontWeight.Black)
                     }
-                    Text("$xp XP", color = gold, fontSize = 13.sp, fontWeight = FontWeight.Black)
+                    Surface(color = gold, shape = RoundedCornerShape(12.dp), shadowElevation = 3.dp) {
+                        Row(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Star, null, tint = Color(0xFF382506), modifier = Modifier.size(14.dp))
+                            Text(" سطح $level", color = Color(0xFF382506), fontSize = 11.sp, fontWeight = FontWeight.Black)
+                        }
+                    }
                 }
-                Box(Modifier.fillMaxWidth().height(11.dp).clip(CircleShape).background(secondaryInk.copy(alpha = .20f))) {
-                    Box(
-                        Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).fillMaxHeight()
-                            .clip(CircleShape)
-                            .background(Brush.horizontalGradient(listOf(gold, Color(0xFFFFE7A0))))
-                    )
+                Surface(color = panel, shape = RoundedCornerShape(21.dp), border = BorderStroke(1.dp, outline)) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(11.dp)
+                    ) {
+                        Box(
+                            Modifier.size(78.dp).clip(CircleShape)
+                                .background(Brush.linearGradient(listOf(gold.copy(alpha = .48f), gold.copy(alpha = .08f))))
+                                .border(2.dp, gold, CircleShape).padding(5.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            ProfileFrameAvatar(profile.optString("equippedFrame"), selectedAvatar, selectedAvatarUri, Modifier.fillMaxSize())
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(profile.optString("displayName", profile.optString("username")), color = ink, fontSize = 17.sp, fontWeight = FontWeight.Black, maxLines = 1)
+                            Text("@${profile.optString("username")}", color = secondaryInk, fontSize = 10.sp, maxLines = 1)
+                            Text("عضو PARTY X", color = gold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Surface(color = gold.copy(alpha = .18f), shape = RoundedCornerShape(15.dp), border = BorderStroke(1.dp, outline)) {
+                                Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Icon(Icons.Default.EmojiEvents, null, tint = gold, modifier = Modifier.size(22.dp))
+                                    Text(profile.optInt("trophies").toString(), color = ink, fontSize = 15.sp, fontWeight = FontWeight.Black)
+                                }
+                            }
+                            Text("جام", color = secondaryInk, fontSize = 9.sp)
+                        }
+                    }
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("سطح $level", color = secondaryInk, fontSize = 9.sp)
-                    Text("${100 - (xp % 100)} XP باقی‌مانده", color = secondaryInk, fontSize = 9.sp)
+                Surface(color = panel, shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, outline)) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("پیشرفت سطح", color = ink, fontSize = 12.sp, fontWeight = FontWeight.Black)
+                                Text("هر ۱۰۰ امتیاز تجربه یک مرحله", color = secondaryInk, fontSize = 9.sp)
+                            }
+                            Text("$xp XP", color = gold, fontSize = 13.sp, fontWeight = FontWeight.Black)
+                        }
+                        Box(Modifier.fillMaxWidth().height(10.dp).clip(CircleShape).background(secondaryInk.copy(alpha = .22f))) {
+                            Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).fillMaxHeight().clip(CircleShape)
+                                .background(Brush.horizontalGradient(listOf(gold, Color(0xFFFFE9A6)))))
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("سطح $level", color = secondaryInk, fontSize = 9.sp)
+                            Text("${100 - (xp % 100)} XP تا مرحله بعد", color = secondaryInk, fontSize = 9.sp)
+                        }
+                    }
                 }
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("عملکرد بازیکن", color = ink, fontSize = 12.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
-            Text("$played مسابقه", color = secondaryInk, fontSize = 9.sp)
+            Text("آمار بازیکن", color = textColor, fontSize = 14.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
+            Text("$played مسابقه انجام‌شده", color = mutedColor, fontSize = 9.sp)
         }
-        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                ProfileStatCard("برد", wins.toString(), Color(0xFF55B982), Modifier.weight(1f), lightTheme)
-                ProfileStatCard("باخت", losses.toString(), Color(0xFFE18A73), Modifier.weight(1f), lightTheme)
-                ProfileStatCard("نرخ برد", "$winRate٪", Color(0xFF4CA9D8), Modifier.weight(1f), lightTheme)
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                ProfileStatCard("سکه", profile.optInt("coins").toString(), gold, Modifier.weight(1f), lightTheme)
-                ProfileStatCard("جم", profile.optInt("gems").toString(), Color(0xFFB69AFF), Modifier.weight(1f), lightTheme)
-                ProfileStatCard("بازی", played.toString(), Color(0xFF6D82D8), Modifier.weight(1f), lightTheme)
-            }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            ProfileStatCard("برد", wins.toString(), Color(0xFF36A875), Modifier.weight(1f), lightTheme)
+            ProfileStatCard("باخت", losses.toString(), Color(0xFFE18A73), Modifier.weight(1f), lightTheme)
+            ProfileStatCard("نرخ برد", "$winRate٪", Color(0xFF4CA9D8), Modifier.weight(1f), lightTheme)
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            ProfileStatCard("سکه", profile.optInt("coins").toString(), gold, Modifier.weight(1f), lightTheme)
+            ProfileStatCard("جم", profile.optInt("gems").toString(), Color(0xFF9B83E8), Modifier.weight(1f), lightTheme)
+            ProfileStatCard("بازی", played.toString(), Color(0xFF6D82D8), Modifier.weight(1f), lightTheme)
         }
     }
 }
-
