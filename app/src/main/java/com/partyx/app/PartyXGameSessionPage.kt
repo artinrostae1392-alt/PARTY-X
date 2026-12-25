@@ -230,6 +230,25 @@ fun PartyXGameSessionPage(
     val resultCode = onlineState?.optString("result", "") ?: ""
     val resultPlayers = onlineState?.optJSONArray("players")
     val myName = PartyXApi.username(context)
+    var showTurnPrompt by remember(matchId) { mutableStateOf(false) }
+    var turnPromptBusy by remember(matchId) { mutableStateOf(false) }
+    val turnPromptKey = when (game) {
+        "نقاشی و حدس" -> {
+            val state = onlineState
+            val isMyDrawingTurn = state?.optString("drawer") == myName
+            if (isMyDrawingTurn && state?.optLong("turnStartedAt", 0L) == 0L && state.optString("result").isBlank())
+                "drawing:${state.optInt("drawerIndex", 0)}:${state.optString("drawer")}" else ""
+        }
+        "اسم و فامیل" -> {
+            val state = onlineState
+            val submissions = state?.optJSONObject("submissions")
+            if (state != null && state.optLong("roundStartedAt", 0L) == 0L &&
+                submissions?.has(myName) != true && state.optString("result").isBlank())
+                "name-family:${state.optString("letter")}" else ""
+        }
+        else -> ""
+    }
+    LaunchedEffect(turnPromptKey) { showTurnPrompt = turnPromptKey.isNotBlank() }
     val rawWinner = onlineState?.optString("winner", "") ?: ""
     val resolvedWinner = when (resultCode) {
         "X" -> resultPlayers?.optString(0, "") ?: ""
@@ -453,6 +472,111 @@ fun PartyXGameSessionPage(
                 }
             }) { Text("خروج موقت", color = Color(0xFFD94A4A)) } },
             dismissButton = { TextButton(onClick = { showLeaveConfirm = false }) { Text("ادامهٔ بازی") } })
+    }
+    if (showTurnPrompt && turnPromptKey.isNotBlank()) {
+        Dialog(
+            onDismissRequest = {},
+            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+        ) {
+            Box(
+                Modifier.fillMaxSize().background(Color(0xB9000000)),
+                contentAlignment = Alignment.Center
+            ) {
+                val promptScale by animateFloatAsState(
+                    targetValue = 1f,
+                    animationSpec = tween(520, easing = FastOutSlowInEasing),
+                    label = "your-turn-pop"
+                )
+                Surface(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).scale(promptScale),
+                    shape = RoundedCornerShape(30.dp),
+                    color = if (lightTheme) Color(0xFFFFFCF4) else Color(0xFF211B12),
+                    border = BorderStroke(1.5.dp, Color(0xFFFFC857)),
+                    shadowElevation = 28.dp
+                ) {
+                    Column(
+                        Modifier.background(
+                            Brush.verticalGradient(
+                                if (lightTheme) listOf(Color(0xFFFFF8E7), Color.White, Color(0xFFFFE9B8))
+                                else listOf(Color(0xFF443016), Color(0xFF261F15), Color(0xFF17130D))
+                            )
+                        ).padding(horizontal = 22.dp, vertical = 25.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Box(
+                            Modifier.size(82.dp).background(
+                                Brush.linearGradient(listOf(Color(0xFFFFD978), Color(0xFFFFA928), Color(0xFFE78B18))),
+                                CircleShape
+                            ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Default.NotificationsActive, null, tint = Color(0xFF38230B), modifier = Modifier.size(39.dp))
+                        }
+                        Text("نوبت شماست!", color = if (lightTheme) Color(0xFF68400A) else Color(0xFFFFD978),
+                            fontSize = 29.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 18.dp))
+                        Text(game, color = if (lightTheme) Color(0xFF493719) else Color.White,
+                            fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 7.dp))
+                        Text(
+                            if (game == "نقاشی و حدس") "همه آماده‌اند؛ حالا نوبت توست که نقاشی را شروع کنی."
+                            else "بازیکنان آماده شوند؛ با شروع تو زمان این دور فعال می‌شود.",
+                            color = if (lightTheme) Color(0xFF79684A) else Color(0xFFD8C9A8),
+                            fontSize = 12.sp, textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(top = 10.dp)
+                        )
+                        Surface(
+                            Modifier.fillMaxWidth().padding(top = 18.dp),
+                            color = if (lightTheme) Color(0xFFFFE9B8) else Color(0xFF3B2B18),
+                            shape = RoundedCornerShape(15.dp),
+                            border = BorderStroke(1.dp, Color(0xFFFFC857).copy(alpha = .45f))
+                        ) {
+                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Timer, null, tint = Color(0xFFE6A52C), modifier = Modifier.size(20.dp))
+                                Text("زمان بازی پس از زدن دکمه شروع می‌شود",
+                                    color = if (lightTheme) Color(0xFF684A1D) else Color(0xFFFFE6B5),
+                                    fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center, modifier = Modifier.weight(1f).padding(start = 7.dp))
+                            }
+                        }
+                        Button(
+                            onClick = {
+                                if (!turnPromptBusy) {
+                                    turnPromptBusy = true
+                                    scope.launch {
+                                        try {
+                                            val response = PartyXApi.request(
+                                                context, "/api/game/action",
+                                                JSONObject().put("matchId", matchId).put("action", JSONObject().put("type", "turn_ready"))
+                                            )
+                                            if (response.optBoolean("success")) {
+                                                showTurnPrompt = false
+                                                onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
+                                            } else {
+                                                connectionError = "شروع نوبت ثبت نشد؛ دوباره تلاش کن."
+                                            }
+                                        } catch (_: Exception) {
+                                            connectionError = "ارتباط با سرور برقرار نشد؛ زمان هنوز شروع نشده است."
+                                        } finally {
+                                            turnPromptBusy = false
+                                        }
+                                    }
+                                }
+                            },
+                            enabled = !turnPromptBusy,
+                            modifier = Modifier.fillMaxWidth().padding(top = 18.dp).height(54.dp),
+                            shape = RoundedCornerShape(17.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFFFBE36),
+                                contentColor = Color(0xFF33210B)
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp, pressedElevation = 2.dp)
+                        ) {
+                            Text(if (turnPromptBusy) "در حال آماده‌سازی..." else "شروع نوبت من", fontSize = 16.sp, fontWeight = FontWeight.Black)
+                            Icon(Icons.Default.ArrowForward, null, modifier = Modifier.padding(start = 8.dp))
+                        }
+                    }
+                }
+            }
+        }
     }
     val sessionAccent = SessionGold
     val sessionDeep = Color(0xFFFFF8E8)
@@ -1540,6 +1664,8 @@ fun PartyXGameSessionPage(
                 val turnRemaining = ((onlineState?.optLong("turnRemainingMs", 0L) ?: 0L) + 999L) / 1000L
                 val roundDuration = (onlineState?.optInt("turnSeconds", 60) ?: 60).coerceAtLeast(1)
                 val timerProgress = (turnRemaining.toFloat() / roundDuration.toFloat()).coerceIn(0f, 1f)
+                val roundReady = onlineState?.optBoolean("turnReady", false) ?: false
+                val smoothTimerProgress by animateFloatAsState(targetValue = if (roundReady) timerProgress else 1f, animationSpec = tween(950, easing = FastOutSlowInEasing), label = "name-family-timer-smooth")
                 val filledAnswers = answers.count { it.isNotBlank() }
                 val letter = onlineState?.optString("letter", "م") ?: "م"
                 Surface(Modifier.fillMaxWidth().padding(top = 14.dp), color = if(lightTheme) Color(0xFFFFF8E8) else Color(0xFF2D2618),
@@ -1586,7 +1712,7 @@ fun PartyXGameSessionPage(
                                 if (earlyFinishRemainingMs > 0L) Text("فرصت نهایی برای بقیه", color=SessionMuted, fontSize=8.sp)
                             }
                         }
-                        LinearProgressIndicator(progress = { timerProgress }, modifier = Modifier.fillMaxWidth().padding(top = 9.dp).height(7.dp), color = if(turnRemaining <= 10) Color(0xFFE45D42) else SessionGold, trackColor = if(lightTheme) Color(0xFFE7D7B7) else Color(0xFF59472B))
+                        LinearProgressIndicator(progress = { smoothTimerProgress }, modifier = Modifier.fillMaxWidth().padding(top = 9.dp).height(7.dp), color = if(turnRemaining <= 10) Color(0xFFE45D42) else SessionGold, trackColor = if(lightTheme) Color(0xFFE7D7B7) else Color(0xFF59472B))
                         LinearProgressIndicator(progress = { if(categories.isEmpty()) 0f else filledAnswers.toFloat()/categories.size }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp).height(5.dp), color = Color(0xFF39A879), trackColor = if(lightTheme) Color(0xFFE7D7B7) else Color(0xFF59472B))
                     }
                 }
@@ -1615,7 +1741,7 @@ fun PartyXGameSessionPage(
                         },
                         label = { Text(item.first) },
                         singleLine = true,
-                        enabled = myTurn && !alreadySubmitted && result.isEmpty() && !actionBusy,
+                        enabled = myTurn && roundReady && !alreadySubmitted && result.isEmpty() && !actionBusy,
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = sessionAccent,
                             unfocusedBorderColor = if (lightTheme) Color(0xFFE5C98F) else Color(0xFF76532D),
@@ -1909,6 +2035,8 @@ fun PartyXGameSessionPage(
                     Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFFFFFDF8), Color(0xFFFFF4D8), Color(0xFFFFE8B5))), RoundedCornerShape(24.dp)).padding(13.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                         val turnSeconds = drawing.optInt("turnSeconds", 60).coerceIn(15, 120)
                         val turnRemaining = drawing.optLong("turnRemainingMs", turnSeconds * 1000L).coerceAtLeast(0L)
+                val drawingTurnReady = drawing.optBoolean("turnReady", drawing.optLong("turnStartedAt", 0L) > 0L)
+                val smoothDrawingProgress by animateFloatAsState(targetValue = if (drawingTurnReady) (turnRemaining.toFloat() / (turnSeconds * 1000f)).coerceIn(0f, 1f) else 1f, animationSpec = tween(950, easing = FastOutSlowInEasing), label = "drawing-timer-smooth")
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text("DRAW LAB", color = Color(0xFFB7791F), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
@@ -1918,13 +2046,13 @@ fun PartyXGameSessionPage(
                             }
                             Surface(Modifier.graphicsLayer { scaleX = if (urgentTimer) timerPulse else 1f; scaleY = if (urgentTimer) timerPulse else 1f }, color = if (urgentTimer) Color(0xFF4A2528) else Color(0xFF342A18), shape = RoundedCornerShape(17.dp), border = BorderStroke(1.5.dp, if (urgentTimer) Color(0xFFFB7185) else Color(0xFFE2C98F)), shadowElevation = 5.dp) {
                                 Column(Modifier.padding(horizontal = 11.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text("زمان باقی‌مانده", color = Color(0xFFB8C5D8), fontSize = 8.sp)
+                                    Text(if (drawingTurnReady) "زمان باقی‌مانده" else "آماده‌سازی نوبت", color = Color(0xFFB8C5D8), fontSize = 8.sp)
                                     Text("%02d:%02d".format((turnRemaining / 60000L).toInt(), ((turnRemaining % 60000L) / 1000L).toInt()),
                                         color = if (urgentTimer) Color(0xFFFDA4AF) else Color.White, fontSize = 17.sp, fontWeight = FontWeight.Black)
                                 }
                             }
                         }
-                        LinearProgressIndicator(progress = { (turnRemaining.toFloat() / (turnSeconds * 1000f)).coerceIn(0f, 1f) },
+                        LinearProgressIndicator(progress = { smoothDrawingProgress },
                             modifier = Modifier.fillMaxWidth().height(6.dp),
                             color = if (turnRemaining <= 10000L) Color(0xFFFB7185) else Color(0xFFFFC857), trackColor = Color(0xFF6D552B))
                         Surface(color = Color(0xFFFFF8E8), shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, Color(0xFFE7D8B5))) {
