@@ -59,6 +59,7 @@ fun PartyXReferenceHome(
     profile: JSONObject?,
     onSelectGame: (String) -> Unit,
     onOpenPage: (String) -> Unit,
+    onlinePlayers: Int = 0,
     activeEndpoint: String = "",
     lightTheme: Boolean = true
 ) {
@@ -110,6 +111,16 @@ fun PartyXReferenceHome(
                 Text("PARTY X", color = PxGoldDeep, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 2.4.sp)
                 Text("سلام، ${username.ifBlank { "بازیکن" }}", color = ink, fontSize = 21.sp, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text("امروز کدوم بازی رو انتخاب می‌کنی؟", color = muted, fontSize = 10.sp)
+                Surface(
+                    color = if (lightTheme) Color(0xFFEAF7EC) else Color(0xFF203528),
+                    shape = RoundedCornerShape(20.dp),
+                    border = BorderStroke(1.dp, if (lightTheme) Color(0xFFCBE8D0) else Color(0xFF365B40))
+                ) {
+                    Row(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFF35A65A)))
+                        Text("  $onlinePlayers بازیکن آنلاین", color = if (lightTheme) Color(0xFF28643A) else Color(0xFFB7E9C0), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
             }
             HomeTopAction(Icons.Default.NotificationsNone, "اعلان‌ها") { onOpenPage("اعلان‌ها") }
             Spacer(Modifier.width(7.dp))
