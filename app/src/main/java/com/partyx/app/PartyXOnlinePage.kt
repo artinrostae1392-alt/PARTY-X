@@ -904,9 +904,34 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         Text("${shop.size} آیتم",color=OnlineGold,fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=9.dp,vertical=6.dp))
                     }
                 }
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                    categories.forEach { category ->
-                        FilterChip(selected=shopCategory==category,onClick={shopCategory=category},label={Text(category,fontSize=10.sp)},colors=FilterChipDefaults.filterChipColors(selectedContainerColor=OnlineGold,selectedLabelColor=Color(0xFF30220A),containerColor=if(lightTheme) Color(0xFFFFFCF5) else panelColor,labelColor=textColor,iconColor=mutedColor))
+                Surface(
+                    Modifier.fillMaxWidth().padding(top = 5.dp),
+                    color = if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF211A10),
+                    shape = RoundedCornerShape(18.dp),
+                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .24f))
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        categories.forEach { category ->
+                            val selected = shopCategory == category
+                            Surface(
+                                onClick = { shopCategory = category },
+                                color = if (selected) OnlineGold else Color.Transparent,
+                                shape = RoundedCornerShape(12.dp),
+                                border = if (selected) null else BorderStroke(1.dp, shellStroke),
+                                modifier = Modifier.partyXPressFeedback()
+                            ) {
+                                Text(
+                                    category,
+                                    color = if (selected) Color(0xFF30220A) else textColor,
+                                    fontSize = 10.sp,
+                                    fontWeight = if (selected) FontWeight.Black else FontWeight.Medium,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)
+                                )
+                            }
+                        }
                     }
                 }
                 val visibleItems = shop.filter {
@@ -934,12 +959,15 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     val type=item.optString("type")
                     val rareColor=if(gemPrice>0) Color(0xFFE0A52E) else when(index%3) { 0 -> Color(0xFFFFD978); 1 -> Color(0xFFFFA928); else -> Color(0xFFE0A52E) }
                     Column(
-                        Modifier.fillMaxWidth().padding(vertical=8.dp)
-                            .graphicsLayer { rotationX=2.5f; cameraDistance=18f*density }
-                            .shadow(18.dp,RoundedCornerShape(22.dp))
-                            .background(Brush.linearGradient(if(lightTheme) listOf(Color(0xFFFFFDF8),Color(0xFFFFF4D9),Color(0xFFFFE9B5)) else listOf(Color(0xFF5B451D),Color(0xFF493719),Color(0xFF211A0F))),RoundedCornerShape(22.dp))
-                            .border(1.4.dp,rareColor.copy(alpha=.68f),RoundedCornerShape(22.dp))
-                            .padding(11.dp)
+                        Modifier.fillMaxWidth().padding(vertical = 6.dp)
+                            .shadow(8.dp, RoundedCornerShape(20.dp))
+                            .background(
+                                if (lightTheme) Brush.verticalGradient(listOf(Color.White, Color(0xFFFFF9EC)))
+                                else Brush.verticalGradient(listOf(Color(0xFF302719), Color(0xFF211A10))),
+                                RoundedCornerShape(20.dp)
+                            )
+                            .border(1.dp, rareColor.copy(alpha = .48f), RoundedCornerShape(20.dp))
+                            .padding(13.dp)             .padding(11.dp)
                     ) {
                         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                             Surface(color=rareColor.copy(alpha=.16f),shape=RoundedCornerShape(50.dp),border=BorderStroke(1.dp,rareColor.copy(alpha=.6f)), shadowElevation = 5.dp) {
@@ -949,9 +977,13 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             Text(if(owned) "در کلکسیون تو" else item.optString("category","آیتم تزئینی"),color=mutedColor,fontSize=9.sp)
                         }
                         Box(
-                            Modifier.fillMaxWidth().padding(top=9.dp).height(126.dp)
-                                .background(Brush.linearGradient(if(lightTheme) listOf(Color.White,rareColor.copy(alpha=.16f),Color(0xFFFFF0D0)) else listOf(rareColor.copy(alpha=.24f),Color(0xFF493719),Color(0xFF211A0F))),RoundedCornerShape(18.dp))
-                                .border(1.dp,rareColor.copy(alpha=.28f),RoundedCornerShape(18.dp)),
+                            Modifier.fillMaxWidth().padding(top=10.dp).height(112.dp)
+                                .background(
+                                    if (lightTheme) Brush.linearGradient(listOf(Color(0xFFFFFCF4), rareColor.copy(alpha = .13f), Color(0xFFFFF0D0)))
+                                    else Brush.linearGradient(listOf(rareColor.copy(alpha = .20f), Color(0xFF493719), Color(0xFF211A0F))),
+                                    RoundedCornerShape(16.dp)
+                                )
+                                .border(1.dp, rareColor.copy(alpha = .24f), RoundedCornerShape(16.dp)),
                             contentAlignment=Alignment.Center
                         ) {
                             when(type) {
