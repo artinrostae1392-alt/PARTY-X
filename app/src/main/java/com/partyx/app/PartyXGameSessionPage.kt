@@ -2192,41 +2192,39 @@ fun PartyXGameSessionPage(
                                 .pointerInput(isDrawer, drawingResult, selectedDrawingColor, selectedBrushWidth) {
                                     if (isDrawer && drawingResult.isBlank()) {
                                         awaitEachGesture {
-                                            awaitPointerEventScope {
-                                                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                                                down.consume()
-                                                activeStroke.clear()
-                                                activeStroke.add(down.position)
-                                                while (true) {
-                                                    val event = awaitPointerEvent(PointerEventPass.Initial)
-                                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                                                    if (!change.pressed) {
-                                                        change.consume()
-                                                        break
-                                                    }
-                                                    activeStroke.add(change.position)
+                                            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                            down.consume()
+                                            activeStroke.clear()
+                                            activeStroke.add(down.position)
+                                            while (true) {
+                                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                                if (!change.pressed) {
                                                     change.consume()
+                                                    break
                                                 }
-                                                if (activeStroke.size >= 2) {
-                                                    val rawPoints = activeStroke.toList()
-                                                    val sampledPoints = if (rawPoints.size <= 80) rawPoints else
-                                                        (0 until 80).map { index -> rawPoints[index * (rawPoints.size - 1) / 79] }
-                                                    val points = JSONArray()
-                                                    sampledPoints.forEach { p ->
-                                                        points.put(JSONObject().put("x", (p.x / size.width).coerceIn(0f,1f).toDouble())
-                                                            .put("y", (p.y / size.height).coerceIn(0f,1f).toDouble()))
-                                                    }
-                                                    val pending = JSONObject()
-                                                        .put("color", selectedDrawingColor)
-                                                        .put("width", selectedBrushWidth)
-                                                        .put("points", points)
-                                                        .put("expectedRevision", pendingStrokeBaseRevision + pendingDrawingStrokes.size + 1)
-                                                        .put("uploaded", false)
-                                                    pendingDrawingStrokes.add(pending)
-                                                    scope.launch { uploadPendingDrawingStrokes() }
-                                                }
-                                                activeStroke.clear()
+                                                activeStroke.add(change.position)
+                                                change.consume()
                                             }
+                                            if (activeStroke.size >= 2) {
+                                                val rawPoints = activeStroke.toList()
+                                                val sampledPoints = if (rawPoints.size <= 80) rawPoints else
+                                                    (0 until 80).map { index -> rawPoints[index * (rawPoints.size - 1) / 79] }
+                                                val points = JSONArray()
+                                                sampledPoints.forEach { p ->
+                                                    points.put(JSONObject().put("x", (p.x / size.width).coerceIn(0f,1f).toDouble())
+                                                        .put("y", (p.y / size.height).coerceIn(0f,1f).toDouble()))
+                                                }
+                                                val pending = JSONObject()
+                                                    .put("color", selectedDrawingColor)
+                                                    .put("width", selectedBrushWidth)
+                                                    .put("points", points)
+                                                    .put("expectedRevision", pendingStrokeBaseRevision + pendingDrawingStrokes.size + 1)
+                                                    .put("uploaded", false)
+                                                pendingDrawingStrokes.add(pending)
+                                                scope.launch { uploadPendingDrawingStrokes() }
+                                            }
+                                            activeStroke.clear()
                                         }
                                     }
                                 }
