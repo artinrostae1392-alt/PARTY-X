@@ -1475,39 +1475,76 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         Text("جست‌وجو", color = OnlineGold, fontWeight = FontWeight.Bold, fontSize = 10.sp)
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(value = chatTarget, onValueChange = { chatTarget = it.take(20) },
-                        placeholder = { Text("جست‌وجوی نام کاربری یا کد گروه") },
-                        leadingIcon = { Icon(Icons.Default.Search, null, tint = OnlineGold) }, singleLine = true,
-                        shape = RoundedCornerShape(16.dp), modifier = Modifier.weight(1f),
-                        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = OnlineGold,
-                            unfocusedBorderColor = OnlineGold.copy(alpha = .30f), focusedContainerColor = if (lightTheme) Color(0xFFFFFCF5) else panelColor,
-                            unfocusedContainerColor = if (lightTheme) Color(0xFFFFFCF5) else panelColor))
-                    IconButton(enabled = !busy && chatTarget.trim().isNotBlank(), onClick = {
-                        val query = chatTarget.trim()
-                        if (query.matches(Regex("[0-9]{6}"))) {
-                            runRequest("/api/groups/join", JSONObject().put("code", query)) { result ->
-                                groupCode = query
-                                response = if (result.optBoolean("requestPending")) "درخواست عضویت ارسال شد؛ پس از تأیید مدیر گروه می‌توانی وارد شوی." else "عضویت گروه انجام شد."
-                                runRequest("/api/groups/list") { fresh ->
-                                    val arr = fresh.optJSONArray("groups")
-                                    groups = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
-                                }
-                            }
-                        } else {
-                            runRequest("/api/users/search", JSONObject().put("username", query)) { userResult ->
-                                selectedChatUser = userResult.optString("username"); selectedGroupCode = ""; showCreateGroup = false
-                                runRequest("/api/chat/messages", JSONObject().put("username", selectedChatUser)) { fresh ->
-                                    val arr = fresh.optJSONArray("messages")
-                                    directMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
-                                }
+                Surface(
+                    modifier = Modifier.fillMaxWidth().padding(top = 11.dp),
+                    color = if (lightTheme) Color(0xFFFFFCF5) else panelColor,
+                    shape = RoundedCornerShape(20.dp),
+                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .30f)),
+                    shadowElevation = 4.dp
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("پیدا کردن گفت‌وگو", color = textColor, fontWeight = FontWeight.Black, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                            Text("نام کاربری یا کد ۶ رقمی گروه", color = mutedColor, fontSize = 9.sp)
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            OutlinedTextField(
+                                value = chatTarget,
+                                onValueChange = { chatTarget = it.take(20) },
+                                placeholder = { Text("مثلاً username یا ۱۲۳۴۵۶", fontSize = 11.sp) },
+                                leadingIcon = { Icon(Icons.Default.Search, null, tint = OnlineGold) },
+                                singleLine = true,
+                                shape = RoundedCornerShape(15.dp),
+                                modifier = Modifier.weight(1f),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = OnlineGold,
+                                    unfocusedBorderColor = OnlineGold.copy(alpha = .28f),
+                                    focusedContainerColor = if (lightTheme) Color.White else Color(0xFF211E18),
+                                    unfocusedContainerColor = if (lightTheme) Color.White else Color(0xFF211E18)
+                                )
+                            )
+                            Button(
+                                enabled = !busy && chatTarget.trim().isNotBlank(),
+                                onClick = {
+                                    val query = chatTarget.trim()
+                                    if (query.matches(Regex("[0-9]{6}"))) {
+                                        runRequest("/api/groups/join", JSONObject().put("code", query)) { result ->
+                                            groupCode = query
+                                            response = if (result.optBoolean("requestPending")) "درخواست عضویت ارسال شد؛ پس از تأیید مدیر گروه می‌توانی وارد شوی." else "عضویت گروه انجام شد."
+                                            runRequest("/api/groups/list") { fresh ->
+                                                val arr = fresh.optJSONArray("groups")
+                                                groups = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                                            }
+                                        }
+                                    } else {
+                                        runRequest("/api/users/search", JSONObject().put("username", query)) { userResult ->
+                                            selectedChatUser = userResult.optString("username")
+                                            selectedGroupCode = ""
+                                            showCreateGroup = false
+                                            runRequest("/api/chat/messages", JSONObject().put("username", selectedChatUser)) { fresh ->
+                                                val arr = fresh.optJSONArray("messages")
+                                                directMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                                            }
+                                        }
+                                    }
+                                },
+                                shape = RoundedCornerShape(14.dp),
+                                contentPadding = PaddingValues(horizontal = 13.dp, vertical = 13.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = OnlineGold, contentColor = Color(0xFF2B1D08))
+                            ) {
+                                Icon(Icons.Default.Search, null, modifier = Modifier.size(18.dp))
+                                Text("بگرد", fontSize = 10.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(start = 4.dp))
                             }
                         }
-                    }) { Icon(Icons.Default.Search, "جست‌وجو", tint = OnlineGold, modifier = Modifier.size(25.dp)) }
-                    Surface(color = if (showCreateGroup) OnlineGold else panelColor, shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, OnlineGold.copy(alpha = .65f)), modifier = Modifier.padding(start = 4.dp), shadowElevation = 5.dp) {
-                        IconButton(onClick = { showCreateGroup = !showCreateGroup; selectedChatUser = ""; selectedGroupCode = "" }) {
-                            Icon(Icons.Default.Edit, "ساخت گروه", tint = if (showCreateGroup) Color(0xFF2B1D08) else OnlineGold)
+                        OutlinedButton(
+                            onClick = { showCreateGroup = !showCreateGroup; selectedChatUser = ""; selectedGroupCode = "" },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, OnlineGold.copy(alpha = .55f)),
+                            contentPadding = PaddingValues(vertical = 9.dp)
+                        ) {
+                            Icon(Icons.Default.GroupAdd, null, tint = OnlineGold, modifier = Modifier.size(18.dp))
+                            Text(if (showCreateGroup) "بستن فرم ساخت گروه" else "ساخت گروه جدید", color = OnlineGold, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.padding(start = 7.dp))
                         }
                     }
                 }
