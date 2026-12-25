@@ -2270,7 +2270,7 @@ fun PartyXGameSessionPage(
                             val grainLight = if (textureLight) Color.White else Color(0xFF20352A)
                             val grainDark = if (textureLight) Color(0xFF08131B) else Color(0xFF10251D)
                             // Broad, very soft worn areas create the cloudy texture of a real chalkboard.
-                            for (i in 0 until 54) {
+                            for (i in 0 until 24) {
                                 val px = ((i * 73 + 19) % 997) / 997f * size.width
                                 val py = ((i * 137 + 41) % 991) / 991f * size.height
                                 val radius = (8 + (i * 17 % 31)).dp.toPx()
@@ -2278,7 +2278,7 @@ fun PartyXGameSessionPage(
                                 drawCircle(shade.copy(alpha = if (i % 3 == 0) 0.025f else 0.018f), radius, Offset(px, py))
                             }
                             // Fine irregular grain, with no visible repeating grid.
-                            for (i in 0 until 520) {
+                            for (i in 0 until 140) {
                                 val px = ((i * 197 + i * i * 13 + 29) % 997) / 997f * size.width
                                 val py = ((i * 313 + i * i * 7 + 53) % 991) / 991f * size.height
                                 val radius = (0.25f + (i % 5) * 0.16f).dp.toPx()
@@ -2286,7 +2286,7 @@ fun PartyXGameSessionPage(
                                 drawCircle(shade.copy(alpha = 0.045f + (i % 4) * 0.008f), radius, Offset(px, py))
                             }
                             // A few faded, short chalk rub marks add natural surface wear.
-                            for (i in 0 until 38) {
+                            for (i in 0 until 16) {
                                 val x = ((i * 89 + 7) % 983) / 983f * size.width
                                 val y = ((i * 151 + 17) % 977) / 977f * size.height
                                 val length = (5 + (i * 11 % 19)).dp.toPx()
