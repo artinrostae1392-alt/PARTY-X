@@ -611,92 +611,75 @@ fun PartyXGameSessionPage(
     Column(Modifier.fillMaxSize().animateContentSize().graphicsLayer { alpha = arenaAlpha; translationY = arenaOffset }.background(Brush.verticalGradient(if(lightTheme) listOf(Color(0xFFFFFFFF),Color(0xFFFFF8E8),Color(0xFFFFEBC2),Color(0xFFFFE2A3)) else listOf(Color(0xFF302516),Color(0xFF211A0F),Color(0xFF17130D),Color(0xFF0D0B08))))
         .then(if (game == "نقاشی و حدس") Modifier.verticalScroll(rememberScrollState()) else Modifier)
         .padding(horizontal = 8.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Surface(color = Color.Transparent, shape = RoundedCornerShape(24.dp),
-            border = BorderStroke(1.dp, sessionAccent.copy(alpha = .78f)), shadowElevation = 25.dp,
-            modifier = Modifier.fillMaxWidth().graphicsLayer { rotationX=1.8f; cameraDistance=22f*density; scaleX=arenaGlow; scaleY=arenaGlow }) {
-            Row(Modifier.background(Brush.linearGradient(if(lightTheme) listOf(Color(0xFFFFE7A8), Color(0xFFFFF6DF)) else listOf(Color(0xFF493719), Color(0xFF302516))), RoundedCornerShape(24.dp))
-                .padding(horizontal = 11.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF302516),
+            shape = RoundedCornerShape(18.dp),
+            border = BorderStroke(1.dp, sessionAccent.copy(alpha = .38f))
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
                 Column(Modifier.weight(1f)) {
-                    Text("PARTY X  /  ARENA", color = SessionMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing=1.5.sp)
-                    Text(game, color = if(lightTheme) Color(0xFF81500C) else Color(0xFFFFD978), fontSize = 23.sp, fontWeight = FontWeight.Black, letterSpacing = .35.sp)
-                    Text("مسابقهٔ زنده • اتاق $matchId", color = SessionMuted, fontSize = 9.sp)
+                    Text(game, color = if (lightTheme) Color(0xFF81500C) else Color(0xFFFFD978),
+                        fontSize = 19.sp, fontWeight = FontWeight.Black, maxLines = 1)
+                    Text(
+                        if (connectionError.isBlank())
+                            "${onlineState?.optJSONArray("onlinePlayers")?.length() ?: 0}/${onlineState?.optJSONArray("players")?.length() ?: 0} بازیکن حاضر  •  $globalOnlineCount آنلاین"
+                        else "اتصال در حال بازیابی است",
+                        color = if (connectionError.isBlank()) SessionMuted else Color(0xFFE58B76),
+                        fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1
+                    )
                 }
-                Surface(color = Color(0xFF1D2E20), shape = RoundedCornerShape(13.dp),
-                    border = BorderStroke(1.dp, Color(0xFF55D98A).copy(alpha=.55f)), shadowElevation = 7.dp) {
-                    Row(Modifier.padding(horizontal=8.dp, vertical=5.dp), verticalAlignment=Alignment.CenterVertically) {
-                        Box(Modifier.size(7.dp).background(if(connectionError.isBlank()) Color(0xFF55D98A) else Color(0xFFFF9A83), CircleShape))
-                        Text(if(connectionError.isBlank()) " LIVE " else " LINK ", color=Color(0xFFD8F6DF), fontSize=9.sp, fontWeight=FontWeight.Black)
+                Surface(
+                    color = if (connectionError.isBlank()) Color(0xFF1D2E20) else Color(0xFF482820),
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, if (connectionError.isBlank()) Color(0xFF55D98A).copy(alpha = .55f) else Color(0xFFFF9A83).copy(alpha = .65f))
+                ) {
+                    Row(Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(6.dp).background(if (connectionError.isBlank()) Color(0xFF55D98A) else Color(0xFFFF9A83), CircleShape))
+                        Text(if (connectionError.isBlank()) "LIVE" else "LINK",
+                            color = Color(0xFFD8F6DF), fontSize = 9.sp, fontWeight = FontWeight.Black,
+                            modifier = Modifier.padding(start = 5.dp))
                     }
                 }
-            }
-        }
-        Box(Modifier.fillMaxWidth().padding(top = 9.dp), contentAlignment = Alignment.CenterEnd) {
-            Surface(
-                modifier = Modifier.size(42.dp).partyXPressFeedback().clickable { showArenaMenu = true },
-                color = if (lightTheme) Color(0xFFFFF3D5) else Color(0xFF493719),
-                shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(1.dp, sessionAccent.copy(alpha = .35f)),
-                shadowElevation = 4.dp
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.MoreVert, contentDescription = "ابزارهای مسابقه",
-                        tint = if (lightTheme) Color(0xFF8A5A10) else Color(0xFFFFD978))
-                }
-            }
-            DropdownMenu(expanded = showArenaMenu, onDismissRequest = { showArenaMenu = false }) {
-                DropdownMenuItem(
-                    text = { Text("راهنمای بازی") },
-                    leadingIcon = { Icon(Icons.Default.MenuBook, contentDescription = null) },
-                    onClick = { showArenaMenu = false; showGuide = true }
-                )
-                DropdownMenuItem(
-                    text = { Text(if (musicEnabled) "خاموش‌کردن موسیقی" else "روشن‌کردن موسیقی") },
-                    leadingIcon = { Icon(Icons.Default.VolumeUp, contentDescription = null) },
-                    onClick = { showArenaMenu = false; onMusicChanged(!musicEnabled) }
-                )
-                DropdownMenuItem(
-                    text = { Text("تنظیمات صدا و مسابقه") },
-                    leadingIcon = { Icon(Icons.Default.Tune, contentDescription = null) },
-                    onClick = { showArenaMenu = false; showMatchSettings = true }
-                )
-                Divider()
-                DropdownMenuItem(
-                    text = { Text("خروج موقت از مسابقه", color = Color(0xFFD94A4A)) },
-                    leadingIcon = { Icon(Icons.Default.ExitToApp, contentDescription = null, tint = Color(0xFFD94A4A)) },
-                    onClick = { showArenaMenu = false; showLeaveConfirm = true }
-                )
-            }
-        }
-        Surface(color = Color.Transparent, shape = RoundedCornerShape(16.dp),
-            border = BorderStroke(1.dp, sessionAccent.copy(alpha = .35f)),
-            modifier = Modifier.fillMaxWidth().padding(top = 7.dp), shadowElevation = 5.dp) {
-            Row(Modifier.background(Brush.horizontalGradient(if(lightTheme) listOf(Color(0xFFFFE8B0), Color(0xFFFFF9E9)) else listOf(Color(0xFF493719), Color(0xFF302516))), RoundedCornerShape(18.dp))
-                .padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(9.dp).background(if(connectionError.isBlank()) Color(0xFF52D69B) else Color(0xFFFF9A83), CircleShape))
-                Text(if (connectionError.isBlank()) "اتصال مسابقه فعال" else "در حال بازیابی اتصال",
-                    color = SessionCream, fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(start = 8.dp).weight(1f))
-                Column(horizontalAlignment = Alignment.End) {
-                    Text("${onlineState?.optJSONArray("onlinePlayers")?.length() ?: 0}/${onlineState?.optJSONArray("players")?.length() ?: 0} داخل مسابقه",
-                        color = sessionAccent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                    Text("$globalOnlineCount آنلاین در کل بازی",
-                        color = Color(0xFF39B978), fontSize = 9.sp, fontWeight = FontWeight.Black)
-                }
-            }
-        }
-        onlineState?.optJSONArray("players")?.let { playerList ->
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 7.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                val onlineNames = onlineState?.optJSONArray("onlinePlayers")
-                for (i in 0 until playerList.length()) {
-                    val playerName = playerList.optString(i)
-                    val isOnline = onlineNames?.let { names -> (0 until names.length()).any { names.optString(it) == playerName } } ?: false
-                    Surface(color = if (isOnline) { if (lightTheme) Color(0xFFE5F6E8) else Color(0xFF1F3A2B) } else { if (lightTheme) Color(0xFFFFF1D2) else Color(0xFF3A3020) },
-                        shape = RoundedCornerShape(50),
-                        border = BorderStroke(1.dp, if (isOnline) Color(0xFF36C78B).copy(alpha = .55f) else SessionMuted.copy(alpha = .35f)), shadowElevation = 7.dp) {
-                        Row(Modifier.padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(6.dp).background(if (isOnline) Color(0xFF36C78B) else SessionMuted, RoundedCornerShape(50)))
-                            Text(playerName, color = if (lightTheme) Color(0xFF493716) else Color(0xFFFFF2D4), fontSize = 10.sp, modifier = Modifier.padding(start = 6.dp))
+                Box {
+                    Surface(
+                        modifier = Modifier.size(36.dp).partyXPressFeedback().clickable { showArenaMenu = true },
+                        color = if (lightTheme) Color(0xFFFFEBC2) else Color(0xFF493719),
+                        shape = RoundedCornerShape(11.dp),
+                        border = BorderStroke(1.dp, sessionAccent.copy(alpha = .3f))
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.MoreVert, contentDescription = "ابزارهای مسابقه",
+                                tint = if (lightTheme) Color(0xFF8A5A10) else Color(0xFFFFD978))
                         }
+                    }
+                    DropdownMenu(expanded = showArenaMenu, onDismissRequest = { showArenaMenu = false }) {
+                        DropdownMenuItem(
+                            text = { Text("راهنمای بازی") },
+                            leadingIcon = { Icon(Icons.Default.MenuBook, contentDescription = null) },
+                            onClick = { showArenaMenu = false; showGuide = true }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(if (musicEnabled) "خاموش‌کردن موسیقی" else "روشن‌کردن موسیقی") },
+                            leadingIcon = { Icon(Icons.Default.VolumeUp, contentDescription = null) },
+                            onClick = { showArenaMenu = false; onMusicChanged(!musicEnabled) }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("تنظیمات صدا") },
+                            leadingIcon = { Icon(Icons.Default.Tune, contentDescription = null) },
+                            onClick = { showArenaMenu = false; showMatchSettings = true }
+                        )
+                        Divider()
+                        DropdownMenuItem(
+                            text = { Text("خروج موقت از مسابقه", color = Color(0xFFD94A4A)) },
+                            leadingIcon = { Icon(Icons.Default.ExitToApp, contentDescription = null, tint = Color(0xFFD94A4A)) },
+                            onClick = { showArenaMenu = false; showLeaveConfirm = true }
+                        )
                     }
                 }
             }
