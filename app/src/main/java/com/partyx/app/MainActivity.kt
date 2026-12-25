@@ -580,10 +580,9 @@ fun PartyXApp(
                         ) {
                             listOf(
                                 Triple("خانه", "خانه", Icons.Default.Home),
-                                Triple("گفت‌وگو", "چت", Icons.Default.ChatBubbleOutline),
                                 Triple("فروشگاه", "فروشگاه", Icons.Default.Storefront),
-                                Triple("ماموریت‌ها", "ماموریت‌ها", Icons.Default.Flag),
-                                Triple("پروفایل", "پروفایل", Icons.Default.Person),
+                                Triple("حساب", "پروفایل", Icons.Default.Person),
+                                Triple("گفت‌وگو", "چت", Icons.Default.ChatBubbleOutline),
                                 Triple("تنظیمات", "تنظیمات", Icons.Default.Settings)
                             ).forEachIndexed { index, item ->
                                 val selected = page == item.second
