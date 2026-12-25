@@ -912,10 +912,10 @@ fun PartyXGameSessionPage(
                 val myTurn = myIndex >= 0 && myIndex == turnIndex && ludoResult.isBlank()
                 val colors = listOf(Color(0xFF35C978), Color(0xFFFFC247), Color(0xFFE0A52E), Color(0xFFFF596B))
                 val colorNames = listOf("سبز", "زرد", "آبی", "قرمز")
-                Surface(Modifier.fillMaxWidth().padding(top=12.dp),color=if (lightTheme) Color(0xFFFFFCF5) else Color(0xFF282116),shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,Color(0xFFFFC857).copy(alpha=.35f)),shadowElevation=9.dp) {
+                Surface(Modifier.fillMaxWidth().padding(top=8.dp),color=if (lightTheme) Color(0xFFFFFCF5) else Color(0xFF282116),shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,Color(0xFFFFC857).copy(alpha=.35f)),shadowElevation=9.dp) {
                     Column(Modifier.padding(12.dp)) {
-                        Text("مسابقه منچ",color=SessionCream,fontSize=18.sp,fontWeight=FontWeight.Black)
-                        Text("۲ تا ۴ بازیکن واقعی • صفحه بازی زنده",color=SessionMuted,fontSize=10.sp,modifier=Modifier.padding(top=2.dp))
+                        Text("منچ",color=SessionCream,fontSize=17.sp,fontWeight=FontWeight.Black)
+                        Text("۲ تا ۴ بازیکن",color=SessionMuted,fontSize=9.sp,modifier=Modifier.padding(top=1.dp))
                         Row(Modifier.fillMaxWidth().padding(top=10.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                             players.forEachIndexed { index, player ->
                                 Surface(Modifier.weight(1f),color=colors[index%4].copy(alpha=if(index==turnIndex).24f else .09f),shape=RoundedCornerShape(12.dp),border=BorderStroke(if(index==turnIndex)2.dp else 1.dp,colors[index%4].copy(alpha=.65f))) {
@@ -929,7 +929,7 @@ fun PartyXGameSessionPage(
                         }
                     }
                 }
-                LudoArenaBoard(players,pieces,Modifier.fillMaxWidth().padding(top=12.dp))
+                LudoArenaBoard(players,pieces,Modifier.fillMaxWidth().padding(top=8.dp),lightTheme)
                 Surface(Modifier.fillMaxWidth().padding(top=12.dp),color=if (lightTheme) Color(0xFFF4F7FC) else Color(0xFF342A18),shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,SessionGold.copy(alpha=.28f)),shadowElevation=8.dp) {
                     Column(Modifier.padding(12.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                         Text(when {
@@ -2619,7 +2619,7 @@ fun PartyXGameSessionPage(
 
 
 @Composable
-private fun LudoArenaBoard(players: List<String>, pieces: JSONObject, modifier: Modifier = Modifier) {
+private fun LudoArenaBoard(players: List<String>, pieces: JSONObject, modifier: Modifier = Modifier, lightTheme: Boolean = false) {
     val track = buildList<Pair<Int,Int>> {
         for (c in 1..13) add(0 to c)
         for (r in 1..13) add(r to 14)
@@ -2647,7 +2647,7 @@ private fun LudoArenaBoard(players: List<String>, pieces: JSONObject, modifier: 
             tokenCells.getOrPut(cell){mutableListOf()}.add(playerIndex)
         }
     }
-    Surface(modifier,color=Color(0xFF211A0F),shape=RoundedCornerShape(20.dp),border=BorderStroke(1.dp,Color(0xFFFFC857).copy(alpha=.42f)),shadowElevation=14.dp) {
+    Surface(modifier,color=if(lightTheme) Color(0xFFFFFCF4) else Color(0xFF211A0F),shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,Color(0xFFFFC857).copy(alpha=.52f)),shadowElevation=8.dp) {
         Column(Modifier.padding(7.dp).graphicsLayer { rotationX=5f; cameraDistance=25f*density }) {
             for(row in 0..14) {
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(1.dp)) {
@@ -2665,9 +2665,9 @@ private fun LudoArenaBoard(players: List<String>, pieces: JSONObject, modifier: 
                         val bg=when {
                             baseIndex>=0 -> bases[baseIndex]
                             homeLaneIndex>=0 -> colors[homeLaneIndex].copy(alpha=.68f)
-                            pathIndex>=0 -> Color(0xFFF0EBDD)
-                            row in 6..8 && col in 6..8 -> Color(0xFF253D58)
-                            else -> Color(0xFF14233A)
+                            pathIndex>=0 -> if(lightTheme) Color(0xFFE9E2D2) else Color(0xFFF0EBDD)
+                            row in 6..8 && col in 6..8 -> if(lightTheme) Color(0xFFFFE6A6) else Color(0xFF253D58)
+                            else -> if(lightTheme) Color(0xFFF3EBDD) else Color(0xFF14233A)
                         }
                         val tokens=tokenCells[cell]
                         Box(Modifier.weight(1f).aspectRatio(1f).background(bg,RoundedCornerShape(2.dp)),contentAlignment=Alignment.Center) {
@@ -2684,7 +2684,7 @@ private fun LudoArenaBoard(players: List<String>, pieces: JSONObject, modifier: 
                 listOf("سبز","زرد","آبی","قرمز").forEachIndexed { index,name ->
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         Box(Modifier.size(7.dp).background(colors[index],CircleShape))
-                        Text(" $name",color=Color(0xFFC6AD78),fontSize=8.sp)
+                        Text(" $name",color=if(lightTheme) Color(0xFF66512D) else Color(0xFFC6AD78),fontSize=8.sp)
                     }
                 }
             }
