@@ -31,6 +31,9 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.VolumeUp
@@ -236,7 +239,7 @@ fun PartyXGameSessionPage(
         "نقاشی و حدس" -> {
             val state = onlineState
             val isMyDrawingTurn = state?.optString("drawer") == myName
-            if (isMyDrawingTurn && state?.optLong("turnStartedAt", 0L) == 0L && state.optString("result").isBlank())
+            if (state != null && isMyDrawingTurn && state.optLong("turnStartedAt", 0L) == 0L && state.optString("result").isBlank())
                 "drawing:${state.optInt("drawerIndex", 0)}:${state.optString("drawer")}" else ""
         }
         "اسم و فامیل" -> {
@@ -476,7 +479,7 @@ fun PartyXGameSessionPage(
     if (showTurnPrompt && turnPromptKey.isNotBlank()) {
         Dialog(
             onDismissRequest = {},
-            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+            properties = DialogProperties(usePlatformDefaultWidth = false)
         ) {
             Box(
                 Modifier.fillMaxSize().background(Color(0xB9000000)),
