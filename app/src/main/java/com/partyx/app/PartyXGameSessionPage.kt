@@ -1829,9 +1829,27 @@ fun PartyXGameSessionPage(
                         actionBusy = true
                         scope.launch {
                             try {
-                                PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", JSONObject().put("type", "finish_round").put("answers", payload)))
-                                onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
-                                connectionError = ""
+                                val submitResponse = PartyXApi.request(
+                                    context, "/api/game/action",
+                                    JSONObject().put("matchId", matchId)
+                                        .put("action", JSONObject().put("type", "finish_round").put("answers", payload))
+                                )
+                                if (!submitResponse.optBoolean("success", false)) {
+                                    connectionError = when (submitResponse.optString("error")) {
+                                        "round_not_started" -> "هنوز همهٔ بازیکنان آماده نشده‌اند؛ چند لحظه صبر کن."
+                                        "round_expired" -> "زمان این دور تمام شده؛ نتیجه در حال محاسبه است."
+                                        "already_submitted" -> "پاسخ‌های تو قبلاً ثبت شده‌اند."
+                                        "game_finished" -> "این دور قبلاً به پایان رسیده است."
+                                        else -> "ثبت پاسخ انجام نشد: " + submitResponse.optString("error", "خطای نامشخص")
+                                    }
+                                } else {
+                                    connectionError = "پاسخ‌ها با موفقیت ثبت شدند."
+                                    try {
+                                        onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
+                                    } catch (_: Exception) {
+                                        connectionError = "پاسخ ثبت شد؛ دریافت نتیجهٔ تازه ناموفق بود. صفحه به‌زودی به‌روزرسانی می‌شود."
+                                    }
+                                }
                             } catch (_: Exception) {
                                 connectionError = "ثبت پاسخ انجام نشد؛ اتصال یا وضعیت مسابقه را بررسی کن."
                             } finally { actionBusy = false }
