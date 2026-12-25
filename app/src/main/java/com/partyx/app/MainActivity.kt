@@ -436,6 +436,7 @@ fun PartyXApp(
                         PartyXReferenceHome(
                             username = PartyXApi.username(context),
                             profile = playerProfile,
+                            onlinePlayers = globalOnlinePlayers,
                             onSelectGame = { selected -> activeGame = selected; page = "بازی عمومی" },
                             onOpenPage = { target -> page = target },
                             lightTheme = lightTheme
