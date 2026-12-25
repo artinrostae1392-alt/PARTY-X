@@ -582,6 +582,7 @@ fun PartyXApp(
                                 Triple("خانه", "خانه", Icons.Default.Home),
                                 Triple("گفت‌وگو", "چت", Icons.Default.ChatBubbleOutline),
                                 Triple("فروشگاه", "فروشگاه", Icons.Default.Storefront),
+                                Triple("ماموریت‌ها", "ماموریت‌ها", Icons.Default.Flag),
                                 Triple("پروفایل", "پروفایل", Icons.Default.Person),
                                 Triple("تنظیمات", "تنظیمات", Icons.Default.Settings)
                             ).forEachIndexed { index, item ->
@@ -589,7 +590,7 @@ fun PartyXApp(
                                 val activeBg = if (lightTheme) Color(0xFFFFE9A8) else Color(0xFF493719)
                                 val activeFg = if (lightTheme) Color(0xFF76500A) else Color(0xFFFFD978)
                                 Surface(
-                                    modifier = Modifier.weight(if (selected) 1.18f else 1f).fillMaxHeight().clickable { page = item.second },
+                                    modifier = Modifier.weight(if (selected) 1.18f else 1f).fillMaxHeight().partyXPressFeedback().clickable { page = item.second },
                                     color = if (selected) activeBg else Color.Transparent,
                                     shape = RoundedCornerShape(if (selected) 18.dp else 15.dp),
                                     border = if (selected) BorderStroke(1.dp, Gold.copy(alpha = .55f)) else null
