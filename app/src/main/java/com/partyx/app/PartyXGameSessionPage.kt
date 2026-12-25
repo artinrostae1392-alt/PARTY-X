@@ -101,7 +101,7 @@ fun PartyXGameSessionPage(
     val context = LocalContext.current
     val SessionGold = Color(0xFFFFBE36)
     val SessionCream = if (lightTheme) Color(0xFF493716) else Color(0xFFFFF2D4)
-    val SessionMuted = if (lightTheme) Color(0xFF806F54) else Color(0xFFC6AD78)
+    val SessionMuted = if (lightTheme) Color(0xFF6D604A) else Color(0xFFC9BEA5)
     val activity = context as? Activity
     val scope = rememberCoroutineScope()
     var showMatchSettings by remember(matchId) { mutableStateOf(false) }
@@ -2020,13 +2020,13 @@ fun PartyXGameSessionPage(
                         }
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
-                            color = Color.White,
+                            color = if (lightTheme) Color.White else Color(0xFF17231C),
                             shape = RoundedCornerShape(18.dp),
-                            border = BorderStroke(1.dp, Color(0xFFE2C98F)),
+                            border = BorderStroke(1.dp, if (lightTheme) Color(0xFFE2C98F) else Color(0xFF59705E)),
                             shadowElevation = 8.dp
                         ) {
                         Canvas(
-                            Modifier.fillMaxWidth().padding(4.dp).height(148.dp)
+                            Modifier.fillMaxWidth().padding(4.dp).height(260.dp)
                                 .background(canvasBrush, RoundedCornerShape(14.dp))
                                 .pointerInput(isDrawer, drawingResult) {
                                     if (isDrawer && drawingResult.isBlank()) {
