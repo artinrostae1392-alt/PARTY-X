@@ -162,7 +162,8 @@ data class PartyXOnlinePageCallbacks(
     val onOpenUpdates: () -> Unit = {},
     val onGameMatched: (String, String) -> Unit = { _, _ -> },
     val onOpenGuide: (String) -> Unit = {},
-    val onStartEventGame: () -> Unit = {}
+    val onStartEventGame: () -> Unit = {},
+    val onOpenMissions: () -> Unit = {}
 )
 
 @Composable
@@ -186,6 +187,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     val onGameMatched = callbacks.onGameMatched
     val onOpenGuide = callbacks.onOpenGuide
     val onStartEventGame = callbacks.onStartEventGame
+    val onOpenMissions = callbacks.onOpenMissions
     var pageEntrance by remember(page) { mutableFloatStateOf(0f) }
     LaunchedEffect(page, visualEffectsEnabled) {
         if (visualEffectsEnabled) {
@@ -411,15 +413,16 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         dismissButton={ TextButton(onClick={confirmRecoveryChange=false}) { Text("انصراف") } }
     )
     val OnlineGold = Color(0xFFFFC857)
-    val pageBackground = if (lightTheme) Color(0xFFFFFBF2) else Color(0xFF12110E)
-    val panelColor = if (lightTheme) Color(0xFFFFFFFF) else Color(0xFF24211B)
-    val textColor = if (lightTheme) Color(0xFF292316) else Color(0xFFFFF7E8)
-    val mutedColor = if (lightTheme) Color(0xFF88785C) else Color(0xFFC7B995)
-    val shellStroke = if (lightTheme) Color(0xFFEDE2CB) else Color(0xFF403828)
-    val accentSurface = if (lightTheme) Color(0xFFFFE9AE) else Color(0xFF403018)
+    val pageBackground = if (lightTheme) Color(0xFFFFF8E9) else Color(0xFF10100E)
+    val panelColor = if (lightTheme) Color(0xFFFFFFFF) else Color(0xFF211F1A)
+    val textColor = if (lightTheme) Color(0xFF241B0D) else Color(0xFFFFF9ED)
+    val mutedColor = if (lightTheme) Color(0xFF6D604A) else Color(0xFFC9BEA5)
+    val shellStroke = if (lightTheme) Color(0xFFE8DCC4) else Color(0xFF403A30)
+    val accentSurface = if (lightTheme) Color(0xFFFFE8A6) else Color(0xFF493719)
     val pageSubtitle = when (page) {
         "رتبه‌بندی" -> "جایگاه بازیکن‌ها و مسیر رسیدن به صدر جدول"
-        "فروشگاه" -> "آیتم‌های تازه، هدیه‌ها و صندوق‌های قابل دریافت"
+        "فروشگاه" -> "ویترین آیتم‌ها و صندوق‌های قابل دریافت"
+        "ماموریت‌ها" -> "پیشرفت روزانه و جایزه‌های قابل دریافت"
         "پروفایل" -> "هویت بازیکنی، دستاوردها و ظاهر دلخواهت"
         "تنظیمات" -> "تجربه بازی و امنیت حسابت را مدیریت کن"
         "کلن" -> "با بازیکن‌های دیگر گروه بساز و همکاری کن"
@@ -433,6 +436,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     val pageIcon = when (page) {
         "رتبه‌بندی" -> Icons.Default.EmojiEvents
         "فروشگاه" -> Icons.Default.Storefront
+        "ماموریت‌ها" -> Icons.Default.Flag
         "پروفایل" -> Icons.Default.Person
         "تنظیمات" -> Icons.Default.Tune
         "کلن" -> Icons.Default.Groups
@@ -590,7 +594,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                             }
                             Column(Modifier.weight(1f).padding(start = 11.dp)) {
                                 Text("بازار PARTY X", color = textColor, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                                Text("ویترین آیتم‌ها، صندوق‌ها و جایزه‌های روزانه", color = mutedColor, fontSize = 10.sp, modifier = Modifier.padding(top = 3.dp))
+                                Text("ویترین آیتم‌ها و صندوق‌ها؛ مأموریت‌ها در صفحه‌ای جدا", color = mutedColor, fontSize = 10.sp, modifier = Modifier.padding(top = 3.dp))
                             }
                             Surface(
                                 color = if (lightTheme) Color.White.copy(alpha = .82f) else Color.Black.copy(alpha = .22f),
@@ -821,41 +825,6 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(top=18.dp,bottom=8.dp),verticalAlignment=Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) { Text("ماموریت‌های روزانه",color=textColor,fontWeight=FontWeight.Black,fontSize=18.sp); Text("بازی کن، پیشرفت کن و سکه بگیر",color=mutedColor,fontSize=10.sp) }
-                    Surface(color=OnlineGold.copy(alpha=.15f),shape=RoundedCornerShape(9.dp)) { Text("تا ۵۰ سکه",color=OnlineGold,fontWeight=FontWeight.Black,fontSize=10.sp,modifier=Modifier.padding(horizontal=9.dp,vertical=6.dp)) }
-                }
-                dailyMissions.forEach { mission ->
-                    val progress=mission.optInt("progress").coerceAtLeast(0)
-                    val target=mission.optInt("target",1).coerceAtLeast(1)
-                    val completed=mission.optBoolean("completed")
-                    val claimed=mission.optBoolean("claimed")
-                    val fraction=(progress.toFloat()/target.toFloat()).coerceIn(0f,1f)
-                    val icon=when(mission.optString("id")) { "win_one" -> Icons.Default.EmojiEvents; "play_three" -> Icons.Default.LocalFireDepartment; else -> Icons.Default.SportsEsports }
-                    Surface(Modifier.fillMaxWidth().padding(vertical=4.dp),color=if(lightTheme) Color(0xFFFFFCF5) else panelColor,shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,if(completed&&!claimed) OnlineGold.copy(alpha=.65f) else mutedColor.copy(alpha=.17f))) {
-                        Column(Modifier.padding(12.dp)) {
-                            Row(verticalAlignment=Alignment.CenterVertically) {
-                                Surface(color=OnlineGold.copy(alpha=.14f),shape=RoundedCornerShape(12.dp)) { Icon(icon,null,tint=OnlineGold,modifier=Modifier.padding(9.dp).size(21.dp)) }
-                                Column(Modifier.weight(1f).padding(horizontal=10.dp)) { Text(mission.optString("title"),color=textColor,fontWeight=FontWeight.Black,fontSize=12.sp); Text(mission.optString("description"),color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=2.dp)) }
-                                Column(horizontalAlignment=Alignment.End) { Text("🪙 "+mission.optInt("reward"),color=OnlineGold,fontWeight=FontWeight.Black,fontSize=13.sp); Text("جایزه",color=mutedColor,fontSize=9.sp) }
-                            }
-                            Row(Modifier.fillMaxWidth().padding(top=11.dp),verticalAlignment=Alignment.CenterVertically) {
-                                LinearProgressIndicator(progress={fraction},modifier=Modifier.weight(1f).height(7.dp),color=if(completed) Color(0xFF54C98A) else OnlineGold,trackColor=mutedColor.copy(alpha=.2f))
-                                Text("$progress / $target",color=mutedColor,fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(start=9.dp))
-                            }
-                            Row(Modifier.fillMaxWidth().padding(top=8.dp),verticalAlignment=Alignment.CenterVertically) {
-                                Text(when { claimed -> "جایزه به حسابت اضافه شده"; completed -> "ماموریت کامل شد؛ جایزه‌ات آماده است"; else -> "ادامه بده تا جایزه آزاد شود" },color=if(claimed) Color(0xFF54C98A) else mutedColor,fontSize=9.sp,modifier=Modifier.weight(1f))
-                                if(!claimed) Button(onClick={runRequest("/api/missions/claim",JSONObject().put("missionId",mission.optString("id"))){result->
-                                    profile=result.optJSONObject("profile")?:profile
-                                    result.optJSONObject("battlePass")?.let { battlePassData=it }
-                                    dailyMissions=dailyMissions.map{current->if(current.optString("id")==mission.optString("id"))JSONObject(current.toString()).put("claimed",true) else current}
-                                    response="جایزه "+result.optInt("reward")+" سکه‌ای مأموریت دریافت شد."
-                                }},enabled=completed&&!busy,colors=ButtonDefaults.buttonColors(containerColor=if(completed) OnlineGold else mutedColor.copy(alpha=.2f),contentColor=Color(0xFF2D2416)),contentPadding=PaddingValues(horizontal=12.dp,vertical=5.dp),shape=RoundedCornerShape(9.dp)) { Text(if(completed) "دریافت جایزه" else "قفل",fontSize=9.sp,fontWeight=FontWeight.Black) }
-                            }
-                        }
-                    }
-                }
-
                 battlePassData?.let { pass ->
                     val passTiers = pass.optJSONArray("tiers") ?: org.json.JSONArray()
                     val completedMissions = pass.optInt("completedMissions").coerceAtLeast(0)
@@ -2217,6 +2186,69 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
                 }
             }
+            "ماموریت‌ها" -> {
+                Surface(
+                    Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                    color = Color.Transparent,
+                    shape = RoundedCornerShape(24.dp),
+                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .55f)),
+                    shadowElevation = 9.dp
+                ) {
+                    Row(
+                        Modifier.background(
+                            if (lightTheme) Brush.linearGradient(listOf(Color(0xFFFFE9A8), Color(0xFFFFF8E9)))
+                            else Brush.linearGradient(listOf(Color(0xFF493719), Color(0xFF211A10))),
+                            RoundedCornerShape(24.dp)
+                        ).padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Surface(color = OnlineGold.copy(alpha = .2f), shape = RoundedCornerShape(15.dp)) {
+                            Icon(Icons.Default.Flag, null, tint = OnlineGold, modifier = Modifier.padding(12.dp).size(25.dp))
+                        }
+                        Column(Modifier.weight(1f).padding(start = 11.dp)) {
+                            Text("ماموریت‌های روزانه", color = textColor, fontSize = 19.sp, fontWeight = FontWeight.Black)
+                            Text("هر روز بازی کن، پیشرفت کن و سکه بگیر", color = mutedColor, fontSize = 10.sp)
+                        }
+                        Surface(color = OnlineGold.copy(alpha = .16f), shape = RoundedCornerShape(10.dp)) {
+                            Text("روزانه", color = OnlineGold, fontWeight = FontWeight.Black, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp))
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth().padding(top=18.dp,bottom=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) { Text("ماموریت‌های روزانه",color=textColor,fontWeight=FontWeight.Black,fontSize=18.sp); Text("بازی کن، پیشرفت کن و سکه بگیر",color=mutedColor,fontSize=10.sp) }
+                                    Surface(color=OnlineGold.copy(alpha=.15f),shape=RoundedCornerShape(9.dp)) { Text("تا ۵۰ سکه",color=OnlineGold,fontWeight=FontWeight.Black,fontSize=10.sp,modifier=Modifier.padding(horizontal=9.dp,vertical=6.dp)) }
+                                }
+                                dailyMissions.forEach { mission ->
+                                    val progress=mission.optInt("progress").coerceAtLeast(0)
+                                    val target=mission.optInt("target",1).coerceAtLeast(1)
+                                    val completed=mission.optBoolean("completed")
+                                    val claimed=mission.optBoolean("claimed")
+                                    val fraction=(progress.toFloat()/target.toFloat()).coerceIn(0f,1f)
+                                    val icon=when(mission.optString("id")) { "win_one" -> Icons.Default.EmojiEvents; "play_three" -> Icons.Default.LocalFireDepartment; else -> Icons.Default.SportsEsports }
+                                    Surface(Modifier.fillMaxWidth().padding(vertical=4.dp),color=if(lightTheme) Color(0xFFFFFCF5) else panelColor,shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,if(completed&&!claimed) OnlineGold.copy(alpha=.65f) else mutedColor.copy(alpha=.17f))) {
+                                        Column(Modifier.padding(12.dp)) {
+                                            Row(verticalAlignment=Alignment.CenterVertically) {
+                                                Surface(color=OnlineGold.copy(alpha=.14f),shape=RoundedCornerShape(12.dp)) { Icon(icon,null,tint=OnlineGold,modifier=Modifier.padding(9.dp).size(21.dp)) }
+                                                Column(Modifier.weight(1f).padding(horizontal=10.dp)) { Text(mission.optString("title"),color=textColor,fontWeight=FontWeight.Black,fontSize=12.sp); Text(mission.optString("description"),color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=2.dp)) }
+                                                Column(horizontalAlignment=Alignment.End) { Text("🪙 "+mission.optInt("reward"),color=OnlineGold,fontWeight=FontWeight.Black,fontSize=13.sp); Text("جایزه",color=mutedColor,fontSize=9.sp) }
+                                            }
+                                            Row(Modifier.fillMaxWidth().padding(top=11.dp),verticalAlignment=Alignment.CenterVertically) {
+                                                LinearProgressIndicator(progress={fraction},modifier=Modifier.weight(1f).height(7.dp),color=if(completed) Color(0xFF54C98A) else OnlineGold,trackColor=mutedColor.copy(alpha=.2f))
+                                                Text("$progress / $target",color=mutedColor,fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(start=9.dp))
+                                            }
+                                            Row(Modifier.fillMaxWidth().padding(top=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                                                Text(when { claimed -> "جایزه به حسابت اضافه شده"; completed -> "ماموریت کامل شد؛ جایزه‌ات آماده است"; else -> "ادامه بده تا جایزه آزاد شود" },color=if(claimed) Color(0xFF54C98A) else mutedColor,fontSize=9.sp,modifier=Modifier.weight(1f))
+                                                if(!claimed) Button(onClick={runRequest("/api/missions/claim",JSONObject().put("missionId",mission.optString("id"))){result->
+                                                    profile=result.optJSONObject("profile")?:profile
+                                                    result.optJSONObject("battlePass")?.let { battlePassData=it }
+                                                    dailyMissions=dailyMissions.map{current->if(current.optString("id")==mission.optString("id"))JSONObject(current.toString()).put("claimed",true) else current}
+                                                    response="جایزه "+result.optInt("reward")+" سکه‌ای مأموریت دریافت شد."
+                                                }},enabled=completed&&!busy,colors=ButtonDefaults.buttonColors(containerColor=if(completed) OnlineGold else mutedColor.copy(alpha=.2f),contentColor=Color(0xFF2D2416)),contentPadding=PaddingValues(horizontal=12.dp,vertical=5.dp),shape=RoundedCornerShape(9.dp)) { Text(if(completed) "دریافت جایزه" else "قفل",fontSize=9.sp,fontWeight=FontWeight.Black) }
+                                            }
+                                        }
+                                    }
+                                }
+            }
             "تنظیمات" -> {
                 Surface(
                     color = if (lightTheme) Color.White else panelColor,
@@ -2251,30 +2283,34 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                     }
                 }
-                Text("برای دسترسی سریع، دستهٔ موردنظرت را انتخاب کن.", color = mutedColor, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(top = 1.dp, bottom = 5.dp))
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("همه" to Icons.Default.Dashboard, "اتصال" to Icons.Default.Wifi, "ظاهر و صدا" to Icons.Default.Palette, "عملکرد" to Icons.Default.Tune, "امنیت" to Icons.Default.Security).forEach { (label, icon) ->
-                        FilterChip(
-                            selected = settingsCategory == label,
+                Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    listOf(
+                        Triple("همه", Icons.Default.Dashboard, "نمای کلی همهٔ تنظیمات"),
+                        Triple("اتصال", Icons.Default.Wifi, "سرور، شبکه و نسخهٔ برنامه"),
+                        Triple("ظاهر و صدا", Icons.Default.Palette, "تم، موسیقی و جلوه‌ها"),
+                        Triple("عملکرد", Icons.Default.Tune, "سرعت و مصرف منابع"),
+                        Triple("امنیت", Icons.Default.Security, "رمز، نشست‌ها و کد بازیابی")
+                    ).forEach { (label, icon, description) ->
+                        val selected = settingsCategory == label
+                        Surface(
                             onClick = { settingsCategory = label },
-                            label = { Text(label, fontSize = 10.sp, fontWeight = if (settingsCategory == label) FontWeight.Bold else FontWeight.Medium) },
-                            leadingIcon = { Icon(icon, null, modifier = Modifier.size(15.dp)) },
+                            modifier = Modifier.fillMaxWidth().partyXPressFeedback(),
+                            color = if (selected) accentSurface.copy(alpha = if (lightTheme) .72f else .42f) else panelColor,
                             shape = RoundedCornerShape(15.dp),
-                            modifier = Modifier.height(42.dp),
-                            border = FilterChipDefaults.filterChipBorder(
-                                enabled = true, selected = settingsCategory == label,
-                                borderColor = mutedColor.copy(alpha = .25f),
-                                selectedBorderColor = OnlineGold
-                            ),
-                            colors = FilterChipDefaults.filterChipColors(
-                                containerColor = if (lightTheme) Color.White else panelColor,
-                                labelColor = textColor,
-                                iconColor = mutedColor,
-                                selectedContainerColor = OnlineGold,
-                                selectedLabelColor = Color(0xFF30220A),
-                                selectedLeadingIconColor = Color(0xFF30220A)
-                            )
-                        )
+                            border = BorderStroke(1.dp, if (selected) OnlineGold.copy(alpha = .7f) else shellStroke)
+                        ) {
+                            Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Surface(color = if (selected) OnlineGold.copy(alpha = .25f) else accentSurface.copy(alpha = .55f), shape = RoundedCornerShape(12.dp)) {
+                                    Icon(icon, null, tint = if (selected) Color(0xFF9A650C) else mutedColor, modifier = Modifier.padding(9.dp).size(20.dp))
+                                }
+                                Column(Modifier.weight(1f).padding(horizontal = 11.dp)) {
+                                    Text(label, color = textColor, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Black else FontWeight.SemiBold)
+                                    Text(description, color = mutedColor, fontSize = 9.sp, modifier = Modifier.padding(top = 2.dp))
+                                }
+                                if (selected) Icon(Icons.Default.CheckCircle, null, tint = OnlineGold, modifier = Modifier.size(18.dp))
+                                else Icon(Icons.Default.ChevronLeft, null, tint = mutedColor, modifier = Modifier.size(18.dp))
+                            }
+                        }
                     }
                 }
                 val settingsHint = when (settingsCategory) {
