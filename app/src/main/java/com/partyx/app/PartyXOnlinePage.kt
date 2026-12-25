@@ -2908,95 +2908,166 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     }
                     Text("برای ورود به تنظیمات حساب و برنامه از زبانه «تنظیمات» در نوار پایین استفاده کن.",color=mutedColor,fontSize=10.sp,modifier=Modifier.padding(top=8.dp))
                     Surface(
-                        color=panelColor,
-                        shape=RoundedCornerShape(18.dp),
-                        border=BorderStroke(1.dp,OnlineGold.copy(alpha=.34f)),
-                        shadowElevation=8.dp,
-                        modifier=Modifier.fillMaxWidth().padding(top=16.dp)
+                        modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                        color = if (lightTheme) Color(0xFFFFFCF5) else Color(0xFF211A10),
+                        shape = RoundedCornerShape(24.dp),
+                        border = BorderStroke(1.dp, OnlineGold.copy(alpha = .38f)),
+                        shadowElevation = 7.dp
                     ) {
-                        Column(Modifier.fillMaxWidth().padding(13.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-                            Text("مرکز شخصی‌سازی پروفایل",color=OnlineGold,fontWeight=FontWeight.Black,fontSize=16.sp)
-                            Text("آواتار، قاب نئون و طلایی، نشان‌ها و پس‌زمینه کارت بازیکن را از همین بخش مدیریت کن.",color=mutedColor,fontSize=10.sp)
-                            if(p.optString("equippedFrame").isNotBlank()) {
-                                OutlinedButton(onClick={
-                                    runRequest("/api/profile/frame/reset",JSONObject()) { result ->
-                                        profile=result.optJSONObject("profile") ?: profile
-                                        profile?.let(onProfileUpdated)
-                                        response="قاب پروفایل به حالت اولیه برگشت."
-                                    }
-                                },enabled=!busy,modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.outlinedButtonColors(contentColor=OnlineGold)) {
-                                    Icon(Icons.Default.RestartAlt,null)
-                                    Text("  بازگشت به قاب اولیه")
+                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Surface(color = OnlineGold.copy(alpha = .18f), shape = RoundedCornerShape(13.dp)) {
+                                    Icon(Icons.Default.AutoAwesome, null, tint = OnlineGold, modifier = Modifier.padding(10.dp).size(21.dp))
                                 }
-                            } else {
-                                Text("قاب اولیه فعال است.",color=mutedColor,fontSize=10.sp)
+                                Column(Modifier.weight(1f).padding(start = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text("کارگاه شخصی‌سازی", color = textColor, fontWeight = FontWeight.Black, fontSize = 15.sp)
+                                    Text("ظاهر بازیکنت را مطابق سلیقه‌ات تنظیم کن", color = mutedColor, fontSize = 10.sp)
+                                }
+                                Text("CUSTOM", color = OnlineGold, fontSize = 8.sp, fontWeight = FontWeight.Black)
                             }
-                            Text("تصویر پروفایل",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=5.dp,bottom=2.dp))
-                    Row(Modifier.fillMaxWidth().background(if(lightTheme) Color(0xFFFFF8E8) else panelColor,RoundedCornerShape(16.dp)).border(1.dp,OnlineGold.copy(alpha=.28f),RoundedCornerShape(16.dp)).padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
-                        ProfileFrameAvatar(p.optString("equippedFrame"),selectedAvatar,selectedAvatarUri,Modifier.size(62.dp))
-                        Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
-                            Text(if(selectedAvatarUri.isBlank()) "آواتار انتخابی" else "عکس شخصی انتخاب شده",color=textColor,fontWeight=FontWeight.Bold,fontSize=12.sp)
-                            Text("عکس فقط روی همین دستگاه ذخیره می‌شود.",color=mutedColor,fontSize=9.sp)
-                        }
-                        OutlinedButton(onClick={avatarPicker.launch(arrayOf("image/*"))}) { Text("انتخاب عکس",fontSize=10.sp) }
-                    }
-                    if(selectedAvatarUri.isNotBlank()) {
-                        TextButton(onClick={
-                            selectedAvatarUri=""
-                            profilePrefs.edit().remove("avatar_uri").apply()
-                        }) { Text("حذف عکس و استفاده از آواتار",color=OnlineMuted,fontSize=10.sp) }
-                    }
-                    Text("۲۰ پروفایل اختصاصی",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=8.dp,bottom=3.dp))
-                    Text("یکی را انتخاب کن؛ انتخابت روی همین دستگاه ذخیره می‌شود.",color=mutedColor,fontSize=10.sp,modifier=Modifier.fillMaxWidth().padding(bottom=7.dp))
-                    profilePresetGroups.forEach { (category, presets) ->
-                        Text(category,color=textColor,fontWeight=FontWeight.Bold,fontSize=12.sp,modifier=Modifier.fillMaxWidth().padding(top=9.dp,bottom=5.dp))
-                        presets.chunked(2).forEach { presetRow ->
-                            Row(Modifier.fillMaxWidth().padding(vertical=3.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                                presetRow.forEach { preset ->
-                                    val presetName = preset.first
-                                    val avatar = preset.second
-                                    val presetColor = Color(preset.third)
-                                    val selected = selectedAvatar == avatar && selectedAvatarUri.isBlank()
-                                    Surface(
-                                        modifier=Modifier.weight(1f).height(76.dp).clickable {
-                                            selectedAvatar=avatar
-                                            selectedAvatarUri=""
-                                            profilePrefs.edit().putString("avatar",avatar).remove("avatar_uri").apply()
-                                        },
-                                        color=if(selected) presetColor.copy(alpha=.19f) else panelColor,
-                                        shape=RoundedCornerShape(15.dp),
-                                        border=BorderStroke(if(selected) 2.dp else 1.dp,if(selected) presetColor else mutedColor.copy(alpha=.24f)),
-                                        shadowElevation=if(selected) 8.dp else 3.dp
-                                    ) {
-                                        Column(Modifier.fillMaxSize().padding(7.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-                                            PartyXAvatarImage(avatar, Modifier.size(39.dp))
-                                            Text(presetName,color=if(selected) presetColor else textColor,fontSize=10.sp,fontWeight=if(selected) FontWeight.Bold else FontWeight.Medium,maxLines=1)
+                            Surface(color = panelColor, shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, OnlineGold.copy(alpha = .22f))) {
+                                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                                    Text("تصویر پروفایل", color = textColor, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        ProfileFrameAvatar(p.optString("equippedFrame"), selectedAvatar, selectedAvatarUri, Modifier.size(66.dp))
+                                        Column(Modifier.weight(1f).padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                            Text(if (selectedAvatarUri.isBlank()) "آواتار انتخابی" else "عکس شخصی انتخاب شده", color = textColor, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                            Text("عکس فقط روی همین دستگاه ذخیره می‌شود.", color = mutedColor, fontSize = 9.sp)
+                                        }
+                                        OutlinedButton(onClick = { avatarPicker.launch(arrayOf("image/*")) }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp)) {
+                                            Text("انتخاب عکس", fontSize = 10.sp)
+                                        }
+                                    }
+                                    if (selectedAvatarUri.isNotBlank()) {
+                                        TextButton(onClick = {
+                                            selectedAvatarUri = ""
+                                            profilePrefs.edit().remove("avatar_uri").apply()
+                                        }) { Text("حذف عکس شخصی", color = OnlineMuted, fontSize = 10.sp) }
+                                    }
+                                }
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("آواتارهای آماده", color = textColor, fontWeight = FontWeight.Black, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                                Text("۲۰ طرح", color = mutedColor, fontSize = 9.sp)
+                            }
+                            Text("برای انتخاب، روی یکی از کارت‌ها بزن.", color = mutedColor, fontSize = 10.sp)
+                            profilePresetGroups.forEach { (category, presets) ->
+                                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                    Text(category, color = OnlineGold, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                    presets.chunked(2).forEach { presetRow ->
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            presetRow.forEach { preset ->
+                                                val presetName = preset.first
+                                                val avatar = preset.second
+                                                val presetColor = Color(preset.third)
+                                                val selected = selectedAvatar == avatar && selectedAvatarUri.isBlank()
+                                                Surface(
+                                                    modifier = Modifier.weight(1f).height(88.dp).clickable {
+                                                        selectedAvatar = avatar
+                                                        selectedAvatarUri = ""
+                                                        profilePrefs.edit().putString("avatar", avatar).remove("avatar_uri").apply()
+                                                    },
+                                                    color = if (selected) presetColor.copy(alpha = .17f) else panelColor,
+                                                    shape = RoundedCornerShape(17.dp),
+                                                    border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) presetColor else mutedColor.copy(alpha = .22f)),
+                                                    shadowElevation = if (selected) 6.dp else 1.dp
+                                                ) {
+                                                    Column(Modifier.fillMaxSize().padding(7.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                                                        PartyXAvatarImage(avatar, Modifier.size(43.dp))
+                                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                                            Text(presetName, color = if (selected) presetColor else textColor, fontSize = 10.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+                                                            if (selected) Icon(Icons.Default.CheckCircle, null, tint = presetColor, modifier = Modifier.padding(start = 3.dp).size(12.dp))
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            if (presetRow.size == 1) Spacer(Modifier.weight(1f))
                                         }
                                     }
                                 }
-                                if(presetRow.size==1) Spacer(Modifier.weight(1f))
                             }
-                        }
-                    }
-                    Text("آیتم‌های خریداری‌شده",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=16.dp,bottom=6.dp))
-                    val inventory = p.optJSONArray("inventory")
-                    if(inventory==null || inventory.length()==0) Text("هنوز آیتمی نخریده‌ای؛ از فروشگاه قاب و نشان بخر.",color=mutedColor,fontSize=11.sp)
-                    else (0 until inventory.length()).forEach { index ->
-                        val itemId = inventory.optString(index)
-                        val isFrame = itemId.startsWith("frame_")
-                        val isBadge = itemId.startsWith("badge_")
-                        val equipped = if(isFrame) p.optString("equippedFrame") == itemId else if(isBadge) p.optString("equippedBadge") == itemId else if(itemId.startsWith("profile_background_")) p.optString("equippedProfileBackground") == itemId else false
-                        Row(Modifier.fillMaxWidth().padding(vertical=4.dp).background(if(lightTheme) Color(0xFFFFF8E8) else panelColor,RoundedCornerShape(12.dp)).border(1.dp,OnlineGold.copy(alpha=.20f),RoundedCornerShape(12.dp)).padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
-                            Text("✦  " + when(itemId) { "frame_gold" -> "قاب طلایی"; "frame_neon" -> "قاب نئون"; "frame_royal" -> "قاب سلطنتی"; "frame_spectrum" -> "قاب طیف رنگی"; "badge_champion" -> "نشان قهرمان"; "badge_veteran" -> "نشان بازیکن باسابقه"; "game_theme_ice" -> "پوسته یخی"; "game_theme_violet" -> "پوسته بنفش"; "game_theme_sunset" -> "پوسته غروب"; "game_theme_forest" -> "پوسته جنگل"; "game_theme_rose" -> "پوسته رز"; "game_theme_ocean" -> "پوسته اقیانوس"; "profile_background_midnight" -> "پس‌زمینه نیمه‌شب"; "profile_background_aurora" -> "پس‌زمینه شفق"; "profile_background_galaxy" -> "پس‌زمینه کهکشانی"; else -> itemId },color=textColor,modifier=Modifier.weight(1f),fontSize=11.sp)
-                            if(isFrame || isBadge || itemId.startsWith("profile_background_")) OutlinedButton(onClick={
-                                runRequest("/api/profile/equip",JSONObject().put("itemId",itemId)) { result ->
-                                    profile=result.optJSONObject("profile") ?: profile
-                                    profile?.let(onProfileUpdated)
-                                    response="آیتم روی پروفایلت فعال شد."
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("قاب فعلی", color = textColor, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                                if (p.optString("equippedFrame").isNotBlank()) {
+                                    OutlinedButton(
+                                        onClick = {
+                                            runRequest("/api/profile/frame/reset", JSONObject()) { result ->
+                                                profile = result.optJSONObject("profile") ?: profile
+                                                profile?.let(onProfileUpdated)
+                                                response = "قاب پروفایل به حالت اولیه برگشت."
+                                            }
+                                        },
+                                        enabled = !busy,
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                                    ) {
+                                        Icon(Icons.Default.RestartAlt, null, modifier = Modifier.size(15.dp))
+                                        Text(" بازنشانی", fontSize = 10.sp)
+                                    }
+                                } else {
+                                    Text("قاب پیش‌فرض", color = mutedColor, fontSize = 10.sp)
                                 }
-                            },enabled=!busy && !equipped,contentPadding=PaddingValues(horizontal=9.dp,vertical=2.dp)) { Text(if(equipped) "فعال" else "استفاده",fontSize=10.sp) }
-                        }
-                    }
+                            }
+                            Divider(color = mutedColor.copy(alpha = .18f))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("مجموعه آیتم‌های من", color = textColor, fontWeight = FontWeight.Black, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                                val inventoryCount = p.optJSONArray("inventory")?.length() ?: 0
+                                Text("$inventoryCount آیتم", color = mutedColor, fontSize = 9.sp)
+                            }
+                            val inventory = p.optJSONArray("inventory")
+                            if (inventory == null || inventory.length() == 0) {
+                                Surface(color = panelColor, shape = RoundedCornerShape(14.dp)) {
+                                    Text("هنوز آیتمی نخریده‌ای؛ قاب‌ها و نشان‌ها را در فروشگاه ببین.", color = mutedColor, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(12.dp))
+                                }
+                            } else {
+                                (0 until inventory.length()).forEach { index ->
+                                    val itemId = inventory.optString(index)
+                                    val isFrame = itemId.startsWith("frame_")
+                                    val isBadge = itemId.startsWith("badge_")
+                                    val isBackground = itemId.startsWith("profile_background_")
+                                    val equipped = if (isFrame) p.optString("equippedFrame") == itemId else if (isBadge) p.optString("equippedBadge") == itemId else if (isBackground) p.optString("equippedProfileBackground") == itemId else false
+                                    val itemName = when (itemId) {
+                                        "frame_gold" -> "قاب طلایی"
+                                        "frame_neon" -> "قاب نئون"
+                                        "frame_royal" -> "قاب سلطنتی"
+                                        "frame_spectrum" -> "قاب طیف رنگی"
+                                        "badge_champion" -> "نشان قهرمان"
+                                        "badge_veteran" -> "نشان بازیکن باسابقه"
+                                        "game_theme_ice" -> "پوسته یخی"
+                                        "game_theme_violet" -> "پوسته بنفش"
+                                        "game_theme_sunset" -> "پوسته غروب"
+                                        "game_theme_forest" -> "پوسته جنگل"
+                                        "game_theme_rose" -> "پوسته رز"
+                                        "game_theme_ocean" -> "پوسته اقیانوس"
+                                        "profile_background_midnight" -> "پس‌زمینه نیمه‌شب"
+                                        "profile_background_aurora" -> "پس‌زمینه شفق"
+                                        "profile_background_galaxy" -> "پس‌زمینه کهکشانی"
+                                        else -> itemId
+                                    }
+                                    Surface(color = panelColor, shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, if (equipped) OnlineGold.copy(alpha = .55f) else mutedColor.copy(alpha = .16f))) {
+                                        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(if (equipped) Icons.Default.CheckCircle else Icons.Default.Star, null, tint = if (equipped) OnlineGold else mutedColor, modifier = Modifier.size(17.dp))
+                                            Text(itemName, color = textColor, fontSize = 10.sp, modifier = Modifier.weight(1f).padding(start = 8.dp))
+                                            if (isFrame || isBadge || isBackground) {
+                                                if (equipped) {
+                                                    Text("فعال", color = OnlineGold, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                                                } else {
+                                                    TextButton(
+                                                        onClick = {
+                                                            runRequest("/api/profile/equip", JSONObject().put("itemId", itemId)) { result ->
+                                                                profile = result.optJSONObject("profile") ?: profile
+                                                                profile?.let(onProfileUpdated)
+                                                                response = "آیتم روی پروفایلت فعال شد."
+                                                            }
+                                                        },
+                                                        enabled = !busy,
+                                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                                                    ) { Text("استفاده", fontSize = 10.sp, color = OnlineGold) }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                     Button(onClick={runRequest("/api/profile"){profile=it;onProfileUpdated(it)}},modifier=Modifier.fillMaxWidth().padding(top=12.dp)) { Text("به‌روزرسانی پروفایل") }
