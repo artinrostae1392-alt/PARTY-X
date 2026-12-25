@@ -1276,10 +1276,10 @@ fun PartyXGameSessionPage(
                                     val playerName = list.optString(i)
                                     val active = playerName == currentPlayer && result.isEmpty()
                                     val turnCardColor by animateColorAsState(
-                                        targetValue = if (active) Color(0xFF285B46) else Color(0xFF19362F),
+                                        targetValue = if (lightTheme) { if (active) Color(0xFFFFE6A6) else Color(0xFFF4F0E6) } else { if (active) Color(0xFF285B46) else Color(0xFF19362F) },
                                         animationSpec = tween(360), label = "uno-turn-card-$i")
                                     val turnBorderColor by animateColorAsState(
-                                        targetValue = if (active) Color(0xFFB7F36B) else Color(0xFF35564B),
+                                        targetValue = if (lightTheme) { if (active) Color(0xFFE0A52E) else Color(0xFFD8CDB8) } else { if (active) Color(0xFFB7F36B) else Color(0xFF35564B) },
                                         animationSpec = tween(360), label = "uno-turn-border-$i")
                                     val turnScale by animateFloatAsState(
                                         targetValue = if (active) 1.035f else 1f,
@@ -1288,10 +1288,10 @@ fun PartyXGameSessionPage(
                                         color = turnCardColor,
                                         border = BorderStroke(1.dp, turnBorderColor), shadowElevation = 7.dp) {
                                         Column(Modifier.padding(vertical = 8.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Text(if (playerName == me) "تو" else playerName, color = if(lightTheme) Color(0xFF493719) else if (active) Color(0xFFDBFFAD) else Color(0xFFE4F1EB),
+                                            Text(if (playerName == me) "تو" else playerName, color = if(lightTheme) Color(0xFF38270D) else if (active) Color(0xFFDBFFAD) else Color(0xFFE4F1EB),
                                                 fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                                             val playerCardCount = handCounts?.optInt(playerName, 0) ?: 0
-                                            Text("$playerCardCount کارت", color = if(lightTheme) Color(0xFF806F54) else Color(0xFFA8C6B9), fontSize = 9.sp)
+                                            Text("$playerCardCount کارت", color = if(lightTheme) Color(0xFF705A35) else Color(0xFFA8C6B9), fontSize = 9.sp)
                                             Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                                                 for (cardIndex in 0 until minOf(playerCardCount, 7)) {
                                                     var backVisible by remember(matchId, playerName, cardIndex) { mutableStateOf(false) }
