@@ -491,106 +491,123 @@ fun PartyXGameSessionPage(
     if (showTurnPrompt && turnPromptKey.isNotBlank()) {
         Dialog(
             onDismissRequest = {},
-            properties = DialogProperties(usePlatformDefaultWidth = false)
+            properties = DialogProperties(usePlatformDefaultWidth = true)
         ) {
-            Box(
-                Modifier.fillMaxSize().background(Color(0xB9000000)),
-                contentAlignment = Alignment.Center
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(8.dp),
+                shape = RoundedCornerShape(22.dp),
+                color = if (lightTheme) Color(0xFFFFFCF4) else Color(0xFF211B12),
+                border = BorderStroke(1.dp, Color(0xFFFFC857)),
+                shadowElevation = 12.dp
             ) {
-                val promptScale by animateFloatAsState(
-                    targetValue = 1f,
-                    animationSpec = tween(520, easing = FastOutSlowInEasing),
-                    label = "your-turn-pop"
-                )
-                Surface(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).scale(promptScale),
-                    shape = RoundedCornerShape(30.dp),
-                    color = if (lightTheme) Color(0xFFFFFCF4) else Color(0xFF211B12),
-                    border = BorderStroke(1.5.dp, Color(0xFFFFC857)),
-                    shadowElevation = 28.dp
+                Column(
+                    Modifier.background(
+                        Brush.verticalGradient(
+                            if (lightTheme) listOf(Color(0xFFFFF8E7), Color.White)
+                            else listOf(Color(0xFF352719), Color(0xFF211B12))
+                        )
+                    ).padding(horizontal = 16.dp, vertical = 14.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Column(
-                        Modifier.background(
-                            Brush.verticalGradient(
-                                if (lightTheme) listOf(Color(0xFFFFF8E7), Color.White, Color(0xFFFFE9B8))
-                                else listOf(Color(0xFF443016), Color(0xFF261F15), Color(0xFF17130D))
-                            )
-                        ).padding(horizontal = 22.dp, vertical = 25.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                         Box(
-                            Modifier.size(82.dp).background(
-                                Brush.linearGradient(listOf(Color(0xFFFFD978), Color(0xFFFFA928), Color(0xFFE78B18))),
+                            Modifier.size(42.dp).background(
+                                Brush.linearGradient(listOf(Color(0xFFFFD978), Color(0xFFFFA928))),
                                 CircleShape
                             ),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Default.NotificationsActive, null, tint = Color(0xFF38230B), modifier = Modifier.size(39.dp))
+                            Icon(Icons.Default.NotificationsActive, null, tint = Color(0xFF38230B), modifier = Modifier.size(22.dp))
                         }
-                        Text("نوبت شماست!", color = if (lightTheme) Color(0xFF68400A) else Color(0xFFFFD978),
-                            fontSize = 29.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 18.dp))
-                        Text(game, color = if (lightTheme) Color(0xFF493719) else Color.White,
-                            fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 7.dp))
+                        Column(Modifier.padding(start = 10.dp), horizontalAlignment = Alignment.Start) {
+                            Text(
+                                "نوبت شماست!",
+                                color = if (lightTheme) Color(0xFF68400A) else Color(0xFFFFD978),
+                                fontSize = 21.sp,
+                                fontWeight = FontWeight.Black
+                            )
+                            Text(game, color = if (lightTheme) Color(0xFF493719) else Color.White,
+                                fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    Text(
+                        if (game == "نقاشی و حدس") "نوبت نقاشی توست؛ بوم را آماده کن."
+                        else "برای شروع نوبت و فعال‌شدن زمان بازی آماده‌ای؟",
+                        color = if (lightTheme) Color(0xFF79684A) else Color(0xFFD8C9A8),
+                        fontSize = 11.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(top = 9.dp)
+                    )
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 9.dp)
+                            .background(
+                                if (lightTheme) Color(0xFFFFEFCB) else Color(0xFF3B2B18),
+                                RoundedCornerShape(10.dp)
+                            ).padding(horizontal = 9.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.Timer, null, tint = Color(0xFFE6A52C), modifier = Modifier.size(16.dp))
                         Text(
-                            if (game == "نقاشی و حدس") "همه آماده‌اند؛ حالا نوبت توست که نقاشی را شروع کنی."
-                            else "بازیکنان آماده شوند؛ با شروع تو زمان این دور فعال می‌شود.",
-                            color = if (lightTheme) Color(0xFF79684A) else Color(0xFFD8C9A8),
-                            fontSize = 12.sp, textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(top = 10.dp)
+                            "زمان بازی بعد از شروع نوبت فعال می‌شود",
+                            color = if (lightTheme) Color(0xFF684A1D) else Color(0xFFFFE6B5),
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.weight(1f).padding(start = 6.dp)
                         )
-                        Surface(
-                            Modifier.fillMaxWidth().padding(top = 18.dp),
-                            color = if (lightTheme) Color(0xFFFFE9B8) else Color(0xFF3B2B18),
-                            shape = RoundedCornerShape(15.dp),
-                            border = BorderStroke(1.dp, Color(0xFFFFC857).copy(alpha = .45f))
-                        ) {
-                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.Timer, null, tint = Color(0xFFE6A52C), modifier = Modifier.size(20.dp))
-                                Text("زمان بازی پس از زدن دکمه شروع می‌شود",
-                                    color = if (lightTheme) Color(0xFF684A1D) else Color(0xFFFFE6B5),
-                                    fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                                    textAlign = TextAlign.Center, modifier = Modifier.weight(1f).padding(start = 7.dp))
-                            }
-                        }
-                        Button(
-                            onClick = {
-                                if (!turnPromptBusy) {
-                                    turnPromptBusy = true
-                                    scope.launch {
-                                        try {
-                                            val response = PartyXApi.request(
-                                                context, "/api/game/action",
-                                                JSONObject().put("matchId", matchId).put("action", JSONObject().put("type", "turn_ready"))
-                                            )
-                                            if (response.optBoolean("success")) {
-                                                showTurnPrompt = false
-                                                onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
-                                            } else {
-                                                connectionError = "شروع نوبت ثبت نشد؛ دوباره تلاش کن."
-                                            }
-                                        } catch (_: Exception) {
-                                            connectionError = "ارتباط با سرور برقرار نشد؛ زمان هنوز شروع نشده است."
-                                        } finally {
-                                            turnPromptBusy = false
+                    }
+                    Button(
+                        onClick = {
+                            if (!turnPromptBusy) {
+                                turnPromptBusy = true
+                                scope.launch {
+                                    try {
+                                        val response = PartyXApi.request(
+                                            context, "/api/game/action",
+                                            JSONObject().put("matchId", matchId).put("action", JSONObject().put("type", "turn_ready"))
+                                        )
+                                        if (response.optBoolean("success")) {
+                                            showTurnPrompt = false
+                                            onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
+                                        } else {
+                                            connectionError = "شروع نوبت ثبت نشد؛ دوباره تلاش کن."
                                         }
+                                    } catch (_: Exception) {
+                                        connectionError = "ارتباط با سرور برقرار نشد؛ زمان هنوز شروع نشده است."
+                                    } finally {
+                                        turnPromptBusy = false
                                     }
                                 }
-                            },
-                            enabled = !turnPromptBusy,
-                            modifier = Modifier.fillMaxWidth().padding(top = 18.dp).height(54.dp),
-                            shape = RoundedCornerShape(17.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFFFFBE36),
-                                contentColor = Color(0xFF33210B)
-                            ),
-                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp, pressedElevation = 2.dp)
-                        ) {
-                            Text(if (turnPromptBusy) "در حال آماده‌سازی..." else "شروع نوبت من", fontSize = 16.sp, fontWeight = FontWeight.Black)
-                            Icon(Icons.Default.ArrowForward, null, modifier = Modifier.padding(start = 8.dp))
-                        }
+                            }
+                        },
+                        enabled = !turnPromptBusy,
+                        modifier = Modifier.fillMaxWidth().padding(top = 11.dp).height(44.dp),
+                        shape = RoundedCornerShape(13.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFFFFBE36),
+                            contentColor = Color(0xFF33210B)
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp, pressedElevation = 1.dp)
+                    ) {
+                        Text(if (turnPromptBusy) "در حال آماده‌سازی..." else "شروع نوبت من", fontSize = 13.sp, fontWeight = FontWeight.Black)
+                        Icon(Icons.Default.ArrowForward, null, modifier = Modifier.padding(start = 6.dp).size(17.dp))
                     }
                 }
             }
+        }
+    }
+    val activeTurnLabel = run {
+        val state = onlineState
+        if (state == null || state.optString("result").isNotBlank()) ""
+        else if (game == "نقاشی و حدس") {
+            state.optString("drawer").takeIf { it.isNotBlank() }?.let { "نقاش: $it" }.orEmpty()
+        } else if (game == "اسم و فامیل" || game == "مافیا") {
+            ""
+        } else {
+            val players = state.optJSONArray("players")
+            val index = state.optInt("turnIndex", -1)
+            val player = if (players != null && index >= 0 && index < players.length()) players.optString(index) else ""
+            player.takeIf { it.isNotBlank() }?.let { "نوبت: $it" }.orEmpty()
         }
     }
     val sessionAccent = SessionGold
@@ -632,6 +649,15 @@ fun PartyXGameSessionPage(
                         color = if (connectionError.isBlank()) SessionMuted else Color(0xFFE58B76),
                         fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1
                     )
+                    if (activeTurnLabel.isNotBlank()) {
+                        Text(
+                            activeTurnLabel,
+                            color = if (lightTheme) Color(0xFF9A650C) else Color(0xFFFFD978),
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
+                        )
+                    }
                 }
                 Surface(
                     color = if (connectionError.isBlank()) Color(0xFF1D2E20) else Color(0xFF482820),
