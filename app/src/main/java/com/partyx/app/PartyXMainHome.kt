@@ -40,11 +40,11 @@ fun PartyXMainHome(
     onOpenPage: (String) -> Unit,
     lightTheme: Boolean = true
 ) {
-    val ink = if (lightTheme) Color(0xFF282317) else Color(0xFFFFF8E8)
-    val muted = if (lightTheme) Color(0xFF887B63) else Color(0xFFC7B895)
-    val canvas = if (lightTheme) Color(0xFFFFFBF3) else Color(0xFF11100D)
-    val card = if (lightTheme) Color.White else Color(0xFF211E18)
-    val line = if (lightTheme) Color(0xFFEFE5D3) else Color(0xFF3B3529)
+    val ink = if (lightTheme) Color(0xFF241B0D) else Color(0xFFFFF9ED)
+    val muted = if (lightTheme) Color(0xFF6D604A) else Color(0xFFC9BEA5)
+    val canvas = if (lightTheme) Color(0xFFFFF8E9) else Color(0xFF10100E)
+    val card = if (lightTheme) Color.White else Color(0xFF211F1A)
+    val line = if (lightTheme) Color(0xFFE8DCC4) else Color(0xFF403A30)
     val level = (profile?.optInt("level", 1) ?: 1).coerceAtLeast(1)
     val xp = (profile?.optInt("xp", 0) ?: 0).coerceAtLeast(0)
     var selectedGameCategory by remember { mutableStateOf("همه") }
