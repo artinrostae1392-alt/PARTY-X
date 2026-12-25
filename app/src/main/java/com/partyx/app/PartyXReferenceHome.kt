@@ -234,7 +234,7 @@ fun PartyXReferenceHome(
                 Text("بازی‌ها", color = ink, fontSize = 20.sp, fontWeight = FontWeight.Black)
                 Text("یک بازی را انتخاب کن و وارد رقابت شو", color = muted, fontSize = 10.sp)
             }
-            Text("۰۸ بازی", color = PxGoldDeep, fontSize = 10.sp, fontWeight = FontWeight.Black)
+            Text("${games.size} بازی", color = PxGoldDeep, fontSize = 10.sp, fontWeight = FontWeight.Black)
         }
 
         games.forEachIndexed { index, game ->
@@ -307,40 +307,66 @@ private fun GameLaunchCardV2(
     val rise by animateFloatAsState(if (entered) 0f else 18f, tween(420, easing = FastOutSlowInEasing), label = "gameCardRise")
     val scale by animateFloatAsState(if (pressed) .975f else 1f, spring(dampingRatio = .58f, stiffness = 680f), label = "pxGameCard")
     Surface(
-        modifier.graphicsLayer { alpha = entrance; translationY = rise; scaleX = scale; scaleY = scale }.height(82.dp)
+        modifier.graphicsLayer { alpha = entrance; translationY = rise; scaleX = scale; scaleY = scale }
+            .height(94.dp)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick),
-        color = surface,
-        shape = RoundedCornerShape(19.dp),
-        border = BorderStroke(1.dp, line),
-        shadowElevation = if (pressed) 1.dp else 3.dp
+        color = Color.Transparent,
+        shape = RoundedCornerShape(21.dp),
+        border = BorderStroke(1.dp, if (lightTheme) game.tint.copy(alpha = .24f) else line),
+        shadowElevation = if (pressed) 1.dp else 5.dp
     ) {
-        Row(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxSize().background(
+                if (lightTheme) Brush.horizontalGradient(listOf(Color.White, game.tint.copy(alpha = .055f), Color(0xFFFFFCF5)))
+                else Brush.horizontalGradient(listOf(Color(0xFF28231A), surface, game.tint.copy(alpha = .07f))),
+                RoundedCornerShape(21.dp)
+            ),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Box(
-                Modifier.size(51.dp).clip(RoundedCornerShape(16.dp))
-                    .background(Brush.linearGradient(listOf(game.tint.copy(alpha = .22f), game.tint.copy(alpha = .08f))))
-                    .border(1.dp, game.tint.copy(alpha = .25f), RoundedCornerShape(16.dp)),
+                Modifier.fillMaxHeight().width(4.dp).background(
+                    Brush.verticalGradient(listOf(game.tint.copy(alpha = .45f), game.tint, game.tint.copy(alpha = .55f)))
+                )
+            )
+            Box(
+                Modifier.padding(start = 11.dp).size(57.dp).clip(RoundedCornerShape(17.dp))
+                    .background(Brush.linearGradient(listOf(game.tint.copy(alpha = .25f), game.tint.copy(alpha = .08f))))
+                    .border(1.dp, game.tint.copy(alpha = .38f), RoundedCornerShape(17.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                Text(game.symbol, color = game.tint, fontSize = if (game.symbol.length > 2) 12.sp else 25.sp, fontWeight = FontWeight.Black)
+                Text(game.symbol, color = game.tint, fontSize = if (game.symbol.length > 2) 12.sp else 26.sp, fontWeight = FontWeight.Black)
             }
-            Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Column(
+                Modifier.weight(1f).padding(horizontal = 11.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(game.title, color = ink, fontSize = 13.sp, fontWeight = FontWeight.Black)
+                    Text(game.title, color = ink, fontSize = 13.sp, fontWeight = FontWeight.Black, maxLines = 1)
                     Spacer(Modifier.width(7.dp))
-                    Surface(color = game.tint.copy(alpha = .12f), shape = RoundedCornerShape(7.dp)) {
-                        Text(game.tag, color = game.tint, fontSize = 8.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp))
+                    Surface(color = game.tint.copy(alpha = .13f), shape = RoundedCornerShape(8.dp)) {
+                        Text(game.tag, color = game.tint, fontSize = 8.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp))
                     }
                 }
                 Text(game.description, color = muted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(game.players, color = muted.copy(alpha = .85f), fontSize = 8.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Groups, null, tint = game.tint.copy(alpha = .85f), modifier = Modifier.size(11.dp))
+                    Text(game.players, color = muted, fontSize = 8.sp, modifier = Modifier.padding(start = 4.dp))
+                    Spacer(Modifier.weight(1f))
+                    Text("ورود به بازی", color = if (lightTheme) PxGoldDeep else Color(0xFFFFD978), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                }
             }
-            Surface(color = if (lightTheme) Color(0xFFFFF3D1) else Color(0xFF3C321F), shape = CircleShape) {
-                Icon(Icons.Default.ArrowBackIosNew, null, tint = PxGoldDeep, modifier = Modifier.padding(9.dp).size(12.dp))
+            Surface(
+                color = game.tint.copy(alpha = if (lightTheme) .12f else .18f),
+                shape = CircleShape,
+                border = BorderStroke(1.dp, game.tint.copy(alpha = .20f))
+            ) {
+                Icon(Icons.Default.ArrowBackIosNew, null, tint = game.tint, modifier = Modifier.padding(10.dp).size(11.dp))
             }
+            Spacer(Modifier.width(10.dp))
         }
     }
 }
-
 @Composable
 private fun HomeTopAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
     Surface(
