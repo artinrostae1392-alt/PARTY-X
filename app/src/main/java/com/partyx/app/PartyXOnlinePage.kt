@@ -2682,38 +2682,15 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         "profile_background_galaxy" -> listOf(Color(0xFF281C4C),Color(0xFF182B50),Color(0xFF4A285C))
                         else -> if (lightTheme) listOf(Color(0xFFFFFDF7),Color(0xFFFFF1D1),Color(0xFFFFE6AC)) else listOf(Color(0xFF342A18),Color(0xFF342A18),Color(0xFF211A0F))
                     }
-                    Surface(color=panelColor,shape=RoundedCornerShape(25.dp),border=BorderStroke(1.5.dp,OnlineGold.copy(alpha=.72f)),shadowElevation = 18.dp,modifier=Modifier.fillMaxWidth().padding(top=12.dp).graphicsLayer { rotationX=0.8f; cameraDistance=28f*density }) {
-                        Column(Modifier.fillMaxWidth().background(Brush.linearGradient(profileBackdrop),RoundedCornerShape(23.dp)).padding(18.dp)) {
-                            Row(verticalAlignment=Alignment.CenterVertically) {
-                                ProfileFrameAvatar(p.optString("equippedFrame"), selectedAvatar, selectedAvatarUri, Modifier.size(94.dp))
-                                Column(Modifier.weight(1f).padding(start=12.dp)) {
-                                    Text(p.optString("displayName",p.optString("username")),color=textColor,fontWeight=FontWeight.Black,fontSize=20.sp)
-                                    Text("@${p.optString("username")}  •  بازیکن PARTY X",color=mutedColor,fontSize=10.sp)
-                                    Text("سطح $level",color=OnlineGold,fontWeight=FontWeight.Bold,fontSize=13.sp)
-                                }
-                                Icon(Icons.Default.EmojiEvents,null,tint=OnlineGold,modifier=Modifier.size(30.dp))
-                            }
-                            Text("$xp XP  •  ${100-(xp%100)} XP تا سطح بعدی",color=mutedColor,fontSize=11.sp,modifier=Modifier.padding(top=12.dp))
-                            LinearProgressIndicator(progress={progress},modifier=Modifier.fillMaxWidth().padding(top=5.dp),color=OnlineGold,trackColor=mutedColor.copy(alpha=.2f))
-                            Column(Modifier.fillMaxWidth().padding(top=14.dp), verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                                    ProfileStatCard("بردها",p.optInt("wins").toString(),OnlineCream,Modifier.weight(1f),lightTheme)
-                                    ProfileStatCard("باخت‌ها",p.optInt("losses").toString(),OnlineMuted,Modifier.weight(1f),lightTheme)
-                                }
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                                    ProfileStatCard("جام‌ها",p.optInt("trophies").toString(),OnlineGold,Modifier.weight(1f),lightTheme)
-                                    ProfileStatCard("سکه‌ها",p.optInt("coins").toString(),OnlineGold,Modifier.weight(1f),lightTheme)
-                                }
-
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    val played = (p.optInt("wins") + p.optInt("losses")).coerceAtLeast(0)
-                                    val winRate = if (played == 0) 0 else (p.optInt("wins") * 100 / played)
-                                    ProfileStatCard("جم‌ها",p.optInt("gems").toString(),Color(0xFFB69AFF),Modifier.weight(1f),lightTheme)
-                                    ProfileStatCard("نرخ برد","$winRate٪",Color(0xFF55B982),Modifier.weight(1f),lightTheme)
-                                }
-                            }
-                        }
-                    }
+                    PartyXProfileShowcase(
+                        profile = p,
+                        selectedAvatar = selectedAvatar,
+                        selectedAvatarUri = selectedAvatarUri,
+                        lightTheme = lightTheme,
+                        textColor = textColor,
+                        mutedColor = mutedColor,
+                        gold = OnlineGold
+                    )
                     val userWarnings=p.optJSONArray("warnings")
                     if(userWarnings!=null && userWarnings.length()>0) {
                         Surface(color=if(lightTheme) Color(0xFFFFF6E2) else Color(0xFF493719),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,Color(0xFFE0A52E).copy(alpha=.55f)),modifier=Modifier.fillMaxWidth().padding(top=10.dp), shadowElevation = 5.dp) {
@@ -2882,3 +2859,102 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         }
     }
 }
+
+@Composable
+private fun PartyXProfileShowcase(
+    profile: JSONObject,
+    selectedAvatar: String,
+    selectedAvatarUri: String,
+    lightTheme: Boolean,
+    textColor: Color,
+    mutedColor: Color,
+    gold: Color
+) {
+    val xp = profile.optInt("xp").coerceAtLeast(0)
+    val level = profile.optInt("level", 1).coerceAtLeast(1)
+    val wins = profile.optInt("wins").coerceAtLeast(0)
+    val losses = profile.optInt("losses").coerceAtLeast(0)
+    val played = wins + losses
+    val winRate = if (played == 0) 0 else wins * 100 / played
+    val progress = (xp % 100) / 100f
+    val backdrop = when (profile.optString("equippedProfileBackground")) {
+        "profile_background_midnight" -> listOf(Color(0xFF10182E), Color(0xFF27365B), Color(0xFF342A18))
+        "profile_background_aurora" -> listOf(Color(0xFF173B43), Color(0xFF31506C), Color(0xFF30234F))
+        "profile_background_galaxy" -> listOf(Color(0xFF281C4C), Color(0xFF182B50), Color(0xFF4A285C))
+        else -> if (lightTheme) listOf(Color(0xFFFFFDF7), Color(0xFFFFF1D1), Color(0xFFFFE6AC))
+            else listOf(Color(0xFF342A18), Color(0xFF342A18), Color(0xFF211A0F))
+    }
+    val inner = if (lightTheme) Color.White.copy(alpha = .72f) else Color(0xFF17140F).copy(alpha = .52f)
+    val label = if (lightTheme) Color(0xFF806B48) else Color(0xFFD4C39E)
+    Column(
+        Modifier.fillMaxWidth()
+            .padding(top = 12.dp)
+            .shadow(13.dp, RoundedCornerShape(27.dp))
+            .clip(RoundedCornerShape(27.dp))
+            .background(Brush.linearGradient(backdrop))
+            .border(1.5.dp, gold.copy(alpha = .72f), RoundedCornerShape(27.dp))
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(13.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ProfileFrameAvatar(
+                profile.optString("equippedFrame"),
+                selectedAvatar,
+                selectedAvatarUri,
+                Modifier.size(88.dp)
+            )
+            Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    profile.optString("displayName", profile.optString("username")),
+                    color = textColor,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 19.sp,
+                    maxLines = 1
+                )
+                Text("@${profile.optString("username")}", color = mutedColor, fontSize = 10.sp, maxLines = 1)
+                Surface(
+                    color = gold.copy(alpha = .18f),
+                    shape = RoundedCornerShape(9.dp),
+                    border = BorderStroke(1.dp, gold.copy(alpha = .4f))
+                ) {
+                    Row(Modifier.padding(horizontal = 9.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Star, null, tint = gold, modifier = Modifier.size(13.dp))
+                        Text("  سطح $level", color = if (lightTheme) Color(0xFF76500E) else Color(0xFFFFE3A0), fontWeight = FontWeight.Black, fontSize = 10.sp)
+                    }
+                }
+            }
+            Surface(color = inner, shape = RoundedCornerShape(15.dp), border = BorderStroke(1.dp, gold.copy(alpha = .25f))) {
+                Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(Icons.Default.EmojiEvents, null, tint = gold, modifier = Modifier.size(22.dp))
+                    Text(profile.optInt("trophies").toString(), color = textColor, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                    Text("جام", color = label, fontSize = 8.sp)
+                }
+            }
+        }
+        Surface(color = inner, shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, gold.copy(alpha = .2f))) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("پیشرفت سطح", color = textColor, fontWeight = FontWeight.Black, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                    Text("$xp XP", color = gold, fontWeight = FontWeight.Black, fontSize = 11.sp)
+                }
+                Box(Modifier.fillMaxWidth().height(9.dp).clip(CircleShape).background(mutedColor.copy(alpha = .18f))) {
+                    Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).fillMaxHeight().clip(CircleShape).background(Brush.horizontalGradient(listOf(gold, Color(0xFFFFE7A0)))))
+                }
+                Text("${100 - (xp % 100)} XP تا سطح بعدی", color = label, fontSize = 9.sp)
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                ProfileStatCard("بردها", wins.toString(), Color(0xFF55B982), Modifier.weight(1f), lightTheme)
+                ProfileStatCard("باخت‌ها", losses.toString(), Color(0xFFE18A73), Modifier.weight(1f), lightTheme)
+                ProfileStatCard("نرخ برد", "$winRate٪", Color(0xFF4CA9D8), Modifier.weight(1f), lightTheme)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                ProfileStatCard("سکه‌ها", profile.optInt("coins").toString(), gold, Modifier.weight(1f), lightTheme)
+                ProfileStatCard("جم‌ها", profile.optInt("gems").toString(), Color(0xFFB69AFF), Modifier.weight(1f), lightTheme)
+                ProfileStatCard("بازی‌ها", played.toString(), Color(0xFF6D82D8), Modifier.weight(1f), lightTheme)
+            }
+        }
+    }
+}
+
