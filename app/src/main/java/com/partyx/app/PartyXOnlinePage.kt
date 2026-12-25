@@ -1463,18 +1463,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                     }
                 }
-                Surface(
-                    modifier = Modifier.fillMaxWidth().padding(top = 9.dp),
-                    color = if (lightTheme) Color(0xFFFFFCF5) else panelColor,
-                    shape = RoundedCornerShape(18.dp),
-                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .26f))
-                ) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Search, null, tint = OnlineGold, modifier = Modifier.size(19.dp))
-                        Text("بازیکن یا کد گروه را پیدا کن", color = mutedColor, fontSize = 10.sp, modifier = Modifier.weight(1f).padding(start = 8.dp))
-                        Text("جست‌وجو", color = OnlineGold, fontWeight = FontWeight.Bold, fontSize = 10.sp)
-                    }
-                }
+                // جست‌وجوی واقعی پایین صفحه ورودی و دکمهٔ متصل به سرور دارد؛
+                // کارت تزئینیِ بدون عملکرد حذف شد تا هیچ کنترل گمراه‌کننده‌ای نمایش داده نشود.
                 Surface(
                     modifier = Modifier.fillMaxWidth().padding(top = 11.dp),
                     color = if (lightTheme) Color(0xFFFFFCF5) else panelColor,
