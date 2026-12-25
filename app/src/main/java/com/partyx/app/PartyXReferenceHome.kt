@@ -1,17 +1,10 @@
 package com.partyx.app
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -27,380 +20,183 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.json.JSONObject
 
-private val PxInk = Color(0xFF282318)
-private val PxGold = Color(0xFFFFC629)
-private val PxGoldDeep = Color(0xFFF29A18)
-private val PxMuted = Color(0xFF897B62)
-private val PxPaper = Color(0xFFFFFCF4)
-
-private data class LobbyGame2(
-    val title: String,
-    val symbol: String,
-    val players: String,
-    val tint: Color,
-    val description: String,
-    val tag: String
-)
+private val PxGoldNew = Color(0xFFFFC52E)
+private data class PxNewGame(val title:String,val mark:String,val players:String,val group:String,val hint:String,val accent:Color)
 
 @Composable
 fun PartyXReferenceHome(
-    username: String,
-    profile: JSONObject?,
-    onSelectGame: (String) -> Unit,
-    onOpenPage: (String) -> Unit,
-    onlinePlayers: Int = 0,
-    activeEndpoint: String = "",
-    lightTheme: Boolean = true
+    username:String, profile:JSONObject?, onSelectGame:(String)->Unit, onOpenPage:(String)->Unit,
+    onlinePlayers:Int=0, activeEndpoint:String="", lightTheme:Boolean=true
 ) {
-    val games = listOf(
-        LobbyGame2("مافیا", "♟", "۴ تا ۱۰ نفر", Color(0xFFE7A52C), "نقش‌ها را پیدا کن", "استراتژی"),
-        LobbyGame2("منچ", "🎲", "۲ تا ۴ نفر", Color(0xFFE4A52B), "مهره‌ها را به خانه برسان", "خانوادگی"),
-        LobbyGame2("اونو", "UNO", "۲ تا ۱۰ نفر", Color(0xFFE85D43), "کارت آخر را زودتر تمام کن", "کارتی"),
-        LobbyGame2("نقاشی و حدس", "✎", "۲ تا ۸ نفر", Color(0xFF4A9DDB), "بکش تا بقیه حدس بزنند", "خلاقیت"),
-        LobbyGame2("اسم و فامیل", "ش", "۲ تا ۸ نفر", Color(0xFF3BA982), "سرعت و حافظه‌ات را بسنج", "فکری"),
-        LobbyGame2("چهار در یک خط", "●", "۲ نفر", Color(0xFF6D82D8), "چهار مهره را ردیف کن", "رقابتی"),
-        LobbyGame2("دوز", "✕", "۲ نفر", Color(0xFFE28B43), "یک رقابت سریع", "سریع"),
-        LobbyGame2("دار کلمات", "ABC", "۲ تا ۸ نفر", Color(0xFFB77BC8), "کلمه پنهان را پیدا کن", "کلمات")
+    val bg=if(lightTheme) Color(0xFFF6F5F0) else Color(0xFF11130F)
+    val card=if(lightTheme) Color.White else Color(0xFF1E211B)
+    val ink=if(lightTheme) Color(0xFF20231D) else Color(0xFFF5F2E8)
+    val muted=if(lightTheme) Color(0xFF858579) else Color(0xFFAAA99B)
+    val line=if(lightTheme) Color(0xFFE7E5DC) else Color(0xFF363A30)
+    val games=listOf(
+        PxNewGame("مافیا","♟","۴ تا ۱۰ نفر","مهمانی","نقش‌ها را کشف کن",Color(0xFFB66C4B)),
+        PxNewGame("منچ","🎲","۲ تا ۴ نفر","رومیزی","مهره‌ها را به خانه برسان",Color(0xFF3E9D76)),
+        PxNewGame("اونو","UNO","۲ تا ۱۰ نفر","کارتی","کارت‌ها را زودتر تمام کن",Color(0xFFE45B4F)),
+        PxNewGame("نقاشی و حدس","✎","۲ تا ۸ نفر","خلاقانه","بکش و حدس بزن",Color(0xFF7186D5)),
+        PxNewGame("اسم و فامیل","ش","۲ تا ۸ نفر","فکری","سرعت و دانشت را بسنج",Color(0xFF359BB4)),
+        PxNewGame("چهار در یک خط","●","۲ نفر","رومیزی","چهار مهره را ردیف کن",Color(0xFFB78A35)),
+        PxNewGame("دوز","✕","۲ نفر","سریع","یک رقابت کوتاه",Color(0xFF7E9B62)),
+        PxNewGame("دار کلمات","ABC","۲ تا ۸ نفر","کلمات","کلمه پنهان را پیدا کن",Color(0xFF9A75B5))
     )
-    val coins = profile?.optInt("coins")?.toString() ?: "—"
-    val gems = profile?.optInt("gems")?.toString() ?: "—"
-    val level = (profile?.optInt("level", 1) ?: 1).coerceAtLeast(1)
-    val trophies = profile?.let { (if (it.has("trophies")) it.optInt("trophies") else it.optInt("wins")).toString() } ?: "—"
-    val initial = username.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "P"
-    val background = if (lightTheme) Color(0xFFFFFAEF) else Color(0xFF15130F)
-    val surface = if (lightTheme) Color.White else Color(0xFF242018)
-    val ink = if (lightTheme) PxInk else Color(0xFFFFF6E3)
-    val muted = if (lightTheme) PxMuted else Color(0xFFB9AA8D)
-    val line = if (lightTheme) Color(0xFFEDE3CF) else Color(0xFF4C4230)
-    val heroGradient = if (lightTheme) listOf(Color(0xFFFFD95A), Color(0xFFFFB928), Color(0xFFFFE6A0))
-        else listOf(Color(0xFF61440E), Color(0xFF3D2D13), Color(0xFF282116))
-    val infinite = rememberInfiniteTransition(label = "pxHome")
-    val glow by infinite.animateFloat(
-        initialValue = .88f,
-        targetValue = 1.08f,
-        animationSpec = infiniteRepeatable(tween(1900, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "heroGlow"
-    )
-
-    var homeEntered by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { homeEntered = true }
-    val homeAlpha by animateFloatAsState(if (homeEntered) 1f else 0f, tween(520, easing = FastOutSlowInEasing), label = "homeFade")
-    val homeOffset by animateFloatAsState(if (homeEntered) 0f else 24f, tween(620, easing = FastOutSlowInEasing), label = "homeRise")
-
-    Column(
-        Modifier.fillMaxSize()
-            .graphicsLayer { alpha = homeAlpha; translationY = homeOffset }
-            .background(background)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 17.dp, vertical = 13.dp),
-        verticalArrangement = Arrangement.spacedBy(17.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    var filter by remember { mutableStateOf("همه") }
+    val filters=listOf("همه","مهمانی","رومیزی","کارتی","خلاقانه","فکری","سریع","کلمات")
+    val shown=if(filter=="همه") games else games.filter{it.group==filter}
+    val name=username.ifBlank{"بازیکن"}
+    Column(Modifier.fillMaxSize().background(bg).verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=14.dp),
+        verticalArrangement=Arrangement.spacedBy(15.dp)) {
+        Row(verticalAlignment=Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("PARTY X", color = PxGoldDeep, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 2.4.sp)
-                Text("سلام، ${username.ifBlank { "بازیکن" }}", color = ink, fontSize = 21.sp, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("امروز کدوم بازی رو انتخاب می‌کنی؟", color = muted, fontSize = 10.sp)
-                Surface(
-                    color = if (lightTheme) Color(0xFFEAF7EC) else Color(0xFF203528),
-                    shape = RoundedCornerShape(20.dp),
-                    border = BorderStroke(1.dp, if (lightTheme) Color(0xFFCBE8D0) else Color(0xFF365B40))
-                ) {
-                    Row(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFF35A65A)))
-                        Text("  $onlinePlayers بازیکن آنلاین", color = if (lightTheme) Color(0xFF28643A) else Color(0xFFB7E9C0), fontSize = 8.sp, fontWeight = FontWeight.Bold)
-                    }
+                Text("PARTY X  /  PLAY TOGETHER",color=Color(0xFFE4A01C),fontSize=9.sp,fontWeight=FontWeight.Black,letterSpacing=1.3.sp)
+                Text("سلام، "+name,color=ink,fontSize=22.sp,fontWeight=FontWeight.Black,maxLines=1,overflow=TextOverflow.Ellipsis)
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFF35A66A)))
+                    Text("  "+onlinePlayers+" بازیکن آنلاین",color=muted,fontSize=10.sp)
                 }
             }
-            HomeTopAction(Icons.Default.NotificationsNone, "اعلان‌ها") { onOpenPage("اعلان‌ها") }
-            Spacer(Modifier.width(7.dp))
-            HomeTopAction(Icons.Default.Forum, "پیام‌ها") { onOpenPage("چت") }
-            Spacer(Modifier.width(9.dp))
-            Surface(
-                Modifier.size(43.dp).clickable { onOpenPage("پروفایل") },
-                shape = CircleShape,
-                color = if (lightTheme) Color(0xFFFFE8A6) else Color(0xFF493719),
-                border = BorderStroke(2.dp, PxGold),
-                shadowElevation = 5.dp
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(initial, color = if (lightTheme) Color(0xFF76500D) else PxGold, fontSize = 19.sp, fontWeight = FontWeight.Black)
-                }
-            }
+            PxHomeIcon(Icons.Default.NotificationsNone,card,line,ink){onOpenPage("اعلان‌ها")}
+            Spacer(Modifier.width(8.dp))
+            PxHomeIcon(Icons.Default.Person,card,line,ink){onOpenPage("پروفایل")}
         }
-
-        // New player dashboard: compact, clear hierarchy instead of the previous large player card.
-        Surface(
-            Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
-            color = surface,
-            border = BorderStroke(1.dp, line),
-            shadowElevation = 3.dp
-        ) {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+        Surface(Modifier.fillMaxWidth(),shape=RoundedCornerShape(25.dp),color=Color.Transparent,shadowElevation=4.dp) {
+            Column(Modifier.background(Brush.linearGradient(if(lightTheme) listOf(Color(0xFFFFE58B),Color(0xFFFFC33B),Color(0xFFFFAA32)) else listOf(Color(0xFF604512),Color(0xFF3B2E16),Color(0xFF292419))))
+                .padding(17.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment=Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("پیشرفت بازیکن", color = muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        Row(verticalAlignment = Alignment.Bottom) {
-                            Text("سطح $level", color = ink, fontSize = 22.sp, fontWeight = FontWeight.Black)
-                            Text("  •  در مسیر قهرمانی", color = muted, fontSize = 9.sp, modifier = Modifier.padding(bottom = 4.dp))
-                        }
+                        Text("داشبورد بازیکن",color=Color(0xFF72500B),fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        Text("سطح "+((profile?.optInt("level",1)?:1).coerceAtLeast(1)),color=Color(0xFF30220B),fontSize=27.sp,fontWeight=FontWeight.Black)
+                        Text("هر بازی، یک تجربه تازه",color=Color(0xFF72500B),fontSize=10.sp)
                     }
-                    Box(
-                        Modifier.size(48.dp).clip(RoundedCornerShape(16.dp))
-                            .background(Brush.linearGradient(listOf(PxGold, Color(0xFFFFE9A9))))
-                            .graphicsLayer { scaleX = glow; scaleY = glow },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Default.EmojiEvents, null, tint = Color(0xFF76500D), modifier = Modifier.size(27.dp))
+                    Surface(color=Color.White.copy(alpha=.3f),shape=RoundedCornerShape(17.dp)) {
+                        Icon(Icons.Default.EmojiEvents,null,tint=Color(0xFF79520B),modifier=Modifier.padding(13.dp).size(32.dp))
                     }
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PlayerMetric("سکه", coins, Icons.Default.MonetizationOn, Color(0xFFE3A21A), lightTheme, Modifier.weight(1f)) { onOpenPage("فروشگاه") }
-                    PlayerMetric("جم", gems, Icons.Default.Diamond, Color(0xFF4A9BD6), lightTheme, Modifier.weight(1f)) { onOpenPage("فروشگاه") }
-                    PlayerMetric("جام", trophies, Icons.Default.EmojiEvents, Color(0xFFB78335), lightTheme, Modifier.weight(1f)) { onOpenPage("رتبه‌بندی") }
+                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    PxWallet("سکه",profile?.optInt("coins")?.toString()?:"—",Icons.Default.MonetizationOn,Modifier.weight(1f)){onOpenPage("فروشگاه")}
+                    PxWallet("جم",profile?.optInt("gems")?.toString()?:"—",Icons.Default.Diamond,Modifier.weight(1f)){onOpenPage("فروشگاه")}
+                    PxWallet("فروشگاه","مشاهده",Icons.Default.Storefront,Modifier.weight(1f)){onOpenPage("فروشگاه")}
                 }
             }
         }
-
-        // Main action is intentionally a single, strong visual focal point.
-        PressableHomeCard(onClick = { onOpenPage("اتاق خصوصی") }) {
-            Box(
-                Modifier.fillMaxWidth()
-                    .background(Brush.linearGradient(heroGradient))
-            ) {
-                Box(
-                    Modifier.align(Alignment.TopEnd).size(160.dp)
-                        .graphicsLayer { scaleX = glow; scaleY = glow }
-                        .background(Brush.radialGradient(listOf(Color.White.copy(alpha = .46f), Color.Transparent)))
-                )
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 17.dp, vertical = 18.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("بازی با دوستات", color = if (lightTheme) Color(0xFF68420B) else Color(0xFFFFE8A6), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        Text("اتاق خصوصی بساز", color = if (lightTheme) Color(0xFF30220B) else Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                        Text("کد اتاق را به دوستانت بده و با هم بازی کنید.", color = if (lightTheme) Color(0xFF654A20) else Color(0xFFFFE9C0), fontSize = 10.sp)
-                        Surface(color = if (lightTheme) Color(0xFF34230A) else Color(0xFFFFD45B), shape = RoundedCornerShape(12.dp)) {
-                            Text("ساخت یا ورود به اتاق  ←", color = if (lightTheme) Color.White else Color(0xFF35240A), fontSize = 10.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
-                        }
-                    }
-                    Box(
-                        Modifier.size(67.dp).clip(RoundedCornerShape(22.dp))
-                            .background(Color.White.copy(alpha = .38f))
-                            .border(1.dp, Color.White.copy(alpha = .65f), RoundedCornerShape(22.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Default.MeetingRoom, null, tint = if (lightTheme) Color(0xFF76500D) else PxGold, modifier = Modifier.size(37.dp))
-                    }
-                }
-            }
+        Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+            PxHomeFeature("اتاق خصوصی","دعوت از دوستان",Icons.Default.Groups,Modifier.weight(1.1f),true){onOpenPage("اتاق خصوصی")}
+            PxHomeFeature("مأموریت‌ها","جایزه‌های روزانه",Icons.Default.Flag,Modifier.weight(1f),false){onOpenPage("ماموریت‌ها")}
         }
-
-        // Event is now a compact editorial banner rather than another full-sized card.
-        Surface(
-            Modifier.fillMaxWidth().clickable { onOpenPage("رویدادها") },
-            color = surface,
-            shape = RoundedCornerShape(20.dp),
-            border = BorderStroke(1.dp, line),
-            shadowElevation = 2.dp
-        ) {
-            Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(49.dp).clip(RoundedCornerShape(15.dp)).background(Color(0xFFFFE7B4)), contentAlignment = Alignment.Center) {
-                    Text("🐉", fontSize = 27.sp)
-                }
-                Column(Modifier.weight(1f).padding(horizontal = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("رویداد ویژه", color = PxGoldDeep, fontSize = 9.sp, fontWeight = FontWeight.Black)
-                    Text("نبرد موجودات", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Black)
-                    Text("تیمت را ارتقا بده و وارد میدان شو", color = muted, fontSize = 9.sp)
-                }
-                Icon(Icons.Default.ChevronLeft, null, tint = muted)
-            }
-        }
-
-        Row(verticalAlignment = Alignment.Bottom) {
+        Row(verticalAlignment=Alignment.Bottom) {
             Column(Modifier.weight(1f)) {
-                Text("بازی‌ها", color = ink, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                Text("یک بازی را انتخاب کن و وارد رقابت شو", color = muted, fontSize = 10.sp)
+                Text("بازی‌ها",color=ink,fontSize=20.sp,fontWeight=FontWeight.Black)
+                Text("بازی مورد علاقه‌ات را انتخاب کن",color=muted,fontSize=10.sp)
             }
-            Text("${games.size} بازی", color = PxGoldDeep, fontSize = 10.sp, fontWeight = FontWeight.Black)
+            Text(shown.size.toString()+" بازی",color=Color(0xFFE4A01C),fontSize=10.sp,fontWeight=FontWeight.Bold)
         }
-
-        games.forEachIndexed { index, game ->
-            GameLaunchCardV2(
-                game = game,
-                index = index,
-                surface = surface,
-                ink = ink,
-                muted = muted,
-                line = line,
-                lightTheme = lightTheme,
-                modifier = Modifier.fillMaxWidth()
-            ) { onSelectGame(game.title) }
+        Row(Modifier.fillMaxWidth().padding(bottom=1.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            filters.forEach { f ->
+                FilterChip(selected=filter==f,onClick={filter=f},label={Text(f,fontSize=9.sp,fontWeight=FontWeight.Bold)},
+                    shape=RoundedCornerShape(11.dp),colors=FilterChipDefaults.filterChipColors(
+                        selectedContainerColor=PxGoldNew,selectedLabelColor=Color(0xFF382807),containerColor=card,labelColor=muted),
+                    border=FilterChipDefaults.filterChipBorder(enabled=true,selected=filter==f,borderColor=line,selectedBorderColor=Color(0xFFE4A01C)))
+            }
         }
-
-        Surface(
-            Modifier.fillMaxWidth().clickable { onOpenPage("تنظیمات") },
-            color = surface,
-            shape = RoundedCornerShape(17.dp),
-            border = BorderStroke(1.dp, line),
-            shadowElevation = 1.dp
-        ) {
-            Row(Modifier.padding(horizontal = 13.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Wifi, null, tint = Color(0xFF39A77B), modifier = Modifier.size(19.dp))
-                Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                    Text("اتصال سرور", color = ink, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Text(activeEndpoint.ifBlank { "برای تنظیم اتصال لمس کن" }, color = muted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                Surface(color = Color(0xFF39A77B).copy(alpha = .12f), shape = CircleShape) {
-                    Icon(Icons.Default.ChevronLeft, null, tint = Color(0xFF39A77B), modifier = Modifier.padding(5.dp).size(16.dp))
+        Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
+            shown.chunked(2).forEach { pair ->
+                Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                    pair.forEach { g -> PxNewGameCard(g,Modifier.weight(1f),card,ink,muted,line,lightTheme){onSelectGame(g.title)} }
+                    if(pair.size==1) Spacer(Modifier.weight(1f))
                 }
             }
         }
-        Text("PLAY TOGETHER  •  PARTY X", color = muted.copy(alpha = .7f), fontSize = 8.sp, letterSpacing = 1.8.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+        Surface(Modifier.fillMaxWidth().clickable{onOpenPage("تنظیمات")},color=card,shape=RoundedCornerShape(17.dp),border=BorderStroke(1.dp,line)) {
+            Row(Modifier.padding(13.dp),verticalAlignment=Alignment.CenterVertically) {
+                Icon(Icons.Default.Wifi,null,tint=Color(0xFF35A66A),modifier=Modifier.size(19.dp))
+                Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
+                    Text("وضعیت اتصال",color=ink,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                    Text(activeEndpoint.ifBlank{"تنظیمات سرور و اتصال"},color=muted,fontSize=9.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                }
+                Icon(Icons.Default.ChevronLeft,null,tint=muted)
+            }
+        }
+        Text("PARTY X  •  PLAY WITH EVERYONE",color=muted.copy(alpha=.7f),fontSize=8.sp,letterSpacing=1.2.sp,modifier=Modifier.align(Alignment.CenterHorizontally))
     }
 }
 
 @Composable
-private fun PressableHomeCard(onClick: () -> Unit, content: @Composable () -> Unit) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) .975f else 1f, spring(dampingRatio = .58f, stiffness = 650f), label = "pxHomePress")
-    Surface(
-        Modifier.fillMaxWidth().graphicsLayer { scaleX = scale; scaleY = scale }
-            .clickable(interactionSource = interaction, indication = null, onClick = onClick),
-        shape = RoundedCornerShape(23.dp),
-        color = Color.Transparent,
-        border = BorderStroke(1.dp, Color.White.copy(alpha = .72f)),
-        shadowElevation = 8.dp
-    ) { content() }
+private fun PxHomeIcon(icon:androidx.compose.ui.graphics.vector.ImageVector,bg:Color,line:Color,tint:Color,onClick:()->Unit) {
+    Surface(onClick=onClick,modifier=Modifier.size(43.dp),shape=RoundedCornerShape(15.dp),color=bg,border=BorderStroke(1.dp,line)) {
+        Box(contentAlignment=Alignment.Center){Icon(icon,null,tint=tint,modifier=Modifier.size(20.dp))}
+    }
 }
 
 @Composable
-private fun GameLaunchCardV2(
-    game: LobbyGame2,
-    index: Int,
-    surface: Color,
-    ink: Color,
-    muted: Color,
-    line: Color,
-    lightTheme: Boolean,
-    modifier: Modifier,
-    onClick: () -> Unit
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    var entered by remember(game.title) { mutableStateOf(false) }
-    LaunchedEffect(game.title) { kotlinx.coroutines.delay(index * 65L); entered = true }
-    val entrance by animateFloatAsState(if (entered) 1f else 0f, tween(360, easing = FastOutSlowInEasing), label = "gameCardEntrance")
-    val rise by animateFloatAsState(if (entered) 0f else 18f, tween(420, easing = FastOutSlowInEasing), label = "gameCardRise")
-    val scale by animateFloatAsState(if (pressed) .975f else 1f, spring(dampingRatio = .58f, stiffness = 680f), label = "pxGameCard")
-    Surface(
-        modifier.graphicsLayer { alpha = entrance; translationY = rise; scaleX = scale; scaleY = scale }
-            .height(94.dp)
-            .clickable(interactionSource = interaction, indication = null, onClick = onClick),
-        color = Color.Transparent,
-        shape = RoundedCornerShape(21.dp),
-        border = BorderStroke(1.dp, if (lightTheme) game.tint.copy(alpha = .24f) else line),
-        shadowElevation = if (pressed) 1.dp else 5.dp
-    ) {
-        Row(
-            Modifier.fillMaxSize().background(
-                if (lightTheme) Brush.horizontalGradient(listOf(Color.White, game.tint.copy(alpha = .055f), Color(0xFFFFFCF5)))
-                else Brush.horizontalGradient(listOf(Color(0xFF28231A), surface, game.tint.copy(alpha = .07f))),
-                RoundedCornerShape(21.dp)
-            ),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                Modifier.fillMaxHeight().width(4.dp).background(
-                    Brush.verticalGradient(listOf(game.tint.copy(alpha = .45f), game.tint, game.tint.copy(alpha = .55f)))
-                )
-            )
-            Box(
-                Modifier.padding(start = 11.dp).size(57.dp).clip(RoundedCornerShape(17.dp))
-                    .background(Brush.linearGradient(listOf(game.tint.copy(alpha = .25f), game.tint.copy(alpha = .08f))))
-                    .border(1.dp, game.tint.copy(alpha = .38f), RoundedCornerShape(17.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(game.symbol, color = game.tint, fontSize = if (game.symbol.length > 2) 12.sp else 26.sp, fontWeight = FontWeight.Black)
+private fun PxWallet(title:String,value:String,icon:androidx.compose.ui.graphics.vector.ImageVector,modifier:Modifier,onClick:()->Unit) {
+    Surface(onClick=onClick,modifier=modifier,color=Color.White.copy(alpha=.3f),shape=RoundedCornerShape(12.dp)) {
+        Column(Modifier.padding(vertical=7.dp,horizontal=5.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+            Icon(icon,null,tint=Color(0xFF62450C),modifier=Modifier.size(17.dp))
+            Text(value,color=Color(0xFF392909),fontSize=11.sp,fontWeight=FontWeight.Black,maxLines=1)
+            Text(title,color=Color(0xFF634A1B),fontSize=8.sp)
+        }
+    }
+}
+
+@Composable
+private fun PxHomeFeature(title:String,subtitle:String,icon:androidx.compose.ui.graphics.vector.ImageVector,modifier:Modifier,highlight:Boolean,onClick:()->Unit) {
+    val bg=if(highlight) PxGoldNew else MaterialTheme.colorScheme.surface
+    val fg=if(highlight) Color(0xFF392909) else MaterialTheme.colorScheme.onSurface
+    val source= remember{MutableInteractionSource()}
+    val pressed by source.collectIsPressedAsState()
+    val scale by animateFloatAsState(if(pressed).97f else 1f,spring(dampingRatio=.6f,stiffness=650f),label="featurePress")
+    Surface(modifier=modifier.height(82.dp).graphicsLayer{scaleX=scale;scaleY=scale}.clickable(interactionSource=source,indication=null,onClick=onClick),
+        color=bg,shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,if(highlight) Color(0xFFFFD76B) else Color(0xFF888777).copy(alpha=.2f)),shadowElevation=2.dp) {
+        Row(Modifier.fillMaxSize().padding(10.dp),verticalAlignment=Alignment.CenterVertically) {
+            Icon(icon,null,tint=if(highlight) Color(0xFF5D410B) else Color(0xFFE4A01C),modifier=Modifier.size(24.dp))
+            Column(Modifier.padding(start=8.dp)) {
+                Text(title,color=fg,fontSize=11.sp,fontWeight=FontWeight.Black)
+                Text(subtitle,color=fg.copy(alpha=.7f),fontSize=8.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
             }
-            Column(
-                Modifier.weight(1f).padding(horizontal = 11.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(game.title, color = ink, fontSize = 13.sp, fontWeight = FontWeight.Black, maxLines = 1)
-                    Spacer(Modifier.width(7.dp))
-                    Surface(color = game.tint.copy(alpha = .13f), shape = RoundedCornerShape(8.dp)) {
-                        Text(game.tag, color = game.tint, fontSize = 8.sp, fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp))
-                    }
+        }
+    }
+}
+
+@Composable
+private fun PxNewGameCard(game:PxNewGame,modifier:Modifier,panel:Color,ink:Color,muted:Color,line:Color,light:Boolean,onClick:()->Unit) {
+    val source= remember{MutableInteractionSource()}
+    val pressed by source.collectIsPressedAsState()
+    val scale by animateFloatAsState(if(pressed).965f else 1f,spring(dampingRatio=.58f,stiffness=700f),label="gameCardPress")
+    Surface(modifier=modifier.height(140.dp).graphicsLayer{scaleX=scale;scaleY=scale}
+        .clickable(interactionSource=source,indication=null,onClick=onClick).animateContentSize(),
+        color=panel,shape=RoundedCornerShape(19.dp),border=BorderStroke(1.dp,if(light)game.accent.copy(alpha=.25f) else line),
+        shadowElevation=if(pressed)0.dp else 2.dp) {
+        Column(Modifier.fillMaxSize().padding(11.dp),verticalArrangement=Arrangement.SpaceBetween) {
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(game.accent.copy(alpha=if(light).12f else .2f)),contentAlignment=Alignment.Center) {
+                    Text(game.mark,color=game.accent,fontSize=if(game.mark.length>2)12.sp else 22.sp,fontWeight=FontWeight.Black)
                 }
-                Text(game.description, color = muted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Groups, null, tint = game.tint.copy(alpha = .85f), modifier = Modifier.size(11.dp))
-                    Text(game.players, color = muted, fontSize = 8.sp, modifier = Modifier.padding(start = 4.dp))
+                Spacer(Modifier.weight(1f))
+                Surface(color=game.accent.copy(alpha=.12f),shape=RoundedCornerShape(8.dp)) {
+                    Text(game.group,color=game.accent,fontSize=8.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=6.dp,vertical=4.dp))
+                }
+            }
+            Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                Text(game.title,color=ink,fontSize=12.sp,fontWeight=FontWeight.Black,maxLines=1,overflow=TextOverflow.Ellipsis)
+                Text(game.hint,color=muted,fontSize=9.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    Icon(Icons.Default.Groups,null,tint=game.accent,modifier=Modifier.size(12.dp))
+                    Text("  "+game.players,color=muted,fontSize=8.sp)
                     Spacer(Modifier.weight(1f))
-                    Text("ورود به بازی", color = if (lightTheme) PxGoldDeep else Color(0xFFFFD978), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                    Icon(Icons.Default.ArrowForward,null,tint=game.accent,modifier=Modifier.size(15.dp))
                 }
-            }
-            Surface(
-                color = game.tint.copy(alpha = if (lightTheme) .12f else .18f),
-                shape = CircleShape,
-                border = BorderStroke(1.dp, game.tint.copy(alpha = .20f))
-            ) {
-                Icon(Icons.Default.ArrowBackIosNew, null, tint = game.tint, modifier = Modifier.padding(10.dp).size(11.dp))
-            }
-            Spacer(Modifier.width(10.dp))
-        }
-    }
-}
-@Composable
-private fun HomeTopAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
-    Surface(
-        Modifier.size(36.dp).clickable(onClick = onClick),
-        color = Color.Transparent,
-        shape = CircleShape,
-        border = BorderStroke(1.dp, PxGold.copy(alpha = .34f))
-    ) {
-        Box(contentAlignment = Alignment.Center) { Icon(icon, label, tint = PxMuted, modifier = Modifier.size(17.dp)) }
-    }
-}
-
-@Composable
-private fun PlayerMetric(
-    label: String,
-    value: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    tint: Color,
-    lightTheme: Boolean,
-    modifier: Modifier,
-    onClick: () -> Unit
-) {
-    Surface(
-        modifier.clickable(onClick = onClick),
-        color = if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF30291E),
-        shape = RoundedCornerShape(13.dp),
-        border = BorderStroke(1.dp, if (lightTheme) Color(0xFFF0E4C9) else Color(0xFF51432D))
-    ) {
-        Row(Modifier.padding(horizontal = 8.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-            Icon(icon, null, tint = tint, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(5.dp))
-            Column {
-                Text(label, color = if (lightTheme) Color(0xFF897B62) else Color(0xFFC6B58F), fontSize = 8.sp)
-                Text(value, color = if (lightTheme) PxInk else Color(0xFFFFF3D8), fontSize = 12.sp, fontWeight = FontWeight.Black, maxLines = 1)
             }
         }
     }
