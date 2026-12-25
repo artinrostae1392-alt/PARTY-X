@@ -254,7 +254,7 @@ fun PartyXGameSessionPage(
             introStarted = true
             val introPrefs = context.getSharedPreferences("partyx_match_intro", android.content.Context.MODE_PRIVATE)
             if (!introPrefs.getBoolean(matchId, false)) {
-                introPrefs.edit().putBoolean(matchId, true).apply()
+                introPrefs.edit().putBoolean(matchId, true).commit()
                 showMatchIntro = true
                 for (number in 3 downTo 1) {
                     introCountdown = number
@@ -470,12 +470,12 @@ fun PartyXGameSessionPage(
     val arenaAlpha by animateFloatAsState(if (arenaEntered) 1f else 0f, animationSpec = tween(480), label = "arenaFade")
     val arenaOffset by animateFloatAsState(if (arenaEntered) 0f else 20f, animationSpec = tween(560, easing = FastOutSlowInEasing), label = "arenaRise")
     Column(Modifier.fillMaxSize().animateContentSize().graphicsLayer { alpha = arenaAlpha; translationY = arenaOffset }.background(Brush.verticalGradient(if(lightTheme) listOf(Color(0xFFFFFFFF),Color(0xFFFFF8E8),Color(0xFFFFEBC2),Color(0xFFFFE2A3)) else listOf(Color(0xFF302516),Color(0xFF211A0F),Color(0xFF17130D),Color(0xFF0D0B08))))
-        .verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        .padding(horizontal = 8.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Surface(color = Color.Transparent, shape = RoundedCornerShape(24.dp),
             border = BorderStroke(1.dp, sessionAccent.copy(alpha = .78f)), shadowElevation = 25.dp,
             modifier = Modifier.fillMaxWidth().graphicsLayer { rotationX=1.8f; cameraDistance=22f*density; scaleX=arenaGlow; scaleY=arenaGlow }) {
             Row(Modifier.background(Brush.linearGradient(if(lightTheme) listOf(Color(0xFFFFE7A8), Color(0xFFFFF6DF)) else listOf(Color(0xFF493719), Color(0xFF302516))), RoundedCornerShape(24.dp))
-                .padding(horizontal = 15.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                .padding(horizontal = 11.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("PARTY X  /  ARENA", color = SessionMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing=1.5.sp)
                     Text(game, color = if(lightTheme) Color(0xFF81500C) else Color(0xFFFFD978), fontSize = 23.sp, fontWeight = FontWeight.Black, letterSpacing = .35.sp)
@@ -483,7 +483,7 @@ fun PartyXGameSessionPage(
                 }
                 Surface(color = Color(0xFF1D2E20), shape = RoundedCornerShape(13.dp),
                     border = BorderStroke(1.dp, Color(0xFF55D98A).copy(alpha=.55f)), shadowElevation = 7.dp) {
-                    Row(Modifier.padding(horizontal=10.dp, vertical=8.dp), verticalAlignment=Alignment.CenterVertically) {
+                    Row(Modifier.padding(horizontal=8.dp, vertical=5.dp), verticalAlignment=Alignment.CenterVertically) {
                         Box(Modifier.size(7.dp).background(if(connectionError.isBlank()) Color(0xFF55D98A) else Color(0xFFFF9A83), CircleShape))
                         Text(if(connectionError.isBlank()) " LIVE " else " LINK ", color=Color(0xFFD8F6DF), fontSize=9.sp, fontWeight=FontWeight.Black)
                     }
@@ -496,7 +496,7 @@ fun PartyXGameSessionPage(
             Row(Modifier.background(if(lightTheme) Color(0xFFFFFDF7) else Color(0xFF302516), RoundedCornerShape(17.dp)).padding(horizontal=6.dp, vertical=6.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 @Composable fun ArenaAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit, danger: Boolean = false) {
-                    Surface(Modifier.weight(1f).height(44.dp).clickable { onClick() },
+                    Surface(Modifier.weight(1f).height(38.dp).partyXPressFeedback().clickable { onClick() },
                         color=if(danger) Color(0xFFFFE4DC) else if(lightTheme) Color(0xFFFFF3D5) else Color(0xFF493719),
                         shape=RoundedCornerShape(17.dp),
                         border=BorderStroke(1.dp,if(danger) Color(0xFFE47767).copy(alpha=.5f) else sessionAccent.copy(alpha=.28f)), shadowElevation = 7.dp) {
@@ -535,12 +535,12 @@ fun PartyXGameSessionPage(
                 for (i in 0 until playerList.length()) {
                     val playerName = playerList.optString(i)
                     val isOnline = onlineNames?.let { names -> (0 until names.length()).any { names.optString(it) == playerName } } ?: false
-                    Surface(color = if (isOnline) Color(0xFFE3F5D9) else Color(0xFFFFF1D2),
+                    Surface(color = if (isOnline) { if (lightTheme) Color(0xFFE5F6E8) else Color(0xFF1F3A2B) } else { if (lightTheme) Color(0xFFFFF1D2) else Color(0xFF3A3020) },
                         shape = RoundedCornerShape(50),
                         border = BorderStroke(1.dp, if (isOnline) Color(0xFF36C78B).copy(alpha = .55f) else SessionMuted.copy(alpha = .35f)), shadowElevation = 7.dp) {
                         Row(Modifier.padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(6.dp).background(if (isOnline) Color(0xFF36C78B) else SessionMuted, RoundedCornerShape(50)))
-                            Text(playerName, color = Color(0xFF493716), fontSize = 10.sp, modifier = Modifier.padding(start = 6.dp))
+                            Text(playerName, color = if (lightTheme) Color(0xFF493716) else Color(0xFFFFF2D4), fontSize = 10.sp, modifier = Modifier.padding(start = 6.dp))
                         }
                     }
                 }
@@ -2026,7 +2026,7 @@ fun PartyXGameSessionPage(
                             shadowElevation = 8.dp
                         ) {
                         Canvas(
-                            Modifier.fillMaxWidth().padding(6.dp).height(380.dp)
+                            Modifier.fillMaxWidth().padding(4.dp).height(148.dp)
                                 .background(canvasBrush, RoundedCornerShape(14.dp))
                                 .pointerInput(isDrawer, drawingResult) {
                                     if (isDrawer && drawingResult.isBlank()) {
