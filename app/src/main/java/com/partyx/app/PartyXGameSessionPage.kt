@@ -242,7 +242,7 @@ fun PartyXGameSessionPage(
     val turnPromptKey = when (game) {
         "نقاشی و حدس" -> {
             val state = onlineState
-            val isMyDrawingTurn = state?.optString("drawer") == myName
+            val isMyDrawingTurn = state?.optString("drawer")?.trim()?.equals(myName.trim(), ignoreCase = true) == true
             if (state != null && isMyDrawingTurn && state.optLong("turnStartedAt", 0L) == 0L && state.optString("result").isBlank())
                 "drawing:${state.optInt("drawerIndex", 0)}:${state.optString("drawer")}" else ""
         }
@@ -1973,7 +1973,7 @@ fun PartyXGameSessionPage(
                 val drawing = onlineState ?: JSONObject()
                 val me = PartyXApi.username(context)
                 val drawer = drawing.optString("drawer")
-                val isDrawer = drawer == me
+                val isDrawer = drawer.trim().equals(me.trim(), ignoreCase = true)
                 val drawingResult = drawing.optString("result")
                 val strokes = drawing.optJSONArray("strokes") ?: JSONArray()
                 val correctGuessers = drawing.optJSONArray("correctGuessers")?.takeIf { it.length() > 0 } ?: drawing.optJSONArray("lastTurnGuessers") ?: JSONArray()
@@ -2090,7 +2090,7 @@ fun PartyXGameSessionPage(
                     border = BorderStroke(1.dp, Color(0xFFE7D8B5)),
                     shadowElevation = 14.dp
                 ) {
-                    Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFFFFFDF8), Color(0xFFFFF4D8), Color(0xFFFFE8B5))), RoundedCornerShape(24.dp)).padding(13.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                    Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFFFFFDF8), Color(0xFFFFF4D8), Color(0xFFFFE8B5))), RoundedCornerShape(24.dp)).padding(9.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         val turnSeconds = drawing.optInt("turnSeconds", 60).coerceIn(15, 120)
                         val turnRemaining = drawing.optLong("turnRemainingMs", turnSeconds * 1000L).coerceAtLeast(0L)
                 val drawingTurnReady = drawing.optBoolean("turnReady", drawing.optLong("turnStartedAt", 0L) > 0L)
@@ -2098,7 +2098,7 @@ fun PartyXGameSessionPage(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text("DRAW LAB", color = Color(0xFFB7791F), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-                                Text("استودیوی نقاشی", color = Color(0xFF263238), fontSize = 21.sp, fontWeight = FontWeight.Black)
+                                Text("نقاشی و حدس", color = Color(0xFF263238), fontSize = 17.sp, fontWeight = FontWeight.Black)
                                 Text(if (isDrawer) "نوبت توست؛ بوم منتظر ایدهٔ توست." else "نقاش این دور: $drawer", color = Color(0xFF6B7280), fontSize = 11.sp, fontWeight = FontWeight.Medium)
                                 Surface(color = if (isDrawer) Color(0xFFFFE2A3) else Color(0xFF342A18), shape = RoundedCornerShape(30.dp), border = BorderStroke(1.dp, if (isDrawer) Color(0xFFFFC857) else Color(0xFFE2C98F))) { Text(if (isDrawer) "● نقاش فعال" else "● حالت حدس‌زدن", color = if (isDrawer) Color(0xFF805515) else Color(0xFFFFE7B0), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)) }
                             }
@@ -2212,7 +2212,7 @@ fun PartyXGameSessionPage(
                             shadowElevation = 8.dp
                         ) {
                         Canvas(
-                            Modifier.fillMaxWidth().padding(4.dp).height(260.dp)
+                            Modifier.fillMaxWidth().padding(3.dp).height(240.dp)
                                 .background(canvasBrush, RoundedCornerShape(14.dp))
                                 .pointerInput(isDrawer, drawingResult, selectedDrawingColor, selectedBrushWidth) {
                                     if (isDrawer && drawingResult.isBlank()) {
