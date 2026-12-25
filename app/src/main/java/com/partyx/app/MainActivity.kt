@@ -398,10 +398,10 @@ fun PartyXApp(
         return
     }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        val pageBg = if (lightTheme) Color(0xFFFFF9EC) else Color(0xFF17130D)
-        val cardBg = if (lightTheme) Color(0xFFFFFFFF) else Color(0xFF282116)
-        val primaryText = if (lightTheme) Color(0xFF302719) else Color(0xFFFFF2D4)
-        val secondaryText = if (lightTheme) Color(0xFF806F54) else Color(0xFFC6AD78)
+        val pageBg = if (lightTheme) Color(0xFFFFF8E9) else Color(0xFF10100E)
+        val cardBg = if (lightTheme) Color(0xFFFFFFFF) else Color(0xFF211F1A)
+        val primaryText = if (lightTheme) Color(0xFF241B0D) else Color(0xFFFFF9ED)
+        val secondaryText = if (lightTheme) Color(0xFF6D604A) else Color(0xFFC9BEA5)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(if (lightTheme) listOf(Color(0xFFFFF1D1), pageBg, Color(0xFFFFF8E8)) else listOf(Color(0xFF211A0F), pageBg, Color(0xFF100D08))))) {
             Column(Modifier.fillMaxSize().then(if (page == "اتاق بازی") Modifier else Modifier.padding(horizontal = 15.dp))) {
                 if (page != "خانه" && page != "اتاق بازی") {
