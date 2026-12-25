@@ -70,17 +70,30 @@ fun PartyXLoadingPage(
             Modifier.fillMaxSize().padding(horizontal = 23.dp, vertical = 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("PARTY X", color = gold, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 2.5.sp)
-                    Text("GAME ARENA", color = muted, fontSize = 8.sp, letterSpacing = 2.sp)
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(19.dp))
+                    .background(panel.copy(alpha = if (lightTheme) .88f else .96f))
+                    .border(1.dp, border, RoundedCornerShape(19.dp))
+                    .padding(horizontal = 13.dp, vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(modifier = Modifier.size(38.dp), shape = RoundedCornerShape(12.dp), color = gold) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.SportsEsports, null, tint = Color(0xFF49330A), modifier = Modifier.size(22.dp))
+                    }
+                }
+                Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                    Text("PARTY X", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp)
+                    Text("ورود به دنیای بازی‌های گروهی", color = muted, fontSize = 9.sp)
                 }
                 Surface(
-                    Modifier.size(40.dp).clickable { showConnection = !showConnection },
-                    color = panel, shape = CircleShape, border = BorderStroke(1.dp, border)
+                    Modifier.size(38.dp).clickable { showConnection = !showConnection },
+                    color = if (lightTheme) Color(0xFFFFF1CF) else Color(0xFF302817),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, gold.copy(alpha = .35f))
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.Tune, null, tint = muted, modifier = Modifier.size(19.dp))
+                        Icon(Icons.Default.Tune, null, tint = gold, modifier = Modifier.size(19.dp))
                     }
                 }
             }
@@ -124,51 +137,56 @@ fun PartyXLoadingPage(
             }
 
             Spacer(Modifier.weight(1f))
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(178.dp)) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(190.dp)) {
                 Box(
-                    Modifier.size(150.dp).graphicsLayer { scaleX = pulse; scaleY = pulse }
-                        .border(1.dp, gold.copy(alpha = .30f), CircleShape)
+                    Modifier.size(164.dp).graphicsLayer { scaleX = pulse; scaleY = pulse }
+                        .border(1.dp, gold.copy(alpha = .24f), CircleShape)
                 )
+                Box(Modifier.size(137.dp).border(1.dp, gold.copy(alpha = .38f), CircleShape))
                 Box(
-                    Modifier.size(120.dp).clip(RoundedCornerShape(36.dp))
+                    Modifier.size(112.dp).clip(RoundedCornerShape(32.dp))
                         .background(Brush.linearGradient(listOf(Color(0xFFFFE58B), gold, Color(0xFFF39A19)))),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.SportsEsports, null, tint = Color(0xFF49330A), modifier = Modifier.size(48.dp))
-                        Text("PX", color = Color(0xFF49330A), fontSize = 19.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                        Icon(Icons.Default.SportsEsports, null, tint = Color(0xFF49330A), modifier = Modifier.size(43.dp))
+                        Text("PARTY", color = Color(0xFF49330A), fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.7.sp)
                     }
                 }
                 CircularProgressIndicator(
-                    Modifier.size(176.dp), color = gold,
-                    trackColor = gold.copy(alpha = .12f), strokeWidth = 2.dp
+                    Modifier.size(186.dp), color = gold,
+                    trackColor = gold.copy(alpha = .10f), strokeWidth = 2.5.dp
                 )
             }
-            Spacer(Modifier.height(25.dp))
-            Text("دنیای رقابت،", color = ink, fontSize = 25.sp, fontWeight = FontWeight.Black)
-            Text("در چند لحظه آماده می‌شود$dots", color = muted, fontSize = 12.sp, modifier = Modifier.padding(top = 5.dp))
+            Spacer(Modifier.height(19.dp))
+            Text("همه‌چیز برای بازی آماده می‌شود", color = ink, fontSize = 21.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+            Text("لطفاً چند لحظه صبر کن${"•".repeat(dots)}", color = muted, fontSize = 12.sp, modifier = Modifier.padding(top = 7.dp))
             Spacer(Modifier.height(25.dp))
             Surface(
                 Modifier.fillMaxWidth(),
                 color = panel,
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(22.dp),
                 border = BorderStroke(1.dp, border),
-                shadowElevation = 6.dp
+                shadowElevation = 7.dp
             ) {
-                Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Hub, null, tint = gold, modifier = Modifier.size(18.dp))
-                        Text("بررسی اتصال", color = ink, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp))
-                        Spacer(Modifier.weight(1f))
-                        CircularProgressIndicator(Modifier.size(15.dp), color = gold, strokeWidth = 2.dp)
+                        Surface(color = if (lightTheme) Color(0xFFFFF1CF) else Color(0xFF302817), shape = RoundedCornerShape(10.dp)) {
+                            Icon(Icons.Default.Hub, null, tint = gold, modifier = Modifier.padding(8.dp).size(18.dp))
+                        }
+                        Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                            Text("در حال برقراری ارتباط", color = ink, fontSize = 12.sp, fontWeight = FontWeight.Black)
+                            Text("آماده‌سازی سرویس بازی", color = muted, fontSize = 9.sp, modifier = Modifier.padding(top = 2.dp))
+                        }
+                        CircularProgressIndicator(Modifier.size(18.dp), color = gold, strokeWidth = 2.dp)
                     }
                     HorizontalDivider(color = border)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Security, null, tint = muted, modifier = Modifier.size(16.dp))
-                        Text("انتخاب سرور فعال و آماده‌سازی حساب", color = muted, fontSize = 9.sp, modifier = Modifier.padding(start = 8.dp))
+                        Icon(Icons.Default.Security, null, tint = gold, modifier = Modifier.size(16.dp))
+                        Text("اطلاعات حساب و اتصال امن حفظ می‌شوند", color = muted, fontSize = 9.sp, modifier = Modifier.padding(start = 8.dp))
                     }
                     LinearProgressIndicator(
-                        Modifier.fillMaxWidth().height(4.dp).clip(CircleShape),
+                        Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
                         color = gold, trackColor = gold.copy(alpha = .13f)
                     )
                 }
