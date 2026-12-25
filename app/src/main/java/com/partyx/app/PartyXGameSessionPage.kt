@@ -111,6 +111,7 @@ fun PartyXGameSessionPage(
     val activity = context as? Activity
     val scope = rememberCoroutineScope()
     var showMatchSettings by remember(matchId) { mutableStateOf(false) }
+    var showArenaMenu by remember(matchId) { mutableStateOf(false) }
     var alternateNameFamilyTheme by remember(matchId) { mutableStateOf(false) }
     var showLeaveConfirm by remember(matchId) { mutableStateOf(false) }
     SideEffect {
@@ -629,26 +630,41 @@ fun PartyXGameSessionPage(
                 }
             }
         }
-        Surface(color = Color.Transparent, shape = RoundedCornerShape(17.dp),
-            border = BorderStroke(1.dp, sessionAccent.copy(alpha = .22f)),
-            modifier = Modifier.fillMaxWidth().padding(top = 9.dp), shadowElevation = 7.dp) {
-            Row(Modifier.background(if(lightTheme) Color(0xFFFFFDF7) else Color(0xFF302516), RoundedCornerShape(17.dp)).padding(horizontal=6.dp, vertical=6.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                @Composable fun ArenaAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit, danger: Boolean = false) {
-                    Surface(Modifier.weight(1f).height(38.dp).partyXPressFeedback().clickable { onClick() },
-                        color=if(danger) Color(0xFFFFE4DC) else if(lightTheme) Color(0xFFFFF3D5) else Color(0xFF493719),
-                        shape=RoundedCornerShape(17.dp),
-                        border=BorderStroke(1.dp,if(danger) Color(0xFFE47767).copy(alpha=.5f) else sessionAccent.copy(alpha=.28f)), shadowElevation = 7.dp) {
-                        Row(horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically) {
-                            Icon(icon,null,tint=if(danger) Color(0xFFD94A4A) else if(lightTheme) Color(0xFF9A6414) else Color(0xFFFFD978),modifier=Modifier.size(15.dp))
-                            Text(label,color=if(danger) Color(0xFFB63F35) else if(lightTheme) Color(0xFF493716) else Color(0xFFFFF2D4),fontSize=9.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(start=4.dp))
-                        }
-                    }
+        Box(Modifier.fillMaxWidth().padding(top = 9.dp), contentAlignment = Alignment.CenterEnd) {
+            Surface(
+                modifier = Modifier.size(42.dp).partyXPressFeedback().clickable { showArenaMenu = true },
+                color = if (lightTheme) Color(0xFFFFF3D5) else Color(0xFF493719),
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, sessionAccent.copy(alpha = .35f)),
+                shadowElevation = 4.dp
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.MoreVert, contentDescription = "ابزارهای مسابقه",
+                        tint = if (lightTheme) Color(0xFF8A5A10) else Color(0xFFFFD978))
                 }
-                ArenaAction(Icons.Default.ExitToApp,"خروج",{showLeaveConfirm=true},true)
-                ArenaAction(Icons.Default.Tune,"تنظیمات",{showMatchSettings=true})
-                ArenaAction(Icons.Default.MenuBook,"راهنما",{showGuide=true})
-                ArenaAction(Icons.Default.VolumeUp,"موسیقی",{onMusicChanged(!musicEnabled)})
+            }
+            DropdownMenu(expanded = showArenaMenu, onDismissRequest = { showArenaMenu = false }) {
+                DropdownMenuItem(
+                    text = { Text("راهنمای بازی") },
+                    leadingIcon = { Icon(Icons.Default.MenuBook, contentDescription = null) },
+                    onClick = { showArenaMenu = false; showGuide = true }
+                )
+                DropdownMenuItem(
+                    text = { Text(if (musicEnabled) "خاموش‌کردن موسیقی" else "روشن‌کردن موسیقی") },
+                    leadingIcon = { Icon(Icons.Default.VolumeUp, contentDescription = null) },
+                    onClick = { showArenaMenu = false; onMusicChanged(!musicEnabled) }
+                )
+                DropdownMenuItem(
+                    text = { Text("تنظیمات صدا و مسابقه") },
+                    leadingIcon = { Icon(Icons.Default.Tune, contentDescription = null) },
+                    onClick = { showArenaMenu = false; showMatchSettings = true }
+                )
+                Divider()
+                DropdownMenuItem(
+                    text = { Text("خروج موقت از مسابقه", color = Color(0xFFD94A4A)) },
+                    leadingIcon = { Icon(Icons.Default.ExitToApp, contentDescription = null, tint = Color(0xFFD94A4A)) },
+                    onClick = { showArenaMenu = false; showLeaveConfirm = true }
+                )
             }
         }
         Surface(color = Color.Transparent, shape = RoundedCornerShape(16.dp),
