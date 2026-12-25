@@ -1685,71 +1685,161 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     }) { Text("تازه‌سازی پیام‌ها") }
                 } else {
                     if (showCreateGroup) Spacer(Modifier.height(2.dp))
-                    Text("گروه‌های من (${groups.size})",color=OnlineGold,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=15.dp))
-                    if(groups.isEmpty()) Text("هنوز عضو گروهی نیستی.",color=mutedColor,fontSize=11.sp)
-                    groups.forEach { group ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Surface(color = OnlineGold.copy(alpha = .16f), shape = RoundedCornerShape(12.dp)) {
+                            Icon(Icons.Default.Groups, null, tint = OnlineGold, modifier = Modifier.padding(9.dp).size(19.dp))
+                        }
+                        Column(Modifier.weight(1f).padding(start = 9.dp)) {
+                            Text("گروه‌های من", color = textColor, fontWeight = FontWeight.Black, fontSize = 14.sp)
+                            Text("گروه‌هایی که عضو آن‌ها هستی", color = mutedColor, fontSize = 9.sp)
+                        }
+                        Surface(color = if (lightTheme) Color(0xFFFFE9B5) else Color(0xFF493719), shape = RoundedCornerShape(11.dp)) {
+                            Text("${groups.size}", color = OnlineGold, fontWeight = FontWeight.Black, fontSize = 13.sp,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                        }
+                    }
+                    if (groups.isEmpty()) {
                         Surface(
-                            color = if (lightTheme) Color.White else panelColor,
-                            shape = RoundedCornerShape(16.dp),
-                            border = BorderStroke(1.dp, OnlineGold.copy(alpha = .24f)),
-                            modifier = Modifier.fillMaxWidth().padding(top = 7.dp).clickable {
-                                selectedGroupCode = group.optString("code")
-                                runRequest("/api/groups/messages", JSONObject().put("code", selectedGroupCode)) { fresh ->
-                                    val arr = fresh.optJSONArray("messages")
-                                    groupMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
-                                }
-                            },
-                            shadowElevation = 5.dp
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                            color = if (lightTheme) Color(0xFFFFFCF5) else panelColor,
+                            shape = RoundedCornerShape(18.dp),
+                            border = BorderStroke(1.dp, shellStroke)
                         ) {
-                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Surface(color = OnlineGold.copy(alpha = .16f), shape = RoundedCornerShape(13.dp)) {
-                                    Icon(Icons.Default.Groups, null, tint = OnlineGold, modifier = Modifier.padding(10.dp).size(22.dp))
-                                }
-                                Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                                    Text(group.optString("name"), color = textColor, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                    Text("کد: ${group.optString("code")} • ${if (group.optBoolean("public")) "عمومی" else "خصوصی"} • ${group.optInt("memberCount")} عضو", color = mutedColor, fontSize = 10.sp)
-                                }
-                                Surface(color = accentSurface, shape = CircleShape) {
-                                    Icon(Icons.Default.ChevronLeft, null, tint = OnlineGold, modifier = Modifier.padding(5.dp).size(18.dp))
+                            Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(Icons.Default.Groups, null, tint = mutedColor, modifier = Modifier.size(29.dp))
+                                Text("هنوز عضو گروهی نیستی", color = textColor, fontWeight = FontWeight.Bold, fontSize = 12.sp,
+                                    modifier = Modifier.padding(top = 7.dp))
+                                Text("با کد گروه وارد شو یا گروه تازه‌ای بساز.", color = mutedColor, fontSize = 10.sp,
+                                    textAlign = TextAlign.Center, modifier = Modifier.padding(top = 3.dp))
+                            }
+                        }
+                    } else {
+                        groups.forEach { group ->
+                            Surface(
+                                color = if (lightTheme) Color.White else panelColor,
+                                shape = RoundedCornerShape(19.dp),
+                                border = BorderStroke(1.dp, OnlineGold.copy(alpha = .27f)),
+                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp).clickable {
+                                    selectedGroupCode = group.optString("code")
+                                    runRequest("/api/groups/messages", JSONObject().put("code", selectedGroupCode)) { fresh ->
+                                        val arr = fresh.optJSONArray("messages")
+                                        groupMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
+                                    }
+                                },
+                                shadowElevation = 4.dp
+                            ) {
+                                Row(
+                                    Modifier.fillMaxWidth().background(
+                                        Brush.horizontalGradient(
+                                            if (lightTheme) listOf(Color(0xFFFFFBF0), Color.White)
+                                            else listOf(Color(0xFF382D1B), Color(0xFF252119))
+                                        )
+                                    ).padding(13.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Surface(
+                                        color = OnlineGold.copy(alpha = .17f),
+                                        shape = RoundedCornerShape(15.dp),
+                                        border = BorderStroke(1.dp, OnlineGold.copy(alpha = .30f))
+                                    ) {
+                                        Icon(Icons.Default.Groups, null, tint = OnlineGold, modifier = Modifier.padding(12.dp).size(23.dp))
+                                    }
+                                    Column(Modifier.weight(1f).padding(horizontal = 11.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(group.optString("name"), color = textColor, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                                        Text("کد عضویت: ${group.optString("code")}", color = mutedColor, fontSize = 10.sp)
+                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            Surface(color = if (group.optBoolean("public")) Color(0xFF2E9D68).copy(alpha = .13f) else OnlineGold.copy(alpha = .14f),
+                                                shape = RoundedCornerShape(7.dp)) {
+                                                Text(if (group.optBoolean("public")) "عمومی" else "خصوصی",
+                                                    color = if (group.optBoolean("public")) Color(0xFF2E9D68) else OnlineGold,
+                                                    fontSize = 9.sp, fontWeight = FontWeight.Bold,
+                                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp))
+                                            }
+                                            Text("${group.optInt("memberCount")} عضو", color = mutedColor, fontSize = 9.sp)
+                                        }
+                                    }
+                                    Icon(Icons.Default.ChevronLeft, null, tint = OnlineGold, modifier = Modifier.size(23.dp))
                                 }
                             }
                         }
                     }
-                    Text("گفت‌وگوهای اخیر", color = OnlineGold, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().padding(top = 14.dp))
-                    if (chatThreads.isEmpty()) Text("هنوز گفت‌وگویی نداری.", color = mutedColor, modifier = Modifier.padding(8.dp))
-                    chatThreads.forEach { thread ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 19.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Surface(color = OnlineGold.copy(alpha = .16f), shape = RoundedCornerShape(12.dp)) {
+                            Icon(Icons.Default.Forum, null, tint = OnlineGold, modifier = Modifier.padding(9.dp).size(19.dp))
+                        }
+                        Column(Modifier.weight(1f).padding(start = 9.dp)) {
+                            Text("گفت‌وگوهای اخیر", color = textColor, fontWeight = FontWeight.Black, fontSize = 14.sp)
+                            Text("پیام‌های خصوصی و ارتباط‌های تازه", color = mutedColor, fontSize = 9.sp)
+                        }
+                        Surface(color = if (lightTheme) Color(0xFFFFE9B5) else Color(0xFF493719), shape = RoundedCornerShape(11.dp)) {
+                            Text("${chatThreads.size}", color = OnlineGold, fontWeight = FontWeight.Black, fontSize = 13.sp,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                        }
+                    }
+                    if (chatThreads.isEmpty()) {
                         Surface(
-                            color = if (lightTheme) Color.White else panelColor,
-                            shape = RoundedCornerShape(16.dp),
-                            border = BorderStroke(1.dp, mutedColor.copy(alpha = .18f)),
-                            modifier = Modifier.fillMaxWidth().padding(top = 7.dp),
-                            shadowElevation = 5.dp
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                            color = if (lightTheme) Color(0xFFFFFCF5) else panelColor,
+                            shape = RoundedCornerShape(18.dp),
+                            border = BorderStroke(1.dp, shellStroke)
                         ) {
-                            Row(Modifier.fillMaxWidth().clickable {
-                                selectedChatUser = thread.optString("username")
-                                runRequest("/api/chat/messages", JSONObject().put("username", selectedChatUser)) { fresh ->
-                                    val arr = fresh.optJSONArray("messages")
-                                    directMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
-                                }
-                            }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Surface(
-                                    color = OnlineGold.copy(alpha = .17f),
-                                    shape = RoundedCornerShape(14.dp),
-                                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .28f))
-                                ) {
-                                    Icon(Icons.Default.Person, null, tint = OnlineGold, modifier = Modifier.padding(10.dp).size(22.dp))
-                                }
-                                Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(thread.optString("displayName", thread.optString("username")), color = textColor, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                        if (thread.optBoolean("verified")) {
-                                            Icon(Icons.Default.Verified, null, tint = Color(0xFFDAA72D), modifier = Modifier.padding(start = 4.dp).size(14.dp))
+                            Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(Icons.Default.ChatBubbleOutline, null, tint = mutedColor, modifier = Modifier.size(29.dp))
+                                Text("هنوز گفت‌وگوی خصوصی نداری", color = textColor, fontWeight = FontWeight.Bold, fontSize = 12.sp,
+                                    modifier = Modifier.padding(top = 7.dp))
+                                Text("نام کاربری یک بازیکن را جست‌وجو کن تا گفتگو را شروع کنی.", color = mutedColor,
+                                    fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 3.dp))
+                            }
+                        }
+                    } else {
+                        chatThreads.forEach { thread ->
+                            Surface(
+                                color = if (lightTheme) Color.White else panelColor,
+                                shape = RoundedCornerShape(19.dp),
+                                border = BorderStroke(1.dp, mutedColor.copy(alpha = .20f)),
+                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                shadowElevation = 4.dp
+                            ) {
+                                Row(
+                                    Modifier.fillMaxWidth().clickable {
+                                        selectedChatUser = thread.optString("username")
+                                        runRequest("/api/chat/messages", JSONObject().put("username", selectedChatUser)) { fresh ->
+                                            val arr = fresh.optJSONArray("messages")
+                                            directMessages = if (arr == null) emptyList() else (0 until arr.length()).map { arr.getJSONObject(it) }
                                         }
+                                    }.padding(13.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Surface(
+                                        color = OnlineGold.copy(alpha = .16f),
+                                        shape = RoundedCornerShape(16.dp),
+                                        border = BorderStroke(1.dp, OnlineGold.copy(alpha = .28f))
+                                    ) {
+                                        Icon(Icons.Default.Person, null, tint = OnlineGold, modifier = Modifier.padding(12.dp).size(23.dp))
                                     }
-                                    Text("@" + thread.optString("username"), color = mutedColor, fontSize = 9.sp)
-                                    Text(thread.optString("lastMessage"), color = mutedColor, maxLines = 1, fontSize = 10.sp, modifier = Modifier.padding(top = 3.dp))
+                                    Column(Modifier.weight(1f).padding(horizontal = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(thread.optString("displayName", thread.optString("username")),
+                                                color = textColor, fontWeight = FontWeight.Black, fontSize = 12.sp, maxLines = 1)
+                                            if (thread.optBoolean("verified")) {
+                                                Icon(Icons.Default.Verified, null, tint = Color(0xFFDAA72D),
+                                                    modifier = Modifier.padding(start = 4.dp).size(14.dp))
+                                            }
+                                        }
+                                        Text("@${thread.optString("username")}", color = mutedColor, fontSize = 9.sp)
+                                        Text(thread.optString("lastMessage").ifBlank { "برای ادامه، وارد گفت‌وگو شو" },
+                                            color = mutedColor, maxLines = 1, fontSize = 10.sp, modifier = Modifier.padding(top = 2.dp))
+                                    }
+                                    Surface(color = accentSurface, shape = CircleShape) {
+                                        Icon(Icons.Default.ChevronLeft, null, tint = OnlineGold, modifier = Modifier.padding(6.dp).size(18.dp))
+                                    }
                                 }
-                                Icon(Icons.Default.ChevronLeft, null, tint = OnlineGold)
                             }
                         }
                     }
