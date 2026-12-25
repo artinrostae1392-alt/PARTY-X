@@ -242,6 +242,14 @@ fun PartyXGameSessionPage(
             if (state != null && isMyDrawingTurn && state.optLong("turnStartedAt", 0L) == 0L && state.optString("result").isBlank())
                 "drawing:${state.optInt("drawerIndex", 0)}:${state.optString("drawer")}" else ""
         }
+        "منچ", "اونو" -> {
+            val state = onlineState
+            val players = state?.optJSONArray("players")
+            val index = state?.optInt("turnIndex", 0) ?: 0
+            val currentPlayer = players?.optString(index, "") ?: ""
+            if (state != null && currentPlayer == myName && state.optString("result").isBlank())
+                "${game}:$index" else ""
+        }
         "اسم و فامیل" -> {
             val state = onlineState
             val submissions = state?.optJSONObject("submissions")
