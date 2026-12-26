@@ -36,6 +36,7 @@ import kotlinx.coroutines.delay
 fun PartyXLoadingPage(
     currentEndpoint: String,
     onApplyEndpoint: (String) -> Unit,
+    onConnectionSettingsVisibilityChanged: (Boolean) -> Unit,
     lightTheme: Boolean = true
 ) {
     val gold = Color(0xFFFFC629)
@@ -54,10 +55,12 @@ fun PartyXLoadingPage(
         infiniteRepeatable(tween(1100, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "startupPulse"
     )
-    LaunchedEffect(Unit) {
-        while (true) {
-            dots = (dots + 1) % 4
-            delay(420)
+    LaunchedEffect(showConnection) {
+        if (!showConnection) {
+            while (true) {
+                dots = (dots + 1) % 4
+                delay(420)
+            }
         }
     }
 
@@ -87,7 +90,11 @@ fun PartyXLoadingPage(
                     Text("ورود به دنیای بازی‌های گروهی", color = muted, fontSize = 9.sp)
                 }
                 Surface(
-                    Modifier.size(38.dp).clickable { showConnection = !showConnection },
+                    Modifier.size(38.dp).clickable {
+                        val opening = !showConnection
+                        showConnection = opening
+                        onConnectionSettingsVisibilityChanged(opening)
+                    },
                     color = if (lightTheme) Color(0xFFFFF1CF) else Color(0xFF302817),
                     shape = RoundedCornerShape(12.dp),
                     border = BorderStroke(1.dp, gold.copy(alpha = .35f))
@@ -103,8 +110,16 @@ fun PartyXLoadingPage(
                     Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(20.dp))
                         .background(panel).border(1.dp, border, RoundedCornerShape(20.dp)).padding(14.dp)
                 ) {
-                    Text("تنظیم اتصال سرور", color = ink, fontSize = 13.sp, fontWeight = FontWeight.Black)
-                    Text("فقط در صورت تغییر آدرس سرور این بخش را ویرایش کن.", color = muted, fontSize = 9.sp, modifier = Modifier.padding(top = 4.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("تغییر آدرس اتصال", color = ink, fontSize = 13.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
+                        IconButton(onClick = {
+                            showConnection = false
+                            onConnectionSettingsVisibilityChanged(false)
+                        }, modifier = Modifier.size(30.dp)) {
+                            Icon(Icons.Default.Close, contentDescription = "بستن تنظیم اتصال", tint = muted, modifier = Modifier.size(17.dp))
+                        }
+                    }
+                    Text("تا وقتی این بخش باز است، تلاش اتصال متوقف می‌ماند.", color = muted, fontSize = 9.sp, modifier = Modifier.padding(top = 4.dp))
                     OutlinedTextField(
                         value = endpoint,
                         onValueChange = { endpoint = it; hint = "" },
@@ -127,6 +142,7 @@ fun PartyXLoadingPage(
                                 onApplyEndpoint(value)
                                 hint = "آدرس ذخیره شد؛ در حال بررسی..."
                                 showConnection = false
+                                onConnectionSettingsVisibilityChanged(false)
                             } else hint = "آدرس معتبر نیست؛ با http:// یا https:// وارد کن."
                         },
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -153,14 +169,14 @@ fun PartyXLoadingPage(
                         Text("PARTY", color = Color(0xFF49330A), fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.7.sp)
                     }
                 }
-                CircularProgressIndicator(
+                if (!showConnection) CircularProgressIndicator(
                     Modifier.size(186.dp), color = gold,
                     trackColor = gold.copy(alpha = .10f), strokeWidth = 2.5.dp
                 )
             }
             Spacer(Modifier.height(19.dp))
-            Text("همه‌چیز برای بازی آماده می‌شود", color = ink, fontSize = 21.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
-            Text("لطفاً چند لحظه صبر کن${"•".repeat(dots)}", color = muted, fontSize = 12.sp, modifier = Modifier.padding(top = 7.dp))
+            Text(if (showConnection) "تنظیم آدرس سرور" else "همه‌چیز برای بازی آماده می‌شود", color = ink, fontSize = 21.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+            Text(if (showConnection) "اتصال پس از بستن این بخش از سر گرفته می‌شود." else "لطفاً چند لحظه صبر کن${"•".repeat(dots)}", color = muted, fontSize = 12.sp, modifier = Modifier.padding(top = 7.dp))
             Spacer(Modifier.height(25.dp))
             Surface(
                 Modifier.fillMaxWidth(),
@@ -178,14 +194,14 @@ fun PartyXLoadingPage(
                             Text("در حال برقراری ارتباط", color = ink, fontSize = 12.sp, fontWeight = FontWeight.Black)
                             Text("آماده‌سازی سرویس بازی", color = muted, fontSize = 9.sp, modifier = Modifier.padding(top = 2.dp))
                         }
-                        CircularProgressIndicator(Modifier.size(18.dp), color = gold, strokeWidth = 2.dp)
+                        if (!showConnection) CircularProgressIndicator(Modifier.size(18.dp), color = gold, strokeWidth = 2.dp)
                     }
                     HorizontalDivider(color = border)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Security, null, tint = gold, modifier = Modifier.size(16.dp))
                         Text("اطلاعات حساب و اتصال امن حفظ می‌شوند", color = muted, fontSize = 9.sp, modifier = Modifier.padding(start = 8.dp))
                     }
-                    LinearProgressIndicator(
+                    if (!showConnection) LinearProgressIndicator(
                         Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
                         color = gold, trackColor = gold.copy(alpha = .13f)
                     )
