@@ -2650,8 +2650,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 }
                 }
                 if(settingsCategory=="همه" || settingsCategory=="ظاهر و صدا") {
-                Surface(color=if(lightTheme) Color(0xFFFFFCF5) else panelColor,shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.30f)),shadowElevation=9.dp,modifier=Modifier.fillMaxWidth().padding(top=12.dp)) {
-                    Column(Modifier.padding(14.dp)) {
+                Surface(color=if(lightTheme) Color(0xFFFFFCF5) else panelColor,shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,OnlineGold.copy(alpha=.30f)),shadowElevation = 2.dp,modifier=Modifier.fillMaxWidth().padding(top=12.dp)) {
+                    Column(Modifier.padding(11.dp)) {
                         Row(verticalAlignment=Alignment.CenterVertically) {
                             Icon(Icons.Default.Palette,null,tint=OnlineGold,modifier=Modifier.size(20.dp))
                             Text("ظاهر و صدا", color=textColor, fontWeight=FontWeight.Bold, modifier=Modifier.padding(start=8.dp))
@@ -2699,10 +2699,10 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     color = if (lightTheme) Color.White else panelColor,
                     shape = RoundedCornerShape(18.dp),
                     border = BorderStroke(1.dp, OnlineGold.copy(alpha = .32f)),
-                    shadowElevation = 8.dp,
+                    shadowElevation = 2.dp,
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
                 ) {
-                    Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(11.dp)) {
                                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                                     Column(Modifier.weight(1f)) {
                                                         Text("عملکرد و سرعت بازی", color = OnlineGold, fontWeight = FontWeight.Bold)
@@ -2720,10 +2720,10 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     color = if (lightTheme) Color.White else panelColor,
                     shape = RoundedCornerShape(18.dp),
                     border = BorderStroke(1.dp, OnlineGold.copy(alpha = .32f)),
-                    shadowElevation = 8.dp,
+                    shadowElevation = 2.dp,
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
                 ) {
-                Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                Column(Modifier.fillMaxWidth().padding(11.dp)) {
                 Row(Modifier.fillMaxWidth().padding(bottom=7.dp),verticalAlignment=Alignment.CenterVertically) {
                     Icon(Icons.Default.Security,null,tint=OnlineGold,modifier=Modifier.size(20.dp))
                     Text("امنیت حساب", color=OnlineGold, fontWeight=FontWeight.Bold, modifier=Modifier.padding(start=8.dp))
