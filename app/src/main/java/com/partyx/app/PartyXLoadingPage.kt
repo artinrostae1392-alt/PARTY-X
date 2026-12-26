@@ -16,6 +16,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -55,6 +56,11 @@ fun PartyXLoadingPage(
         infiniteRepeatable(tween(1100, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "startupPulse"
     )
+    BackHandler(enabled = showConnection) {
+        showConnection = false
+        onConnectionSettingsVisibilityChanged(false)
+    }
+
     LaunchedEffect(showConnection) {
         if (!showConnection) {
             while (true) {
@@ -155,7 +161,7 @@ fun PartyXLoadingPage(
             Spacer(Modifier.weight(1f))
             Box(contentAlignment = Alignment.Center, modifier = Modifier.size(190.dp)) {
                 Box(
-                    Modifier.size(164.dp).graphicsLayer { scaleX = pulse; scaleY = pulse }
+                    Modifier.size(164.dp).graphicsLayer { scaleX = if (showConnection) 1f else pulse; scaleY = if (showConnection) 1f else pulse }
                         .border(1.dp, gold.copy(alpha = .24f), CircleShape)
                 )
                 Box(Modifier.size(137.dp).border(1.dp, gold.copy(alpha = .38f), CircleShape))
@@ -191,8 +197,8 @@ fun PartyXLoadingPage(
                             Icon(Icons.Default.Hub, null, tint = gold, modifier = Modifier.padding(8.dp).size(18.dp))
                         }
                         Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                            Text("در حال برقراری ارتباط", color = ink, fontSize = 12.sp, fontWeight = FontWeight.Black)
-                            Text("آماده‌سازی سرویس بازی", color = muted, fontSize = 9.sp, modifier = Modifier.padding(top = 2.dp))
+                            Text(if (showConnection) "اتصال موقتاً متوقف است" else "در حال برقراری ارتباط", color = ink, fontSize = 12.sp, fontWeight = FontWeight.Black)
+                            Text(if (showConnection) "پس از بستن تنظیمات دوباره آغاز می‌شود" else "آماده‌سازی سرویس بازی", color = muted, fontSize = 9.sp, modifier = Modifier.padding(top = 2.dp))
                         }
                         if (!showConnection) CircularProgressIndicator(Modifier.size(18.dp), color = gold, strokeWidth = 2.dp)
                     }
