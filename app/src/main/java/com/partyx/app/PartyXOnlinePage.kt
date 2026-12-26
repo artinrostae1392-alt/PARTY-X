@@ -2493,24 +2493,6 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                     }
                 }
-                val settingsHint = when (settingsCategory) {
-                    "اتصال" -> "آدرس سرور، وضعیت ارتباط و نسخه نصب‌شده را مدیریت کن."
-                    "ظاهر و صدا" -> "تم روز و شب، موسیقی، افکت‌ها و انیمیشن‌ها را تنظیم کن."
-                    "عملکرد" -> "مصرف اینترنت، باتری و سرعت به‌روزرسانی بازی را کنترل کن."
-                    "امنیت" -> "کد بازیابی و ورود دومرحله‌ای حساب را مدیریت کن."
-                    else -> "همه تنظیمات مهم برنامه را از یک مرکز کنترل کن."
-                }
-                Surface(
-                    Modifier.fillMaxWidth().padding(bottom = 9.dp),
-                    color = if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF2A241A),
-                    shape = RoundedCornerShape(15.dp),
-                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .28f))
-                ) {
-                    Row(Modifier.padding(horizontal = 13.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.TipsAndUpdates, null, tint = OnlineGold, modifier = Modifier.size(19.dp))
-                        Text(settingsHint, color = mutedColor, fontSize = 10.sp, modifier = Modifier.padding(start = 9.dp))
-                    }
-                }
                 if(settingsCategory=="همه" || settingsCategory=="اتصال") {
                 Surface(
                     color=if(lightTheme) Color.White else panelColor,
