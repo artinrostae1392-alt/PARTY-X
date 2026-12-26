@@ -1714,7 +1714,6 @@ fun PartyXGameSessionPage(
                         Column(Modifier.weight(1f)) {
                             Text("حرف این دور", color = if(lightTheme) Color(0xFF8A6A32) else SessionMuted, fontSize = 10.sp)
                             Text("جواب‌ها با «$letter» شروع می‌شوند", color = if(lightTheme) Color(0xFF4A3516) else SessionCream, fontSize = 17.sp, fontWeight = FontWeight.Black)
-                            Text("انتخاب کاملاً تصادفی از میان ۳۲ حرف فارسی", color = if(lightTheme) Color(0xFF8A6A32) else SessionMuted, fontSize = 9.sp, fontWeight = FontWeight.Medium)
                         }
                         Surface(color = sessionAccent, shape = RoundedCornerShape(15.dp), shadowElevation = 9.dp) {
                             Text(letter, color = Color(0xFF211A0B), fontSize = 30.sp, fontWeight = FontWeight.Black,
@@ -1759,7 +1758,7 @@ fun PartyXGameSessionPage(
                         border = BorderStroke(1.dp, if(answers[index].isNotBlank()) Color(0xFF39A879).copy(alpha=.65f) else SessionGold.copy(alpha=.25f)),
                         modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
                         Row(Modifier.padding(horizontal = 9.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(.34f)) {
+                            Column(Modifier.weight(.30f)) {
                                 Text((index + 1).toString() + ". " + item.first, color = if(lightTheme) Color(0xFF8A5A00) else SessionGold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 Text(if(answers[index].isNotBlank()) "تکمیل شد ✓" else "خالی", color = if(answers[index].isNotBlank()) Color(0xFF27966A) else SessionMuted, fontSize = 9.sp)
                             }
@@ -1789,13 +1788,12 @@ fun PartyXGameSessionPage(
                             cursorColor = sessionAccent
                         ),
                         shape = RoundedCornerShape(11.dp),
-                        modifier = Modifier.weight(.66f)
+                        modifier = Modifier.weight(.70f)
                     )
                         }
                     }
                 }
                 if (botInputMessage.isNotBlank()) Text(botInputMessage, color = Color(0xFFFFB36B), fontSize = 11.sp)
-                if (alreadySubmitted) Text("پاسخ تو ثبت شده؛ منتظر بقیه بازیکنان بمان.", color = SessionGold, fontWeight = FontWeight.Bold)
                 Text("بازیکنان آماده: " + (submissions?.length() ?: 0) + " از " + (onlineState?.optJSONArray("players")?.length() ?: 0), color = SessionMuted, fontSize = 12.sp)
                 botMessages?.let { messages ->
                     if (messages.length() > 0) {
@@ -1882,8 +1880,8 @@ fun PartyXGameSessionPage(
                         }
                     },
                     enabled = categories.isNotEmpty() && roundReady && !alreadySubmitted && result.isEmpty() && !actionBusy,
-                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
-                ) { Text(if (actionBusy) "در حال ثبت..." else "ثبت پاسخ‌ها و اعلام پایان زودتر") }
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+                ) { Text(if (actionBusy) "در حال ثبت..." else "ثبت پاسخ‌ها") }
             }
             "دار کلمات" -> {
                 var guessLetter by remember(matchId) { mutableStateOf("") }
