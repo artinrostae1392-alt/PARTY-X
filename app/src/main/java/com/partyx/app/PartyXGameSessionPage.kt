@@ -626,8 +626,7 @@ fun PartyXGameSessionPage(
     val arenaAlpha by animateFloatAsState(if (arenaEntered) 1f else 0f, animationSpec = tween(480), label = "arenaFade")
     val arenaOffset by animateFloatAsState(if (arenaEntered) 0f else 20f, animationSpec = tween(560, easing = FastOutSlowInEasing), label = "arenaRise")
     Column(Modifier.fillMaxSize().animateContentSize().graphicsLayer { alpha = arenaAlpha; translationY = arenaOffset }.background(Brush.verticalGradient(if(lightTheme) listOf(Color(0xFFFFFFFF),Color(0xFFFFF8E8),Color(0xFFFFEBC2),Color(0xFFFFE2A3)) else listOf(Color(0xFF302516),Color(0xFF211A0F),Color(0xFF17130D),Color(0xFF0D0B08))))
-        .then(if (game == "نقاشی و حدس") Modifier.verticalScroll(rememberScrollState()) else Modifier)
-        .padding(horizontal = 8.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        .padding(horizontal = 5.dp, vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF302516),
@@ -2077,21 +2076,21 @@ fun PartyXGameSessionPage(
                     }
                 }
                 Surface(
-                    Modifier.fillMaxWidth().padding(top = 6.dp),
+                    Modifier.fillMaxWidth().then(if (game == "نقاشی و حدس") Modifier.weight(1f) else Modifier).padding(top = 2.dp),
                     color = if (lightTheme) Color(0xFFFFFEFA) else Color(0xFF171A16),
                     shape = RoundedCornerShape(22.dp),
                     border = BorderStroke(1.dp, if (lightTheme) Color(0xFFE7C66F) else Color(0xFF66512B)),
                     shadowElevation = 8.dp
                 ) {
                     Column(
-                        Modifier.background(
+                        Modifier.fillMaxSize().background(
                             Brush.linearGradient(
                                 if (lightTheme) listOf(Color(0xFFFFFEFA), Color(0xFFFFF5D9), Color(0xFFFFE9B8))
                                 else listOf(Color(0xFF20251F), Color(0xFF191E19), Color(0xFF302719))
                             ),
                             RoundedCornerShape(22.dp)
                         ).padding(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
                         val turnSeconds = drawing.optInt("turnSeconds", 60).coerceIn(15, 120)
                         val turnRemaining = drawing.optLong("turnRemainingMs", turnSeconds * 1000L).coerceAtLeast(0L)
@@ -2099,9 +2098,9 @@ fun PartyXGameSessionPage(
                 val smoothDrawingProgress by animateFloatAsState(targetValue = if (drawingTurnReady) (turnRemaining.toFloat() / (turnSeconds * 1000f)).coerceIn(0f, 1f) else 1f, animationSpec = tween(950, easing = FastOutSlowInEasing), label = "drawing-timer-smooth")
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(if (isDrawer) "نقاش" else "حدس", color = Color(0xFFB7791F), fontSize = 9.sp, fontWeight = FontWeight.Black)
-                                Text("نقاشی و حدس", color = Color(0xFF263238), fontSize = 15.sp, fontWeight = FontWeight.Black)
-                                Text(if (isDrawer) "کلمه را نقاشی کن" else "نقاش: $drawer", color = Color(0xFF6B7280), fontSize = 10.sp, fontWeight = FontWeight.Medium)
+                                Text(if (isDrawer) "نقاش" else "حدس", color = Color(0xFFB7791F), fontSize = 8.sp, fontWeight = FontWeight.Black)
+                                Text("نقاشی و حدس", color = Color(0xFF263238), fontSize = 12.sp, fontWeight = FontWeight.Black)
+                                Text(if (isDrawer) "کلمه را نقاشی کن" else "نقاش: $drawer", color = Color(0xFF6B7280), fontSize = 8.sp, fontWeight = FontWeight.Medium)
                                 Surface(color = if (isDrawer) Color(0xFFFFE2A3) else Color(0xFF342A18), shape = RoundedCornerShape(30.dp), border = BorderStroke(1.dp, if (isDrawer) Color(0xFFFFC857) else Color(0xFFE2C98F))) { Text(if (isDrawer) "● نقاش فعال" else "● حالت حدس‌زدن", color = if (isDrawer) Color(0xFF805515) else Color(0xFFFFE7B0), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)) }
                             }
                             Surface(Modifier.graphicsLayer { scaleX = if (urgentTimer) timerPulse else 1f; scaleY = if (urgentTimer) timerPulse else 1f }, color = if (urgentTimer) Color(0xFF4A2528) else Color(0xFF342A18), shape = RoundedCornerShape(17.dp), border = BorderStroke(1.5.dp, if (urgentTimer) Color(0xFFFB7185) else Color(0xFFE2C98F)), shadowElevation = 5.dp) {
@@ -2113,7 +2112,7 @@ fun PartyXGameSessionPage(
                             }
                         }
                         LinearProgressIndicator(progress = { smoothDrawingProgress },
-                            modifier = Modifier.fillMaxWidth().height(6.dp),
+                            modifier = Modifier.fillMaxWidth().height(3.dp),
                             color = if (turnRemaining <= 10000L) Color(0xFFFB7185) else Color(0xFFFFC857), trackColor = Color(0xFF6D552B))
                         Surface(color = Color(0xFFFFF8E8), shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, Color(0xFFE7D8B5))) {
                             Text("راهنما: ${drawing.optString("categoryHint", "اشیا")}", color = Color(0xFF805515),
@@ -2129,77 +2128,15 @@ fun PartyXGameSessionPage(
                         } else {
                             
                         }
-                        if (isDrawer) {
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                color = Color(0xFFFFF8E8),
-                                shape = RoundedCornerShape(15.dp),
-                                border = BorderStroke(1.dp, Color(0xFFE7D8B5))
-                            ) {
-                                Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text("ابزارهای طراحی", color = Color(0xFF493719), fontSize = 12.sp, fontWeight = FontWeight.Black,
-                                            modifier = Modifier.weight(1f))
-                                        Surface(color = Color(0xFFFFE9B8), shape = RoundedCornerShape(20.dp)) {
-                                            Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                                                Box(Modifier.size(10.dp).background(drawingColor, CircleShape).border(1.dp, Color(0xFF806B4B), CircleShape))
-                                                Text("رنگ قلم", color = Color(0xFF76501A), fontSize = 9.sp, fontWeight = FontWeight.Bold,
-                                                    modifier = Modifier.padding(start = 5.dp))
-                                            }
-                                        }
-                                    }
-                                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        drawingPalette.forEach { swatch ->
-                                            val chosen = selectedDrawingColor == swatch
-                                            Surface(
-                                                Modifier.size(if (chosen) 34.dp else 30.dp)
-                                                    .clickable(enabled = drawingResult.isBlank()) { selectedDrawingColor = swatch },
-                                                color = Color(android.graphics.Color.parseColor(swatch)),
-                                                shape = CircleShape,
-                                                border = BorderStroke(if (chosen) 3.dp else 1.dp, if (chosen) Color(0xFF493719) else Color.White),
-                                                shadowElevation = if (chosen) 4.dp else 1.dp
-                                            ) {
-                                                if (chosen) Box(contentAlignment = Alignment.Center) {
-                                                    Text("✓", color = if (swatch.equals("#FFFFFF", true) || swatch.equals("#F8F3E7", true)) Color(0xFF493719) else Color.White,
-                                                        fontSize = 12.sp, fontWeight = FontWeight.Black)
-                                                }
-                                            }
-                                        }
-                                    }
-                                    Divider(color = Color(0xFFE7D8B5), thickness = 1.dp)
-                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        Text("ضخامت قلم", color = Color(0xFF76501A), fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                                            modifier = Modifier.weight(1f))
-                                        listOf(3, 5, 8, 12).forEach { width ->
-                                            val chosen = selectedBrushWidth == width
-                                            Surface(
-                                                Modifier.clickable(enabled = drawingResult.isBlank()) { selectedBrushWidth = width },
-                                                color = if (chosen) Color(0xFFFFD978) else Color.White,
-                                                shape = RoundedCornerShape(9.dp),
-                                                border = BorderStroke(1.dp, if (chosen) Color(0xFFB87916) else Color(0xFFE7D8B5))
-                                            ) {
-                                                Row(Modifier.padding(horizontal = 9.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                                    Box(Modifier.size((width + 2).dp).background(Color(0xFF493719), CircleShape))
-                                                    Text("$width", color = Color(0xFF493719), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
                         Surface(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().weight(1f),
                             color = if (lightTheme) Color.White else Color(0xFF17231C),
                             shape = RoundedCornerShape(18.dp),
                             border = BorderStroke(1.dp, if (lightTheme) Color(0xFFE2C98F) else Color(0xFF59705E)),
                             shadowElevation = 5.dp
                         ) {
                         Canvas(
-                            Modifier.fillMaxWidth().padding(3.dp).height(if (isDrawer) 224.dp else 190.dp)
+                            Modifier.fillMaxSize().padding(2.dp)
                                 .background(canvasBrush, RoundedCornerShape(14.dp))
                                 .pointerInput(isDrawer, drawingResult, selectedDrawingColor, selectedBrushWidth) {
                                     if (isDrawer && drawingResult.isBlank()) {
@@ -2293,6 +2230,68 @@ fun PartyXGameSessionPage(
                             }
                             for (i in 1 until activeStroke.size) drawLine(drawingColor, activeStroke[i-1], activeStroke[i], strokeWidth = selectedBrushWidth.dp.toPx(), cap = StrokeCap.Round)
                         }
+                        }
+                        if (isDrawer) {
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                color = Color(0xFFFFF8E8),
+                                shape = RoundedCornerShape(15.dp),
+                                border = BorderStroke(1.dp, Color(0xFFE7D8B5))
+                            ) {
+                                Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text("ابزارهای طراحی", color = Color(0xFF493719), fontSize = 12.sp, fontWeight = FontWeight.Black,
+                                            modifier = Modifier.weight(1f))
+                                        Surface(color = Color(0xFFFFE9B8), shape = RoundedCornerShape(20.dp)) {
+                                            Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                Box(Modifier.size(10.dp).background(drawingColor, CircleShape).border(1.dp, Color(0xFF806B4B), CircleShape))
+                                                Text("رنگ قلم", color = Color(0xFF76501A), fontSize = 9.sp, fontWeight = FontWeight.Bold,
+                                                    modifier = Modifier.padding(start = 5.dp))
+                                            }
+                                        }
+                                    }
+                                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        drawingPalette.forEach { swatch ->
+                                            val chosen = selectedDrawingColor == swatch
+                                            Surface(
+                                                Modifier.size(if (chosen) 34.dp else 30.dp)
+                                                    .clickable(enabled = drawingResult.isBlank()) { selectedDrawingColor = swatch },
+                                                color = Color(android.graphics.Color.parseColor(swatch)),
+                                                shape = CircleShape,
+                                                border = BorderStroke(if (chosen) 3.dp else 1.dp, if (chosen) Color(0xFF493719) else Color.White),
+                                                shadowElevation = if (chosen) 4.dp else 1.dp
+                                            ) {
+                                                if (chosen) Box(contentAlignment = Alignment.Center) {
+                                                    Text("✓", color = if (swatch.equals("#FFFFFF", true) || swatch.equals("#F8F3E7", true)) Color(0xFF493719) else Color.White,
+                                                        fontSize = 12.sp, fontWeight = FontWeight.Black)
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Divider(color = Color(0xFFE7D8B5), thickness = 1.dp)
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Text("ضخامت قلم", color = Color(0xFF76501A), fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                                            modifier = Modifier.weight(1f))
+                                        listOf(3, 5, 8, 12).forEach { width ->
+                                            val chosen = selectedBrushWidth == width
+                                            Surface(
+                                                Modifier.clickable(enabled = drawingResult.isBlank()) { selectedBrushWidth = width },
+                                                color = if (chosen) Color(0xFFFFD978) else Color.White,
+                                                shape = RoundedCornerShape(9.dp),
+                                                border = BorderStroke(1.dp, if (chosen) Color(0xFFB87916) else Color(0xFFE7D8B5))
+                                            ) {
+                                                Row(Modifier.padding(horizontal = 9.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                                    Box(Modifier.size((width + 2).dp).background(Color(0xFF493719), CircleShape))
+                                                    Text("$width", color = Color(0xFF493719), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
                         if (isDrawer) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
