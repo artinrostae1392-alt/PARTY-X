@@ -1708,9 +1708,9 @@ fun PartyXGameSessionPage(
                 val smoothTimerProgress by animateFloatAsState(targetValue = if (roundReady) timerProgress else 1f, animationSpec = tween(950, easing = FastOutSlowInEasing), label = "name-family-timer-smooth")
                 val filledAnswers = answers.count { it.isNotBlank() }
                 val letter = onlineState?.optString("letter", "م") ?: "م"
-                Surface(Modifier.fillMaxWidth().padding(top = 14.dp), color = if(lightTheme) Color(0xFFFFF8E8) else Color(0xFF2D2618),
-                    shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, sessionAccent.copy(alpha = .55f)), shadowElevation = 7.dp) {
-                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Surface(Modifier.fillMaxWidth().padding(top = 8.dp), color = if(lightTheme) Color(0xFFFFF8E8) else Color(0xFF2D2618),
+                    shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, sessionAccent.copy(alpha = .55f)), shadowElevation = 3.dp) {
+                    Row(Modifier.padding(horizontal = 11.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("حرف این دور", color = if(lightTheme) Color(0xFF8A6A32) else SessionMuted, fontSize = 10.sp)
                             Text("جواب‌ها با «$letter» شروع می‌شوند", color = if(lightTheme) Color(0xFF4A3516) else SessionCream, fontSize = 17.sp, fontWeight = FontWeight.Black)
@@ -1737,9 +1737,7 @@ fun PartyXGameSessionPage(
                         }
                     }
                 }
-                Text("جدول پاسخ‌ها", color = SessionCream, fontSize = 18.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 12.dp))
-                Text("برای هر موضوع یک جواب با حرف «$letter» بنویس. همهٔ بازیکنان هم‌زمان بازی می‌کنند.",
-                    color = if(lightTheme) Color(0xFF80663A) else SessionMuted, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 6.dp))
+                Text("پاسخ‌های این دور", color = if (lightTheme) Color(0xFF8A5A00) else SessionCream, fontSize = 15.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 8.dp, bottom = 3.dp))
                 Surface(color=if(lightTheme) Color(0xFFFFF1D1) else Color(0xFF342A18),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,SessionGold.copy(alpha=.5f)),modifier=Modifier.fillMaxWidth().padding(bottom=8.dp)) {
                     Column(Modifier.padding(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1757,15 +1755,15 @@ fun PartyXGameSessionPage(
                     }
                 }
                 categories.forEachIndexed { index, item ->
-                    Surface(color = if(lightTheme) Color.White else Color(0xFF29251D), shape = RoundedCornerShape(15.dp),
+                    Surface(color = if(lightTheme) Color.White else Color(0xFF29251D), shape = RoundedCornerShape(12.dp),
                         border = BorderStroke(1.dp, if(answers[index].isNotBlank()) Color(0xFF39A879).copy(alpha=.65f) else SessionGold.copy(alpha=.25f)),
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                        Column(Modifier.padding(horizontal = 10.dp, vertical = 7.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text((index + 1).toString() + ". " + item.first, color = if(lightTheme) Color(0xFF8A5A00) else SessionGold, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                                Text(if(answers[index].isNotBlank()) "تکمیل شد ✓" else "در انتظار پاسخ", color = if(answers[index].isNotBlank()) Color(0xFF27966A) else SessionMuted, fontSize = 9.sp)
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                        Row(Modifier.padding(horizontal = 9.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(.34f)) {
+                                Text((index + 1).toString() + ". " + item.first, color = if(lightTheme) Color(0xFF8A5A00) else SessionGold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Text(if(answers[index].isNotBlank()) "تکمیل شد ✓" else "خالی", color = if(answers[index].isNotBlank()) Color(0xFF27966A) else SessionMuted, fontSize = 9.sp)
                             }
-                    OutlinedTextField(
+                            OutlinedTextField(
                         value = answers[index],
                         onValueChange = { value ->
                             val first = value.trimStart().firstOrNull()?.toString()
@@ -1779,7 +1777,6 @@ fun PartyXGameSessionPage(
                                 answerValues = answerValues + (item.second to value.take(30))
                             }
                         },
-                        label = { Text(item.first) },
                         singleLine = true,
                         enabled = myTurn && roundReady && !alreadySubmitted && result.isEmpty() && !actionBusy,
                         colors = OutlinedTextFieldDefaults.colors(
@@ -1791,8 +1788,8 @@ fun PartyXGameSessionPage(
                             unfocusedTextColor = if (lightTheme) Color(0xFF493719) else SessionCream,
                             cursorColor = sessionAccent
                         ),
-                        shape = RoundedCornerShape(15.dp),
-                        modifier = Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 3.dp)
+                        shape = RoundedCornerShape(11.dp),
+                        modifier = Modifier.weight(.66f)
                     )
                         }
                     }
