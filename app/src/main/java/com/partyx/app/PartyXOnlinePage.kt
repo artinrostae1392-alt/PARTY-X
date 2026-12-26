@@ -2516,17 +2516,17 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                     }
                 }
-                Surface(color=if(lightTheme) Color.White else Color.Transparent, shape=RoundedCornerShape(16.dp), border=BorderStroke(1.dp,OnlineGold.copy(alpha=.58f)), shadowElevation = 14.dp, modifier=Modifier.fillMaxWidth().graphicsLayer { rotationX=1.2f; cameraDistance=22f*density }) {
-                Column(Modifier.fillMaxWidth().background(if(lightTheme) Brush.verticalGradient(listOf(Color.White,Color(0xFFFFF8E8),Color(0xFFFFF1D1))) else Brush.verticalGradient(listOf(Color(0xFF211A0F),Color(0xFF342A18),Color(0xFF282116))),RoundedCornerShape(16.dp)).padding(16.dp)) {
+                Surface(color=if(lightTheme) Color.White else Color.Transparent, shape=RoundedCornerShape(16.dp), border=BorderStroke(1.dp,OnlineGold.copy(alpha=.58f)), shadowElevation = 3.dp, modifier=Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth().background(if(lightTheme) Brush.verticalGradient(listOf(Color.White,Color(0xFFFFF8E8),Color(0xFFFFF1D1))) else Brush.verticalGradient(listOf(Color(0xFF211A0F),Color(0xFF342A18),Color(0xFF282116))),RoundedCornerShape(16.dp)).padding(12.dp)) {
                 Row(verticalAlignment=Alignment.CenterVertically) {
-                    Icon(Icons.Default.Dns,null,tint=OnlineGold,modifier=Modifier.size(25.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text("اتصال به سرور و حساب", color=textColor, fontSize=22.sp, fontWeight=FontWeight.Black)
+                    Icon(Icons.Default.Dns,null,tint=OnlineGold,modifier=Modifier.size(20.dp))
+                    Spacer(Modifier.width(7.dp))
+                    Text("اتصال به سرور و حساب", color=textColor, fontSize=16.sp, fontWeight=FontWeight.Black)
                 }
-                Text("حساب: $username", color=textColor, modifier=Modifier.fillMaxWidth().padding(top=5.dp))
+                Text("حساب: $username", color=mutedColor, fontSize=10.sp, modifier=Modifier.fillMaxWidth().padding(top=3.dp))
                 OutlinedButton(onClick=onOpenUpdates,modifier=Modifier.fillMaxWidth().padding(top=8.dp)) { Icon(Icons.Default.SystemUpdate,null); Text("  بررسی و دریافت آپدیت بازی") }
-                Surface(color=if(serverConnected) { if(lightTheme) Color(0xFFEAF8EF) else Color(0xFF493719) } else if(lightTheme) Color(0xFFFFF8E8) else panelColor,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,if(serverConnected) Color(0xFF55D99A) else mutedColor.copy(alpha=.35f)),shadowElevation=7.dp,modifier=Modifier.fillMaxWidth().padding(top=10.dp)) {
-                    Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
+                Surface(color=if(serverConnected) { if(lightTheme) Color(0xFFEAF8EF) else Color(0xFF493719) } else if(lightTheme) Color(0xFFFFF8E8) else panelColor,shape=RoundedCornerShape(14.dp),border=BorderStroke(1.dp,if(serverConnected) Color(0xFF55D99A) else mutedColor.copy(alpha=.35f)),shadowElevation=2.dp,modifier=Modifier.fillMaxWidth().padding(top=7.dp)) {
+                    Row(Modifier.padding(9.dp),verticalAlignment=Alignment.CenterVertically) {
                         Icon(if(serverConnected) Icons.Default.CloudDone else Icons.Default.CloudOff,null,tint=if(serverConnected) Color(0xFF55D99A) else mutedColor)
                         Column(Modifier.weight(1f).padding(start=9.dp)) {
                             Text(if(serverConnected) "اتصال برقرار است" else "سرور هنوز آزمایش نشده",color=textColor,fontWeight=FontWeight.Bold)
@@ -2543,7 +2543,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Icon(Icons.Default.WifiTethering,null,modifier=Modifier.size(18.dp))
                     Text("  ذخیره و آزمایش آدرس فعال")
                 }
-                Divider(Modifier.padding(vertical=12.dp),color=mutedColor.copy(alpha=.25f))
+                Divider(Modifier.padding(vertical=8.dp),color=mutedColor.copy(alpha=.25f))
                 Surface(
                     onClick = { showEndpointManager = !showEndpointManager },
                     color = if (lightTheme) Color(0xFFFFF8E8) else Color(0xFF2A241A),
@@ -2577,8 +2577,8 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     val isCurrent=PartyXApi.server(context)==endpoint
                     val isBlocked=endpoint in blockedEndpointState
                     val tested=endpointStatuses[endpoint]
-                    Surface(color=if(lightTheme) Color(0xFFFFFCF5) else panelColor,shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,if(isCurrent) Color(0xFFFFC857) else mutedColor.copy(alpha=.25f)),shadowElevation=6.dp,modifier=Modifier.fillMaxWidth().padding(top=7.dp)) {
-                        Column(Modifier.padding(10.dp)) {
+                    Surface(color=if(lightTheme) Color(0xFFFFFCF5) else panelColor,shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,if(isCurrent) Color(0xFFFFC857) else mutedColor.copy(alpha=.25f)),shadowElevation=1.dp,modifier=Modifier.fillMaxWidth().padding(top=6.dp)) {
+                        Column(Modifier.padding(8.dp)) {
                             Row(verticalAlignment=Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text(endpoint,color=textColor,fontSize=10.sp,fontWeight=FontWeight.Bold)
