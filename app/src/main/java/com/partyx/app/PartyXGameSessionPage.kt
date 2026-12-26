@@ -2335,7 +2335,7 @@ fun PartyXGameSessionPage(
                                                     val word = choices.optString(index)
                                                     val selected = alreadyGuessed && myGuessIndex == index
                                                     Surface(
-                                                        modifier = .weight(1f).heightIn(min = 44.dp)
+                                                        modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                                                             .clickable(enabled = !alreadyGuessed && !actionBusy && drawingResult.isBlank()) {
                                                                 actionBusy = true
                                                                 scope.launch {
