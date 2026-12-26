@@ -2406,16 +2406,16 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
             "تنظیمات" -> {
                 Surface(
                     color = if (lightTheme) Color.White else panelColor,
-                    shape = RoundedCornerShape(25.dp),
-                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = if (lightTheme) .48f else .34f)),
-                    shadowElevation = 11.dp,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 9.dp)
+                    shape = RoundedCornerShape(18.dp),
+                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = if (lightTheme) .42f else .30f)),
+                    shadowElevation = 3.dp,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 7.dp)
                 ) {
                     Row(
                         Modifier.background(
                             if (lightTheme) Brush.horizontalGradient(listOf(Color(0xFFFFFCF4), Color(0xFFFFF1CC)))
                             else Brush.horizontalGradient(listOf(Color(0xFF211A10), Color(0xFF3A2B17)))
-                        ).padding(horizontal = 17.dp, vertical = 16.dp),
+                        ).padding(horizontal = 13.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(color = OnlineGold.copy(alpha = .18f), shape = RoundedCornerShape(14.dp)) {
@@ -2496,26 +2496,23 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                 if(settingsCategory=="همه" || settingsCategory=="اتصال") {
                 Surface(
                     color=if(lightTheme) Color.White else panelColor,
-                    shape=RoundedCornerShape(17.dp),
-                    border=BorderStroke(1.dp,OnlineGold.copy(alpha=.42f)),
-                    shadowElevation=12.dp,
-                    modifier=Modifier.fillMaxWidth().padding(bottom=11.dp)
+                    shape=RoundedCornerShape(13.dp),
+                    border=BorderStroke(1.dp,OnlineGold.copy(alpha=.32f)),
+                    shadowElevation=2.dp,
+                    modifier=Modifier.fillMaxWidth().padding(bottom=8.dp)
                 ) {
                     Row(
-                        Modifier.background(if(lightTheme) Brush.horizontalGradient(listOf(Color(0xFFFFFCF5),Color(0xFFFFF1D1),Color(0xFFFFF1D1))) else Brush.horizontalGradient(listOf(Color(0xFF342A18),Color(0xFF342A18),Color(0xFF493719))))
-                            .padding(horizontal=14.dp,vertical=13.dp),
+                        Modifier.background(if(lightTheme) Brush.horizontalGradient(listOf(Color(0xFFFFFCF5),Color(0xFFFFF1D1))) else Brush.horizontalGradient(listOf(Color(0xFF342A18),Color(0xFF493719))))
+                            .padding(horizontal=11.dp,vertical=8.dp),
                         verticalAlignment=Alignment.CenterVertically
                     ) {
-                        Surface(color=OnlineGold.copy(alpha=.16f),shape=RoundedCornerShape(13.dp)) {
-                            Icon(Icons.Default.Info,null,tint=OnlineGold,modifier=Modifier.padding(10.dp).size(22.dp))
-                        }
-                        Column(Modifier.weight(1f).padding(start=11.dp)) {
-                            Text("نسخه برنامه",color=textColor,fontWeight=FontWeight.Bold,fontSize=13.sp)
-                            Text("نسخه ${BuildConfig.VERSION_NAME}",color=OnlineGold,fontWeight=FontWeight.Black,fontSize=17.sp)
-                            Text("کد نسخه: ${BuildConfig.VERSION_CODE}",color=mutedColor,fontSize=10.sp)
+                        Icon(Icons.Default.Info,null,tint=OnlineGold,modifier=Modifier.size(18.dp))
+                        Column(Modifier.weight(1f).padding(start=9.dp)) {
+                            Text("نسخه برنامه  •  ${BuildConfig.VERSION_NAME}",color=textColor,fontWeight=FontWeight.Bold,fontSize=11.sp)
+                            Text("کد نسخه: ${BuildConfig.VERSION_CODE}",color=mutedColor,fontSize=9.sp)
                         }
                         Surface(color=Color(0xFF55D99A).copy(alpha=.13f),shape=RoundedCornerShape(50.dp)) {
-                            Text("نصب‌شده",color=Color(0xFF72D7A5),fontSize=9.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=10.dp,vertical=6.dp))
+                            Text("نصب‌شده",color=Color(0xFF72D7A5),fontSize=8.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=8.dp,vertical=5.dp))
                         }
                     }
                 }
