@@ -1712,8 +1712,7 @@ fun PartyXGameSessionPage(
                     shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, sessionAccent.copy(alpha = .55f)), shadowElevation = 3.dp) {
                     Row(Modifier.padding(horizontal = 11.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("حرف این دور", color = if(lightTheme) Color(0xFF8A6A32) else SessionMuted, fontSize = 10.sp)
-                            Text("جواب‌ها با «$letter» شروع می‌شوند", color = if(lightTheme) Color(0xFF4A3516) else SessionCream, fontSize = 17.sp, fontWeight = FontWeight.Black)
+                            Text("همهٔ پاسخ‌ها با حرف «$letter»", color = if(lightTheme) Color(0xFF4A3516) else SessionCream, fontSize = 16.sp, fontWeight = FontWeight.Black)
                         }
                         Surface(color = sessionAccent, shape = RoundedCornerShape(15.dp), shadowElevation = 9.dp) {
                             Text(letter, color = Color(0xFF211A0B), fontSize = 30.sp, fontWeight = FontWeight.Black,
@@ -1736,7 +1735,6 @@ fun PartyXGameSessionPage(
                         }
                     }
                 }
-                Text("پاسخ‌های این دور", color = if (lightTheme) Color(0xFF8A5A00) else SessionCream, fontSize = 15.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 8.dp, bottom = 3.dp))
                 Surface(color=if(lightTheme) Color(0xFFFFF1D1) else Color(0xFF342A18),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,SessionGold.copy(alpha=.5f)),modifier=Modifier.fillMaxWidth().padding(bottom=8.dp)) {
                     Column(Modifier.padding(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
