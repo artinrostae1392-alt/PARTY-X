@@ -2423,7 +2423,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         }
                         Column(Modifier.weight(1f).padding(start = 11.dp)) {
                             Text("تنظیمات برنامه", color = textColor, fontSize = 17.sp, fontWeight = FontWeight.Black)
-                            Text("مدیریت ظاهر، اتصال و امنیت حساب", color = mutedColor, fontSize = 10.sp, modifier = Modifier.padding(top = 2.dp))
+                            
                         }
                         Surface(
                             color = if (serverConnected) Color(0xFF1F7D4A).copy(alpha = .13f) else accentSurface,
@@ -2509,7 +2509,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         Icon(Icons.Default.Info,null,tint=OnlineGold,modifier=Modifier.size(18.dp))
                         Column(Modifier.weight(1f).padding(start=9.dp)) {
                             Text("نسخه برنامه  •  ${BuildConfig.VERSION_NAME}",color=textColor,fontWeight=FontWeight.Bold,fontSize=11.sp)
-                            Text("کد نسخه: ${BuildConfig.VERSION_CODE}",color=mutedColor,fontSize=9.sp)
+                            
                         }
                         Surface(color=Color(0xFF55D99A).copy(alpha=.13f),shape=RoundedCornerShape(50.dp)) {
                             Text("نصب‌شده",color=Color(0xFF72D7A5),fontSize=8.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=8.dp,vertical=5.dp))
@@ -2530,7 +2530,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                         Icon(if(serverConnected) Icons.Default.CloudDone else Icons.Default.CloudOff,null,tint=if(serverConnected) Color(0xFF55D99A) else mutedColor)
                         Column(Modifier.weight(1f).padding(start=9.dp)) {
                             Text(if(serverConnected) "اتصال برقرار است" else "سرور هنوز آزمایش نشده",color=textColor,fontWeight=FontWeight.Bold)
-                            Text(if(serverConnected) "بازی به API برنامه PARTY X SERVER وصل است." else "برای بازی آنلاین، سرور را روشن و اتصال را آزمایش کن.",color=mutedColor,fontSize=10.sp)
+                            
                         }
                     }
                 }
@@ -2711,7 +2711,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                                                     TextButton(onClick = { performanceLevel = 3; PartyXApi.savePerformanceLevel(context, 3) }) { Text("بازنشانی ۳", color = OnlineGold) }
                                                 }
                                                 Slider(value = performanceLevel.toFloat().coerceIn(1f, 5f), onValueChange = { value -> performanceLevel = (value + 0.5f).toInt().coerceIn(1, 5); PartyXApi.savePerformanceLevel(context, performanceLevel) }, valueRange = 1f..5f, steps = 3)
-                                                Text("سطح پایین‌تر مصرف اینترنت و باتری را کم می‌کند؛ سطح بالاتر بازی را سریع‌تر به‌روزرسانی می‌کند اما درخواست‌های بیشتری می‌فرستد. برای گوشی‌های قدیمی سطح ۲ پیشنهاد می‌شود.", color = mutedColor, fontSize = 10.sp)
+                                                Text("سطح ۲ برای گوشی‌های قدیمی و سطح ۳ برای استفادهٔ متعادل مناسب است.", color = mutedColor, fontSize = 10.sp)
                     }
                 }
                 }
