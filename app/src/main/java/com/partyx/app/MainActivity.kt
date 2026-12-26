@@ -196,6 +196,7 @@ fun PartyXApp(
     var maintenanceMode by remember { mutableStateOf(false) }
     var serverUnavailable by remember { mutableStateOf("") }
     var serverCheckComplete by remember { mutableStateOf(false) }
+    var connectionSettingsOpen by remember { mutableStateOf(false) }
     var retryServerCheck by remember { mutableIntStateOf(0) }
     var pendingMatchName by remember { mutableStateOf("") }
     var pendingMatchId by remember { mutableStateOf("") }
@@ -209,7 +210,11 @@ fun PartyXApp(
             lastSoundPage = page
         }
     }
-    LaunchedEffect(retryServerCheck) {
+    LaunchedEffect(retryServerCheck, connectionSettingsOpen) {
+        if (connectionSettingsOpen) {
+            serverCheckComplete = false
+            return@LaunchedEffect
+        }
         // Scan every known endpoint and only continue startup after a real PARTY X API responds.
         val activeEndpoint = PartyXApi.selectFirstWorkingEndpoint(context)
         if (activeEndpoint == null) {
@@ -249,8 +254,8 @@ fun PartyXApp(
         serverUnavailable = if(serverConfig == null) PartyXApi.connectionHint(context) else ""
         serverCheckComplete = true
     }
-    LaunchedEffect(authenticated) {
-        while (authenticated) {
+    LaunchedEffect(authenticated, serverCheckComplete) {
+        while (authenticated && serverCheckComplete) {
             try {
                 val status = PartyXApi.request(context, "/api/announcements")
                 liveServerNotice = status
@@ -258,11 +263,11 @@ fun PartyXApp(
                 noticeSeconds = if (remaining > 0L) ((remaining + 999L) / 1000L).toInt() else 0
                 if (status.optBoolean("countdownFinished", false)) maintenanceMode = true
             } catch (_: Exception) { }
-            if (authenticated) delay(1000)
+            if (authenticated && serverCheckComplete) delay(1000)
         }
     }
-    LaunchedEffect(pendingMatchId) {
-        if (pendingMatchId.isNotBlank()) {
+    LaunchedEffect(pendingMatchId, serverCheckComplete) {
+        if (pendingMatchId.isNotBlank() && serverCheckComplete) {
             val gameName = pendingMatchName
             val matchId = pendingMatchId
             val notice = try { PartyXApi.request(context, "/api/announcements") } catch (_: Exception) { JSONObject() }
@@ -281,8 +286,8 @@ fun PartyXApp(
             }
         }
     }
-    LaunchedEffect(authenticated) {
-        if (authenticated) {
+    LaunchedEffect(authenticated, serverCheckComplete) {
+        if (authenticated && serverCheckComplete) {
             try {
                 val initialProfile = PartyXApi.request(context, "/api/profile")
                 if (initialProfile.optString("error") == "unauthorized") {
@@ -318,11 +323,17 @@ fun PartyXApp(
             PartyXLoadingPage(
                 currentEndpoint = PartyXApi.server(context),
                 lightTheme = lightTheme,
+                onConnectionSettingsVisibilityChanged = { opening ->
+                    connectionSettingsOpen = opening
+                    if (!opening) {
+                        serverUnavailable = ""
+                        serverCheckComplete = false
+                        retryServerCheck++
+                    }
+                },
                 onApplyEndpoint = { endpoint ->
                     PartyXApi.saveServer(context, endpoint)
                     serverUnavailable = ""
-                    serverCheckComplete = false
-                    retryServerCheck++
                 }
             )
         }
