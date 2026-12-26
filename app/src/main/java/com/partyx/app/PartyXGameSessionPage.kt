@@ -2101,9 +2101,9 @@ fun PartyXGameSessionPage(
                 val smoothDrawingProgress by animateFloatAsState(targetValue = if (drawingTurnReady) (turnRemaining.toFloat() / (turnSeconds * 1000f)).coerceIn(0f, 1f) else 1f, animationSpec = tween(950, easing = FastOutSlowInEasing), label = "drawing-timer-smooth")
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("DRAW LAB", color = Color(0xFFB7791F), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-                                Text("نقاشی و حدس", color = Color(0xFF263238), fontSize = 17.sp, fontWeight = FontWeight.Black)
-                                Text(if (isDrawer) "نوبت توست؛ بوم منتظر ایدهٔ توست." else "نقاش این دور: $drawer", color = Color(0xFF6B7280), fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                                Text(if (isDrawer) "نقاش" else "حدس", color = Color(0xFFB7791F), fontSize = 9.sp, fontWeight = FontWeight.Black)
+                                Text("نقاشی و حدس", color = Color(0xFF263238), fontSize = 15.sp, fontWeight = FontWeight.Black)
+                                Text(if (isDrawer) "کلمه را نقاشی کن" else "نقاش: $drawer", color = Color(0xFF6B7280), fontSize = 10.sp, fontWeight = FontWeight.Medium)
                                 Surface(color = if (isDrawer) Color(0xFFFFE2A3) else Color(0xFF342A18), shape = RoundedCornerShape(30.dp), border = BorderStroke(1.dp, if (isDrawer) Color(0xFFFFC857) else Color(0xFFE2C98F))) { Text(if (isDrawer) "● نقاش فعال" else "● حالت حدس‌زدن", color = if (isDrawer) Color(0xFF805515) else Color(0xFFFFE7B0), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)) }
                             }
                             Surface(Modifier.graphicsLayer { scaleX = if (urgentTimer) timerPulse else 1f; scaleY = if (urgentTimer) timerPulse else 1f }, color = if (urgentTimer) Color(0xFF4A2528) else Color(0xFF342A18), shape = RoundedCornerShape(17.dp), border = BorderStroke(1.5.dp, if (urgentTimer) Color(0xFFFB7185) else Color(0xFFE2C98F)), shadowElevation = 5.dp) {
@@ -2127,9 +2127,9 @@ fun PartyXGameSessionPage(
                                 Text("کلمهٔ مخفی: ${drawing.optString("word")}", color = Color(0xFF805515), fontWeight = FontWeight.Bold,
                                     modifier = Modifier.fillMaxWidth().padding(10.dp), textAlign = TextAlign.Center)
                             }
-                            Text("فقط شکل کلمه را بکش؛ خود کلمه را ننویس.", color = if (lightTheme) Color(0xFF7A6A50) else Color(0xFFC9B98F), fontSize = 10.sp)
+                            
                         } else {
-                            Text("از روی بوم، یکی از ۱۰ گزینه را انتخاب کن.", color = if (lightTheme) Color(0xFF7A6A50) else Color(0xFFC9B98F), fontSize = 10.sp)
+                            
                         }
                         if (isDrawer) {
                             Surface(
@@ -2138,7 +2138,7 @@ fun PartyXGameSessionPage(
                                 shape = RoundedCornerShape(15.dp),
                                 border = BorderStroke(1.dp, Color(0xFFE7D8B5))
                             ) {
-                                Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                                Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text("ابزارهای طراحی", color = Color(0xFF493719), fontSize = 12.sp, fontWeight = FontWeight.Black,
                                             modifier = Modifier.weight(1f))
@@ -2201,7 +2201,7 @@ fun PartyXGameSessionPage(
                             shadowElevation = 5.dp
                         ) {
                         Canvas(
-                            Modifier.fillMaxWidth().padding(3.dp).height(if (isDrawer) 252.dp else 228.dp)
+                            Modifier.fillMaxWidth().padding(3.dp).height(if (isDrawer) 224.dp else 190.dp)
                                 .background(canvasBrush, RoundedCornerShape(14.dp))
                                 .pointerInput(isDrawer, drawingResult, selectedDrawingColor, selectedBrushWidth) {
                                     if (isDrawer && drawingResult.isBlank()) {
@@ -2318,7 +2318,7 @@ fun PartyXGameSessionPage(
                                 border = BorderStroke(1.dp, Color(0xFFE7B84F)),
                                 shadowElevation = 5.dp
                             ) {
-                                Column(Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                                Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Column(Modifier.weight(1f)) {
                                             Text("۱۰ گزینه، فقط یک جواب", color = Color(0xFF765016), fontSize = 14.sp, fontWeight = FontWeight.Black)
@@ -2335,7 +2335,7 @@ fun PartyXGameSessionPage(
                                                     val word = choices.optString(index)
                                                     val selected = alreadyGuessed && myGuessIndex == index
                                                     Surface(
-                                                        modifier = Modifier.weight(1f).heightIn(min = 54.dp)
+                                                        modifier = .weight(1f).heightIn(min = 44.dp)
                                                             .clickable(enabled = !alreadyGuessed && !actionBusy && drawingResult.isBlank()) {
                                                                 actionBusy = true
                                                                 scope.launch {
@@ -2364,7 +2364,7 @@ fun PartyXGameSessionPage(
                                                         border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) Color(0xFFB87916) else Color(0xFFE8D6B2)),
                                                         shadowElevation = if (selected) 3.dp else 1.dp
                                                     ) {
-                                                        Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
+                                                        Box(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 9.dp), contentAlignment = Alignment.Center) {
                                                             Text(word, color = Color(0xFF493719), fontSize = 12.sp, fontWeight = if (selected) FontWeight.Black else FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp))
                                                             Surface(Modifier.align(Alignment.CenterEnd), color = if (selected) Color(0xFF493719) else Color(0xFFFFE9B8), shape = CircleShape) {
                                                                 Text(if (selected) "✓" else "${index + 1}", color = if (selected) Color.White else Color(0xFF765016), fontSize = 9.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp))
