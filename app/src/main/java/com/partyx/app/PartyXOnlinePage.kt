@@ -2444,78 +2444,52 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
                     Triple("عملکرد", Icons.Default.Tune, "سرعت و مصرف"),
                     Triple("امنیت", Icons.Default.Security, "حفاظت حساب")
                 )
-                Column(
-                    Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                Row(
+                    Modifier.fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(top = 3.dp, bottom = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
-                    settingsCategories.chunked(2).forEach { categoryRow ->
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(9.dp)
+                    settingsCategories.forEach { (label, icon, description) ->
+                        val selected = settingsCategory == label
+                        Surface(
+                            onClick = { settingsCategory = label },
+                            modifier = Modifier.height(42.dp).partyXPressFeedback(),
+                            color = if (selected) {
+                                if (lightTheme) Color(0xFFFFE7A8) else Color(0xFF493719)
+                            } else if (lightTheme) Color.White else panelColor,
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(
+                                if (selected) 1.5.dp else 1.dp,
+                                if (selected) OnlineGold else shellStroke
+                            ),
+                            shadowElevation = if (selected) 3.dp else 0.dp
                         ) {
-                            categoryRow.forEach { (label, icon, description) ->
-                                val selected = settingsCategory == label
-                                Surface(
-                                    onClick = { settingsCategory = label },
-                                    modifier = Modifier.weight(1f).height(82.dp).partyXPressFeedback(),
-                                    color = if (selected) {
-                                        if (lightTheme) Color(0xFFFFE7A8) else Color(0xFF493719)
-                                    } else if (lightTheme) Color.White else panelColor,
-                                    shape = RoundedCornerShape(18.dp),
-                                    border = BorderStroke(
-                                        if (selected) 1.8.dp else 1.dp,
-                                        if (selected) OnlineGold else shellStroke
-                                    ),
-                                    shadowElevation = if (selected) 7.dp else 2.dp
-                                ) {
-                                    Row(
-                                        Modifier.fillMaxSize().padding(horizontal = 11.dp, vertical = 10.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Surface(
-                                            color = OnlineGold.copy(alpha = if (selected) .28f else .13f),
-                                            shape = RoundedCornerShape(13.dp)
-                                        ) {
-                                            Icon(
-                                                icon,
-                                                null,
-                                                tint = if (selected) {
-                                                    if (lightTheme) Color(0xFF80520E) else OnlineGold
-                                                } else mutedColor,
-                                                modifier = Modifier.padding(9.dp).size(21.dp)
-                                            )
-                                        }
-                                        Column(
-                                            Modifier.weight(1f).padding(start = 9.dp),
-                                            verticalArrangement = Arrangement.Center
-                                        ) {
-                                            Text(
-                                                label,
-                                                color = textColor,
-                                                fontSize = 11.sp,
-                                                fontWeight = if (selected) FontWeight.Black else FontWeight.Bold,
-                                                maxLines = 1
-                                            )
-                                            Text(
-                                                description,
-                                                color = mutedColor,
-                                                fontSize = 8.sp,
-                                                maxLines = 1,
-                                                modifier = Modifier.padding(top = 3.dp)
-                                            )
-                                        }
-                                        if (selected) {
-                                            Icon(
-                                                Icons.Default.CheckCircle,
-                                                null,
-                                                tint = OnlineGold,
-                                                modifier = Modifier.size(15.dp)
-                                            )
-                                        }
-                                    }
+                            Row(
+                                Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    icon, null,
+                                    tint = if (selected) OnlineGold else mutedColor,
+                                    modifier = Modifier.size(17.dp)
+                                )
+                                Text(
+                                    label,
+                                    color = textColor,
+                                    fontSize = 10.sp,
+                                    fontWeight = if (selected) FontWeight.Black else FontWeight.Medium,
+                                    modifier = Modifier.padding(start = 6.dp)
+                                )
+                                if (selected) {
+                                    Icon(
+                                        Icons.Default.Check,
+                                        null,
+                                        tint = OnlineGold,
+                                        modifier = Modifier.padding(start = 5.dp).size(13.dp)
+                                    )
                                 }
                             }
-                            if (categoryRow.size == 1) Spacer(Modifier.weight(1f))
                         }
                     }
                 }
