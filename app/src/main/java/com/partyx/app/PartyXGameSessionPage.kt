@@ -49,6 +49,8 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import android.app.Activity
+import android.speech.tts.TextToSpeech
+import java.util.Locale
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -109,24 +111,25 @@ fun PartyXGameSessionPage(
     val SessionCream = if (lightTheme) Color(0xFF493716) else Color(0xFFFFF2D4)
     val SessionMuted = if (lightTheme) Color(0xFF6D604A) else Color(0xFFC9BEA5)
     val activity = context as? Activity
+    var turnTtsReady by remember { mutableStateOf(false) }
+    val turnTts = remember(context) {
+        TextToSpeech(context.applicationContext) { status ->
+            turnTtsReady = status == TextToSpeech.SUCCESS
+        }
+    }
+    DisposableEffect(turnTts) {
+        onDispose {
+            try { turnTts.stop(); turnTts.shutdown() } catch (_: Exception) { }
+        }
+    }
     val scope = rememberCoroutineScope()
     var showMatchSettings by remember(matchId) { mutableStateOf(false) }
     var showArenaMenu by remember(matchId) { mutableStateOf(false) }
     var alternateNameFamilyTheme by remember(matchId) { mutableStateOf(false) }
     var showLeaveConfirm by remember(matchId) { mutableStateOf(false) }
     SideEffect {
-        activity?.window?.let { window ->
-            val controller = WindowCompat.getInsetsController(window, window.decorView)
-            controller.hide(WindowInsetsCompat.Type.systemBars())
-            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
-    }
-    DisposableEffect(activity) {
-        onDispose {
-            activity?.window?.let { window ->
-                WindowCompat.getInsetsController(window, window.decorView).show(WindowInsetsCompat.Type.systemBars())
-            }
-        }
+        // Keep system bars visible and fit content below Android system insets.
+        activity?.window?.let { window -> WindowCompat.setDecorFitsSystemWindows(window, true) }
     }
     BackHandler(enabled = true) { showLeaveConfirm = true }
     var showGuide by remember(matchId) { mutableStateOf(false) }
@@ -265,7 +268,24 @@ fun PartyXGameSessionPage(
             showTurnPrompt = true
             turnPromptBusy = false
             onPlayGameEvent()
-            delay(2000L)
+            delay(180L)
+            if (turnTtsReady) {
+                try {
+                    val faLocale = Locale("fa", "IR")
+                    if (turnTts.isLanguageAvailable(faLocale) >= TextToSpeech.LANG_AVAILABLE) {
+                        turnTts.language = faLocale
+                        turnTts.setSpeechRate(0.96f)
+                        val spokenTurn = when (game) {
+                            "نقاشی و حدس" -> "نوبت نقاشی شماست"
+                            "اونو" -> "نوبت شماست، کارت خود را بازی کنید"
+                            "منچ" -> "نوبت شماست، تاس بیندازید"
+                            else -> "نوبت شماست"
+                        }
+                        turnTts.speak(spokenTurn, TextToSpeech.QUEUE_FLUSH, null, "partyx-turn")
+                    }
+                } catch (_: Exception) { }
+            }
+            delay(1820L)
             if (turnPromptKey.isNotBlank()) {
                 if (game == "نقاشی و حدس") {
                     turnPromptBusy = true
