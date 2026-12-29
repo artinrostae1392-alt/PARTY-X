@@ -578,15 +578,15 @@ fun PartyXApp(
                 }
                 if (page != "اتاق بازی") {
                     Surface(
-                        modifier = Modifier.fillMaxWidth().padding(top = 7.dp, bottom = 9.dp),
-                        color = if (lightTheme) Color(0xFFFFFEFA) else Color(0xFF201C15),
-                        shape = RoundedCornerShape(topStart = 25.dp, topEnd = 25.dp, bottomStart = 19.dp, bottomEnd = 19.dp),
-                        border = BorderStroke(1.dp, if (lightTheme) Color(0xFFE8D9B9) else Color(0xFF51442D)),
-                        shadowElevation = 11.dp
+                        modifier = Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 7.dp),
+                        color = if (lightTheme) Color(0xFFFFFFFF) else Color(0xFF1C1A16),
+                        shape = RoundedCornerShape(22.dp),
+                        border = BorderStroke(1.dp, if (lightTheme) Color(0xFFE9D9B6) else Color(0xFF403727)),
+                        shadowElevation = 5.dp
                     ) {
                         Row(
-                            Modifier.fillMaxWidth().height(76.dp).padding(horizontal = 7.dp, vertical = 7.dp),
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            Modifier.fillMaxWidth().height(68.dp).padding(horizontal = 5.dp, vertical = 5.dp),
+                            horizontalArrangement = Arrangement.spacedBy(3.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             listOf(
@@ -595,31 +595,31 @@ fun PartyXApp(
                                 Triple("حساب", "پروفایل", Icons.Default.Person),
                                 Triple("گفت‌وگو", "چت", Icons.Default.ChatBubbleOutline),
                                 Triple("تنظیمات", "تنظیمات", Icons.Default.Settings)
-                            ).forEachIndexed { index, item ->
+                            ).forEach { item ->
                                 val selected = page == item.second
                                 val activeBg = if (lightTheme) Color(0xFFFFE9A8) else Color(0xFF493719)
                                 val activeFg = if (lightTheme) Color(0xFF76500A) else Color(0xFFFFD978)
                                 Surface(
-                                    modifier = Modifier.weight(if (selected) 1.18f else 1f).fillMaxHeight().partyXPressFeedback().clickable { page = item.second },
+                                    modifier = Modifier.weight(1f).fillMaxHeight().partyXPressFeedback().clickable { page = item.second },
                                     color = if (selected) activeBg else Color.Transparent,
-                                    shape = RoundedCornerShape(if (selected) 18.dp else 15.dp),
+                                    shape = RoundedCornerShape(16.dp),
                                     border = if (selected) BorderStroke(1.dp, Gold.copy(alpha = .55f)) else null
                                 ) {
                                     Column(
-                                        Modifier.fillMaxSize().padding(vertical = 4.dp),
+                                        Modifier.fillMaxSize().padding(vertical = 3.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.Center
                                     ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            if (selected) {
-                                                Box(Modifier.size(31.dp).background(Color.White.copy(alpha = if (lightTheme) .58f else .08f), CircleShape))
-                                            }
-                                            Icon(item.third, null, tint = if (selected) activeFg else secondaryText, modifier = Modifier.size(if (selected) 21.dp else 19.dp))
-                                        }
+                                        Icon(
+                                            item.third,
+                                            contentDescription = item.first,
+                                            tint = if (selected) activeFg else secondaryText,
+                                            modifier = Modifier.size(20.dp)
+                                        )
                                         Text(
                                             item.first,
                                             color = if (selected) activeFg else secondaryText,
-                                            fontSize = if (selected) 9.sp else 8.sp,
+                                            fontSize = 9.sp,
                                             fontWeight = if (selected) FontWeight.Black else FontWeight.Medium,
                                             modifier = Modifier.padding(top = 3.dp),
                                             maxLines = 1
