@@ -258,6 +258,14 @@ fun PartyXGameSessionPage(
             if (state != null && currentPlayer == myName && state.optString("result").isBlank())
                 "${game}:$index" else ""
         }
+        "دوز", "چهار در یک خط" -> {
+            val state = onlineState
+            val players = state?.optJSONArray("players")
+            val turn = state?.optString("turn", "X") ?: "X"
+            val currentPlayer = players?.optString(if (turn == "O") 1 else 0, "") ?: ""
+            if (state != null && currentPlayer == myName && state.optString("result").isBlank())
+                "${game}:$turn" else ""
+        }
         else -> ""
     }
     LaunchedEffect(turnPromptKey) {
@@ -602,6 +610,11 @@ fun PartyXGameSessionPage(
             state.optString("drawer").takeIf { it.isNotBlank() }?.let { "نقاش: $it" }.orEmpty()
         } else if (game == "اسم و فامیل" || game == "مافیا") {
             ""
+        } else if (game == "دوز" || game == "چهار در یک خط") {
+            val players = state.optJSONArray("players")
+            val turn = state.optString("turn", "X")
+            val index = if (turn == "O") 1 else 0
+            players?.optString(index, "")?.takeIf { it.isNotBlank() }?.let { "نوبت: $it" }.orEmpty()
         } else {
             val players = state.optJSONArray("players")
             val index = state.optInt("turnIndex", -1)
