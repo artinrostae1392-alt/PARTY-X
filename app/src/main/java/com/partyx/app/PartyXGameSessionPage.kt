@@ -800,10 +800,11 @@ fun PartyXGameSessionPage(
                                             categories.forEach { item ->
                                                 val answer=playerRaw?.optString(item.second).orEmpty()
                                                 val verdict=playerValidation?.optString(item.second).orEmpty()
-                                                val status=when {
-                                                    answer.isBlank() -> "بدون پاسخ"
-                                                    verdict=="valid" -> "درست تشخیص داده شد"
-                                                    else -> "ردشده توسط سیستم"
+                                                val status=when (verdict) {
+                                                    "valid" -> "تأییدشده توسط ربات"
+                                                    "wrong_letter" -> "ردشده: حرف نادرست"
+                                                    "unknown_meaning" -> "ردشده: واژه‌نامه"
+                                                    else -> if (answer.isBlank()) "بدون پاسخ" else "در انتظار بررسی"
                                                 }
                                                 val statusColor=when {
                                                     answer.isBlank() -> SessionMuted
@@ -1839,7 +1840,7 @@ fun PartyXGameSessionPage(
                 if (botInputMessage.isNotBlank()) Text(botInputMessage, color = Color(0xFFFFB36B), fontSize = 11.sp)
                 Text("بازیکنان آماده: " + (submissions?.length() ?: 0) + " از " + (onlineState?.optJSONArray("players")?.length() ?: 0), color = SessionMuted, fontSize = 12.sp)
                 botMessages?.let { messages ->
-                    if (messages.length() > 0) {
+                    if (messages.length() > 0 && result == "round_complete") {
                         Surface(Modifier.fillMaxWidth().padding(top = 8.dp), color = if(lightTheme) Color(0xFFFFF8E8) else Color(0xFF252A33), shape = RoundedCornerShape(13.dp), shadowElevation = 7.dp) {
                             Column(Modifier.padding(10.dp)) {
                                 Text("نتیجهٔ بررسی پاسخ‌ها", color = SessionGold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -1868,7 +1869,14 @@ fun PartyXGameSessionPage(
                                     val verdict = playerVerdicts?.optString(item.second).orEmpty()
                                     Row(Modifier.fillMaxWidth().padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                                         val earned = categoryScores?.optJSONObject(item.second)?.optInt(player, 0) ?: 0
-                                        Text("${item.first}: ${if (accepted.isNotBlank()) accepted else if (raw.isNotBlank()) "ردشده: $raw" else "—"}", color = if (accepted.isNotBlank()) (if(lightTheme) Color(0xFF493719) else SessionCream) else SessionMuted, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                                        val verdictLabel = when (playerVerdicts?.optString(item.second).orEmpty()) {
+                                            "valid" -> "تأیید ربات"
+                                            "wrong_letter" -> "رد: حرف"
+                                            "unknown_meaning" -> "رد: واژه‌نامه"
+                                            else -> if (raw.isBlank()) "خالی" else "در انتظار بررسی"
+                                        }
+                                        Text("${item.first}: ${raw.ifBlank { "—" }}", color = if (raw.isNotBlank()) (if(lightTheme) Color(0xFF493719) else SessionCream) else SessionMuted, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                                        Text(verdictLabel, color = if (playerVerdicts?.optString(item.second) == "valid") Color(0xFF27966A) else Color(0xFFE28B62), fontSize = 8.sp, fontWeight = FontWeight.Bold)
                                         Text("+$earned", color = if (earned > 0) Color(0xFF27966A) else SessionMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                         if (raw.isNotBlank()) {
                                             TextButton(onClick = {
@@ -2126,7 +2134,7 @@ fun PartyXGameSessionPage(
                     }
                 }
                 Surface(
-                    Modifier.fillMaxWidth().then(if (game == "نقاشی و حدس") Modifier.weight(1f) else Modifier).padding(top = 2.dp),
+                    Modifier.fillMaxWidth().then(if (game == "نقاشی و حدس") Modifier.weight(1.3f) else Modifier).padding(top = 2.dp),
                     color = if (lightTheme) Color(0xFFFFFEFA) else Color(0xFF171A16),
                     shape = RoundedCornerShape(22.dp),
                     border = BorderStroke(1.dp, if (lightTheme) Color(0xFFE7C66F) else Color(0xFF66512B)),
@@ -2164,22 +2172,17 @@ fun PartyXGameSessionPage(
                         LinearProgressIndicator(progress = { smoothDrawingProgress },
                             modifier = Modifier.fillMaxWidth().height(3.dp),
                             color = if (turnRemaining <= 10000L) Color(0xFFFB7185) else Color(0xFFFFC857), trackColor = Color(0xFF6D552B))
-                        Surface(color = Color(0xFFFFF8E8), shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, Color(0xFFE7D8B5))) {
-                            Text("راهنما: ${drawing.optString("categoryHint", "اشیا")}", color = Color(0xFF805515),
-                                fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().padding(9.dp), textAlign = TextAlign.Center)
-                        }
-                        // During an active round, keep the focus on the board and the current player's action.
-                        if (isDrawer) {
-                            Surface(color = Color(0xFFFFF4D8), shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, Color(0xFFF59E0B))) {
-                                Text("کلمهٔ مخفی: ${drawing.optString("word")}", color = Color(0xFF805515), fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.fillMaxWidth().padding(10.dp), textAlign = TextAlign.Center)
-                            }
-                            
-                        } else {
-                            
+                        // Compact clue keeps more vertical space for the drawing board.
+                        Surface(color = Color(0xFFFFF4D8), shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, Color(0xFFE7D8B5))) {
+                            Text(
+                                if (isDrawer) "کلمهٔ مخفی: ${drawing.optString("word")}" else "راهنما: ${drawing.optString("categoryHint", "اشیا")}",
+                                color = Color(0xFF805515), fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 5.dp),
+                                textAlign = TextAlign.Center, maxLines = 1
+                            )
                         }
                         Surface(
-                            modifier = Modifier.fillMaxWidth().weight(1f),
+                            modifier = Modifier.fillMaxWidth().weight(1.45f),
                             color = if (lightTheme) Color.White else Color(0xFF17231C),
                             shape = RoundedCornerShape(18.dp),
                             border = BorderStroke(1.dp, if (lightTheme) Color(0xFFE2C98F) else Color(0xFF59705E)),
@@ -2420,7 +2423,7 @@ fun PartyXGameSessionPage(
                                                         shadowElevation = if (selected) 3.dp else 1.dp
                                                     ) {
                                                         Box(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 9.dp), contentAlignment = Alignment.Center) {
-                                                            Text(word, color = Color(0xFF493719), fontSize = 12.sp, fontWeight = if (selected) FontWeight.Black else FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp))
+                                                            Text(word, color = Color(0xFF493719), fontSize = 10.5.sp, fontWeight = if (selected) FontWeight.Black else FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp))
                                                             Surface(Modifier.align(Alignment.CenterEnd), color = if (selected) Color(0xFF493719) else Color(0xFFFFE9B8), shape = CircleShape) {
                                                                 Text(if (selected) "✓" else "${index + 1}", color = if (selected) Color.White else Color(0xFF765016), fontSize = 9.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp))
                                                             }
