@@ -170,6 +170,7 @@ fun PartyXGameSessionPage(
     var nameFamilyReportBusy by remember(matchId) { mutableStateOf(false) }
     var nameFamilyExitBusy by remember(matchId) { mutableStateOf(false) }
     var pendingWildCard by remember(matchId) { mutableStateOf("") }
+    var playingUnoCard by remember(matchId) { mutableStateOf("") }
     var pendingTargetCard by remember(matchId) { mutableStateOf("") }
     var selectedCreatureLane by remember(matchId) { mutableIntStateOf(1) }
     var selectedCreatureUnit by remember(matchId) { mutableStateOf("guardian") }
@@ -1447,11 +1448,13 @@ fun PartyXGameSessionPage(
                                     animationSpec = tween(460, delayMillis = (i * 28).coerceAtMost(240), easing = FastOutSlowInEasing), label = "uno-deal-$i")
                                 val cardLift by animateFloatAsState(targetValue = if (canPlayThisCard) 1f else 0f,
                                     animationSpec = tween(220), label = "uno-card-lift-$i")
+                                val playProgress by animateFloatAsState(targetValue = if (playingUnoCard == card) 1f else 0f,
+                                    animationSpec = tween(230, easing = FastOutSlowInEasing), label = "uno-card-play-$i")
                                 Surface(Modifier.width(82.dp).height(122.dp).graphicsLayer {
-                                    alpha = dealProgress
-                                    translationY = (1f - dealProgress) * 54f - cardLift * 8f
-                                    scaleX = (.78f + .22f * dealProgress) * (1f + cardLift * .035f)
-                                    scaleY = (.78f + .22f * dealProgress) * (1f + cardLift * .035f)
+                                    alpha = dealProgress * (1f - playProgress)
+                                    translationY = (1f - dealProgress) * 54f - cardLift * 8f - playProgress * 150f
+                                    scaleX = (.78f + .22f * dealProgress) * (1f + cardLift * .035f) * (1f - playProgress * .28f)
+                                    scaleY = (.78f + .22f * dealProgress) * (1f + cardLift * .035f) * (1f - playProgress * .28f)
                                     rotationZ = ((i - ((hand?.length() ?: 1) - 1) / 2f) * 1.15f).coerceIn(-7f, 7f)
                                     cameraDistance = 18f * density
                                 }.clickable(
@@ -1462,10 +1465,13 @@ fun PartyXGameSessionPage(
                                         pendingWildCard = card
                                     } else {
                                         actionBusy = true
+                                        playingUnoCard = card
                                         scope.launch {
-                                            try { sendUnoAction(JSONObject().put("type", "play_card").put("card", card)) }
-                                            catch (_: Exception) { connectionError = "ارتباط برقرار نشد؛ دوباره تلاش کن." }
-                                            finally { actionBusy = false }
+                                            try {
+                                                delay(230L)
+                                                sendUnoAction(JSONObject().put("type", "play_card").put("card", card))
+                                            } catch (_: Exception) { connectionError = "ارتباط برقرار نشد؛ دوباره تلاش کن." }
+                                            finally { actionBusy = false; playingUnoCard = "" }
                                         }
                                     }
                                 }, color = (if (cardColor == "ویژه" || cardColor == "وحشی") Color(0xFF111318) else colorValues[cardColor] ?: Color(0xFFE0A52E)).copy(alpha = if (canPlayThisCard) 1f else .58f), shape = RoundedCornerShape(13.dp),
@@ -1513,13 +1519,15 @@ fun PartyXGameSessionPage(
                                         wildColor = color
                                         val chosenCard = pendingWildCard
                                         actionBusy = true
+                                        playingUnoCard = chosenCard
                                         scope.launch {
                                             try {
+                                                delay(230L)
                                                 val payload = JSONObject().put("type", "play_card").put("card", chosenCard).put("wildColor", color)
                                                 if (chosenCard.endsWith("|سفید")) payload.put("whiteRule", selectedWhiteRule)
                                                 sendUnoAction(payload)
                                             } catch (_: Exception) { connectionError = "ارتباط برقرار نشد؛ دوباره تلاش کن." }
-                                            finally { actionBusy = false; pendingWildCard = "" }
+                                            finally { actionBusy = false; pendingWildCard = ""; playingUnoCard = "" }
                                         }
                                     }, shape = RoundedCornerShape(11.dp), color = colorValues[color]!!,
                                         border = BorderStroke(2.dp, Color.White.copy(alpha = .8f)), shadowElevation = 7.dp) {
@@ -1552,10 +1560,14 @@ fun PartyXGameSessionPage(
                                         OutlinedButton(onClick = {
                                             val selected = pendingTargetCard
                                             actionBusy = true
+                                            playingUnoCard = selected
                                             scope.launch {
-                                                try { sendUnoAction(JSONObject().put("type", "play_card").put("card", selected).put("target", targetName).put("wildColor", wildColor)) }
+                                                try {
+                                                    delay(230L)
+                                                    sendUnoAction(JSONObject().put("type", "play_card").put("card", selected).put("target", targetName).put("wildColor", wildColor))
+                                                }
                                                 catch (_: Exception) { connectionError = "کارت ویژه اجرا نشد." }
-                                                finally { actionBusy = false; pendingTargetCard = "" }
+                                                finally { actionBusy = false; pendingTargetCard = ""; playingUnoCard = "" }
                                             }
                                         }, enabled = !actionBusy) { Text(targetName, fontSize = 10.sp) }
                                     }
@@ -1856,7 +1868,7 @@ fun PartyXGameSessionPage(
                     },
                     enabled = categories.isNotEmpty() && roundReady && !alreadySubmitted && result.isEmpty() && !actionBusy,
                     modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
-                ) { Text(if (actionBusy) "در حال ثبت..." else "ثبت پاسخ‌ها") }
+                ) { Text(if (actionBusy) "در حال ثبت..." else if (alreadySubmitted) "ثبت شد؛ منتظر دیگران..." else "پایان نوبت و ثبت پاسخ‌ها") }
             }
             "دار کلمات" -> {
                 var guessLetter by remember(matchId) { mutableStateOf("") }
