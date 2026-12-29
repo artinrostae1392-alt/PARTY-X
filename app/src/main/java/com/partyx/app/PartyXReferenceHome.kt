@@ -147,55 +147,46 @@ fun PartyXReferenceHome(
             }
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            visibleGames.forEachIndexed { index, game ->
-                Surface(
-                    onClick = { onSelectGame(game.title) },
-                    color = surface,
-                    shape = RoundedCornerShape(15.dp),
-                    border = BorderStroke(1.dp, stroke),
-                    shadowElevation = if (lightTheme) 3.dp else 1.dp,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 11.dp),
-                        verticalAlignment = Alignment.CenterVertically
+        // Restore the classic two-column square PARTY X game grid.
+        visibleGames.chunked(2).forEach { pair ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                pair.forEach { game ->
+                    Surface(
+                        onClick = { onSelectGame(game.title) },
+                        color = surface,
+                        shape = RoundedCornerShape(19.dp),
+                        border = BorderStroke(1.dp, stroke),
+                        shadowElevation = if (lightTheme) 6.dp else 2.dp,
+                        modifier = Modifier.weight(1f).aspectRatio(1f)
                     ) {
-                        Text(
-                            (index + 1).toString().padStart(2, '0'),
-                            color = secondary,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.width(27.dp)
-                        )
-                        Box(Modifier.size(49.dp), contentAlignment = Alignment.TopStart) {
-                            Box(
-                                Modifier.padding(start = 4.dp, top = 5.dp).size(42.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(game.accent.copy(alpha = if (lightTheme) .32f else .42f))
-                            )
-                            Box(
-                                Modifier.padding(start = 1.dp, top = 1.dp).size(42.dp)
-                                    .shadow(5.dp, RoundedCornerShape(12.dp))
-                                    .clip(RoundedCornerShape(12.dp))
+                        Column(Modifier.fillMaxSize().padding(11.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center) {
+                            Box(Modifier.size(72.dp), contentAlignment = Alignment.TopStart) {
+                                Box(Modifier.padding(start = 6.dp, top = 7.dp).size(62.dp)
+                                    .clip(RoundedCornerShape(19.dp))
+                                    .background(game.accent.copy(alpha = if (lightTheme) .30f else .38f)))
+                                Box(Modifier.padding(start = 1.dp, top = 1.dp).size(62.dp)
+                                    .shadow(7.dp, RoundedCornerShape(19.dp))
+                                    .clip(RoundedCornerShape(19.dp))
                                     .background(Brush.linearGradient(listOf(
-                                        game.accent.copy(alpha = if (lightTheme) .28f else .38f),
-                                        game.accent.copy(alpha = if (lightTheme) .12f else .22f),
-                                        surface
-                                    )))
-                                    .graphicsLayer { rotationZ = -2f },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(game.code, color = game.accent, fontSize = 11.sp, fontWeight = FontWeight.Black)
+                                        game.accent.copy(alpha = if (lightTheme) .34f else .45f),
+                                        game.accent.copy(alpha = if (lightTheme) .15f else .24f), surface
+                                    ))), contentAlignment = Alignment.Center) {
+                                    Text(game.code, color = game.accent,
+                                        fontSize = if (game.code.length > 2) 14.sp else 25.sp,
+                                        fontWeight = FontWeight.Black)
+                                }
                             }
+                            Spacer(Modifier.height(10.dp))
+                            Text(game.title, color = foreground, fontSize = 13.sp,
+                                fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Spacer(Modifier.height(4.dp))
+                            Text(game.players, color = secondary, fontSize = 9.sp, fontWeight = FontWeight.Medium)
                         }
-                        Column(Modifier.weight(1f).padding(horizontal = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(game.title, color = foreground, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text("${game.category}  •  ${game.players}", color = secondary, fontSize = 9.sp)
-                        }
-                        Icon(Icons.Default.ChevronLeft, null, tint = yellow, modifier = Modifier.size(21.dp))
                     }
                 }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
 
