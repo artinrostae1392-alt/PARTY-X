@@ -2068,21 +2068,25 @@ fun PartyXGameSessionPage(
                 }
                 suspend fun drawingAction(payload: JSONObject) {
                     val response = PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", payload))
-                    if (response.has("error")) {
-                        connectionError = when (response.optString("error")) {
-                            "only_drawer_can_draw" -> "فقط نقاش می‌تواند روی بوم رسم کند."
-                            "already_awarded" -> "این بازیکن قبلاً جایزه گرفته است."
-                            "already_reported" -> "برای این نوبت قبلاً گزارش ثبت شده است."
-                            else -> "عملیات انجام نشد: ${response.optString("error")}"
-                        }
-                    } else {
+                    val actionError = response.optString("error")
+                    // Refresh even after a rejected action: the server may already have advanced
+                    // the turn, and the previous client state must not keep stale controls visible.
+                    try {
                         val fresh = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
                         if (!fresh.has("error") &&
                             fresh.optLong("updatedAt", 0L) >= (onlineState?.optLong("updatedAt", 0L) ?: 0L) &&
                             fresh.optInt("strokeRevision", fresh.optJSONArray("strokes")?.length() ?: 0) >=
                                 (onlineState?.optInt("strokeRevision", onlineState?.optJSONArray("strokes")?.length() ?: 0) ?: 0)
                         ) onlineState = fresh
-                        connectionError = ""
+                    } catch (_: Exception) {
+                        if (actionError.isBlank()) throw
+                    }
+                    connectionError = when (actionError) {
+                        "only_drawer_can_draw" -> "فقط نقاش می‌تواند روی بوم رسم کند."
+                        "already_awarded" -> "این بازیکن قبلاً جایزه گرفته است."
+                        "already_reported" -> "برای این نوبت قبلاً گزارش ثبت شده است."
+                        "only_drawer_can_advance" -> "فقط نقاش فعلی می‌تواند نوبت را تمام کند."
+                        else -> if (actionError.isNotBlank()) "عملیات انجام نشد: $actionError" else ""
                     }
                 }
                 suspend fun uploadPendingDrawingStrokes() {
@@ -2341,11 +2345,14 @@ fun PartyXGameSessionPage(
                         }
                         if (isDrawer) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                                OutlinedButton(onClick = { scope.launch { try { drawingAction(JSONObject().put("type","clear_drawing")) } catch (_: Exception) { connectionError = "پاک‌کردن بوم ناموفق بود." } } },
-                                    modifier = Modifier.weight(1f), enabled = !actionBusy && !strokeUploadBusy && pendingDrawingStrokes.isEmpty() && drawingResult.isBlank()) { Text("پاک‌کردن بوم") }
                                 OutlinedButton(onClick = {
-                                    scope.launch { try { drawingAction(JSONObject().put("type","next_drawer")) } catch (_: Exception) { connectionError = "تغییر نقاش انجام نشد." } }
-                                }, modifier = Modifier.weight(1f), enabled = drawingResult.isBlank()) { Text("پایان نوبت") }
+                                    actionBusy = true
+                                    scope.launch { try { drawingAction(JSONObject().put("type","clear_drawing")) } catch (_: Exception) { connectionError = "پاک‌کردن بوم ناموفق بود." } finally { actionBusy = false } }
+                                }, modifier = Modifier.weight(1f), enabled = !actionBusy && !strokeUploadBusy && pendingDrawingStrokes.isEmpty() && drawingResult.isBlank()) { Text("پاک‌کردن بوم") }
+                                OutlinedButton(onClick = {
+                                    actionBusy = true
+                                    scope.launch { try { drawingAction(JSONObject().put("type","next_drawer")) } catch (_: Exception) { connectionError = "تغییر نقاش انجام نشد." } finally { actionBusy = false } }
+                                }, modifier = Modifier.weight(1f), enabled = !actionBusy && !strokeUploadBusy && drawingResult.isBlank()) { Text("پایان نوبت") }
                             }
                         } else {
                             val choices = drawing.optJSONArray("choiceWords") ?: JSONArray()
