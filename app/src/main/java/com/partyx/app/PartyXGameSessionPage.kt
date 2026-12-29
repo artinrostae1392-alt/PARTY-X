@@ -1776,12 +1776,13 @@ fun PartyXGameSessionPage(
                                 ?.replace("ي", "ی")?.replace("ك", "ک")?.replace("آ", "ا")?.replace("أ", "ا")?.replace("إ", "ا")
                             val required = letter.replace("ي", "ی").replace("ك", "ک").replace("آ", "ا").replace("أ", "ا").replace("إ", "ا")
                             if (first != null && first != required) {
-                                botInputMessage = "ربات اول پاسخ «${item.first}» را حذف کرد؛ باید با «$letter» شروع شود."
-                                answerValues = answerValues + (item.second to "")
+                                botInputMessage = "پاسخ «${item.first}» با حرف «$letter» شروع نمی‌شود؛ متن را نگه می‌داریم تا در نتیجه مشخص باشد."
                             } else {
                                 botInputMessage = ""
-                                answerValues = answerValues + (item.second to value.take(30))
                             }
+                            // Preserve exactly what the player typed. The server records raw text
+                            // and separately decides whether it earns points.
+                            answerValues = answerValues + (item.second to value.take(30))
                         },
                         singleLine = true,
                         enabled = myTurn && roundReady && !alreadySubmitted && result.isEmpty() && !actionBusy,
