@@ -1854,45 +1854,42 @@ fun PartyXGameSessionPage(
                         if (onlineState?.optString("winner").isNullOrBlank()) "پایان دور • نتیجه: مساوی" else "پایان دور • برنده: ${onlineState?.optString("winner")}",
                         color = SessionGold, fontWeight = FontWeight.Black
                     )
-                    val players = onlineState?.optJSONArray("players")
-                    if (players != null) for (pIndex in 0 until players.length()) {
-                        val player = players.optString(pIndex)
-                        val playerAnswers = submissions?.optJSONObject(player)
-                        val playerRaw = rawSubmissions?.optJSONObject(player)
-                        val playerVerdicts = validation?.optJSONObject(player)
-                        Surface(Modifier.fillMaxWidth().padding(top = 7.dp), color = if (lightTheme) Color(0xFFFFF1D1) else Color(0xFF342A18), shape = RoundedCornerShape(13.dp), border = BorderStroke(1.dp, SessionGold.copy(alpha = .22f)), shadowElevation = 7.dp) {
-                            Column(Modifier.padding(10.dp)) {
-                                Text(player, color = if(lightTheme) Color(0xFF8A5A00) else SessionGold, fontWeight = FontWeight.Black, fontSize = 12.sp)
-                                categories.forEach { item ->
-                                    val accepted = playerAnswers?.optString(item.second).orEmpty()
-                                    val raw = playerRaw?.optString(item.second).orEmpty()
-                                    val verdict = playerVerdicts?.optString(item.second).orEmpty()
-                                    Row(Modifier.fillMaxWidth().padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        val earned = categoryScores?.optJSONObject(item.second)?.optInt(player, 0) ?: 0
-                                        val verdictLabel = when (playerVerdicts?.optString(item.second).orEmpty()) {
-                                            "valid" -> "تأیید ربات"
-                                            "wrong_letter" -> "رد: حرف"
-                                            "unknown_meaning" -> "رد: واژه‌نامه"
-                                            else -> if (raw.isBlank()) "خالی" else "در انتظار بررسی"
-                                        }
-                                        Text("${item.first}: ${raw.ifBlank { "—" }}", color = if (raw.isNotBlank()) (if(lightTheme) Color(0xFF493719) else SessionCream) else SessionMuted, fontSize = 10.sp, modifier = Modifier.weight(1f))
-                                        Text(verdictLabel, color = if (playerVerdicts?.optString(item.second) == "valid") Color(0xFF27966A) else Color(0xFFE28B62), fontSize = 8.sp, fontWeight = FontWeight.Bold)
-                                        Text("+$earned", color = if (earned > 0) Color(0xFF27966A) else SessionMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                                        if (raw.isNotBlank()) {
-                                            TextButton(onClick = {
-                                                scope.launch {
-                                                    try {
-                                                        PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", JSONObject()
-                                                            .put("type", "report_answer").put("target", player).put("field", item.second).put("answer", raw)))
-                                                        connectionError = "گزارش اصلاح پاسخ برای مدیر سرور ارسال شد."
-                                                    } catch (_: Exception) { connectionError = "ارسال گزارش انجام نشد." }
-                                                }
-                                            }, contentPadding = PaddingValues(horizontal = 3.dp, vertical = 0.dp)) { Text("گزارش اشتباه ربات", color = SessionGold, fontSize = 9.sp) }
-                                        }
+                    val player = PartyXApi.username(context)
+                    val playerRaw = rawSubmissions?.optJSONObject(player)
+                    val playerVerdicts = validation?.optJSONObject(player)
+                    Surface(Modifier.fillMaxWidth().padding(top = 7.dp), color = if (lightTheme) Color(0xFFFFF1D1) else Color(0xFF342A18), shape = RoundedCornerShape(13.dp), border = BorderStroke(1.dp, SessionGold.copy(alpha = .22f)), shadowElevation = 7.dp) {
+                        Column(Modifier.padding(10.dp)) {
+                            Text("پاسخ‌های تو", color = if(lightTheme) Color(0xFF8A5A00) else SessionGold, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                            categories.forEach { item ->
+                                val raw = playerRaw?.optString(item.second).orEmpty()
+                                val verdictLabel = when (playerVerdicts?.optString(item.second).orEmpty()) {
+                                    "valid" -> "تأیید ربات"
+                                    "wrong_letter" -> "رد: حرف"
+                                    "unknown_meaning" -> "رد: واژه‌نامه"
+                                    else -> if (raw.isBlank()) "بدون پاسخ" else "در انتظار بررسی"
+                                }
+                                val earned = categoryScores?.optJSONObject(item.second)?.optInt(player, 0) ?: 0
+                                Row(Modifier.fillMaxWidth().padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(item.first, color = SessionMuted, fontSize = 9.sp)
+                                        Text(raw.ifBlank { "—" }, color = if(lightTheme) Color(0xFF493719) else SessionCream, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                    }
+                                    Text(verdictLabel, color = if (playerVerdicts?.optString(item.second) == "valid") Color(0xFF27966A) else Color(0xFFE28B62), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                    Text("+$earned", color = if (earned > 0) Color(0xFF27966A) else SessionMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp))
+                                    if (raw.isNotBlank()) {
+                                        TextButton(onClick = {
+                                            scope.launch {
+                                                try {
+                                                    PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", JSONObject()
+                                                        .put("type", "report_answer").put("target", player).put("field", item.second).put("answer", raw)))
+                                                    connectionError = "گزارش پاسخ برای بررسی سرور ارسال شد."
+                                                } catch (_: Exception) { connectionError = "ارسال گزارش انجام نشد." }
+                                            }
+                                        }, contentPadding = PaddingValues(horizontal = 3.dp, vertical = 0.dp)) { Text("گزارش", color = SessionGold, fontSize = 9.sp) }
                                     }
                                 }
-                                Text("${scores?.optInt(player) ?: 0} امتیاز", color = if(lightTheme) Color(0xFF8A5A00) else SessionGold, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.padding(top = 5.dp))
                             }
+                            Text("${scores?.optInt(player) ?: 0} امتیاز", color = if(lightTheme) Color(0xFF8A5A00) else SessionGold, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(top = 7.dp))
                         }
                     }
                 }
@@ -2182,7 +2179,7 @@ fun PartyXGameSessionPage(
                             )
                         }
                         Surface(
-                            modifier = Modifier.fillMaxWidth().weight(1.45f),
+                            modifier = Modifier.fillMaxWidth().aspectRatio(1.55f),
                             color = if (lightTheme) Color.White else Color(0xFF17231C),
                             shape = RoundedCornerShape(18.dp),
                             border = BorderStroke(1.dp, if (lightTheme) Color(0xFFE2C98F) else Color(0xFF59705E)),
@@ -2308,7 +2305,7 @@ fun PartyXGameSessionPage(
                                         drawingPalette.forEach { swatch ->
                                             val chosen = selectedDrawingColor == swatch
                                             Surface(
-                                                Modifier.size(if (chosen) 34.dp else 30.dp)
+                                                Modifier.size(if (chosen) 30.dp else 27.dp)
                                                     .clickable(enabled = drawingResult.isBlank()) { selectedDrawingColor = swatch },
                                                 color = Color(android.graphics.Color.parseColor(swatch)),
                                                 shape = CircleShape,
@@ -2335,7 +2332,7 @@ fun PartyXGameSessionPage(
                                                 shape = RoundedCornerShape(9.dp),
                                                 border = BorderStroke(1.dp, if (chosen) Color(0xFFB87916) else Color(0xFFE7D8B5))
                                             ) {
-                                                Row(Modifier.padding(horizontal = 9.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically,
+                                                Row(Modifier.padding(horizontal = 7.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically,
                                                     horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                                     Box(Modifier.size((width + 2).dp).background(Color(0xFF493719), CircleShape))
                                                     Text("$width", color = Color(0xFF493719), fontSize = 10.sp, fontWeight = FontWeight.Bold)
@@ -2371,15 +2368,10 @@ fun PartyXGameSessionPage(
                                 border = BorderStroke(1.dp, Color(0xFFE7B84F)),
                                 shadowElevation = 5.dp
                             ) {
-                                Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Column(Modifier.padding(horizontal = 6.dp, vertical = 5.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Column(Modifier.weight(1f)) {
-                                            Text("۱۰ گزینه، فقط یک جواب", color = Color(0xFF765016), fontSize = 14.sp, fontWeight = FontWeight.Black)
-                                            Text("نقاشی را ببین و گزینهٔ درست را انتخاب کن.", color = Color(0xFF8A765B), fontSize = 10.sp)
-                                        }
-                                        Surface(color = Color(0xFFFFE6B0), shape = RoundedCornerShape(10.dp)) {
-                                            Text("${correctGuessers.length()}/${(drawing.optJSONArray("players")?.length() ?: 0) - 1} درست", color = Color(0xFF765016), fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 9.dp, vertical = 7.dp))
-                                        }
+                                        Text("انتخاب پاسخ", color = Color(0xFF765016), fontSize = 11.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
+                                        Text("${correctGuessers.length()}/${((drawing.optJSONArray("players")?.length() ?: 0) - 1).coerceAtLeast(0)} درست", color = Color(0xFF765016), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                     }
                                     if (choices.length() == 10) {
                                         guessRows.forEach { row ->
@@ -2388,7 +2380,7 @@ fun PartyXGameSessionPage(
                                                     val word = choices.optString(index)
                                                     val selected = alreadyGuessed && myGuessIndex == index
                                                     Surface(
-                                                        modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                                        modifier = Modifier.weight(1f).height(36.dp)
                                                             .clickable(enabled = !alreadyGuessed && !actionBusy && drawingResult.isBlank()) {
                                                                 actionBusy = true
                                                                 scope.launch {
