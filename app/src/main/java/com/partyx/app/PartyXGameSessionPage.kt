@@ -254,16 +254,40 @@ fun PartyXGameSessionPage(
             if (state != null && currentPlayer == myName && state.optString("result").isBlank())
                 "${game}:$index" else ""
         }
-        "اسم و فامیل" -> {
-            val state = onlineState
-            val submissions = state?.optJSONObject("submissions")
-            if (state != null && state.optLong("roundStartedAt", 0L) == 0L &&
-                submissions?.has(myName) != true && state.optString("result").isBlank())
-                "name-family:${state.optString("letter")}" else ""
-        }
         else -> ""
     }
-    LaunchedEffect(turnPromptKey) { showTurnPrompt = turnPromptKey.isNotBlank() }
+    LaunchedEffect(turnPromptKey) {
+        if (turnPromptKey.isBlank()) {
+            showTurnPrompt = false
+            turnPromptBusy = false
+        } else {
+            showTurnPrompt = true
+            turnPromptBusy = false
+            onPlayGameEvent()
+            delay(2000L)
+            if (turnPromptKey.isNotBlank()) {
+                if (game == "نقاشی و حدس") {
+                    turnPromptBusy = true
+                    try {
+                        val response = PartyXApi.request(
+                            context, "/api/game/action",
+                            JSONObject().put("matchId", matchId).put("action", JSONObject().put("type", "turn_ready"))
+                        )
+                        if (response.optBoolean("success")) {
+                            onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
+                        } else {
+                            connectionError = "آماده‌سازی نوبت انجام نشد؛ اتصال را بررسی کن."
+                        }
+                    } catch (_: Exception) {
+                        connectionError = "شروع خودکار نوبت به سرور نرسید؛ دوباره تلاش می‌شود."
+                    } finally {
+                        turnPromptBusy = false
+                    }
+                }
+                showTurnPrompt = false
+            }
+        }
+    }
     val rawWinner = onlineState?.optString("winner", "") ?: ""
     val resolvedWinner = when (resultCode) {
         "X" -> resultPlayers?.optString(0, "") ?: ""
@@ -495,10 +519,10 @@ fun PartyXGameSessionPage(
         ) {
             Surface(
                 modifier = Modifier.fillMaxWidth().padding(8.dp),
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(24.dp),
                 color = if (lightTheme) Color(0xFFFFFCF4) else Color(0xFF211B12),
                 border = BorderStroke(1.dp, Color(0xFFFFC857)),
-                shadowElevation = 12.dp
+                shadowElevation = 14.dp
             ) {
                 Column(
                     Modifier.background(
@@ -506,92 +530,46 @@ fun PartyXGameSessionPage(
                             if (lightTheme) listOf(Color(0xFFFFF8E7), Color.White)
                             else listOf(Color(0xFF352719), Color(0xFF211B12))
                         )
-                    ).padding(horizontal = 16.dp, vertical = 14.dp),
+                    ).padding(horizontal = 18.dp, vertical = 22.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                        Box(
-                            Modifier.size(42.dp).background(
-                                Brush.linearGradient(listOf(Color(0xFFFFD978), Color(0xFFFFA928))),
-                                CircleShape
-                            ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(Icons.Default.NotificationsActive, null, tint = Color(0xFF38230B), modifier = Modifier.size(22.dp))
-                        }
-                        Column(Modifier.padding(start = 10.dp), horizontalAlignment = Alignment.Start) {
-                            Text(
-                                "نوبت شماست!",
-                                color = if (lightTheme) Color(0xFF68400A) else Color(0xFFFFD978),
-                                fontSize = 21.sp,
-                                fontWeight = FontWeight.Black
-                            )
-                            Text(game, color = if (lightTheme) Color(0xFF493719) else Color.White,
-                                fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                        }
+                    Box(
+                        Modifier.size(58.dp).background(
+                            Brush.linearGradient(listOf(Color(0xFFFFD978), Color(0xFFFFA928))),
+                            CircleShape
+                        ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.NotificationsActive, null, tint = Color(0xFF38230B), modifier = Modifier.size(30.dp))
                     }
                     Text(
-                        if (game == "نقاشی و حدس") "نوبت نقاشی توست؛ بوم را آماده کن."
-                        else "برای شروع نوبت و فعال‌شدن زمان بازی آماده‌ای؟",
-                        color = if (lightTheme) Color(0xFF79684A) else Color(0xFFD8C9A8),
-                        fontSize = 11.sp,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = 9.dp)
+                        "نوبت شماست!",
+                        color = if (lightTheme) Color(0xFF68400A) else Color(0xFFFFD978),
+                        fontSize = 25.sp,
+                        fontWeight = FontWeight.Black,
+                        modifier = Modifier.padding(top = 12.dp)
                     )
-                    Row(
-                        Modifier.fillMaxWidth().padding(top = 9.dp)
-                            .background(
-                                if (lightTheme) Color(0xFFFFEFCB) else Color(0xFF3B2B18),
-                                RoundedCornerShape(10.dp)
-                            ).padding(horizontal = 9.dp, vertical = 7.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(Icons.Default.Timer, null, tint = Color(0xFFE6A52C), modifier = Modifier.size(16.dp))
-                        Text(
-                            "زمان بازی بعد از شروع نوبت فعال می‌شود",
-                            color = if (lightTheme) Color(0xFF684A1D) else Color(0xFFFFE6B5),
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.weight(1f).padding(start = 6.dp)
-                        )
-                    }
-                    Button(
-                        onClick = {
-                            if (!turnPromptBusy) {
-                                turnPromptBusy = true
-                                scope.launch {
-                                    try {
-                                        val response = PartyXApi.request(
-                                            context, "/api/game/action",
-                                            JSONObject().put("matchId", matchId).put("action", JSONObject().put("type", "turn_ready"))
-                                        )
-                                        if (response.optBoolean("success")) {
-                                            showTurnPrompt = false
-                                            onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
-                                        } else {
-                                            connectionError = "شروع نوبت ثبت نشد؛ دوباره تلاش کن."
-                                        }
-                                    } catch (_: Exception) {
-                                        connectionError = "ارتباط با سرور برقرار نشد؛ زمان هنوز شروع نشده است."
-                                    } finally {
-                                        turnPromptBusy = false
-                                    }
-                                }
-                            }
-                        },
-                        enabled = !turnPromptBusy,
-                        modifier = Modifier.fillMaxWidth().padding(top = 11.dp).height(44.dp),
-                        shape = RoundedCornerShape(13.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFFFBE36),
-                            contentColor = Color(0xFF33210B)
-                        ),
-                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp, pressedElevation = 1.dp)
-                    ) {
-                        Text(if (turnPromptBusy) "در حال آماده‌سازی..." else "شروع نوبت من", fontSize = 13.sp, fontWeight = FontWeight.Black)
-                        Icon(Icons.Default.ArrowForward, null, modifier = Modifier.padding(start = 6.dp).size(17.dp))
-                    }
+                    Text(
+                        if (game == "نقاشی و حدس") "آماده شو؛ بوم نقاشی تا لحظاتی دیگر باز می‌شود."
+                        else "نوبت بازی تو شروع شده است.",
+                        color = if (lightTheme) Color(0xFF79684A) else Color(0xFFD8C9A8),
+                        fontSize = 12.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(top = 7.dp)
+                    )
+                    LinearProgressIndicator(
+                        progress = { if (turnPromptBusy) 1f else .45f },
+                        modifier = Modifier.fillMaxWidth().padding(top = 16.dp).height(5.dp),
+                        color = Color(0xFFFFBE36),
+                        trackColor = if (lightTheme) Color(0xFFEFE1C5) else Color(0xFF51412B)
+                    )
+                    Text(
+                        if (turnPromptBusy) "در حال آماده‌سازی..." else "ورود خودکار به بازی",
+                        color = if (lightTheme) Color(0xFF8A5A00) else Color(0xFFFFD978),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(top = 7.dp)
+                    )
                 }
             }
         }
@@ -1742,8 +1720,8 @@ fun PartyXGameSessionPage(
                                 Text(if(alreadySubmitted) "منتظر تکمیل پاسخ دیگر بازیکنان بمان." else filledAnswers.toString() + " از " + categories.size + " موضوع تکمیل شده",color=if(lightTheme) Color(0xFF59431F) else SessionCream,fontSize=11.sp)
                             }
                             Column(horizontalAlignment = Alignment.End) {
-                                Text(if (earlyFinishRemainingMs > 0L) "پایان در " + ((earlyFinishRemainingMs + 999L) / 1000L).toString() + " ثانیه" else turnRemaining.toString() + " ثانیه", color=if(earlyFinishRemainingMs > 0L || turnRemaining <= 10) Color(0xFFE45D42) else SessionGold,fontWeight=FontWeight.Black,fontSize=14.sp)
-                                if (earlyFinishRemainingMs > 0L) Text("فرصت نهایی برای بقیه", color=SessionMuted, fontSize=8.sp)
+                                Text(turnRemaining.toString() + " ثانیه", color=if(earlyFinishRemainingMs > 0L || turnRemaining <= 10) Color(0xFFE45D42) else SessionGold,fontWeight=FontWeight.Black,fontSize=14.sp)
+                                
                             }
                         }
                         LinearProgressIndicator(progress = { smoothTimerProgress }, modifier = Modifier.fillMaxWidth().padding(top = 9.dp).height(7.dp), color = if(turnRemaining <= 10) Color(0xFFE45D42) else SessionGold, trackColor = if(lightTheme) Color(0xFFE7D7B7) else Color(0xFF59472B))
@@ -1853,7 +1831,7 @@ fun PartyXGameSessionPage(
                                 val submitResponse = PartyXApi.request(
                                     context, "/api/game/action",
                                     JSONObject().put("matchId", matchId)
-                                        .put("action", JSONObject().put("type", "finish_round").put("answers", payload))
+                                        .put("action", JSONObject().put("type", "submit_round").put("answers", payload))
                                 )
                                 if (!submitResponse.optBoolean("success", false)) {
                                     connectionError = when (submitResponse.optString("error")) {
@@ -1864,7 +1842,7 @@ fun PartyXGameSessionPage(
                                         else -> "ثبت پاسخ انجام نشد: " + submitResponse.optString("error", "خطای نامشخص")
                                     }
                                 } else {
-                                    connectionError = "پاسخ‌ها با موفقیت ثبت شدند."
+                                    connectionError = "پاسخ‌ها ثبت شدند؛ منتظر ثبت پاسخ دیگر بازیکنان بمان."
                                     try {
                                         onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
                                     } catch (_: Exception) {
