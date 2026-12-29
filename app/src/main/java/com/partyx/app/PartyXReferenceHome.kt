@@ -118,7 +118,7 @@ fun PartyXReferenceHome(
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(7.dp)
         ) {
             categories.forEach { category ->
