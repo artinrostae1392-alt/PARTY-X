@@ -16,6 +16,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -92,8 +95,10 @@ fun PartyXReferenceHome(
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(yellow)
-                .clickable { onOpenPage("اتاق خصوصی") }.padding(horizontal = 16.dp, vertical = 15.dp),
+            modifier = Modifier.fillMaxWidth().shadow(7.dp, RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(18.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFFFFE27A), yellow, Color(0xFFEBAE0C))))
+                .clickable { onOpenPage("اتاق خصوصی") }.padding(horizontal = 17.dp, vertical = 17.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
@@ -127,8 +132,9 @@ fun PartyXReferenceHome(
                 Surface(
                     onClick = { selectedCategory = category },
                     color = if (selected) yellow else surface,
-                    shape = RoundedCornerShape(6.dp),
-                    border = BorderStroke(1.dp, if (selected) yellow else stroke)
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, if (selected) yellow else stroke),
+                    shadowElevation = if (selected) 3.dp else 0.dp
                 ) {
                     Text(
                         category,
@@ -146,12 +152,13 @@ fun PartyXReferenceHome(
                 Surface(
                     onClick = { onSelectGame(game.title) },
                     color = surface,
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(15.dp),
                     border = BorderStroke(1.dp, stroke),
+                    shadowElevation = if (lightTheme) 3.dp else 1.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 10.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 11.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
@@ -161,12 +168,26 @@ fun PartyXReferenceHome(
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.width(27.dp)
                         )
-                        Box(
-                            Modifier.size(38.dp).clip(RoundedCornerShape(7.dp))
-                                .background(game.accent.copy(alpha = if (lightTheme) .14f else .24f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(game.code, color = game.accent, fontSize = 11.sp, fontWeight = FontWeight.Black)
+                        Box(Modifier.size(49.dp), contentAlignment = Alignment.TopStart) {
+                            Box(
+                                Modifier.padding(start = 4.dp, top = 5.dp).size(42.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(game.accent.copy(alpha = if (lightTheme) .32f else .42f))
+                            )
+                            Box(
+                                Modifier.padding(start = 1.dp, top = 1.dp).size(42.dp)
+                                    .shadow(5.dp, RoundedCornerShape(12.dp))
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(Brush.linearGradient(listOf(
+                                        game.accent.copy(alpha = if (lightTheme) .28f else .38f),
+                                        game.accent.copy(alpha = if (lightTheme) .12f else .22f),
+                                        surface
+                                    )))
+                                    .graphicsLayer { rotationZ = -2f },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(game.code, color = game.accent, fontSize = 11.sp, fontWeight = FontWeight.Black)
+                            }
                         }
                         Column(Modifier.weight(1f).padding(horizontal = 11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(game.title, color = foreground, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -211,8 +232,9 @@ private fun PxArcadeStat(
         onClick = { onClick?.invoke() },
         enabled = onClick != null,
         color = background,
-        shape = RoundedCornerShape(7.dp),
-        border = BorderStroke(1.dp, stroke)
+        shape = RoundedCornerShape(11.dp),
+        border = BorderStroke(1.dp, stroke),
+        shadowElevation = 2.dp
     ) {
         Column(Modifier.padding(horizontal = 8.dp, vertical = 9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
