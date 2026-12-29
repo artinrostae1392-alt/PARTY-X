@@ -2078,8 +2078,8 @@ fun PartyXGameSessionPage(
                             fresh.optInt("strokeRevision", fresh.optJSONArray("strokes")?.length() ?: 0) >=
                                 (onlineState?.optInt("strokeRevision", onlineState?.optJSONArray("strokes")?.length() ?: 0) ?: 0)
                         ) onlineState = fresh
-                    } catch (_: Exception) {
-                        if (actionError.isBlank()) throw
+                    } catch (e: Exception) {
+                        if (actionError.isBlank()) throw e
                     }
                     connectionError = when (actionError) {
                         "only_drawer_can_draw" -> "فقط نقاش می‌تواند روی بوم رسم کند."
