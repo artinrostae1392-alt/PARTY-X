@@ -622,6 +622,28 @@ fun PartyXGameSessionPage(
             player.takeIf { it.isNotBlank() }?.let { "نوبت: $it" }.orEmpty()
         }
     }
+    val turnAnnouncementName = when {
+        activeTurnLabel.startsWith("نقاش: ") -> activeTurnLabel.removePrefix("نقاش: ").trim()
+        activeTurnLabel.startsWith("نوبت: ") -> activeTurnLabel.removePrefix("نوبت: ").trim()
+        else -> ""
+    }
+    LaunchedEffect(matchId, game, turnAnnouncementName) {
+        if (turnAnnouncementName.isNotBlank() && !turnAnnouncementName.equals(myName, ignoreCase = true)) {
+            onPlayGameEvent()
+            delay(160L)
+            if (turnTtsReady) {
+                try {
+                    val faLocale = Locale("fa", "IR")
+                    if (turnTts.isLanguageAvailable(faLocale) >= TextToSpeech.LANG_AVAILABLE) {
+                        turnTts.language = faLocale
+                        turnTts.setSpeechRate(0.96f)
+                        val spoken = if (game == "نقاشی و حدس") "نوبت نقاشی $turnAnnouncementName است" else "نوبت $turnAnnouncementName است"
+                        turnTts.speak(spoken, TextToSpeech.QUEUE_FLUSH, null, "partyx-other-turn")
+                    }
+                } catch (_: Exception) { }
+            }
+        }
+    }
     val sessionAccent = SessionGold
     val sessionDeep = Color(0xFFFFF8E8)
     val arenaTransition = rememberInfiniteTransition()
@@ -2369,6 +2391,9 @@ fun PartyXGameSessionPage(
                                                                             connectionError = when (response.optString("error")) {
                                                                                 "already_guessed" -> "این دور قبلاً گزینه‌ای انتخاب کرده‌ای."
                                                                                 "invalid_choice" -> "این گزینه معتبر نیست؛ دوباره تلاش کن."
+                                                                                "choices_missing" -> "گزینه‌های این دور هنوز از سرور دریافت نشده‌اند؛ چند لحظه صبر کن."
+                                                                                "drawer_cannot_guess" -> "نقاش نمی‌تواند گزینه انتخاب کند."
+                                                                                "game_finished" -> "این دور تمام شده است."
                                                                                 else -> "ثبت انتخاب انجام نشد."
                                                                             }
                                                                         } else {
