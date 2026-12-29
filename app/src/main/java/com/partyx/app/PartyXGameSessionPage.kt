@@ -2394,12 +2394,14 @@ fun PartyXGameSessionPage(
                                                                                 "choices_missing" -> "گزینه‌های این دور هنوز از سرور دریافت نشده‌اند؛ چند لحظه صبر کن."
                                                                                 "drawer_cannot_guess" -> "نقاش نمی‌تواند گزینه انتخاب کند."
                                                                                 "game_finished" -> "این دور تمام شده است."
-                                                                                else -> "ثبت انتخاب انجام نشد."
+                                                                                else -> "ثبت انتخاب انجام نشد: ${response.optString("error")}"
                                                                             }
                                                                         } else {
                                                                             connectionError = if (response.optBoolean("correct")) "آفرین! جواب درست بود." else "این گزینه درست نبود؛ دور بعدی را آماده باش."
-                                                                            onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
                                                                         }
+                                                                        // Always reload authoritative state, including rejected requests, so stale
+                                                                        // choice lists and already-guessed flags cannot leave the buttons stuck.
+                                                                        onlineState = PartyXApi.request(context, "/api/game/state", JSONObject().put("matchId", matchId))
                                                                     } catch (_: Exception) {
                                                                         connectionError = "ارتباط هنگام ثبت انتخاب قطع شد."
                                                                     } finally { actionBusy = false }
