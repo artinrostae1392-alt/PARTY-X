@@ -1809,16 +1809,18 @@ fun PartyXGameSessionPage(
                             OutlinedTextField(
                         value = answers[index],
                         onValueChange = { value ->
-                            val first = value.trimStart().firstOrNull()?.toString()
+                            val required = letter.trim().firstOrNull()?.toString()
                                 ?.replace("ي", "ی")?.replace("ك", "ک")?.replace("آ", "ا")?.replace("أ", "ا")?.replace("إ", "ا")
-                            val required = letter.replace("ي", "ی").replace("ك", "ک").replace("آ", "ا").replace("أ", "ا").replace("إ", "ا")
-                            if (first != null && first != required) {
-                                botInputMessage = "این پاسخ باید با حرف «$letter» شروع شود؛ حرف اول اشتباه ثبت نمی‌شود."
+                            val first = value.firstOrNull()?.toString()
+                                ?.replace("ي", "ی")?.replace("ك", "ک")?.replace("آ", "ا")?.replace("أ", "ا")?.replace("إ", "ا")
+                            if (value.isNotEmpty() && (required.isNullOrBlank() || first != required)) {
+                                botInputMessage = "اول باید خود حرف «$letter» را بنویسی؛ تا وقتی پاسخ با این حرف شروع نشود، ادامهٔ آن پذیرفته نمی‌شود."
                             } else {
                                 botInputMessage = ""
                                 answerValues = answerValues + (item.second to value.take(30))
                             }
                         },
+                        label = { Text("اول «$letter» را بنویس") },
                         singleLine = true,
                         enabled = myTurn && roundReady && !alreadySubmitted && result.isEmpty() && !actionBusy,
                         colors = OutlinedTextFieldDefaults.colors(
