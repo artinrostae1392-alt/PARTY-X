@@ -734,131 +734,222 @@ fun PartyXGameSessionPage(
             }
         }
         if (isFinished) {
-            Card(
-                modifier = Modifier.fillMaxWidth().padding(top = 22.dp),
-                shape = RoundedCornerShape(28.dp),
-                colors = CardDefaults.cardColors(containerColor = if (lightTheme) { if (didWin) Color(0xFFEAF8E9) else if (isDraw) Color(0xFFFFF4D8) else Color(0xFFFFECE8) } else { if (didWin) Color(0xFF183B2A) else if (isDraw) Color(0xFF493719) else Color(0xFF3B2020) }),
-                border = BorderStroke(1.5.dp, if (didWin) Color(0xFF55D98A) else if (isDraw) Color(0xFF79B9FF) else Color(0xFFFF806D)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 14.dp)
-            ) {
-                Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(if (didWin) "🏆" else if (isDraw) "🤝" else "✨", fontSize = 58.sp)
-                    Text(
-                        when {
-                            game == "اسم و فامیل" -> "پایان دست اسم و فامیل"
-                            isDraw -> "بازی مساوی شد"
-                            didWin -> "تبریک! برنده شدی"
-                            else -> "این بار باختی"
-                        },
-                        color = if (lightTheme) Color(0xFF35270F) else Color.White, fontSize = 27.sp, fontWeight = FontWeight.Black,
-                        textAlign = TextAlign.Center, modifier = Modifier.padding(top = 12.dp)
-                    )
-                    Text(
-                        when {
-                            game == "اسم و فامیل" -> "همهٔ جواب‌های این دست را بررسی کن؛ اگر سیستم اشتباه کرده، یک گزارش کامل بفرست."
-                            isCooperativeWin -> "همهٔ بازیکنان این چالش را با موفقیت تمام کردند."
-                            resultCode == "lost" -> "فرصت‌های گروه تمام شد."
-                            resolvedWinner.isNotBlank() -> "برندهٔ مسابقه: $resolvedWinner"
-                            isDraw -> "هیچ‌کس برنده نشد؛ رقابت نزدیک بود."
-                            else -> "مسابقه به پایان رسید."
-                        },
-                        color = if (lightTheme) Color(0xFF6D5A3A) else Color.White.copy(alpha = .82f), fontSize = 14.sp,
-                        textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp)
-                    )
-                    Text("$game • نتیجهٔ نهایی", color = if (lightTheme) Color(0xFF94620D) else SessionGold, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
-                    if (game == "اسم و فامیل") {
-                        val categories = onlineState?.optJSONArray("activeCategories")?.let { arr ->
-                            (0 until arr.length()).mapNotNull { i -> arr.optJSONObject(i)?.let { it.optString("title") to it.optString("id") } }
-                        } ?: listOf("اسم" to "name", "فامیل" to "surname", "شهر" to "city", "کشور" to "country", "غذا" to "food", "حیوان" to "animal")
-                        val myRaw = onlineState?.optJSONObject("rawSubmissions")?.optJSONObject(myName)
-                        val myValidation = onlineState?.optJSONObject("validation")?.optJSONObject(myName)
-                        val myScore = onlineState?.optJSONObject("scores")?.optInt(myName, 0) ?: 0
-                        Surface(Modifier.fillMaxWidth().padding(top=12.dp),color=if(lightTheme) Color(0xFFFFF8E8) else Color(0xFF2A2116),shape=RoundedCornerShape(20.dp),border=BorderStroke(1.dp,SessionGold.copy(alpha=.55f)),shadowElevation=if(lightTheme) 5.dp else 2.dp) {
-                            Column(Modifier.padding(13.dp)) {
-                                Row(verticalAlignment=Alignment.CenterVertically) {
-                                    Column(Modifier.weight(1f)) {
-                                        Text("پاسخ‌های ثبت‌شدهٔ تو",color=if(lightTheme) Color(0xFF81530A) else SessionGold,fontWeight=FontWeight.Black,fontSize=16.sp)
-                                        Text("حرف این دور: «${onlineState?.optString("letter").orEmpty()}»",color=if(lightTheme) Color(0xFF715A35) else SessionMuted,fontSize=10.sp)
-                                    }
-                                    Surface(color=if(lightTheme) Color(0xFFFFE7B2) else Color(0xFF493719),shape=RoundedCornerShape(12.dp)) {
-                                        Text("$myScore امتیاز",color=if(lightTheme) Color(0xFF80520B) else SessionGold,fontWeight=FontWeight.Black,fontSize=12.sp,modifier=Modifier.padding(horizontal=10.dp,vertical=7.dp))
-                                    }
+            if (game == "اسم و فامیل") {
+                val categories = onlineState?.optJSONArray("activeCategories")?.let { arr ->
+                    (0 until arr.length()).mapNotNull { i -> arr.optJSONObject(i)?.let { it.optString("title") to it.optString("id") } }
+                } ?: listOf("اسم" to "name", "فامیل" to "surname", "شهر" to "city", "کشور" to "country", "غذا" to "food", "حیوان" to "animal")
+                val raw = onlineState?.optJSONObject("rawSubmissions")?.optJSONObject(myName)
+                val verdicts = onlineState?.optJSONObject("validation")?.optJSONObject(myName)
+                val totalScore = onlineState?.optJSONObject("scores")?.optInt(myName, 0) ?: 0
+                val acceptedCount = categories.count { verdicts?.optString(it.second) == "valid" }
+                val rejectedCount = categories.count { item ->
+                    raw?.optString(item.second).orEmpty().isNotBlank() &&
+                        verdicts?.optString(item.second).orEmpty() in setOf("wrong_letter", "unknown_meaning")
+                }
+                val gold = Color(0xFFFFB91F)
+                val darkInk = if (lightTheme) Color(0xFF49300D) else Color(0xFFFFF5DF)
+                val mutedInk = if (lightTheme) Color(0xFF826A45) else Color(0xFFD8C39A)
+                Surface(
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    color = if (lightTheme) Color(0xFFFFF9E9) else Color(0xFF252A42),
+                    shape = RoundedCornerShape(25.dp),
+                    border = BorderStroke(1.5.dp, gold.copy(alpha = .8f)),
+                    shadowElevation = 8.dp
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("🏆", fontSize = 48.sp)
+                        Text("مرحله تمام شد!", color = if (lightTheme) Color(0xFF8C5700) else gold, fontSize = 25.sp, fontWeight = FontWeight.Black)
+                        Text("اسم و فامیل • حرف انتخاب‌شده: «${onlineState?.optString("letter").orEmpty()}»",
+                            color = mutedInk, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                        Surface(
+                            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                            color = if (lightTheme) Color(0xFFFFE6A3) else Color(0xFF493719),
+                            shape = RoundedCornerShape(18.dp),
+                            border = BorderStroke(1.dp, gold)
+                        ) {
+                            Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("امتیاز شما", color = if (lightTheme) Color(0xFF80500B) else gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text(totalScore.toString(), color = if (lightTheme) Color(0xFF593500) else Color.White, fontSize = 34.sp, fontWeight = FontWeight.Black)
+                            }
+                        }
+                        Row(Modifier.fillMaxWidth().padding(top = 13.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            listOf("دسته‌بندی", "جواب شما", "وضعیت").forEach { heading ->
+                                Surface(
+                                    modifier = Modifier.weight(1f),
+                                    color = gold,
+                                    shape = RoundedCornerShape(7.dp)
+                                ) {
+                                    Text(heading, color = Color(0xFF392300), fontSize = 10.sp, fontWeight = FontWeight.Black,
+                                        textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 8.dp, horizontal = 2.dp))
                                 }
-                                categories.forEach { item ->
-                                    val answer=myRaw?.optString(item.second).orEmpty()
-                                    val verdict=myValidation?.optString(item.second).orEmpty()
-                                    val accepted=verdict=="valid"
-                                    val hasAnswer=answer.isNotBlank()
-                                    val verdictText=when(verdict) {
-                                        "valid" -> "تأیید ربات"
-                                        "wrong_letter" -> "رد ربات • حرف نادرست"
-                                        "unknown_meaning" -> "رد ربات • واژه‌نامه"
-                                        else -> if(hasAnswer) "در انتظار بررسی" else "بدون پاسخ"
-                                    }
-                                    val verdictColor=if(accepted) Color(0xFF269B69) else if(hasAnswer) Color(0xFFD64D48) else SessionMuted
-                                    Surface(Modifier.fillMaxWidth().padding(top=7.dp),color=if(lightTheme) Color.White else Color(0xFF382C1C),shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,if(accepted) Color(0xFF48B982).copy(alpha=.55f) else if(hasAnswer) Color(0xFFE06C61).copy(alpha=.45f) else SessionGold.copy(alpha=.2f))) {
-                                        Row(Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically) {
-                                            Column(Modifier.weight(1f)) {
-                                                Text(item.first,color=if(lightTheme) Color(0xFF8A5A00) else SessionMuted,fontSize=10.sp,fontWeight=FontWeight.Bold)
-                                                Text(answer.ifBlank { "—" },color=if(lightTheme) Color(0xFF35270F) else Color.White,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
-                                                Row(verticalAlignment=Alignment.CenterVertically,modifier=Modifier.padding(top=3.dp)) {
-                                                    Text(if(accepted) "✓" else if(hasAnswer && verdict.isNotBlank()) "✕" else "•",color=verdictColor,fontSize=14.sp,fontWeight=FontWeight.Black)
-                                                    Text(verdictText,color=verdictColor,fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(start=4.dp))
-                                                }
-                                            }
-                                            if(hasAnswer) {
-                                                val reportKey=item.second
-                                                val reported=nameFamilyReportedAnswers.contains(reportKey)
-                                                TextButton(enabled=!reported && !nameFamilyReportBusy,onClick={
-                                                    nameFamilyReportBusy=true
-                                                    scope.launch {
-                                                        try {
-                                                            val report=PartyXApi.request(context,"/api/game/action",JSONObject().put("matchId",matchId).put("action",JSONObject()
-                                                                .put("type","report_answer").put("target",myName).put("field",item.second).put("answer",answer)))
-                                                            if(report.optBoolean("success")) {
-                                                                nameFamilyReportedAnswers=nameFamilyReportedAnswers+reportKey
-                                                                connectionError="گزارش «${item.first}» برای بررسی مدیر ارسال شد."
-                                                            } else connectionError="گزارش ارسال نشد: "+report.optString("error","خطای نامشخص")
-                                                        } catch(_:Exception) { connectionError="ارسال گزارش انجام نشد؛ اتصال را بررسی کن." }
-                                                        finally { nameFamilyReportBusy=false }
+                            }
+                        }
+                        categories.forEach { item ->
+                            val answer = raw?.optString(item.second).orEmpty()
+                            val verdict = verdicts?.optString(item.second).orEmpty()
+                            val hasAnswer = answer.isNotBlank()
+                            val valid = verdict == "valid"
+                            val rejected = verdict in setOf("wrong_letter", "unknown_meaning")
+                            val status = when {
+                                valid -> "✓ تأیید"
+                                rejected -> "✕ رد شد"
+                                hasAnswer -> "در انتظار"
+                                else -> "بدون پاسخ"
+                            }
+                            val statusColor = if (valid) Color(0xFF16884F) else if (rejected) Color(0xFFD83D43) else mutedInk
+                            Surface(
+                                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                                color = if (lightTheme) Color.White else Color(0xFF34364A),
+                                shape = RoundedCornerShape(9.dp),
+                                border = BorderStroke(1.dp, statusColor.copy(alpha = .38f))
+                            ) {
+                                Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(item.first, modifier = Modifier.weight(1f), color = darkInk, fontSize = 11.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                                    Text(answer.ifBlank { "—" }, modifier = Modifier.weight(1f), color = darkInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                                    Text(status, modifier = Modifier.weight(1f), color = statusColor, fontSize = 10.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+                                }
+                            }
+                            if (rejected && hasAnswer) {
+                                val reason = when (verdict) {
+                                    "wrong_letter" -> "جواب با حرف انتخاب‌شده شروع نشده است."
+                                    "unknown_meaning" -> "ربات این واژه را در واژه‌نامه پیدا نکرده؛ ممکن است نیاز به بررسی مدیر داشته باشد."
+                                    else -> "این پاسخ توسط ربات تأیید نشده است."
+                                }
+                                val reportKey = item.second
+                                val alreadyReported = nameFamilyReportedAnswers.contains(reportKey)
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth().padding(top = 3.dp),
+                                    color = if (lightTheme) Color(0xFFFFEEEE) else Color(0xFF482D39),
+                                    shape = RoundedCornerShape(9.dp)
+                                ) {
+                                    Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Column(Modifier.weight(1f)) {
+                                            Text("دلیل رد شدن: $reason", color = if (lightTheme) Color(0xFF9A3434) else Color(0xFFFFB8B0), fontSize = 9.sp)
+                                        }
+                                        TextButton(
+                                            enabled = !alreadyReported && !nameFamilyReportBusy,
+                                            onClick = {
+                                                nameFamilyReportBusy = true
+                                                scope.launch {
+                                                    try {
+                                                        val report = PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", JSONObject()
+                                                            .put("type", "report_answer").put("target", myName).put("field", item.second).put("answer", answer)))
+                                                        if (report.optBoolean("success")) {
+                                                            nameFamilyReportedAnswers = nameFamilyReportedAnswers + reportKey
+                                                            connectionError = "گزارش «${item.first}» برای بررسی مدیر ارسال شد."
+                                                        } else connectionError = "گزارش ارسال نشد: " + report.optString("error", "خطای نامشخص")
+                                                    } catch (_: Exception) {
+                                                        connectionError = "ارسال گزارش انجام نشد؛ اتصال را بررسی کن."
+                                                    } finally {
+                                                        nameFamilyReportBusy = false
                                                     }
-                                                },contentPadding=PaddingValues(horizontal=5.dp,vertical=0.dp)) {
-                                                    Text(if(reported) "گزارش شد" else "گزارش",color=SessionGold,fontSize=10.sp,fontWeight=FontWeight.Bold)
                                                 }
-                                            }
+                                            },
+                                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+                                        ) {
+                                            Text(if (alreadyReported) "گزارش شد" else if (nameFamilyReportBusy) "..." else "⚑ گزارش",
+                                                color = if (alreadyReported) Color(0xFF16884F) else gold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }
-                                Text("فقط پاسخ‌های خودت نمایش داده می‌شود. اگر تشخیص ربات اشتباه بود، همان پاسخ را گزارش کن.",color=if(lightTheme) Color(0xFF795F36) else Color(0xFFFFD98A),fontSize=10.sp,modifier=Modifier.padding(top=10.dp))
                             }
                         }
-                    }
-
-                    Button(
-                        onClick = {
-                            if (game != "اسم و فامیل") onBack()
-                            else if (nameFamilyReportSent) onBack()
-                            else if (!nameFamilyExitBusy) {
-                                nameFamilyExitBusy=true
-                                scope.launch {
-                                    try {
-                                        val settled=PartyXApi.request(context,"/api/game/finish",JSONObject().put("matchId",matchId))
-                                        if(settled.optBoolean("success")) onProfileUpdated(PartyXApi.request(context,"/api/profile"))
-                                        else if(settled.optString("error")=="review_pending") connectionError="این دست برای بررسی مدیر در صف گزارش‌ها قرار دارد."
-                                        else connectionError="ثبت نتیجه انجام نشد؛ دوباره تلاش کن."
-                                    } catch(_:Exception) { connectionError="اتصال برای ثبت نتیجه برقرار نشد." }
-                                    finally { nameFamilyExitBusy=false; onBack() }
+                        Surface(
+                            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                            color = if (lightTheme) Color(0xFFFFE9B5) else Color(0xFF493719),
+                            shape = RoundedCornerShape(15.dp)
+                        ) {
+                            Row(Modifier.padding(vertical = 12.dp, horizontal = 5.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
+                                    Text("✓ پاسخ تأییدشده", color = if (lightTheme) Color(0xFF176B42) else Color(0xFF8BE0A8), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    Text(acceptedCount.toString(), color = darkInk, fontSize = 23.sp, fontWeight = FontWeight.Black)
+                                }
+                                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
+                                    Text("✕ پاسخ ردشده", color = Color(0xFFD83D43), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    Text(rejectedCount.toString(), color = darkInk, fontSize = 23.sp, fontWeight = FontWeight.Black)
+                                }
+                                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
+                                    Text("امتیاز نهایی", color = if (lightTheme) Color(0xFF80500B) else gold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    Text(totalScore.toString(), color = darkInk, fontSize = 23.sp, fontWeight = FontWeight.Black)
                                 }
                             }
-                        },
-                        enabled=!nameFamilyExitBusy,
-                        modifier = Modifier.fillMaxWidth().padding(top = 22.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = SessionGold, contentColor = Color(0xFF2B1D08)),
-                        shape = RoundedCornerShape(16.dp)
-                    ) { Text(if(game=="اسم و فامیل" && nameFamilyReportSent) "بازگشت به منو • در انتظار بررسی مدیر" else if(game=="اسم و فامیل") "تأیید و بازگشت به منو" else "بازگشت به صفحهٔ بازی‌ها", fontWeight = FontWeight.Black) }
+                        }
+                        Text("جواب‌ها و وضعیت بررسی از اطلاعات واقعی همین مسابقه خوانده می‌شوند؛ پاسخ نمونه یا ساختگی نمایش داده نمی‌شود.",
+                            color = mutedInk, fontSize = 9.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 9.dp))
+                        Button(
+                            onClick = {
+                                if (nameFamilyReportSent) onBack()
+                                else if (!nameFamilyExitBusy) {
+                                    nameFamilyExitBusy = true
+                                    scope.launch {
+                                        try {
+                                            val settled = PartyXApi.request(context, "/api/game/finish", JSONObject().put("matchId", matchId))
+                                            if (settled.optBoolean("success")) onProfileUpdated(PartyXApi.request(context, "/api/profile"))
+                                            else if (settled.optString("error") == "review_pending") connectionError = "این دست برای بررسی مدیر در صف گزارش‌ها قرار دارد."
+                                            else connectionError = "ثبت نتیجه انجام نشد؛ دوباره تلاش کن."
+                                        } catch (_: Exception) {
+                                            connectionError = "اتصال برای ثبت نتیجه برقرار نشد."
+                                        } finally {
+                                            nameFamilyExitBusy = false
+                                            onBack()
+                                        }
+                                    }
+                                }
+                            },
+                            enabled = !nameFamilyExitBusy,
+                            modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = Color(0xFF392300)),
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Text(if (nameFamilyExitBusy) "در حال ثبت نتیجه..." else "ادامه بازی  ▶", fontWeight = FontWeight.Black, fontSize = 16.sp)
+                        }
+                        if (connectionError.isNotBlank()) {
+                            Text(connectionError, color = if (lightTheme) Color(0xFF8B4A13) else Color(0xFFFFD28A), fontSize = 10.sp,
+                                textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
+                        }
+                    }
+                }
+            } else {
+                Card(
+                    modifier = Modifier.fillMaxWidth().padding(top = 22.dp),
+                    shape = RoundedCornerShape(28.dp),
+                    colors = CardDefaults.cardColors(containerColor = if (lightTheme) { if (didWin) Color(0xFFEAF8E9) else if (isDraw) Color(0xFFFFF4D8) else Color(0xFFFFECE8) } else { if (didWin) Color(0xFF183B2A) else if (isDraw) Color(0xFF493719) else Color(0xFF3B2020) }),
+                    border = BorderStroke(1.5.dp, if (didWin) Color(0xFF55D98A) else if (isDraw) Color(0xFF79B9FF) else Color(0xFFFF806D)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 14.dp)
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(if (didWin) "🏆" else if (isDraw) "🤝" else "✨", fontSize = 58.sp)
+                        Text(
+                            when {
+                                isDraw -> "بازی مساوی شد"
+                                didWin -> "تبریک! برنده شدی"
+                                else -> "این بار باختی"
+                            },
+                            color = if (lightTheme) Color(0xFF35270F) else Color.White, fontSize = 27.sp, fontWeight = FontWeight.Black,
+                            textAlign = TextAlign.Center, modifier = Modifier.padding(top = 12.dp)
+                        )
+                        Text(
+                            when {
+                                isCooperativeWin -> "همهٔ بازیکنان این چالش را با موفقیت تمام کردند."
+                                resultCode == "lost" -> "فرصت‌های گروه تمام شد."
+                                resolvedWinner.isNotBlank() -> "برندهٔ مسابقه: $resolvedWinner"
+                                isDraw -> "هیچ‌کس برنده نشد؛ رقابت نزدیک بود."
+                                else -> "مسابقه به پایان رسید."
+                            },
+                            color = if (lightTheme) Color(0xFF6D5A3A) else Color.White.copy(alpha = .82f), fontSize = 14.sp,
+                            textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp)
+                        )
+                        Text("$game • نتیجهٔ نهایی", color = if (lightTheme) Color(0xFF94620D) else SessionGold, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
+                        Button(
+                            onClick = { onBack() },
+                            modifier = Modifier.fillMaxWidth().padding(top = 22.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = SessionGold, contentColor = Color(0xFF2B1D08)),
+                            shape = RoundedCornerShape(16.dp)
+                        ) { Text("بازگشت به صفحهٔ بازی‌ها", fontWeight = FontWeight.Black) }
+                    }
                 }
             }
-        } else when (game) {
+
             "مافیا" -> {
                 val players = onlineState?.optJSONArray("players")
                 val onlinePlayers = onlineState?.optJSONArray("onlinePlayers")
