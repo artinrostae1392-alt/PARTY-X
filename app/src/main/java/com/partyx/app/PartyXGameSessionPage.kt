@@ -1022,6 +1022,7 @@ fun PartyXGameSessionPage(
                 val rolled = onlineState?.optBoolean("rolled", false) ?: false
                 val ludoResult = onlineState?.optString("result", "") ?: ""
                 val ludoWinner = onlineState?.optString("winner", "") ?: ""
+                val ludoMessage = onlineState?.optString("lastMessage", "").orEmpty()
                 val myTurn = myIndex >= 0 && myIndex == turnIndex && ludoResult.isBlank()
                 val colors = listOf(Color(0xFF35C978), Color(0xFFFFC247), Color(0xFFE0A52E), Color(0xFFFF596B))
                 val colorNames = listOf("سبز", "زرد", "آبی", "قرمز")
@@ -1051,6 +1052,7 @@ fun PartyXGameSessionPage(
                             myTurn -> "نوبت توست • تاس را بینداز"
                             else -> "نوبت $currentPlayer"
                         },color=if(ludoResult=="won") Color(0xFF55D99A) else SessionCream,fontWeight=FontWeight.Black,fontSize=15.sp,textAlign=TextAlign.Center)
+                        if (ludoMessage.isNotBlank()) Text(ludoMessage,color=if(lightTheme) Color(0xFF80612B) else Color(0xFFFFD98B),fontSize=10.sp,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth().padding(top=5.dp))
                         Text(if(dice in 1..6) listOf("","⚀","⚁","⚂","⚃","⚄","⚅")[dice] else "🎲",fontSize=45.sp,modifier=Modifier.padding(vertical=5.dp))
                         Button(onClick={
                             actionBusy=true
