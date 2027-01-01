@@ -450,9 +450,7 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
     }
     Column(
         Modifier.fillMaxWidth()
-            .animateContentSize()
             .then(if (page == "فروشگاه" || page == "پروفایل" || page == "تنظیمات" || page == "رتبه‌بندی" || page == "اعلان‌ها" || page == "رویدادها") Modifier.verticalScroll(rememberScrollState()) else Modifier)
-            .graphicsLayer { alpha = pageEntrance; translationY = (1f - pageEntrance) * 8f }
             .background(Brush.verticalGradient(if (lightTheme) listOf(Color(0xFFFFFCF6), Color(0xFFFFF8E9)) else listOf(Color(0xFF191711), Color(0xFF11100D))), RoundedCornerShape(28.dp))
             .border(1.dp, shellStroke, RoundedCornerShape(28.dp))
             .padding(horizontal = 15.dp, vertical = 16.dp),
