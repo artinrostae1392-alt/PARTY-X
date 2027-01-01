@@ -171,6 +171,7 @@ fun PartyXGameSessionPage(
     var finishHandled by remember(matchId) { mutableStateOf(false) }
     var nameFamilyReportSent by remember(matchId) { mutableStateOf(false) }
     var nameFamilyReportBusy by remember(matchId) { mutableStateOf(false) }
+    var nameFamilyReportedAnswers by remember(matchId) { mutableStateOf(setOf<String>()) }
     var nameFamilyExitBusy by remember(matchId) { mutableStateOf(false) }
     var pendingWildCard by remember(matchId) { mutableStateOf("") }
     var playingUnoCard by remember(matchId) { mutableStateOf("") }
@@ -780,68 +781,66 @@ fun PartyXGameSessionPage(
                         val categories = onlineState?.optJSONArray("activeCategories")?.let { arr ->
                             (0 until arr.length()).mapNotNull { i -> arr.optJSONObject(i)?.let { it.optString("title") to it.optString("id") } }
                         } ?: listOf("اسم" to "name", "فامیل" to "surname", "شهر" to "city", "کشور" to "country", "غذا" to "food", "حیوان" to "animal")
-                        val allPlayers = onlineState?.optJSONArray("players")
-                        val rawAll = onlineState?.optJSONObject("rawSubmissions")
-                        val validationAll = onlineState?.optJSONObject("validation")
-                        val scoresAll = onlineState?.optJSONObject("scores")
-                        Surface(Modifier.fillMaxWidth().padding(top=12.dp),color=if(lightTheme) Color(0xFFFFF8E8) else Color(0xFF2A2116),shape=RoundedCornerShape(18.dp),border=BorderStroke(1.dp,SessionGold.copy(alpha=.45f))) {
-                            Column(Modifier.padding(12.dp)) {
-                                Text("پاسخ‌های تمام بازیکنان",color=if(lightTheme) Color(0xFF81530A) else SessionGold,fontWeight=FontWeight.Black,fontSize=15.sp)
-                                if(allPlayers!=null) for (playerIndex in 0 until allPlayers.length()) {
-                                    val playerName=allPlayers.optString(playerIndex)
-                                    val playerRaw=rawAll?.optJSONObject(playerName)
-                                    val playerValidation=validationAll?.optJSONObject(playerName)
-                                    Surface(Modifier.fillMaxWidth().padding(top=8.dp),color=if(lightTheme) Color.White else Color(0xFF382C1C),shape=RoundedCornerShape(12.dp),border=BorderStroke(1.dp,if(lightTheme) Color(0xFFEFE1C4) else Color(0xFF5A4528))) {
-                                        Column(Modifier.padding(9.dp)) {
-                                            Row(verticalAlignment=Alignment.CenterVertically) {
-                                                Text(playerName,color=if(lightTheme) Color(0xFF35270F) else Color.White,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
-                                                Text("${scoresAll?.optInt(playerName) ?: 0} امتیاز",color=SessionGold,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                        val myRaw = onlineState?.optJSONObject("rawSubmissions")?.optJSONObject(myName)
+                        val myValidation = onlineState?.optJSONObject("validation")?.optJSONObject(myName)
+                        val myScore = onlineState?.optJSONObject("scores")?.optInt(myName, 0) ?: 0
+                        Surface(Modifier.fillMaxWidth().padding(top=12.dp),color=if(lightTheme) Color(0xFFFFF8E8) else Color(0xFF2A2116),shape=RoundedCornerShape(20.dp),border=BorderStroke(1.dp,SessionGold.copy(alpha=.55f)),shadowElevation=if(lightTheme) 5.dp else 2.dp) {
+                            Column(Modifier.padding(13.dp)) {
+                                Row(verticalAlignment=Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text("پاسخ‌های ثبت‌شدهٔ تو",color=if(lightTheme) Color(0xFF81530A) else SessionGold,fontWeight=FontWeight.Black,fontSize=16.sp)
+                                        Text("حرف این دور: «${onlineState?.optString("letter").orEmpty()}»",color=if(lightTheme) Color(0xFF715A35) else SessionMuted,fontSize=10.sp)
+                                    }
+                                    Surface(color=if(lightTheme) Color(0xFFFFE7B2) else Color(0xFF493719),shape=RoundedCornerShape(12.dp)) {
+                                        Text("$myScore امتیاز",color=if(lightTheme) Color(0xFF80520B) else SessionGold,fontWeight=FontWeight.Black,fontSize=12.sp,modifier=Modifier.padding(horizontal=10.dp,vertical=7.dp))
+                                    }
+                                }
+                                categories.forEach { item ->
+                                    val answer=myRaw?.optString(item.second).orEmpty()
+                                    val verdict=myValidation?.optString(item.second).orEmpty()
+                                    val accepted=verdict=="valid"
+                                    val hasAnswer=answer.isNotBlank()
+                                    val verdictText=when(verdict) {
+                                        "valid" -> "تأیید ربات"
+                                        "wrong_letter" -> "رد ربات • حرف نادرست"
+                                        "unknown_meaning" -> "رد ربات • واژه‌نامه"
+                                        else -> if(hasAnswer) "در انتظار بررسی" else "بدون پاسخ"
+                                    }
+                                    val verdictColor=if(accepted) Color(0xFF269B69) else if(hasAnswer) Color(0xFFD64D48) else SessionMuted
+                                    Surface(Modifier.fillMaxWidth().padding(top=7.dp),color=if(lightTheme) Color.White else Color(0xFF382C1C),shape=RoundedCornerShape(13.dp),border=BorderStroke(1.dp,if(accepted) Color(0xFF48B982).copy(alpha=.55f) else if(hasAnswer) Color(0xFFE06C61).copy(alpha=.45f) else SessionGold.copy(alpha=.2f))) {
+                                        Row(Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically) {
+                                            Column(Modifier.weight(1f)) {
+                                                Text(item.first,color=if(lightTheme) Color(0xFF8A5A00) else SessionMuted,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                                                Text(answer.ifBlank { "—" },color=if(lightTheme) Color(0xFF35270F) else Color.White,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
+                                                Row(verticalAlignment=Alignment.CenterVertically,modifier=Modifier.padding(top=3.dp)) {
+                                                    Text(if(accepted) "✓" else if(hasAnswer && verdict.isNotBlank()) "✕" else "•",color=verdictColor,fontSize=14.sp,fontWeight=FontWeight.Black)
+                                                    Text(verdictText,color=verdictColor,fontSize=10.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(start=4.dp))
+                                                }
                                             }
-                                            categories.forEach { item ->
-                                                val answer=playerRaw?.optString(item.second).orEmpty()
-                                                val verdict=playerValidation?.optString(item.second).orEmpty()
-                                                val status=when (verdict) {
-                                                    "valid" -> "تأییدشده توسط ربات"
-                                                    "wrong_letter" -> "ردشده: حرف نادرست"
-                                                    "unknown_meaning" -> "ردشده: واژه‌نامه"
-                                                    else -> if (answer.isBlank()) "بدون پاسخ" else "در انتظار بررسی"
-                                                }
-                                                val statusColor=when {
-                                                    answer.isBlank() -> SessionMuted
-                                                    verdict=="valid" -> Color(0xFF69DDA4)
-                                                    else -> Color(0xFFFF8B80)
-                                                }
-                                                Row(Modifier.fillMaxWidth().padding(top=5.dp),verticalAlignment=Alignment.CenterVertically) {
-                                                    Column(Modifier.weight(1f)) {
-                                                        Text(item.first,color=SessionMuted,fontSize=9.sp)
-                                                        Text(answer.ifBlank { "—" },color=Color.White,fontSize=11.sp)
+                                            if(hasAnswer) {
+                                                val reportKey=item.second
+                                                val reported=nameFamilyReportedAnswers.contains(reportKey)
+                                                TextButton(enabled=!reported && !nameFamilyReportBusy,onClick={
+                                                    nameFamilyReportBusy=true
+                                                    scope.launch {
+                                                        try {
+                                                            val report=PartyXApi.request(context,"/api/game/action",JSONObject().put("matchId",matchId).put("action",JSONObject()
+                                                                .put("type","report_answer").put("target",myName).put("field",item.second).put("answer",answer)))
+                                                            if(report.optBoolean("success")) {
+                                                                nameFamilyReportedAnswers=nameFamilyReportedAnswers+reportKey
+                                                                connectionError="گزارش «${item.first}» برای بررسی مدیر ارسال شد."
+                                                            } else connectionError="گزارش ارسال نشد: "+report.optString("error","خطای نامشخص")
+                                                        } catch(_:Exception) { connectionError="ارسال گزارش انجام نشد؛ اتصال را بررسی کن." }
+                                                        finally { nameFamilyReportBusy=false }
                                                     }
-                                                    Text(status,color=statusColor,fontSize=9.sp,fontWeight=FontWeight.Bold)
+                                                },contentPadding=PaddingValues(horizontal=5.dp,vertical=0.dp)) {
+                                                    Text(if(reported) "گزارش شد" else "گزارش",color=SessionGold,fontSize=10.sp,fontWeight=FontWeight.Bold)
                                                 }
                                             }
                                         }
                                     }
                                 }
-                                Text("اگر حتی یک جواب به‌اشتباه رد یا تأیید شده، گزارش کامل این دست را بفرست.",color=Color(0xFFFFD98A),fontSize=10.sp,modifier=Modifier.padding(top=10.dp))
-                                OutlinedButton(
-                                    onClick={
-                                        if(!nameFamilyReportBusy && !nameFamilyReportSent) {
-                                            nameFamilyReportBusy=true
-                                            scope.launch {
-                                                try {
-                                                    val report=PartyXApi.request(context,"/api/game/action",JSONObject().put("matchId",matchId).put("action",JSONObject().put("type","report_round_answers")))
-                                                    if(report.optBoolean("success")) {
-                                                        nameFamilyReportSent=true
-                                                        connectionError="گزارش تمام جواب‌های این دست برای بررسی مدیر سرور ارسال شد."
-                                                    } else connectionError="ارسال گزارش ناموفق بود: " + report.optString("error","خطای نامشخص")
-                                                } catch(_:Exception) { connectionError="ارسال گزارش به سرور انجام نشد." }
-                                                finally { nameFamilyReportBusy=false }
-                                            }
-                                        }
-                                    },
-                                    enabled=!nameFamilyReportBusy && !nameFamilyReportSent,
-                                    modifier=Modifier.fillMaxWidth().padding(top=7.dp)
-                                ) { Text(if(nameFamilyReportBusy) "در حال ارسال گزارش..." else if(nameFamilyReportSent) "گزارش ارسال شد" else "گزارش اشتباه سیستم") }
+                                Text("فقط پاسخ‌های خودت نمایش داده می‌شود. اگر تشخیص ربات اشتباه بود، همان پاسخ را گزارش کن.",color=if(lightTheme) Color(0xFF795F36) else Color(0xFFFFD98A),fontSize=10.sp,modifier=Modifier.padding(top=10.dp))
                             }
                         }
                     }
@@ -1812,13 +1811,11 @@ fun PartyXGameSessionPage(
                                 ?.replace("ي", "ی")?.replace("ك", "ک")?.replace("آ", "ا")?.replace("أ", "ا")?.replace("إ", "ا")
                             val required = letter.replace("ي", "ی").replace("ك", "ک").replace("آ", "ا").replace("أ", "ا").replace("إ", "ا")
                             if (first != null && first != required) {
-                                botInputMessage = "پاسخ «${item.first}» با حرف «$letter» شروع نمی‌شود؛ متن را نگه می‌داریم تا در نتیجه مشخص باشد."
+                                botInputMessage = "این پاسخ باید با حرف «$letter» شروع شود؛ حرف اول اشتباه ثبت نمی‌شود."
                             } else {
                                 botInputMessage = ""
+                                answerValues = answerValues + (item.second to value.take(30))
                             }
-                            // Preserve exactly what the player typed. The server records raw text
-                            // and separately decides whether it earns points.
-                            answerValues = answerValues + (item.second to value.take(30))
                         },
                         singleLine = true,
                         enabled = myTurn && roundReady && !alreadySubmitted && result.isEmpty() && !actionBusy,
