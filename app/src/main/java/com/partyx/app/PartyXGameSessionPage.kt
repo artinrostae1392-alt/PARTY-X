@@ -649,20 +649,7 @@ fun PartyXGameSessionPage(
     }
     val sessionAccent = SessionGold
     val sessionDeep = Color(0xFFFFF8E8)
-    val arenaTransition = rememberInfiniteTransition()
-    val arenaGlow by arenaTransition.animateFloat(
-        initialValue = 0.985f,
-        targetValue = 1.012f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2600, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        )
-    )
-    var arenaEntered by remember(matchId) { mutableStateOf(false) }
-    LaunchedEffect(matchId) { delay(90); arenaEntered = true }
-    val arenaAlpha by animateFloatAsState(if (arenaEntered) 1f else 0f, animationSpec = tween(480), label = "arenaFade")
-    val arenaOffset by animateFloatAsState(if (arenaEntered) 0f else 20f, animationSpec = tween(560, easing = FastOutSlowInEasing), label = "arenaRise")
-    Column(Modifier.fillMaxSize().animateContentSize().graphicsLayer { alpha = arenaAlpha; translationY = arenaOffset }.background(Brush.verticalGradient(if(lightTheme) listOf(Color(0xFFFFFFFF),Color(0xFFFFF8E8),Color(0xFFFFEBC2),Color(0xFFFFE2A3)) else listOf(Color(0xFF302516),Color(0xFF211A0F),Color(0xFF17130D),Color(0xFF0D0B08))))
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(if(lightTheme) listOf(Color(0xFFFFFFFF),Color(0xFFFFF8E8),Color(0xFFFFEBC2),Color(0xFFFFE2A3)) else listOf(Color(0xFF302516),Color(0xFF211A0F),Color(0xFF17130D),Color(0xFF0D0B08))))
         .padding(horizontal = 5.dp, vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
