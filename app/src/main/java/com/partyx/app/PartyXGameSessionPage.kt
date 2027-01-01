@@ -147,6 +147,8 @@ fun PartyXGameSessionPage(
         )
     }
     var onlineState by remember(matchId) { mutableStateOf<JSONObject?>(null) }
+    val reportedNameFamilyFields = remember(matchId) { mutableStateListOf<String>() }
+    var reportingNameFamilyField by remember(matchId) { mutableStateOf<String?>(null) }
     var introCountdown by remember(matchId) { mutableIntStateOf(0) }
     var showMatchIntro by remember(matchId) { mutableStateOf(false) }
     var introStarted by remember(matchId) { mutableStateOf(false) }
@@ -1874,15 +1876,52 @@ fun PartyXGameSessionPage(
                                     Text(verdictLabel, color = if (playerVerdicts?.optString(item.second) == "valid") Color(0xFF27966A) else Color(0xFFE28B62), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                     Text("+$earned", color = if (earned > 0) Color(0xFF27966A) else SessionMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp))
                                     if (raw.isNotBlank()) {
-                                        TextButton(onClick = {
-                                            scope.launch {
-                                                try {
-                                                    PartyXApi.request(context, "/api/game/action", JSONObject().put("matchId", matchId).put("action", JSONObject()
-                                                        .put("type", "report_answer").put("target", player).put("field", item.second).put("answer", raw)))
-                                                    connectionError = "گزارش پاسخ برای بررسی سرور ارسال شد."
-                                                } catch (_: Exception) { connectionError = "ارسال گزارش انجام نشد." }
-                                            }
-                                        }, contentPadding = PaddingValues(horizontal = 3.dp, vertical = 0.dp)) { Text("گزارش", color = SessionGold, fontSize = 9.sp) }
+                                        TextButton(
+                                            onClick = {
+                                                if (reportingNameFamilyField == null && item.second !in reportedNameFamilyFields) {
+                                                    reportingNameFamilyField = item.second
+                                                    scope.launch {
+                                                        try {
+                                                            val response = PartyXApi.request(
+                                                                context,
+                                                                "/api/game/action",
+                                                                JSONObject().put("matchId", matchId).put("action", JSONObject()
+                                                                    .put("type", "report_answer")
+                                                                    .put("target", player)
+                                                                    .put("field", item.second)
+                                                                    .put("answer", raw))
+                                                            )
+                                                            if (response.optBoolean("success")) {
+                                                                if (item.second !in reportedNameFamilyFields) reportedNameFamilyFields.add(item.second)
+                                                                connectionError = if (response.optBoolean("alreadyReported")) "این پاسخ قبلاً گزارش شده است." else "گزارش پاسخ ثبت شد و برای بررسی مدیر ارسال شد."
+                                                            } else {
+                                                                connectionError = when (response.optString("error")) {
+                                                                    "invalid_game_report" -> "گزارش پذیرفته نشد؛ اطلاعات پاسخ یا مرحله با سرور مطابقت ندارد."
+                                                                    "game_not_finished" -> "ابتدا باید مرحله تمام شود."
+                                                                    else -> "ثبت گزارش انجام نشد: ${response.optString("error")}"
+                                                                }
+                                                            }
+                                                        } catch (_: Exception) {
+                                                            connectionError = "ارتباط با سرور برای ثبت گزارش برقرار نشد."
+                                                        } finally {
+                                                            reportingNameFamilyField = null
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            enabled = reportingNameFamilyField == null && item.second !in reportedNameFamilyFields,
+                                            contentPadding = PaddingValues(horizontal = 3.dp, vertical = 0.dp)
+                                        ) {
+                                            Text(
+                                                when {
+                                                    item.second in reportedNameFamilyFields -> "گزارش شد"
+                                                    reportingNameFamilyField == item.second -> "در حال ارسال"
+                                                    else -> "گزارش"
+                                                },
+                                                color = SessionGold,
+                                                fontSize = 9.sp
+                                            )
+                                        }
                                     }
                                 }
                             }
