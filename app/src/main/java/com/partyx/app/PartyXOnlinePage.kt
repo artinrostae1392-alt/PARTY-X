@@ -501,60 +501,120 @@ fun PartyXOnlinePage(page: String, context: Context, selectedGame: String = "", 
         // Render the selected online page once; the legacy duplicate header block was removed.
         when (page) {
             "رتبه‌بندی" -> {
+                var leaderboardSort by remember { mutableStateOf("جام") }
+                val sortedRows = when (leaderboardSort) {
+                    "برد" -> rows.sortedByDescending { it.optInt("wins") }
+                    "سطح" -> rows.sortedWith(compareByDescending<JSONObject> { it.optInt("level") }.thenByDescending { it.optInt("wins") })
+                    else -> rows.sortedByDescending { it.optInt("trophies") }
+                }
+                val podium = sortedRows.take(3)
                 Surface(
-                    color=panelColor,
-                    shape=RoundedCornerShape(16.dp),
-                    border=BorderStroke(1.dp,Color(0xFFFFC857).copy(alpha=.42f)),
-                    shadowElevation = 6.dp,
-                    modifier=Modifier.fillMaxWidth()
+                    color = panelColor,
+                    shape = RoundedCornerShape(18.dp),
+                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .35f)),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Row(
-                        Modifier.background(Brush.linearGradient(listOf(Color(0xFF342A18),Color(0xFF211A0F),Color(0xFF342A18))))
-                            .padding(horizontal=15.dp,vertical=17.dp),
-                        verticalAlignment=Alignment.CenterVertically
-                    ) {
-                        Surface(color=Color(0xFFFFC857).copy(alpha=.16f),shape=RoundedCornerShape(16.dp), shadowElevation = 5.dp) {
-                            Icon(Icons.Default.EmojiEvents,null,tint=Color(0xFFFFC857),modifier=Modifier.padding(13.dp).size(31.dp))
+                    Column(Modifier.padding(14.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("رده‌بندی بازیکنان", color = textColor, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                                Text("رقابت بر اساس جام، برد و سطح", color = mutedColor, fontSize = 10.sp)
+                            }
+                            Surface(color = accentSurface, shape = RoundedCornerShape(12.dp)) {
+                                Text("${rows.size} بازیکن", color = textColor, fontWeight = FontWeight.Bold, fontSize = 11.sp,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp))
+                            }
                         }
-                        Column(Modifier.weight(1f).padding(start=12.dp)) {
-                            Text("تالار قهرمانان",color=Color(0xFFFFF2D4),fontSize=19.sp,fontWeight=FontWeight.Black)
-                            Text("رقابت بازیکنان بر پایه جام و برد",color=Color(0xFFC6AD78),fontSize=10.sp,modifier=Modifier.padding(top=3.dp))
-                        }
-                        Column(horizontalAlignment=Alignment.End) {
-                            Text(rows.size.toString(),color=Color(0xFFFFC857),fontWeight=FontWeight.Black,fontSize=19.sp)
-                            Text("بازیکن",color=Color(0xFFC6AD78),fontSize=9.sp)
+                        Row(Modifier.fillMaxWidth().padding(top = 13.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            listOf("جام", "برد", "سطح").forEach { option ->
+                                val selected = leaderboardSort == option
+                                Surface(
+                                    modifier = Modifier.weight(1f).clickable { leaderboardSort = option },
+                                    color = if (selected) OnlineGold else accentSurface,
+                                    shape = RoundedCornerShape(11.dp),
+                                    border = BorderStroke(1.dp, OnlineGold.copy(alpha = .45f))
+                                ) {
+                                    Text("بر اساس $option", color = if (selected) Color(0xFF33230A) else textColor,
+                                        fontSize = 10.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                                        modifier = Modifier.padding(vertical = 9.dp, horizontal = 3.dp))
+                                }
+                            }
                         }
                     }
                 }
-                Spacer(Modifier.height(12.dp))
-                if (rows.isEmpty()) Text("هنوز بازیکنی در جدول ثبت نشده یا سرور در دسترس نیست.", color=textColor)
-                LazyColumn(Modifier.fillMaxWidth().heightIn(max=500.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-                    items(rows) { item ->
-                        val rank=item.optInt("rank")
-                        val rankColor=when(rank) { 1 -> Color(0xFFFFC857); 2 -> Color(0xFFCFD8DC); 3 -> Color(0xFFCE8B55); else -> OnlineGold.copy(alpha=.75f) }
-                        Surface(
-                            color=if(rank==1) Color(0xFF493719) else panelColor,
-                            shape=RoundedCornerShape(16.dp),
-                            border=BorderStroke(if(rank<=3) 1.5.dp else 1.dp,rankColor.copy(alpha=if(rank<=3) .82f else .24f)),
-                            shadowElevation = 6.dp,
-                            modifier=Modifier.fillMaxWidth()
-                        ) {
-                            Row(Modifier.padding(horizontal=12.dp,vertical=11.dp),verticalAlignment=Alignment.CenterVertically) {
-                                Surface(color=rankColor.copy(alpha=.16f),shape=RoundedCornerShape(15.dp),border=BorderStroke(1.dp,rankColor.copy(alpha=.45f)), shadowElevation = 5.dp) {
-                                    Column(Modifier.width(42.dp).padding(vertical=7.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                                        if(rank==1) Icon(Icons.Default.WorkspacePremium,null,tint=rankColor,modifier=Modifier.size(19.dp))
-                                        else Text(if(rank==2) "Ⅱ" else if(rank==3) "Ⅲ" else "#",color=rankColor,fontWeight=FontWeight.Black,fontSize=15.sp)
-                                        Text(rank.toString(),color=rankColor,fontWeight=FontWeight.Black,fontSize=11.sp)
+                if (sortedRows.isEmpty()) {
+                    Surface(Modifier.fillMaxWidth().padding(top = 10.dp), color = panelColor, shape = RoundedCornerShape(14.dp)) {
+                        Text("هنوز بازیکنی در جدول ثبت نشده یا سرور در دسترس نیست.", color = mutedColor,
+                            modifier = Modifier.padding(16.dp), textAlign = TextAlign.Center, fontSize = 12.sp)
+                    }
+                } else {
+                    if (podium.isNotEmpty()) {
+                        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(7.dp),
+                            verticalAlignment = Alignment.Bottom) {
+                            podium.forEachIndexed { index, player ->
+                                val rank = index + 1
+                                val medal = when (rank) { 1 -> "🥇"; 2 -> "🥈"; else -> "🥉" }
+                                val metric = when (leaderboardSort) {
+                                    "برد" -> player.optInt("wins")
+                                    "سطح" -> player.optInt("level")
+                                    else -> player.optInt("trophies")
+                                }
+                                Surface(
+                                    modifier = Modifier.weight(1f),
+                                    color = if (rank == 1) accentSurface else panelColor,
+                                    shape = RoundedCornerShape(14.dp),
+                                    border = BorderStroke(1.dp, when (rank) {
+                                        1 -> Color(0xFFFFC857)
+                                        2 -> Color(0xFFB7C3CE)
+                                        else -> Color(0xFFCE8B55)
+                                    }.copy(alpha = .75f))
+                                ) {
+                                    Column(Modifier.padding(horizontal = 5.dp, vertical = if (rank == 1) 13.dp else 9.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text(medal, fontSize = 23.sp)
+                                        Text(player.optString("displayName", player.optString("username")),
+                                            color = textColor, fontWeight = FontWeight.Black, fontSize = 10.sp,
+                                            maxLines = 1)
+                                        Text("@${player.optString("username")}", color = mutedColor, fontSize = 8.sp,
+                                            maxLines = 1)
+                                        Text(metric.toString(), color = if (rank == 1) Color(0xFF9A6500) else OnlineGold,
+                                            fontWeight = FontWeight.Black, fontSize = 17.sp,
+                                            modifier = Modifier.padding(top = 5.dp))
+                                        Text(leaderboardSort, color = mutedColor, fontSize = 8.sp)
                                     }
                                 }
-                                Column(Modifier.weight(1f).padding(horizontal=11.dp)) {
-                                    Text(item.optString("displayName",item.optString("username")),color=textColor,fontWeight=FontWeight.Black,fontSize=13.sp)
-                                    Text("@${item.optString("username")}",color=mutedColor,fontSize=10.sp)
-                                    Text("لول ${item.optInt("level")}  •  ${item.optInt("wins")} برد",color=mutedColor,fontSize=9.sp)
-                                }
-                                Column(horizontalAlignment=Alignment.End) {
-                                    Row(verticalAlignment=Alignment.CenterVertically) { Icon(Icons.Default.EmojiEvents,null,tint=rankColor,modifier=Modifier.size(17.dp)); Text(" ${item.optInt("trophies")}",color=rankColor,fontWeight=FontWeight.Black,fontSize=16.sp) }
-                                    Text("جام",color=mutedColor,fontSize=9.sp)
+                            }
+                        }
+                    }
+                    LazyColumn(Modifier.fillMaxWidth().heightIn(max = 470.dp).padding(top = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(sortedRows.drop(3)) { item ->
+                            val rank = sortedRows.indexOf(item) + 1
+                            val metric = when (leaderboardSort) {
+                                "برد" -> item.optInt("wins")
+                                "سطح" -> item.optInt("level")
+                                else -> item.optInt("trophies")
+                            }
+                            Surface(
+                                color = panelColor,
+                                shape = RoundedCornerShape(13.dp),
+                                border = BorderStroke(1.dp, shellStroke),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(Modifier.padding(horizontal = 11.dp, vertical = 9.dp),
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    Text("#$rank", color = mutedColor, fontWeight = FontWeight.Black, fontSize = 13.sp,
+                                        modifier = Modifier.width(35.dp))
+                                    Column(Modifier.weight(1f)) {
+                                        Text(item.optString("displayName", item.optString("username")),
+                                            color = textColor, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1)
+                                        Text("@${item.optString("username")}  •  سطح ${item.optInt("level")}",
+                                            color = mutedColor, fontSize = 9.sp)
+                                    }
+                                    Column(horizontalAlignment = Alignment.End) {
+                                        Text(metric.toString(), color = OnlineGold, fontWeight = FontWeight.Black, fontSize = 15.sp)
+                                        Text(leaderboardSort, color = mutedColor, fontSize = 8.sp)
+                                    }
                                 }
                             }
                         }
