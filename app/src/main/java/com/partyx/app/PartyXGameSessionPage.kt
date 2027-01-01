@@ -949,7 +949,7 @@ fun PartyXGameSessionPage(
                     }
                 }
             }
-
+        } else when (game) {
             "مافیا" -> {
                 val players = onlineState?.optJSONArray("players")
                 val onlinePlayers = onlineState?.optJSONArray("onlinePlayers")
